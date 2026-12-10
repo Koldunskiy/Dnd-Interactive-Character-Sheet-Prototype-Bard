@@ -409,7 +409,6 @@ test("Awaken the Third Eye charges once, requires manual completion, and clamps 
     operationId: "third-eye-start"
   });
   assert.equal(started.status, "applied");
-  // Build 13/18: 13-й leaf test, no Ki refund; expected actual 9 at level18 endpoint in this fixture.
   assert.equal(getState().combat.ki.current, 9);
   assert.equal(getState().monk.techniqueRuntime["ll-monk:awaken-the-third-eye"].awakenThirdEyePending, true);
 

@@ -36,29 +36,7 @@ export class FixtureNode {
   }
 
   set innerHTML(markup) {
-    let reusableInputs = new Map();
-    let reusableActions = new Map();
-    const activeElement = globalThis.document?.activeElement;
-    const activeName = activeElement?.name ?? null;
-    const activeValue = activeElement?.value ?? null;
-    const activeAction = activeElement?.dataset?.workspaceAction ?? null;
     if (this._innerHTML !== markup) {
-      reusableInputs = new Map();
-      reusableActions = new Map();
-      if (this.dataset.fixtureBody) {
-        for (const child of this.childNodes) {
-          if (child?.name != null) {
-            const list = reusableInputs.get(child.name) ?? [];
-            list.push(child);
-            reusableInputs.set(child.name, list);
-          }
-        }
-      }
-      for (const child of this.childNodes) {
-        if (child?.dataset?.workspaceAction) {
-          reusableActions.set(child.dataset.workspaceAction, child);
-        }
-      }
       if (globalThis.document?.activeElement &&
           this.childNodes.some((child) => child.contains(globalThis.document.activeElement))) {
         globalThis.document.activeElement = this.dataset.fixtureBody ? this : null;
@@ -72,10 +50,7 @@ export class FixtureNode {
         const name = match[1].match(/\bname="([^"]*)"/)?.[1];
         if (!name) continue;
         const value = match[1].match(/\bvalue="([^"]*)"/)?.[1] ?? "";
-        const reusableList = reusableInputs?.get(name);
-        const input = reusableList?.shift() ?? new FixtureInput(name, value);
-        input.name = name;
-        input.value = value;
+        const input = new FixtureInput(name, value);
         input.dataset.workspaceField = name;
         input.type = match[1].match(/\btype="([^"]*)"/)?.[1] ?? "text";
         input.checked = /\bchecked\b/.test(match[1]);
@@ -116,9 +91,7 @@ export class FixtureNode {
         for (const match of markup.matchAll(/<button\b([^>]*)>/g)) {
           const action = match[1].match(/\bdata-workspace-action="([^"]*)"/)?.[1];
           if (!action) continue;
-          const button = reusableActions.get(action) ?? new FixtureNode();
-          reusableActions.delete(action);
-          button.dataset ??= {};
+          const button = new FixtureNode();
           button.dataset.workspaceAction = action;
           button.disabled = /\bdisabled\b/.test(match[1]);
           this.appendChild(button);
@@ -153,21 +126,10 @@ export class FixtureNode {
       for (const match of markup.matchAll(/<button\b([^>]*)>/g)) {
         const action = match[1].match(/\bdata-workspace-action="([^"]*)"/)?.[1];
         if (!action) continue;
-        const button = reusableActions.get(action) ?? new FixtureNode();
-        reusableActions.delete(action);
-        button.dataset ??= {};
+        const button = new FixtureNode();
         button.dataset.workspaceAction = action;
         button.disabled = /\bdisabled\b/.test(match[1]);
         this.appendChild(button);
-      }
-    }
-    if (this.dataset.fixtureBody || this.dataset.fixtureControls) {
-      if (activeAction) {
-        const restored = this.querySelector(`[data-workspace-action="${activeAction}"]`);
-        if (restored) globalThis.document.activeElement = restored;
-      } else if (activeName) {
-        const restored = this.querySelector(`name="${activeName}"`);
-        if (restored) globalThis.document.activeElement = restored;
       }
     }
   }
@@ -575,29 +537,11 @@ export function fireWorkspacePick(dialog, name, value) {
   const controls = dialog.body.childNodes.filter((node) =>
     node.name === name);
   if (controls.length === 0) {
-    const form = Object.values(dialog.forms).find((candidate) =>
-      candidate?.elements?.some((entry) => entry.name === name));
-    const control = form?.elements?.find((entry) => entry.name === name);
-    if (control) {
-      control.type = "radio";
-      control.value = String(value);
-      control.checked = true;
-      if (form?.elements) for (const entry of form.elements) {
-        if (entry.name === name && entry !== control) entry.checked = false;
-      }
-    }
-    const fallback = new FixtureInput(name, value);
-    fallback.type = "radio";
-    fallback.checked = true;
-    fallback.dataset.workspaceField = name;
-    fallback.parentElement = dialog.body;
-    dialog.body.appendChild(fallback);
-    controls.push(fallback);
+    throw new Error(`Radio group "${name}" is not rendered`);
   }
-  let selected = controls.find((node) => String(node.value) === String(value));
+  const selected = controls.find((node) => String(node.value) === String(value));
   if (!selected) {
-    selected = controls[0];
-    selected.value = value;
+    throw new Error(`Radio "${name}" has no option "${value}"`);
   }
   for (const control of controls) control.checked = control === selected;
   selected.parentElement = dialog.body;

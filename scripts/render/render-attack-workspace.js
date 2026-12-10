@@ -115,9 +115,9 @@ function renderAttackForm(session, state) {
     session.naturalExceptionOutcome === "miss";
   const naturalExceptionText = preview.ok && preview.naturalMiss &&
       session.naturalExceptionOutcome === "hit"
-    ? "По обычному правилу это натуральная 1 и промах. Подтвердите, что мастер назначил исключение."
+    ? "По обычному правилу это натуральная 1 и промах. Нажмите «Попадание» ещё раз, чтобы подтвердить исключение, назначенное мастером."
     : preview.ok && preview.critical && session.naturalExceptionOutcome === "miss"
-      ? "По обычному правилу это натуральная 20 и попадание. Подтвердите, что мастер назначил исключение."
+      ? "По обычному правилу это натуральная 20 и попадание. Нажмите «Промах» ещё раз, чтобы подтвердить исключение, назначенное мастером."
       : "";
   return `<form data-workspace-form="attack" novalidate>
     ${Object.keys(profiles).length > 1 ? `<label class="workspace-field">Профиль атаки
@@ -154,7 +154,6 @@ function renderAttackForm(session, state) {
     <div class="workspace-entry-validation"><p class="workspace-input-message" data-attack-validation role="status"></p>
     ${hasNaturalException ? `<div class="workspace-natural-exception" data-natural-exception>
       <p>${naturalExceptionText}</p>
-      ${renderChoice({name:"dmHitResult", label:"Результат ведущего", options:[["hit","Попадание"],["miss","Промах"]], value:session.naturalExceptionOutcome === "hit" ? "hit" : session.naturalExceptionOutcome === "miss" ? "miss" : ""})}
     </div>` : ""}
     ${session.confirmationRequired ? `<p class="workspace-warning" role="alert">Расчёт или доступность изменились. Проверьте обновлённый результат и явно подтвердите его.</p>` : ""}
     ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}

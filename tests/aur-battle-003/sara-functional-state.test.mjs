@@ -65,6 +65,25 @@ test("missing Sara is initialized with full derived resources and canonical star
   assert.equal(state.monk.replacementEntitlements.length, 0);
 });
 
+test("new Sara starts at level 13 with the belt and full build values", (t) => {
+  installStorage(t);
+  const state = openCharacterSession("sara-velaris", () => ({ status: "missing" })).state;
+  const derived = getDerivedStats(state);
+  assert.equal(state.profile.level, 13);
+  assert.equal(derived.proficiencyBonus, 5);
+  assert.equal(derived.maxHitPoints, 134);
+  assert.equal(state.combat.hp.current, 134);
+  assert.equal(derived.monk.kiMaximum, 17);
+  assert.equal(state.combat.ki.current, 17);
+  assert.equal(state.combat.hitDice.total, 13);
+  assert.equal(state.combat.hitDice.remaining, 13);
+  assert.equal(derived.monk.techniqueSaveDc, 19);
+  assert.equal(derived.racialSaveDc, 17);
+  assert.equal(derived.savingThrows.constitution, 9);
+  assert.ok(state.inventory.items.some((item) =>
+    item.id === "dragonhide-belt-plus-2" && item.equipped === true && item.attuned === true));
+});
+
 test("existing Sara is adopted before merge without resetting spent resources or custom details", (t) => {
   installStorage(t);
   const saved = structuredClone(sara);
@@ -225,7 +244,6 @@ test("external healing and currency mutations preserve replay and unknown-wallet
   installStorage(t);
   openCharacterSession("sara-velaris", () => ({ status: "missing" }));
   const state = structuredClone(getState());
-  state.profile.level = 13;
   state.combat.hp.current = 90;
   const preview = previewExternalHealing(state, "34", getDerivedStats);
   assert.equal(preview.usefulHealing, 34);

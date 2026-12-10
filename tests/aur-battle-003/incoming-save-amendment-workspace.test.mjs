@@ -53,7 +53,7 @@ function chooseFailedSave(dialog) {
   typeIncoming(dialog, "firstD20", "15");
   typeIncoming(dialog, "secondD20", "1");
   typeIncoming(dialog, "dc", "25");
-  fireWorkspaceAction(dialog, "incoming-save-failure");
+  fireWorkspaceAction(dialog, "incoming-save-continue");
   fireWorkspaceAction(dialog, "incoming-set-no-damage");
   assert.equal(getWorkspaceSessionForTests().incomingDraft.rollDraft.baseOutcome, "failure");
 }
@@ -141,6 +141,7 @@ test("focused amendment controls update the actual host view immediately through
   assert.notEqual(dialog.dataset.workspaceViewKey, keyBeforeSelection);
   assert.doesNotMatch(dialog.footer.innerHTML, /data-deferred-probe/);
   assert.match(dialog.body.innerHTML, /incoming-save-override/);
+  assert.equal(dialog.body.querySelector('[data-workspace-action="incoming-save-success"]') !== null, false);
   assert.equal(dialog.footer.querySelector('[data-workspace-action="incoming-apply-save"]').disabled, false);
 
   const keyBeforeOutcome = dialog.dataset.workspaceViewKey;
@@ -160,6 +161,7 @@ test("focused amendment controls update the actual host view immediately through
   assert.equal(rollDraft.amendment, null);
   assert.equal(rollDraft.amendedOutcome, null);
   assert.equal(rollDraft.baseOutcome, "failure");
+  assert.equal(dialog.body.querySelector('[data-workspace-action="incoming-save-success"]'), null);
   assert.match(dialog.footer.innerHTML, /Применить результат(?! · 1 ци)/);
   assert.equal(dialog.footer.querySelector('[data-workspace-action="incoming-apply-save"]').disabled, false);
   unsubscribe();
@@ -174,7 +176,7 @@ test("production handler renders applied damage, evasion zero, explicit no-damag
         typeIncoming(dialog, "firstD20", "19");
         typeIncoming(dialog, "secondD20", "19");
         typeIncoming(dialog, "dc", "34");
-        fireWorkspaceAction(dialog, "incoming-save-failure");
+        fireWorkspaceAction(dialog, "incoming-save-continue");
         fireWorkspaceAction(dialog, "incoming-save-amendment");
         fireWorkspaceAction(dialog, "incoming-save-failure");
         fireWorkspaceAction(dialog, "incoming-set-has-damage");
@@ -284,13 +286,15 @@ test("unknown base outcome offers no amendment and changed roll input clears an 
   fireWorkspaceAction(dialog, "incoming-save-amendment");
   fireWorkspaceAction(dialog, "incoming-back");
   const firstD20 = dialog.body.querySelector('[data-workspace-field][name="firstD20"]');
-  typeIncoming(dialog, "firstD20", "18");
+  const changed = typeIncoming(dialog, "firstD20", "18");
   const draft = getWorkspaceSessionForTests().incomingDraft;
   assert.equal(draft.rollDraft.amendment, null);
   assert.equal(draft.rollDraft.amendedOutcome, null);
   assert.equal(draft.rollDraft.baseOutcome, "success");
   assert.equal(draft.outcome, "success");
-  assert.ok(dialog.body.querySelector('[data-workspace-field][name="firstD20"]'));
+  assert.equal(changed.checked, true);
+  assert.equal(globalThis.document.activeElement, changed);
+  assert.equal(dialog.body.querySelector('[data-workspace-field][name="firstD20"][value="18"]'), changed);
   unsubscribe();
 });
 
@@ -298,9 +302,14 @@ test("save input keeps DOM identity during 1-to-19 typing and damage edits prese
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   openSaveInput(dialog);
   const first = typeIncoming(dialog, "firstD20", "1");
-  assert.ok(dialog.body.querySelector('[data-workspace-field][name="firstD20"]'));
-  typeIncoming(dialog, "firstD20", "19");
-  assert.ok(dialog.body.querySelector('[data-workspace-field][name="firstD20"]'));
+  assert.equal(first.checked, true);
+  assert.equal(globalThis.document.activeElement, first);
+  const second = typeIncoming(dialog, "firstD20", "19");
+  assert.equal(first.checked, false);
+  assert.equal(first.isConnected, true);
+  assert.equal(second.checked, true);
+  assert.equal(globalThis.document.activeElement, second);
+  assert.equal(dialog.body.querySelector('[data-workspace-field][name="firstD20"][value="19"]'), second);
   assert.equal(getWorkspaceSessionForTests().incomingDraft.rollDraft.firstD20, "19");
 
   typeIncoming(dialog, "secondD20", "1");

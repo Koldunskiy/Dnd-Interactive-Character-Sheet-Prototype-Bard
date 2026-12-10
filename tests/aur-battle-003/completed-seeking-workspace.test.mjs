@@ -449,8 +449,7 @@ test("post-commit subscriber exception recovers a completed Seeking miss as appl
         assert.deepEqual(transient.rawD20Rolls, [20, 3]);
         assert.equal(transient.rollMode, "advantage");
         assert.equal(transient.chosenD20, 20);
-        // Build 13: атака к20 с бонусом +11, следовательно 19 + 11 = 30? packet attack +11.
-        // Build 13: выбранная кость 20? This assertion is level-derived; packet gives attack +11.
+        // 20 (выбранная кость) + 11 (атака) = 31.
         assert.equal(transient.attackTotal, 31);
         assert.notEqual(transient.attackTotal, parentTotal);
         assert.equal(transient.attackBonusSnapshot, initialAttack.attackBonusSnapshot);

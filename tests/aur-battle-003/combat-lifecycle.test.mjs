@@ -283,6 +283,7 @@ test("invalid initiative draft remains editable and a corrected die previews and
   // Build 13: invalid 21 is not a radio face; radio picker only offers 1..20.
   assert.match(phase.innerHTML, /name="rawD20"/);
   assert.doesNotMatch(phase.innerHTML, /value="21"/);
+  assert.equal((phase.innerHTML.match(/name="rawD20"/g) || []).length, 20);
   assert.match(phase.innerHTML, /Введите целое число от 1 до 20/);
 
   const correctedInput = new FixtureElement(phase);

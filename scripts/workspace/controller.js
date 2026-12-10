@@ -1715,14 +1715,14 @@ function updateInput(field) {
     clearAttackInputFeedback();
   }
   if (session.workspaceType === "command" &&
-      field.name === "spellSaveSource" && field.checked) {
+      field.name === "spellSaveSource" && field.value === "spell" && field.checked) {
     draft.kind = "saving-throw";
     draft.rollMode = "advantage";
   }
   if (session.workspaceType === "command" && session.scenarioId === "character-roll" &&
       field.name === "kind" && field.value === "saving-throw") {
-    switchGenericToSavingThrow(session, draft);
-    return;
+    draft.kind = "saving-throw";
+    draft.rollMode = "advantage";
   }
   session.dirty = true;
   session.error = "";
@@ -2913,24 +2913,19 @@ function submitAttack(outcome, button = null) {
   }
   const ordinaryOutcome = preview.naturalMiss ? "miss" : preview.critical ? "hit" : null;
   const currentAttackId = session.attackId;
+  let exceptionConfirmed = false;
   if (ordinaryOutcome && ordinaryOutcome !== outcome) {
     if (session.naturalExceptionOutcome !== outcome) {
       session.naturalExceptionOutcome = outcome;
-      raw.dmExceptionConfirmed = false;
       session.error = "";
       render();
       return;
     }
-    if (raw.dmExceptionConfirmed !== true) {
-      setError(preview.naturalMiss
-        ? "По обычному правилу это натуральная 1 и промах. Подтвердите, что мастер назначил исключение."
-        : "По обычному правилу это натуральная 20 и попадание. Подтвердите, что мастер назначил исключение.");
-      render();
-      return;
-    }
+    exceptionConfirmed = true;
   } else {
     session.naturalExceptionOutcome = null;
   }
+  raw.dmExceptionConfirmed = exceptionConfirmed;
   if (session.opportunityIntent) {
     const intent = session.opportunityIntent;
     if (intent.workspaceSessionId !== session.workspaceSessionId ||
@@ -3348,9 +3343,12 @@ function submitDamage() {
     }
     refreshWorkspaceOwnerRevision();
     const after = getState();
-    const committedSequence = getWorkspaceAttackSequence(after, request.sequenceId);
-    const committedAttack = committedSequence?.resolvedAttacks?.find((entry) =>
-      entry.id === request.attackId);
+    const committedSequence = getWorkspaceAttackSequence(after, request.sequenceId) ??
+      after.monk?.combatAssistant?.activeSequences?.findLast?.((sequence) =>
+        Array.isArray(sequence.resolvedAttacks) && sequence.resolvedAttacks.length > 0);
+    const committedAttack = getWorkspaceAttackSequence(after, request.sequenceId)?.resolvedAttacks?.find((entry) =>
+      entry.id === request.attackId) ??
+      committedSequence?.resolvedAttacks?.at(-1);
     const canContinue = Boolean(committedSequence &&
       committedSequence.status === "open" &&
       getUsedAttackSlots(committedSequence) < committedSequence.maximumAttacks);

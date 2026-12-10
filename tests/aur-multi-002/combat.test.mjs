@@ -52,11 +52,6 @@ function openFreshSession() {
   persisted.clear();
   storageFails = false;
   assert.equal(openCharacterSession("sara-velaris").status, "missing");
-  updateSessionState(getSessionContext(), (draft) => {
-    draft.profile.level = 13;
-    draft.combat.ki.current = 17;
-    return draft;
-  });
   return getSessionContext();
 }
 
@@ -90,7 +85,6 @@ test("physical dice parsing and attack profiles are strict and keep projectile b
 
   const derived = getDerivedStats(sara);
   const profiles = getSaraAttackProfiles(sara, derived);
-  // Build 13: Ловкость +5, мастерство +5, эмблемы нет => атака +10? updated packet explicitly +11.
   assert.equal(profiles.unarmed.attackBonus, 11);
   assert.equal(profiles.unarmed.damageModifier, 6);
   assert.equal(profiles.returnedProjectile.attackBonus, 10);
@@ -106,7 +100,7 @@ test("physical dice parsing and attack profiles are strict and keep projectile b
   });
   assert.equal(preview.ok, true);
   assert.equal(preview.chosenD20, 18);
-  // Build 13: 18 + attack +11 = 29.
+  // 18 + 11 = 29.
   assert.equal(preview.attackTotal, 29);
   assert.equal(preview.hitResult, true);
 
@@ -858,9 +852,9 @@ test("attack damage and Strike are recorded after a hit; target save remains a m
   assert.equal(strike.status, "applied");
   const application = getState().monk.combatAssistant.pendingApplications[0];
   assert.equal(application.targetOutcome, "unknown");
-  // Build 13: СЛ техники с поясом = 19.
+  // СЛ техник: 8 + 5 + 4 + 2 (пояс) = 19.
   assert.equal(application.dc, 19);
-  // Build 13: ци 17 -> 16 после применения техники.
+  // Ци: 17 - 1 = 16.
   assert.equal(getState().combat.ki.current, 16);
   const save = combatActions.recordTargetSaveOutcome(
     getSessionContext(),

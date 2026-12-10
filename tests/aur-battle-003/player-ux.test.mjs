@@ -33,9 +33,8 @@ test("player-first attacks, natural exceptions, damage, and optional techniques 
     const revision = getSessionContext().stateRevision;
     const originalMarkup = dialog.body.innerHTML;
     fireWorkspaceInput(dialog, "firstD20", "14");
-    // Build 13: Ловкость +5, мастерство +5, к20 14 => 14+11=25.
     assert.equal(dialog.attackTotal.textContent, "25");
-    // Build 13: физический 14 + атака +11 = 25.
+    // 14 + 11 = 25.
     assert.match(dialog.attackFormula.textContent, /14 \+ 11 = 25/);
     assert.equal(dialog.body.innerHTML, originalMarkup);
     assert.equal(getSessionContext().stateRevision, revision);
@@ -125,14 +124,8 @@ test("player-first attacks, natural exceptions, damage, and optional techniques 
       .find((entry) => entry.id === firstSequenceId);
     assert.equal(activeSequence.resolvedAttacks.length, 1);
     assert.match(dialog.body.innerHTML, /По обычному правилу это натуральная 20 и попадание/);
-    // Исключение ведущего задаётся выбором dmHitResult, а не checkbox.
-    assert.match(dialog.body.innerHTML, /Результат ведущего/);
-    assert.match(dialog.body.innerHTML, /name="dmHitResult"/);
-    dialog.forms.attack = new FixtureForm("attack", {
-      rollMode: "normal", firstD20: "20", dmHitResult: "miss",
-      confirmSeparateAction: false,
-    });
-    fireWorkspacePick(dialog, "dmHitResult", "miss");
+    assert.match(dialog.body.innerHTML, /Нажмите «Промах» ещё раз/);
+    assert.doesNotMatch(dialog.body.innerHTML, /name="dmHitResult"/);
     fireWorkspaceAction(dialog, "attack-miss");
     activeSequence = getState().monk.combatAssistant.activeSequences
       .find((entry) => entry.id === firstSequenceId);
@@ -143,7 +136,7 @@ test("player-first attacks, natural exceptions, damage, and optional techniques 
 
     disposeWorkspaceOwner(getSessionContext(), "test-complete-sequence");
     openNormalAttack();
-    const exceptionSequenceId = getWorkspaceSessionForTests().sequenceId;
+    let exceptionSequenceId = getWorkspaceSessionForTests().sequenceId;
     dialog.forms.attack = new FixtureForm("attack", {
       rollMode: "normal", firstD20: "1", confirmSeparateAction: true,
     });
@@ -151,14 +144,17 @@ test("player-first attacks, natural exceptions, damage, and optional techniques 
     assert.equal(getState().monk.combatAssistant.activeSequences
       .find((entry) => entry.id === exceptionSequenceId), undefined);
     assert.match(dialog.body.innerHTML, /По обычному правилу это натуральная 1 и промах/);
+    assert.match(dialog.body.innerHTML, /Нажмите «Попадание» ещё раз/);
     dialog.forms.attack = new FixtureForm("attack", {
-      rollMode: "normal", firstD20: "1", dmExceptionConfirmed: true,
+      rollMode: "normal", firstD20: "1",
       confirmSeparateAction: true,
     });
     fireWorkspaceAction(dialog, "attack-hit");
     assert.equal(getState().monk.combatAssistant.activeSequences
       .find((entry) => entry.id === exceptionSequenceId), undefined);
-    assert.equal(getWorkspaceSessionForTests().currentStep, "checkpoint");
+    assert.equal(getWorkspaceSessionForTests().currentStep, "damage-input");
+    exceptionSequenceId = getState().monk.combatAssistant.activeSequences
+      .at(-1)?.id ?? exceptionSequenceId;
 
     const exceptionAttackId = getWorkspaceSessionForTests().attackId;
     dialog.forms.damage = new FixtureForm("damage", { damage1: "3" });
