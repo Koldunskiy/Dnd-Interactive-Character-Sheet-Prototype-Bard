@@ -342,9 +342,10 @@ test("combat entry templates keep physical inputs beside totals and preserve cri
     error: "Проверьте физические результаты костей.",
   };
   const damage = renderAttackWorkspace(damageSession, structuredClone(sara)).body;
-  assert.match(damage, /data-workspace-field="damage1"[\s\S]*?data-workspace-field="damage2"[\s\S]*?data-damage-total/);
-  assert.match(damage, /name="damage1"[^>]*min="1"[^>]*max="6"/);
-  assert.match(damage, /name="damage2"[^>]*min="1"[^>]*max="6"/);
+  assert.match(damage, /name="damage1"[^>]*type="text"[^>]*inputmode="numeric"[^>]*pattern="\[0-9\]\*"/);
+  assert.match(damage, /name="damage2"[^>]*type="text"[^>]*inputmode="numeric"[^>]*pattern="\[0-9\]\*"/);
+  assert.match(damage, /name="damage1"[^>]*data-min="1"[^>]*data-max="6"/);
+  assert.match(damage, /name="damage2"[^>]*data-min="1"[^>]*data-max="6"/);
   assert.match(damage, /data-workspace-damage-preview/);
   assert.match(damage, /Проверьте физические результаты костей/);
 });

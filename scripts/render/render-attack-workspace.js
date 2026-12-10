@@ -154,6 +154,7 @@ function renderAttackForm(session, state) {
     <div class="workspace-entry-validation"><p class="workspace-input-message" data-attack-validation role="status"></p>
     ${hasNaturalException ? `<div class="workspace-natural-exception" data-natural-exception>
       <p>${naturalExceptionText}</p>
+      ${renderChoice({name:"dmHitResult", label:"Результат ведущего", options:[["hit","Попадание"],["miss","Промах"]], value:session.naturalExceptionOutcome === "hit" ? "hit" : session.naturalExceptionOutcome === "miss" ? "miss" : ""})}
     </div>` : ""}
     ${session.confirmationRequired ? `<p class="workspace-warning" role="alert">Расчёт или доступность изменились. Проверьте обновлённый результат и явно подтвердите его.</p>` : ""}
     ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}

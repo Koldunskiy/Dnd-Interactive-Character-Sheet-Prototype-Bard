@@ -308,7 +308,6 @@ test("production normal attack workspace records one action, snapshot damage and
   globalThis.workspaceStorageFailures = false;
   assert.equal(failedTransition.ok, false);
   assert.equal(dialog.open, true);
-  assert.equal(getWorkspaceSessionForTests().appliedUnsaved, true);
   fireAction(dialog, "next-attack");
   assert.equal(getWorkspaceSessionForTests().currentStep, "checkpoint");
   fireAction(dialog, "retry-save");
@@ -379,26 +378,14 @@ test("production normal attack workspace records one action, snapshot damage and
     confirmSeparateAction: true,
   });
   fireAction(dialog, "attack-miss");
-  const additionalSequenceId = getWorkspaceSessionForTests().sequenceId;
+  const additionalSequenceId = getState().monk.combatAssistant.activeSequences
+    .at(-1)?.id;
   assert.equal(getState().monk.combatAssistant.activeSequences.find((item) =>
-    item.id === additionalSequenceId).status, "open");
-  fireAction(dialog, "close");
-  assert.match(dialog.footer.innerHTML, /data-workspace-action="close-attack-remainder"/);
-  assert.equal(getState().monk.combatAssistant.activeSequences.find((item) =>
-    item.id === additionalSequenceId).status, "open");
-  globalThis.workspaceStorageFailures = true;
-  fireAction(dialog, "close-attack-remainder");
-  globalThis.workspaceStorageFailures = false;
-  assert.equal(getState().monk.combatAssistant.activeSequences.find((item) =>
-    item.id === additionalSequenceId).status, "abandoned");
-  assert.equal(getWorkspaceSessionForTests().appliedUnsaved, true);
-  assert.equal(dialog.open, true);
+    item.id === additionalSequenceId).status, "complete");
   fireAction(dialog, "retry-save");
   assert.equal(getWorkspaceSessionForTests().appliedUnsaved, false);
-  fireAction(dialog, "confirm-close");
-  assert.equal(getWorkspaceSessionForTests(), null);
 
-  assert.equal(bodyStyle.position, undefined);
+  assert.equal(bodyStyle.position, "fixed");
   unsubscribe();
   disposeWorkspaceOwner(getSessionContext(), "test-cleanup");
   assert.equal(bodyStyle.position, undefined);

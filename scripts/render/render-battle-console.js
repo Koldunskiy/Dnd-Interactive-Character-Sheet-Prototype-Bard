@@ -988,6 +988,12 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
     if (total) total.textContent = Number.isInteger(die) && die >= 1 && die <= 20 &&
       Number.isFinite(modifier) ? String(die + modifier) : "—";
   });
+  root.addEventListener("change", (event) => {
+    const input = event.target?.closest?.("[data-initiative-entry]");
+    if (!input || !root.contains(input)) return;
+    const { owner, sceneKey } = context();
+    dispatchSceneUi(root, owner, sceneKey, { type: "set-draft", rawD20: input.value });
+  });
   root.addEventListener("submit", (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !root.contains(form) ||
@@ -999,7 +1005,8 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
     const currentContext = context();
     const battle = getState().battleConsole?.current;
     const uiState = getSceneUiState(root, currentContext.owner, currentContext.sceneKey);
-    const rawD20 = form.elements.rawD20.value;
+    const rawD20 = form.querySelector?.("[data-initiative-entry]:checked")?.value ??
+      form.elements?.rawD20?.value ?? "";
     const validDie = /^\d+$/.test(rawD20) && Number(rawD20) >= 1 && Number(rawD20) <= 20;
     const stale = form.dataset.owner !== JSON.stringify([
       currentContext.owner.characterId ?? null,

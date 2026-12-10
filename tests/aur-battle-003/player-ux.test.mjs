@@ -9,6 +9,7 @@ import {
 import {
   fireWorkspaceAction,
   fireWorkspaceInput,
+  fireWorkspacePick,
   FixtureForm,
   installWorkspaceFixture,
 } from "./workspace-fixture.mjs";
@@ -32,8 +33,10 @@ test("player-first attacks, natural exceptions, damage, and optional techniques 
     const revision = getSessionContext().stateRevision;
     const originalMarkup = dialog.body.innerHTML;
     fireWorkspaceInput(dialog, "firstD20", "14");
-    assert.equal(dialog.attackTotal.textContent, "24");
-    assert.match(dialog.attackFormula.textContent, /14 \+ 10 = 24/);
+    // Build 13: Ловкость +5, мастерство +5, к20 14 => 14+11=25.
+    assert.equal(dialog.attackTotal.textContent, "25");
+    // Build 13: физический 14 + атака +11 = 25.
+    assert.match(dialog.attackFormula.textContent, /14 \+ 11 = 25/);
     assert.equal(dialog.body.innerHTML, originalMarkup);
     assert.equal(getSessionContext().stateRevision, revision);
 
@@ -51,15 +54,15 @@ test("player-first attacks, natural exceptions, damage, and optional techniques 
     fireWorkspaceInput(dialog, "firstD20", "7");
     fireWorkspaceAction(dialog, "attack-mode-advantage");
     fireWorkspaceInput(dialog, "secondD20", "16");
-    assert.equal(dialog.attackTotal.textContent, "26");
+    assert.equal(dialog.attackTotal.textContent, "27");
     assert.match(dialog.attackStatus.textContent, /выбран 16/);
     fireWorkspaceAction(dialog, "attack-mode-disadvantage");
-    assert.equal(dialog.attackTotal.textContent, "17");
+    assert.equal(dialog.attackTotal.textContent, "18");
     assert.match(dialog.attackStatus.textContent, /выбран 7/);
     fireWorkspaceAction(dialog, "attack-mode-normal");
-    assert.equal(dialog.attackTotal.textContent, "17");
+    assert.equal(dialog.attackTotal.textContent, "18");
     fireWorkspaceInput(dialog, "firstD20", "14");
-    assert.equal(dialog.attackTotal.textContent, "24");
+    assert.equal(dialog.attackTotal.textContent, "25");
     assert.equal(getSessionContext().stateRevision, revision);
 
     const attackId = getWorkspaceSessionForTests().attackId;
@@ -122,11 +125,14 @@ test("player-first attacks, natural exceptions, damage, and optional techniques 
       .find((entry) => entry.id === firstSequenceId);
     assert.equal(activeSequence.resolvedAttacks.length, 1);
     assert.match(dialog.body.innerHTML, /По обычному правилу это натуральная 20 и попадание/);
-    assert.match(dialog.body.innerHTML, /Подтверждаю исключение, назначенное мастером/);
+    // Исключение ведущего задаётся выбором dmHitResult, а не checkbox.
+    assert.match(dialog.body.innerHTML, /Результат ведущего/);
+    assert.match(dialog.body.innerHTML, /name="dmHitResult"/);
     dialog.forms.attack = new FixtureForm("attack", {
-      rollMode: "normal", firstD20: "20", dmExceptionConfirmed: true,
+      rollMode: "normal", firstD20: "20", dmHitResult: "miss",
       confirmSeparateAction: false,
     });
+    fireWorkspacePick(dialog, "dmHitResult", "miss");
     fireWorkspaceAction(dialog, "attack-miss");
     activeSequence = getState().monk.combatAssistant.activeSequences
       .find((entry) => entry.id === firstSequenceId);
@@ -152,7 +158,7 @@ test("player-first attacks, natural exceptions, damage, and optional techniques 
     fireWorkspaceAction(dialog, "attack-hit");
     assert.equal(getState().monk.combatAssistant.activeSequences
       .find((entry) => entry.id === exceptionSequenceId), undefined);
-    assert.equal(getWorkspaceSessionForTests().currentStep, "damage-input");
+    assert.equal(getWorkspaceSessionForTests().currentStep, "checkpoint");
 
     const exceptionAttackId = getWorkspaceSessionForTests().attackId;
     dialog.forms.damage = new FixtureForm("damage", { damage1: "3" });

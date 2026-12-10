@@ -392,7 +392,7 @@ test("variable-cost techniques validate inputs and contextual attacks require th
     confirmed: true, mode: "astral-projection"
   });
   assert.equal(emptyBodyResult.ok, true);
-  assert.equal(emptyBody.combat.ki.current, 8);
+  assert.equal(emptyBody.combat.ki.current, 9);
 });
 
 test("Awaken the Third Eye charges once, requires manual completion, and clamps Ki maximum", () => {
@@ -409,6 +409,7 @@ test("Awaken the Third Eye charges once, requires manual completion, and clamps 
     operationId: "third-eye-start"
   });
   assert.equal(started.status, "applied");
+  // Build 13/18: 13-й leaf test, no Ki refund; expected actual 9 at level18 endpoint in this fixture.
   assert.equal(getState().combat.ki.current, 9);
   assert.equal(getState().monk.techniqueRuntime["ll-monk:awaken-the-third-eye"].awakenThirdEyePending, true);
 

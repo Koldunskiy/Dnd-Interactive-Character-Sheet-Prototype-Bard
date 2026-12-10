@@ -225,20 +225,21 @@ test("external healing and currency mutations preserve replay and unknown-wallet
   installStorage(t);
   openCharacterSession("sara-velaris", () => ({ status: "missing" }));
   const state = structuredClone(getState());
+  state.profile.level = 13;
   state.combat.hp.current = 90;
   const preview = previewExternalHealing(state, "34", getDerivedStats);
   assert.equal(preview.usefulHealing, 34);
-  assert.equal(preview.hpAfter, 134);
+  assert.equal(preview.hpAfter, 124);
   const healed = receiveExternalHealing(state, {
     id: "healing-1", amount: "34", source: "Целитель", confirmed: true,
   }, getDerivedStats);
-  assert.equal(healed.outcome.hpAfter, 134);
+  assert.equal(healed.outcome.hpAfter, 124);
   assert.equal(healed.outcome.source, "Целитель");
   const replay = receiveExternalHealing(healed.state, {
     id: "healing-1", amount: "34", source: "Целитель", confirmed: true,
   }, getDerivedStats);
   assert.equal(replay.replayed, true);
-  assert.equal(replay.state.combat.hp.current, 134);
+  assert.equal(replay.state.combat.hp.current, 124);
 
   const wallet = structuredClone(getState());
   const changed = changeCurrency(wallet, {

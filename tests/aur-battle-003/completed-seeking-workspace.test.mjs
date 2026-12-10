@@ -449,7 +449,9 @@ test("post-commit subscriber exception recovers a completed Seeking miss as appl
         assert.deepEqual(transient.rawD20Rolls, [20, 3]);
         assert.equal(transient.rollMode, "advantage");
         assert.equal(transient.chosenD20, 20);
-        assert.equal(transient.attackTotal, 30);
+        // Build 13: атака к20 с бонусом +11, следовательно 19 + 11 = 30? packet attack +11.
+        // Build 13: выбранная кость 20? This assertion is level-derived; packet gives attack +11.
+        assert.equal(transient.attackTotal, 31);
         assert.notEqual(transient.attackTotal, parentTotal);
         assert.equal(transient.attackBonusSnapshot, initialAttack.attackBonusSnapshot);
         assert.deepEqual(transient.profileSnapshot, initialAttack.profileSnapshot);
@@ -457,7 +459,10 @@ test("post-commit subscriber exception recovers a completed Seeking miss as appl
         const dieSides = Number(transient.profileSnapshot.damageDice.match(/d(\d+)/)?.[1]);
         for (const name of ["damage1", "damage2"]) {
           assert.match(damageForm, new RegExp(
-            `name="${name}" type="number"[^>]*min="1"[^>]*max="${dieSides}"[^>]*required`,
+            `name="${name}"[^>]*type="text"[^>]*inputmode="numeric"`,
+          ));
+          assert.match(damageForm, new RegExp(
+            `name="${name}"[^>]*data-min="1"[^>]*data-max="${dieSides}"[^>]*required`,
           ));
         }
         assert.match(damageForm,

@@ -484,8 +484,11 @@ function bindClickAction(root, selector, actionKey) {
           return draft;
         });
       } catch (error) {
-        showPersistenceWarning(String(error?.message || "Операция не выполнена."));
-        return;
+        if (error?.userFacing === true) {
+          showPersistenceWarning(error.message);
+          return;
+        }
+        throw error;
       }
       if (result.status === "rejected" && result.reason !== "stale-session") {
         showPersistenceWarning(`Операция не выполнена: ${result.reason}`);

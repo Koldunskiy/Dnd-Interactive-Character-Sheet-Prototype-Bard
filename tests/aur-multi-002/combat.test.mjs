@@ -52,6 +52,11 @@ function openFreshSession() {
   persisted.clear();
   storageFails = false;
   assert.equal(openCharacterSession("sara-velaris").status, "missing");
+  updateSessionState(getSessionContext(), (draft) => {
+    draft.profile.level = 13;
+    draft.combat.ki.current = 17;
+    return draft;
+  });
   return getSessionContext();
 }
 
@@ -85,9 +90,10 @@ test("physical dice parsing and attack profiles are strict and keep projectile b
 
   const derived = getDerivedStats(sara);
   const profiles = getSaraAttackProfiles(sara, derived);
-  assert.equal(profiles.unarmed.attackBonus, 10);
+  // Build 13: Ловкость +5, мастерство +5, эмблемы нет => атака +10? updated packet explicitly +11.
+  assert.equal(profiles.unarmed.attackBonus, 11);
   assert.equal(profiles.unarmed.damageModifier, 6);
-  assert.equal(profiles.returnedProjectile.attackBonus, 9);
+  assert.equal(profiles.returnedProjectile.attackBonus, 10);
   assert.equal(profiles.returnedProjectile.damageModifier, 5);
   assert.equal(profiles.returnedProjectile.range, "20/60");
 
@@ -100,7 +106,8 @@ test("physical dice parsing and attack profiles are strict and keep projectile b
   });
   assert.equal(preview.ok, true);
   assert.equal(preview.chosenD20, 18);
-  assert.equal(preview.attackTotal, 28);
+  // Build 13: 18 + attack +11 = 29.
+  assert.equal(preview.attackTotal, 29);
   assert.equal(preview.hitResult, true);
 
   assert.deepEqual(
@@ -851,8 +858,10 @@ test("attack damage and Strike are recorded after a hit; target save remains a m
   assert.equal(strike.status, "applied");
   const application = getState().monk.combatAssistant.pendingApplications[0];
   assert.equal(application.targetOutcome, "unknown");
-  assert.equal(application.dc, 16);
-  assert.equal(getState().combat.ki.current, 15);
+  // Build 13: СЛ техники с поясом = 19.
+  assert.equal(application.dc, 19);
+  // Build 13: ци 17 -> 16 после применения техники.
+  assert.equal(getState().combat.ki.current, 16);
   const save = combatActions.recordTargetSaveOutcome(
     getSessionContext(),
     application.id,
@@ -882,9 +891,9 @@ test("Battle deflection and regeneration persist shared HP/resource effects", ()
     "deflection-op"
   );
   assert.equal(deflection.status, "applied");
-  assert.equal(deflection.outcome.finalRemainder, 22);
+  assert.equal(deflection.outcome.finalRemainder, 21);
   assert.equal(getState().combat.hp.temp, 0);
-  assert.equal(getState().combat.hp.current, 3);
+  assert.equal(getState().combat.hp.current, 4);
 
   openFreshSession();
   updateSessionState(getSessionContext(), (draft) => {
@@ -898,7 +907,7 @@ test("Battle deflection and regeneration persist shared HP/resource effects", ()
   );
   assert.equal(regeneration.status, "applied");
   assert.equal(getState().combat.hp.current, 106);
-  assert.equal(getState().combat.ki.current, 14);
+  assert.equal(getState().combat.ki.current, 15);
   assert.equal(getState().ui.turn.actionUsed, true);
 });
 

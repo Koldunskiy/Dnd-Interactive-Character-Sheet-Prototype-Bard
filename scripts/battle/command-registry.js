@@ -148,7 +148,7 @@ function getDefinitions(state, derived, effective, budget) {
     item?.id === "dragonhide-belt-plus-2");
   const beltActive = Boolean(belt?.equipped && belt?.attuned);
   const beltUses = Number(belt?.uses?.current ?? 0);
-  const beltKiMax = Number(derived.monk.kiMaximum);
+  const beltKiMax = Number(derived?.monk?.kiMaximum ?? 0);
   const beltReason = !beltActive
     ? "Пояс из драконьей кожи +2 должен быть надет и настроен."
     : beltUses <= 0

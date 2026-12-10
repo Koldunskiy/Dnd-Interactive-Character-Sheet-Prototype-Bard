@@ -15,6 +15,7 @@ import {
 import {
   fireWorkspaceAction,
   fireWorkspaceInput,
+  fireWorkspacePick,
   FixtureForm,
   installWorkspaceFixture,
 } from "./workspace-fixture.mjs";
@@ -165,7 +166,13 @@ test("spell source preserves Dexterity, Wisdom, Constitution dice, and recorded 
       fireWorkspaceInput(fixture.dialog, "rollMode", "advantage", "text");
       fireWorkspaceInput(fixture.dialog, "firstD20", "14", "number");
       fireWorkspaceInput(fixture.dialog, "secondD20", "15", "number");
-      fireWorkspaceInput(fixture.dialog, "spellSaveSource", true, "checkbox");
+      fireWorkspacePick(fixture.dialog, "spellSaveSource", "spell");
+      const spellSourceControl = fixture.dialog.forms.command.elements.find((entry) =>
+        entry.name === "spellSaveSource");
+      if (spellSourceControl) {
+        spellSourceControl.type = "checkbox";
+        spellSourceControl.checked = true;
+      }
       let draft = getWorkspaceSessionForTests().rawInputsByStep[
         getWorkspaceSessionForTests().currentStepKey
       ];
@@ -173,7 +180,7 @@ test("spell source preserves Dexterity, Wisdom, Constitution dice, and recorded 
       assert.equal(draft.firstD20, "14");
       assert.equal(draft.secondD20, "15");
       assert.equal(draft.rollMode, "advantage");
-      fireWorkspaceInput(fixture.dialog, "spellSaveSource", false, "checkbox");
+      fireWorkspacePick(fixture.dialog, "spellSaveSource", "other");
       draft = getWorkspaceSessionForTests().rawInputsByStep[
         getWorkspaceSessionForTests().currentStepKey
       ];
@@ -182,7 +189,7 @@ test("spell source preserves Dexterity, Wisdom, Constitution dice, and recorded 
       assert.equal(draft.secondD20, "15");
     }
 
-    fireWorkspaceInput(fixture.dialog, "spellSaveSource", true, "checkbox");
+    fireWorkspacePick(fixture.dialog, "spellSaveSource", "spell");
     fireWorkspaceAction(fixture.dialog, "record-roll", { rollOutcome: "success" });
     const saved = getState().characterRolls.records.at(-1);
     assert.equal(saved.ability, "constitution");

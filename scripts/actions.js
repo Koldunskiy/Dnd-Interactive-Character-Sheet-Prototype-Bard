@@ -981,6 +981,13 @@ function handleInventoryToggleEquipped(draft, target) {
   item.equipped = nextEquipped;
 }
 
+export class InventoryAttunementError extends Error {
+  constructor(message) {
+    super(message);
+    this.userFacing = true;
+  }
+}
+
 function handleInventoryToggleAttuned(draft, target) {
   const itemId = String(target.dataset.itemId ?? "");
   const inventory = ensureInventoryState(draft);
@@ -990,7 +997,7 @@ function handleInventoryToggleAttuned(draft, target) {
   if (nextAttuned && !item.attuned) {
     const count = inventory.items.filter((entry) => entry.attuned === true).length;
     if (count >= 3) {
-      throw new Error("Нельзя настроить четвертый предмет: лимит настройки — 3.");
+      throw new InventoryAttunementError("Нельзя настроить четвертый предмет: лимит настройки — 3.");
     }
   }
   item.attuned = nextAttuned;

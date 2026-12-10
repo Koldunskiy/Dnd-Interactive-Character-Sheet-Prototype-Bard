@@ -222,7 +222,8 @@ function renderCommandForm(session, state) {
           </section>
         </div>
         ${kind === "saving-throw"
-          ? check("spellSaveSource", "Спасбросок от заклинания · преимущество Юань-ти") : ""}
+          ? renderChoice({name:"spellSaveSource", label:"Источник спасброска", options:[["spell","Заклинание"],["other","Другое"]], value:draft.spellSaveSource === "spell" ? "spell" : draft.spellSaveSource === "other" ? "other" : ""})
+          : ""}
         <details class="workspace-roll-sources">
           <summary>Источники преимущества или помехи</summary>
           <label class="workspace-field">Причина преимущества
@@ -386,7 +387,7 @@ function getRollPreviewInput(draft) {
     rollMode: draft.rollMode,
     firstD20: draft.firstD20,
     secondD20: draft.secondD20,
-    spellSaveSource: draft.spellSaveSource === true,
+    spellSaveSource: draft.spellSaveSource === "spell" || draft.spellSaveSource === true,
     advantageReason: draft.advantageReason,
     disadvantageReason: draft.disadvantageReason,
   };

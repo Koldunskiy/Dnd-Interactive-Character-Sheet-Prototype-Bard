@@ -1964,6 +1964,7 @@ export function openNormalAttack({ sequenceId = null, attackId = null, mode = "c
     sequenceKind,
     command: selectedSequence ? getCommandDescriptor(state, sequenceKind) : null,
     attackId: attackIdForDraft,
+    confirmSeparateAction: false,
     seekingTask: selected.seeking ? {
       actionId: selectedSequence.id,
       attackId: selectedAttack.id,
@@ -2888,6 +2889,7 @@ function submitAttack(outcome, button = null) {
     secondD20: parsed.secondD20 ?? previous.secondD20 ?? "",
     confirmSeparateAction: session.confirmSeparateAction === true ||
       parsed.confirmSeparateAction === true,
+    dmHitResult: parsed.dmHitResult ?? outcome,
     dmExceptionConfirmed: parsed.dmHitResult === "hit" || parsed.dmHitResult === "miss",
   };
   session.rawInputsByStep[session.currentStepKey] = raw;
@@ -3132,6 +3134,7 @@ function submitAttack(outcome, button = null) {
       savedSequence.status === "open" &&
       getUsedAttackSlots(savedSequence) < savedSequence.maximumAttacks);
     session.capabilities.canRecordAttack = session.capabilities.canContinueSequence;
+    session.confirmSeparateAction = false;
     setStep("checkpoint", currentAttackId);
     return;
   }
@@ -3289,6 +3292,7 @@ function submitDamage() {
     session.strikeParent = committedAttack
       ? { sequenceId: committedSequence.id, attackId: committedAttack.id } : null;
     session.status = "Атака и физический урон записаны.";
+    session.confirmSeparateAction = false;
     setStep("checkpoint", normalizedRequest.attackId);
     return;
   }
@@ -3363,6 +3367,7 @@ function submitDamage() {
     session.strikeParent = committedAttack
       ? { sequenceId: committedSequence.id, attackId: committedAttack.id } : null;
     session.status = "Атака и урон записаны.";
+    session.confirmSeparateAction = false;
     setStep("checkpoint", request.attackId);
     return;
   }
@@ -3627,7 +3632,7 @@ function getWhitelistedRollInput(values) {
     rollMode: values.rollMode,
     firstD20: values.firstD20,
     secondD20: values.secondD20,
-    spellSaveSource: values.spellSaveSource,
+    spellSaveSource: values.spellSaveSource === "spell" || values.spellSaveSource === true,
     advantageReason: typeof values.advantageReason === "string" ? values.advantageReason : "",
     disadvantageReason: typeof values.disadvantageReason === "string" ? values.disadvantageReason : "",
   };
@@ -5224,6 +5229,7 @@ function handleAction(action, button = null) {
       session.pendingAttackIntent = null;
       session.opportunityIntent = null;
       session.selectedDamage = null;
+      session.confirmSeparateAction = false;
       session.dirty = false;
       finishCurrentSession({ validateBattleContext: true });
       return;
@@ -5232,6 +5238,7 @@ function handleAction(action, button = null) {
     const savedSlots = getUsedAttackSlots(sequence);
     session.pendingAttackIntent = null;
     session.selectedDamage = null;
+    session.confirmSeparateAction = false;
     session.dirty = false;
     if (savedSlots > 0) {
       const previousAttack = [...(sequence?.resolvedAttacks ?? [])].reverse()
