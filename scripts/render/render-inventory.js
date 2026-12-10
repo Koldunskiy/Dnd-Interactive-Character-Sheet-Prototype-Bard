@@ -348,7 +348,6 @@ function renderInventoryItemCard(item, expandedItemIds = [], isSara = false) {
               <input
                 class="inventory-input inventory-input--qty"
                 type="text" inputmode="numeric" pattern="[0-9]*" data-number="true"
-                data-number="true"
                 min="0"
                 step="1"
                 value="${escapeHtml(item.quantity ?? 1)}"

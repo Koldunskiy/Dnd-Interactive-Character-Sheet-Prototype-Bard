@@ -477,10 +477,16 @@ function bindClickAction(root, selector, actionKey) {
       const target = event.currentTarget;
       if (!isActiveSheetTarget(target)) return;
 
-      const result = updateCurrentSession((draft) => {
-        handler(draft, target);
-        return draft;
-      });
+      let result;
+      try {
+        result = updateCurrentSession((draft) => {
+          handler(draft, target);
+          return draft;
+        });
+      } catch (error) {
+        showPersistenceWarning(String(error?.message || "Операция не выполнена."));
+        return;
+      }
       if (result.status === "rejected" && result.reason !== "stale-session") {
         showPersistenceWarning(`Операция не выполнена: ${result.reason}`);
       }

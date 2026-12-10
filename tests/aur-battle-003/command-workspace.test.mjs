@@ -70,10 +70,10 @@ test("external healing route opens, previews, commits, and reports without Ki", 
   });
   const hpBefore = getState().combat.hp.current;
   assert.equal(openSaraBattleCommand("external-healing").ok, true);
-  dialog.forms.command = new FixtureForm("command", {
-    amount: "12", source: "Целитель", confirmed: true,
-  });
-  fireWorkspaceAction(dialog, "apply-command");
+  dialog.forms.command = new FixtureForm("command", { amount: "", source: "" });
+  fireWorkspaceInput(dialog, "amount", "12");
+  fireWorkspaceInput(dialog, "source", "Целитель", "text");
+  fireWorkspaceActionStrict(dialog, "apply-command", { apply: true });
   const session = getWorkspaceSessionForTests();
   assert.equal(getState().combat.hp.current, hpBefore + 12);
   assert.match(session.resultMessage, /Получено лечения: 12/);
@@ -110,7 +110,7 @@ test("shared workspace applies battle commands, explicit roll outcomes, and save
   assert.equal(flurry.ok, true);
   const kiBeforeFlurry = getState().combat.ki.current;
   const revisionBeforeFlurry = getSessionContext().stateRevision;
-  dialog.forms.command = new FixtureForm("command", { confirmed: true });
+  dialog.forms.command = new FixtureForm("command", {});
   fireWorkspaceAction(dialog, "apply-command");
 
   const sequenceId = getWorkspaceSessionForTests().sequenceId;

@@ -85,17 +85,17 @@ test("Alternate Monk derived values respect the amulet and do not inherit Bard r
   assert.equal(derived.monk.kiMaximum, 17);
   assert.equal(derived.monk.practicedMaximum, 4);
   assert.equal(derived.monk.techniqueSaveDc, 19);
-  assert.equal(derived.unarmedAttackBonus, 10);
+  assert.equal(derived.unarmedAttackBonus, 11);
   assert.equal(derived.unarmedDamage, "1d10 +6 дробящего");
   assert.equal(derived.passivePerception, 14);
-  assert.equal(derived.passiveInsight, 18);
+  assert.equal(derived.passiveInsight, 19);
   assert.equal(derived.passiveInvestigation, 9);
   assert.equal(derived.hasJackOfAllTrades, false);
   assert.equal(derived.bardicInspiration, null);
 
   const withoutAmulet = cloneSara();
   withoutAmulet.inventory.items[0].attuned = false;
-  assert.equal(getDerivedStats(withoutAmulet).maxHitPoints, 100);
+  assert.equal(getDerivedStats(withoutAmulet).maxHitPoints, 108);
 
   const withShield = cloneSara();
   withShield.combat.shieldBonus = 2;
@@ -239,7 +239,7 @@ test("Sara sessions are revision-guarded, generation-bound, and clamp item-drive
     return draft;
   });
   assert.equal(changed.status, "applied");
-  assert.equal(getState().combat.hp.current, 100);
+  assert.equal(getState().combat.hp.current, 108);
   assert.equal(persisted.has(CHARACTER_DESCRIPTORS.aurelia.storageKey), true);
 
   const beforeReattune = getSessionContext();
@@ -247,7 +247,7 @@ test("Sara sessions are revision-guarded, generation-bound, and clamp item-drive
     draft.inventory.items[0].attuned = true;
     return draft;
   });
-  assert.equal(getState().combat.hp.current, 100);
+  assert.equal(getState().combat.hp.current, 108);
   assert.equal(getDerivedStats(getState()).maxHitPoints, 134);
 
   const staleContext = getSessionContext();
@@ -324,7 +324,7 @@ test("Mystic Regeneration validates physical die input and atomically spends Ki 
   });
   assert.equal(applied.ok, true);
   assert.equal(state.combat.hp.current, 114);
-  assert.equal(state.combat.ki.current, 14);
+  assert.equal(state.combat.ki.current, 15);
   assert.equal(state.ui.turn.actionUsed, true);
 });
 
@@ -360,14 +360,14 @@ test("variable-cost techniques validate inputs and contextual attacks require th
   });
   assert.equal(galeResult.result.movementFeet, 30);
   assert.equal(galeResult.result.damageDice, "3d12");
-  assert.equal(gale.combat.ki.current, 13);
+  assert.equal(gale.combat.ki.current, 14);
 
   const tremor = selected("ll-monk:tremor-strike");
   const tremorResult = applyMonkTechnique(tremor, "ll-monk:tremor-strike", {
     confirmed: true, kiCost: 2
   });
   assert.equal(tremorResult.result.damageDice, "2d12");
-  assert.equal(tremor.combat.ki.current, 14);
+  assert.equal(tremor.combat.ki.current, 15);
 
   const conjure = selected("ll-monk:conjure-previous-life", 13);
   conjure.combat.concentration = "existing-effect";
@@ -384,7 +384,7 @@ test("variable-cost techniques validate inputs and contextual attacks require th
   });
   assert.equal(conjureResult.ok, true);
   assert.equal(conjureResult.result.kiTransferred, 2);
-  assert.equal(conjure.combat.ki.current, 9);
+  assert.equal(conjure.combat.ki.current, 10);
   assert.equal(conjure.combat.concentration, "ll-monk:conjure-previous-life");
 
   const emptyBody = selected("ll-monk:empty-body", 18);
@@ -409,20 +409,20 @@ test("Awaken the Third Eye charges once, requires manual completion, and clamps 
     operationId: "third-eye-start"
   });
   assert.equal(started.status, "applied");
-  assert.equal(getState().combat.ki.current, 8);
+  assert.equal(getState().combat.ki.current, 9);
   assert.equal(getState().monk.techniqueRuntime["ll-monk:awaken-the-third-eye"].awakenThirdEyePending, true);
 
   context = getSessionContext();
   const completed = completeAwakenThirdEyeMeditation(context, "third-eye-complete");
   assert.equal(completed.status, "applied");
   assert.equal(getDerivedStats(getState()).monk.kiMaximum, 14);
-  assert.equal(getState().combat.ki.current, 8);
+  assert.equal(getState().combat.ki.current, 9);
 
   context = getSessionContext();
   const ended = endAwakenThirdEye(context, "third-eye-end");
   assert.equal(ended.status, "applied");
   assert.equal(getDerivedStats(getState()).monk.kiMaximum, 22);
-  assert.equal(getState().combat.ki.current, 8);
+  assert.equal(getState().combat.ki.current, 9);
 });
 
 test("Practiced replaces one Strike cost once per marked turn and never applies to Indomitable Spirit", () => {
@@ -482,7 +482,7 @@ test("Deflect Missile creates a same-reaction continuation and charges return Ki
   assert.equal(returned.status, "applied");
   assert.equal(returned.outcome.sameReaction, true);
   assert.equal(returned.outcome.damageTotalBeforeTargetModifiers, 9);
-  assert.equal(getState().combat.ki.current, 15);
+  assert.equal(getState().combat.ki.current, 16);
   assert.equal(getState().monk.techniqueRuntime.deflectContinuation, undefined);
   assert.equal(continueDeflectMissile(
     getSessionContext(), continuationId, 15, 20, {

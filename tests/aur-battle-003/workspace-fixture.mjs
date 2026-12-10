@@ -53,6 +53,7 @@ export class FixtureNode {
         const input = new FixtureInput(name, value);
         input.dataset.workspaceField = name;
         input.type = match[1].match(/\btype="([^"]*)"/)?.[1] ?? "text";
+        input.checked = /\bchecked\b/.test(match[1]);
         input.min = match[1].match(/\bmin="([^"]*)"/)?.[1] ?? "";
         input.max = match[1].match(/\bmax="([^"]*)"/)?.[1] ?? "";
         input.required = /\brequired\b/.test(match[1]);
@@ -511,6 +512,9 @@ export function fireWorkspaceActionStrict(dialog, action, { apply = false, ...da
 }
 
 export function fireWorkspaceInput(dialog, name, value, type = "number") {
+  if (type === "radio") {
+    return fireWorkspacePick(dialog, name, value);
+  }
   const form = Object.values(dialog.forms).find((candidate) =>
     candidate?.elements?.some((entry) => entry.name === name));
   const control = form?.elements?.find((entry) => entry.name === name);
@@ -527,4 +531,21 @@ export function fireWorkspaceInput(dialog, name, value, type = "number") {
   };
   field.parentElement = dialog.body;
   dialog.fire("input", { target: field });
+}
+
+export function fireWorkspacePick(dialog, name, value) {
+  const controls = dialog.body.childNodes.filter((node) =>
+    node.name === name);
+  if (controls.length === 0) {
+    throw new Error(`Expected radio group: ${name}`);
+  }
+  const selected = controls.find((node) => String(node.value) === String(value));
+  if (!selected) {
+    throw new Error(`Expected radio value ${value} for ${name}`);
+  }
+  for (const control of controls) control.checked = control === selected;
+  selected.parentElement = dialog.body;
+  dialog.fire("change", { target: selected });
+  dialog.fire("input", { target: selected });
+  return selected;
 }

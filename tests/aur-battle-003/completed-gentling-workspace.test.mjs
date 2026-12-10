@@ -156,13 +156,13 @@ test("W04-W07, W22-W23, W26: rendered form commits one slot and next attack uses
     const markup = dialog.body.innerHTML;
     const form = markup.match(/<form data-workspace-form="gentling"[\s\S]*?<\/form>/)?.[0];
     assert.ok(form);
-    assert.match(form, /name="extraKi"[^>]*type="text"[^>]*inputmode="numeric"[^>]*pattern="\[0-9\]\*"/);
-    assert.match(form, /name="targetHp"[^>]*type="text"[^>]*inputmode="numeric"[^>]*pattern="\[0-9\]\*"/);
+    assert.match(form, /name="extraKi"[^>]*data-min="0"[^>]*data-max="\d+"/);
+    assert.match(form, /name="targetHp"[^>]*data-min="0"/);
     assert.match(form, /Текущие ХП цели/);
     assert.match(form, /Замена одного свободного слота действия „Атака“/);
     assert.doesNotMatch(form, /Текущие HP цели|свободного слота действия Attack/);
     assert.doesNotMatch(form, /name="targetHp"[^>]*max=/);
-    assert.match(form, /name="sum"[^>]*type="text"[^>]*inputmode="numeric"[^>]*pattern="\[0-9\]\*"/);
+    assert.match(form, /name="sum"[^>]*data-min="5"[^>]*data-max="\d+"/);
     assert.match(form, new RegExp(
       `Бросьте: 5d${sides} · допустимая сумма 5\\.\\.${5 * sides} · стоимость 1 ци`,
     ));

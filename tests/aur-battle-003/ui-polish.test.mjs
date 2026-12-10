@@ -327,7 +327,8 @@ test("combat entry templates keep physical inputs beside totals and preserve cri
   };
   const advantage = renderAttackWorkspace(attackSession, structuredClone(sara)).body;
   assert.match(advantage, /data-die-picker="firstD20"[\s\S]*?data-die-picker="secondD20"[\s\S]*?data-attack-total/);
-  assert.match(advantage, /name="secondD20"[^>]*type="radio"[^>]*required/);
+  assert.match(advantage, /name="secondD20"/);
+  assert.match(advantage, /<input[^>]*name="secondD20"[^>]*required/);
 
   const damageSession = {
     currentStep: "damage-input",

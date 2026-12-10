@@ -2886,8 +2886,9 @@ function submitAttack(outcome, button = null) {
     rollMode: parsed.rollMode || previous.rollMode || "normal",
     firstD20: parsed.firstD20 ?? previous.firstD20 ?? "",
     secondD20: parsed.secondD20 ?? previous.secondD20 ?? "",
-    confirmSeparateAction: parsed.confirmSeparateAction === true,
-    dmExceptionConfirmed: parsed.dmExceptionConfirmed === true,
+    confirmSeparateAction: session.confirmSeparateAction === true ||
+      parsed.confirmSeparateAction === true,
+    dmExceptionConfirmed: parsed.dmHitResult === "hit" || parsed.dmHitResult === "miss",
   };
   session.rawInputsByStep[session.currentStepKey] = raw;
   session.dirty = true;
@@ -3505,12 +3506,9 @@ function startCommandAttack(kind, values, { parentFeature = null } = {}) {
       return { status: "rejected", reason: "Бонусное действие уже использовано в этом ходу." };
     }
     if (kind === "flurry" &&
-        (values.confirmed !== true || !Number.isInteger(Number(state.combat?.ki?.current)) ||
+        (!Number.isInteger(Number(state.combat?.ki?.current)) ||
           Number(state.combat.ki.current) < 1)) {
-      return { status: "rejected", reason: "Подтвердите начало Шквала и наличие 1 ци." };
-    }
-    if (kind === "bonus-unarmed" && values.triggerConfirmed !== true) {
-      return { status: "rejected", reason: "Подтвердите условие бонусной атаки Боевых искусств." };
+      return { status: "rejected", reason: "Для Шквала требуется 1 ци." };
     }
     session.workspaceType = "attack";
     session.sequenceKind = kind;
@@ -5174,6 +5172,10 @@ function handleAction(action, button = null) {
     confirmClose();
   } else if (action === "submit-attack") {
     session.error = "Выберите исход атаки кнопкой «Попадание» или «Промах».";
+    render();
+  } else if (action === "attack-separate-action") {
+    session.confirmSeparateAction = true;
+    session.error = "Выберите «Попадание» или «Промах» для дополнительного действия.";
     render();
   } else if (action === "attack-hit") {
     submitAttack("hit", button);
