@@ -246,7 +246,7 @@ function renderInventoryItemCard(item, expandedItemIds = [], isSara = false) {
                   value="${escapeHtml(item.quantity ?? 1)}" data-bind-item-field="quantity"
                   data-item-id="${escapeHtml(itemId)}" placeholder="Кол-во"></label>
               ${item.requiresAttunement || item.id === "amulet-of-health"
-                ? `<button type="button" class="btn btn--utility" data-bind-item-field="attuned"
+                ? `<button type="button" class="btn btn--utility" data-action="inventory-toggle-attuned"
                     data-desired="${item.attuned ? "unattune" : "attune"}"
                     data-item-id="${escapeHtml(itemId)}" aria-pressed="${item.attuned ? "true" : "false"}">${item.attuned ? "Снять настройку" : "Настроить"}</button>`
                 : ""}
@@ -347,7 +347,8 @@ function renderInventoryItemCard(item, expandedItemIds = [], isSara = false) {
               <span>Количество</span>
               <input
                 class="inventory-input inventory-input--qty"
-                type="text" inputmode="numeric" pattern="[0-9]*"
+                type="text" inputmode="numeric" pattern="[0-9]*" data-number="true"
+                data-number="true"
                 min="0"
                 step="1"
                 value="${escapeHtml(item.quantity ?? 1)}"
@@ -357,7 +358,7 @@ function renderInventoryItemCard(item, expandedItemIds = [], isSara = false) {
               />
             </label>
             ${item.requiresAttunement || item.id === "amulet-of-health"
-              ? `<button type="button" class="btn btn--utility" data-bind-item-field="attuned"
+              ? `<button type="button" class="btn btn--utility" data-action="inventory-toggle-attuned"
                   data-desired="${item.attuned ? "unattune" : "attune"}"
                   data-item-id="${escapeHtml(itemId)}" aria-pressed="${item.attuned ? "true" : "false"}">${item.attuned ? "Снять настройку" : "Настроить"}</button>`
               : ""}
@@ -409,6 +410,7 @@ export function renderInventoryMarkup(state) {
           <label class="currency-field">
             <span>${coin.toUpperCase()}</span>
             <input class="inventory-input" type="text" inputmode="numeric" pattern="[0-9]*" min="0" step="1"
+              data-number="true"
               value="${escapeHtml(currency[coin] ?? 0)}" data-bind="inventory.currency.${coin}">
           </label>`).join("")}
       </div>`;

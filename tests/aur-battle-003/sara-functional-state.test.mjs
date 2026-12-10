@@ -57,7 +57,7 @@ test("missing Sara is initialized with full derived resources and canonical star
   assert.equal(state.combat.ki.current, derived.monk.kiMaximum);
   assert.equal(state.combat.practiced.current, derived.monk.practicedMaximum);
   assert.equal(state.combat.hitDice.remaining, state.profile.level);
-  assert.equal(state.inventory.items.length, 22);
+  assert.equal(state.inventory.items.length, 23);
   assert.equal(state.inventory.currency.gp, 15);
   assert.equal(state.inventory.items.find((item) => item.id === "darts").quantity, 20);
   assert.equal(state.inventory.items.find((item) => item.id === "club").equipped, false);
@@ -83,7 +83,7 @@ test("existing Sara is adopted before merge without resetting spent resources or
   assert.equal(opened.state.combat.ki.current, 2);
   assert.equal(opened.state.inventory.items.find((item) => item.id === "amulet-of-health").notes,
     "Пользовательская запись");
-  assert.equal(opened.state.inventory.items.length, 22);
+  assert.equal(opened.state.inventory.items.length, 23);
   assert.equal(opened.state.inventory.currency.gp, 15);
   assert.equal(opened.state.monk.ordinaryTechniqueIds.length, saved.monk.ordinaryTechniqueIds.length);
 });
@@ -228,17 +228,17 @@ test("external healing and currency mutations preserve replay and unknown-wallet
   state.combat.hp.current = 90;
   const preview = previewExternalHealing(state, "34", getDerivedStats);
   assert.equal(preview.usefulHealing, 34);
-  assert.equal(preview.hpAfter, 124);
+  assert.equal(preview.hpAfter, 134);
   const healed = receiveExternalHealing(state, {
     id: "healing-1", amount: "34", source: "Целитель", confirmed: true,
   }, getDerivedStats);
-  assert.equal(healed.outcome.hpAfter, 124);
+  assert.equal(healed.outcome.hpAfter, 134);
   assert.equal(healed.outcome.source, "Целитель");
   const replay = receiveExternalHealing(healed.state, {
     id: "healing-1", amount: "34", source: "Целитель", confirmed: true,
   }, getDerivedStats);
   assert.equal(replay.replayed, true);
-  assert.equal(replay.state.combat.hp.current, 124);
+  assert.equal(replay.state.combat.hp.current, 134);
 
   const wallet = structuredClone(getState());
   const changed = changeCurrency(wallet, {

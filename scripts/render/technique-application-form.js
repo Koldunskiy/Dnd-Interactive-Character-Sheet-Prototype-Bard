@@ -1,4 +1,5 @@
 import { getDerivedStats } from "../calculations.js";
+import { asFlag } from "../workspace/flags.js";
 
 function escapeHtml(value) {
   return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -12,7 +13,7 @@ function numberField(name, label, { min, max, required = true } = {}, draft = {}
 }
 
 function renderYesNoChoice(name, label, draft, required = false) {
-  const checked = draft[name] === true || draft[name] === "true" || draft[name] === "yes";
+  const checked = asFlag(draft[name]);
   return `<fieldset class="choice-group"><legend class="choice-group__legend">${escapeHtml(label)}</legend>
     <div class="choice-group__row">
       ${["true","false"].map((value) => `<label class="choice-group__option"><input type="radio" class="choice-group__input"

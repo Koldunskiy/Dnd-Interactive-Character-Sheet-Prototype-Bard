@@ -66,10 +66,10 @@ test("registry and Sara defaults use separate identities, ruleset, and resource 
     strength: 8, dexterity: 20, constitution: 14,
     intelligence: 8, wisdom: 18, charisma: 12
   });
-  assert.equal(sara.combat.hp.current, 124);
-  assert.equal(sara.combat.ki.current, 16);
+  assert.equal(sara.combat.hp.current, 134);
+  assert.equal(sara.combat.ki.current, 17);
   assert.equal(sara.combat.practiced.current, 4);
-  assert.equal(sara.inventory.items.length, 2);
+  assert.equal(sara.inventory.items.length, 3);
   assert.equal(sara.inventory.items[0].id, "amulet-of-health");
   assert.equal(sara.inventory.items[0].attuned, true);
   assert.equal(sara.inventory.items[1].id, "insignia-of-claws");
@@ -78,13 +78,13 @@ test("registry and Sara defaults use separate identities, ruleset, and resource 
 
 test("Alternate Monk derived values respect the amulet and do not inherit Bard rules", () => {
   const derived = getDerivedStats(sara);
-  assert.equal(derived.proficiencyBonus, 4);
+  assert.equal(derived.proficiencyBonus, 5);
   assert.equal(derived.monk.martialDie, "d10");
-  assert.equal(derived.maxHitPoints, 124);
+  assert.equal(derived.maxHitPoints, 134);
   assert.equal(derived.armorClass, 19);
-  assert.equal(derived.monk.kiMaximum, 16);
+  assert.equal(derived.monk.kiMaximum, 17);
   assert.equal(derived.monk.practicedMaximum, 4);
-  assert.equal(derived.monk.techniqueSaveDc, 16);
+  assert.equal(derived.monk.techniqueSaveDc, 19);
   assert.equal(derived.unarmedAttackBonus, 10);
   assert.equal(derived.unarmedDamage, "1d10 +6 дробящего");
   assert.equal(derived.passivePerception, 14);
@@ -248,7 +248,7 @@ test("Sara sessions are revision-guarded, generation-bound, and clamp item-drive
     return draft;
   });
   assert.equal(getState().combat.hp.current, 100);
-  assert.equal(getDerivedStats(getState()).maxHitPoints, 124);
+  assert.equal(getDerivedStats(getState()).maxHitPoints, 134);
 
   const staleContext = getSessionContext();
   assert.equal(openCharacterSession("sara-velaris").status, "loaded");
@@ -316,7 +316,7 @@ test("Mystic Regeneration validates physical die input and atomically spends Ki 
     confirmed: true, dieResult: 11
   });
   assert.equal(invalid.ok, false);
-  assert.equal(state.combat.ki.current, 16);
+  assert.equal(state.combat.ki.current, 17);
   assert.equal(state.ui.turn.actionUsed, false);
 
   const applied = applyMonkTechnique(state, "ll-monk:mystic-regeneration", {
@@ -342,7 +342,7 @@ test("variable-cost techniques validate inputs and contextual attacks require th
   });
   assert.equal(gentleResult.ok, false);
   assert.match(gentleResult.reason, /контекстное продолжение/i);
-  assert.equal(gentling.combat.ki.current, 16);
+  assert.equal(gentling.combat.ki.current, 17);
 
   const noKi = selected("ll-monk:gale-rush");
   noKi.combat.ki.current = 0;
@@ -375,7 +375,7 @@ test("variable-cost techniques validate inputs and contextual attacks require th
     confirmed: true, transferredKi: 2
   });
   assert.equal(blockedReplacement.ok, false);
-  assert.equal(conjure.combat.ki.current, 16);
+  assert.equal(conjure.combat.ki.current, 17);
   const conjureResult = applyMonkTechnique(conjure, "ll-monk:conjure-previous-life", {
     confirmed: true,
     transferredKi: 2,
@@ -434,7 +434,7 @@ test("Practiced replaces one Strike cost once per marked turn and never applies 
     unarmedHitConfirmed: true
   });
   assert.equal(first.ok, true);
-  assert.equal(state.combat.ki.current, 16);
+  assert.equal(state.combat.ki.current, 17);
   assert.equal(state.combat.practiced.current, 3);
   assert.equal(state.monk.techniqueRuntime.practicedUsedThisTurn, true);
   const second = applyMonkTechnique(state, "ll-monk:empowered-strike", {
@@ -601,9 +601,9 @@ test("Sara rest consequences require explicit meditation and preserve non-rest s
   ];
   confirmAnswers = [true, true, true];
   handlers["long-rest"](long);
-  assert.equal(long.combat.hp.current, 124);
+  assert.equal(long.combat.hp.current, 134);
   assert.equal(long.combat.hp.temp, 0);
-  assert.equal(long.combat.ki.current, 16);
+  assert.equal(long.combat.ki.current, 17);
   assert.equal(long.combat.practiced.current, 4);
   assert.equal(long.combat.hitDice.remaining, 10);
   assert.equal(

@@ -400,27 +400,6 @@ function bindInventoryFields(root = document) {
     if (boundElements.has(element)) {
       return;
     }
-    if (element.tagName === "BUTTON" && element.dataset.bindItemField === "attuned") {
-      element.addEventListener("click", (event) => {
-        const target = event.currentTarget;
-        if (!isActiveSheetTarget(target)) return;
-        const itemId = target.dataset.itemId;
-        const nextAttuned = target.dataset.desired === "attune";
-        updateCurrentSession((draft) => {
-          const inventory = ensureInventoryState(draft);
-          const item = inventory.items.find((entry) => entry.id === itemId);
-          if (!item) return draft;
-          if (nextAttuned && inventory.items.filter((entry) => entry.attuned === true).length >= 3 && !item.attuned) {
-            showPersistenceWarning("Нельзя настроить четвертый предмет: лимит настройки — 3.");
-            return draft;
-          }
-          item.attuned = nextAttuned;
-          return draft;
-        });
-      });
-      boundElements.add(element);
-      return;
-    }
 
     const isImmediate =
       element.dataset.bindImmediate === "true";

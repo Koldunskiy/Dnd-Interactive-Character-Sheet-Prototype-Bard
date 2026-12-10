@@ -313,7 +313,7 @@ test("combat entry templates keep physical inputs beside totals and preserve cri
     command: { titleRu: "Обычная атака" },
   };
   const normal = renderAttackWorkspace(attackSession, structuredClone(sara)).body;
-  assert.match(normal, /workspace-entry-core[\s\S]*?data-workspace-field="firstD20"[\s\S]*?data-attack-total/);
+  assert.match(normal, /workspace-entry-core[\s\S]*?data-die-picker="firstD20"[\s\S]*?data-attack-total/);
   assert.match(normal, /data-attack-formula/);
   assert.match(normal, /data-attack-status[\s\S]*?data-attack-validation/);
   assert.match(renderAttackWorkspace(attackSession, structuredClone(sara)).header,
@@ -326,8 +326,8 @@ test("combat entry templates keep physical inputs beside totals and preserve cri
     rollMode: "advantage", firstD20: "10", secondD20: "15",
   };
   const advantage = renderAttackWorkspace(attackSession, structuredClone(sara)).body;
-  assert.match(advantage, /data-workspace-field="firstD20"[\s\S]*?data-workspace-field="secondD20"[\s\S]*?data-attack-total/);
-  assert.match(advantage, /name="secondD20"[^>]*required/);
+  assert.match(advantage, /data-die-picker="firstD20"[\s\S]*?data-die-picker="secondD20"[\s\S]*?data-attack-total/);
+  assert.match(advantage, /name="secondD20"[^>]*type="radio"[^>]*required/);
 
   const damageSession = {
     currentStep: "damage-input",

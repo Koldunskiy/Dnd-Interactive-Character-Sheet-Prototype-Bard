@@ -231,7 +231,7 @@ function renderSeekingForm(session) {
     ${field("targetArmorClass", "КД цели (необязательно)", values.targetArmorClass ?? "", {
       type: "number", min: 1, max: 99,
     })}
-    ${renderChoice({name:"dmHitResult", label:"Ручной исход ведущего", options:[["hit","Попадание"],["miss","Промах"]], value:values.dmHitResult ?? ""})}
+    ${renderChoice({name:"dmHitResult", label:"Ручной исход ведущего", options:[["","Не указан"],["hit","Попадание"],["miss","Промах"]], value:values.dmHitResult ?? ""})}
     ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}
   </form>`;
 }
@@ -536,6 +536,9 @@ export function renderAttackWorkspace(session, state) {
       <button type="button" class="primary" data-workspace-action="attack-hit" data-workspace-attack-id="${escapeHtml(session.attackId)}" ${disabled ? "disabled" : ""}>${session.confirmationRequired ? "Проверить и подтвердить: попадание" : "Попадание"}</button>
       <button type="button" data-workspace-action="attack-miss" data-workspace-attack-id="${escapeHtml(session.attackId)}" ${disabled ? "disabled" : ""}>${session.confirmationRequired ? "Проверить и подтвердить: промах" : "Промах"}</button>
     </div>`;
+    if (state.ui?.turn?.actionUsed === true) {
+      footer += `<button type="button" class="btn btn--utility" data-workspace-action="attack-separate-action">Записать как дополнительное действие</button>`;
+    }
     if ((["attack-action", "flurry", "bonus-unarmed"].includes(session.sequenceKind) ||
         session.opportunityIntent) &&
         !session.readOnly && !session.submitting && !session.appliedUnsaved &&
@@ -596,7 +599,7 @@ export function renderAttackWorkspace(session, state) {
           secondD20: seekingValues.secondD20 ?? "",
           targetArmorClass: seekingValues.targetArmorClass ?? "",
           dmHitResult: seekingValues.dmHitResult || null,
-          dmExceptionConfirmed: seekingValues.dmExceptionConfirmed === true,
+          dmExceptionConfirmed: seekingValues.dmHitResult === "hit" || seekingValues.dmHitResult === "miss",
         },
         damageRolls: [],
       })

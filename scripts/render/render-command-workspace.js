@@ -12,6 +12,7 @@ import { previewSaraPotion } from "../actions/sara-functional.js";
 import { previewExternalHealing } from "../sara-functional.js";
 import { changeCurrency } from "../sara-functional.js";
 import { renderDiePicker, renderNumericField, renderChoice } from "./workspace-inputs.js";
+import { asFlag } from "../workspace/flags.js";
 import {
   CLERIC_CANTRIPS,
   MONK_TECHNIQUES,
@@ -31,8 +32,8 @@ function renderYesNoChoice(name, label, checked = false) {
   return renderChoice({
     name,
     label,
-    options: [["yes", "Да"], ["no", "Нет"]],
-    value: checked ? "yes" : "",
+    options: [["true", "Да"], ["false", "Нет"]],
+    value: checked ? "true" : "false",
   });
 }
 
@@ -49,7 +50,7 @@ function renderCommandForm(session, state) {
   const draft = session.rawInputsByStep?.[session.currentStepKey] ?? {};
   const number = (name, label, min = 1, max = null) =>
     numberField(name, label, min, max, draft[name] ?? "");
-  const check = (name, label) => renderYesNoChoice(name, label, draft[name] === true);
+  const check = (name, label) => renderYesNoChoice(name, label, asFlag(draft[name]));
   const select = (name, label, options) => selectField(name, label, options, draft[name] ?? "");
   if (id.startsWith("potion-use:")) {
     const potion = POTIONS[session.command?.potionId];
@@ -749,8 +750,7 @@ export function renderCommandWorkspace(session, state) {
     ? `<button type="button" class="btn btn--primary" data-workspace-action="apply-command"
         ${session.submitting || session.appliedUnsaved || unavailableReason ||
           (session.scenarioId === "external-healing" &&
-            (session.healingPreviewValid !== true ||
-             session.rawInputsByStep?.[session.currentStepKey]?.confirmed !== true)) ||
+            session.healingPreviewValid !== true) ||
           (session.scenarioId === "currency-editor" &&
             session.currencyPreviewValid !== true) ? "disabled" : ""}>${session.scenarioId?.startsWith("potion-use:")
           ? "Применить зелье · записать итог" : "Подтвердить и записать"}</button>`

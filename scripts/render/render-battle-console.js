@@ -545,7 +545,7 @@ export function updateBattleConsole(root, state, { forceUi = false } = {}) {
   updateRegion("[data-sara-pending-work]", regions.pending);
   updateRegion("[data-sara-turn-controls]", regions.turnControls);
   updateRegion("[data-sara-phase-content]", regions.phaseBody);
-  const initiativeInput = shell.querySelector("[data-initiative-entry]");
+  const initiativeInput = shell.querySelector("[data-initiative-entry]:checked");
   const initiativeTotal = shell.querySelector("[data-initiative-total]");
   if (initiativeInput && initiativeTotal) {
     const snapshot = uiState.panel === "initiative-correct"

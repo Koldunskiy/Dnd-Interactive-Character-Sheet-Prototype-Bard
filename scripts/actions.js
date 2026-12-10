@@ -1053,6 +1053,7 @@ export function createActionHandlers({ resetState }) {
     "spells-toggle-expand": handleSpellsToggleExpand,
     "melee-toggle-expand": handleMeleeToggleExpand,
     "inventory-toggle-equipped": handleInventoryToggleEquipped,
+    "inventory-toggle-attuned": handleInventoryToggleAttuned,
     "inventory-toggle-expand": handleInventoryToggleExpand,
     "spell-library-search": handleSpellLibrarySearch,
     "spell-library-set-school": handleSpellLibrarySetSchool,

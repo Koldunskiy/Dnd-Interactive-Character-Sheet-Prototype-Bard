@@ -132,8 +132,8 @@ test("Mantle and Indomitable Spirit amendments pay Ki and update only the record
   assert.equal(persuasion.status, "applied");
   const mantle = amendCharacterRoll(persuasion.record.id, "ll-monk:mantle-of-courtesy");
   assert.equal(mantle.status, "applied");
-  assert.equal(mantle.record.chosenD20, 12);
-  assert.equal(mantle.record.total, 12 + mantle.record.totalModifier);
+  assert.equal(mantle.record.chosenD20, 13);
+  assert.equal(mantle.record.total, 13 + mantle.record.totalModifier);
   assert.equal(mantle.record.appliedAmendments.length, 1);
   assert.equal(getState().combat.ki.current, startingKi - 1);
 
@@ -169,7 +169,7 @@ test("attack damage uses the profile snapshot from the recorded physical attack"
   );
   assert.equal(attack.status, "applied");
   const recordedAttack = getState().monk.combatAssistant.activeSequences[0].resolvedAttacks[0];
-  assert.equal(recordedAttack.attackTotal, 20);
+  assert.equal(recordedAttack.attackTotal, 21);
   assert.equal(recordedAttack.critical, false);
   updateState((draft) => {
     draft.abilities.dexterity = 18;

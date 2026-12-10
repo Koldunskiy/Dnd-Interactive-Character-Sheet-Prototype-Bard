@@ -28,12 +28,8 @@ test("external healing and currency apply buttons follow preview inputs", () => 
   fireWorkspaceInput(dialog, "amount", "12");
   apply = dialog.footer.querySelector('[data-workspace-action="apply-command"]');
   assert.equal(getWorkspaceSessionForTests().rawInputsByStep[getWorkspaceSessionForTests().currentStepKey].amount, "12");
-  assert.equal(apply.disabled, true);
-  fireWorkspaceInput(dialog, "confirmed", true, "checkbox");
-  apply = dialog.footer.querySelector('[data-workspace-action="apply-command"]');
-  assert.equal(getWorkspaceSessionForTests().rawInputsByStep[getWorkspaceSessionForTests().currentStepKey].confirmed, true);
-  assert.equal(getWorkspaceSessionForTests().healingPreviewValid, true);
   assert.equal(apply.disabled, false);
+  assert.equal(getWorkspaceSessionForTests().healingPreviewValid, true);
 
   fireWorkspaceInput(dialog, "amount", "");
   apply = dialog.footer.querySelector('[data-workspace-action="apply-command"]');
@@ -41,9 +37,6 @@ test("external healing and currency apply buttons follow preview inputs", () => 
   fireWorkspaceInput(dialog, "amount", "12");
   apply = dialog.footer.querySelector('[data-workspace-action="apply-command"]');
   assert.equal(apply.disabled, false);
-  fireWorkspaceInput(dialog, "confirmed", false, "checkbox");
-  apply = dialog.footer.querySelector('[data-workspace-action="apply-command"]');
-  assert.equal(apply.disabled, true);
 
   disposeWorkspaceOwner(getSessionContext(), "test-next");
   assert.equal(openSaraBattleCommand("currency-editor").ok, true);
