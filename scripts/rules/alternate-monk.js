@@ -49,7 +49,10 @@ export function getAlternateMonkDerived(character) {
   const ki = clamp(Number(character.combat?.ki?.current ?? 0), 0, kiMaximum);
   const practicedMaximum = level >= 3 ? Math.max(1, wisdomModifier) : 0;
   const practiced = clamp(Number(character.combat?.practiced?.current ?? 0), 0, practicedMaximum);
-  const techniqueSaveDc = 8 + proficiencyBonus + wisdomModifier;
+  const beltActive = items.some((item) =>
+    item?.id === "dragonhide-belt-plus-2" && item.equipped === true && item.attuned === true);
+  const racialSaveDc = 8 + proficiencyBonus + wisdomModifier;
+  const techniqueSaveDc = racialSaveDc + (beltActive ? 2 : 0);
   const hitPoints = 10 + abilityModifiers.constitution + (level - 1) * (6 + abilityModifiers.constitution);
   const armor = items.find((item) => item?.equipped && item?.type === "armor" && item?.armor)?.armor ?? null;
   const shield = Number(character.combat?.shieldBonus ?? 0);
@@ -227,7 +230,7 @@ export function getAlternateMonkDerived(character) {
     practiced: { current: practiced, maximum: practicedMaximum },
     practicedMaximum,
     techniqueSaveDc,
-    racialSaveDc: techniqueSaveDc,
+    racialSaveDc,
     ordinaryTechniqueLimit,
     unarmoredMovementBonus: activeMovementBonus,
     effectiveTechniqueIds: [...effectiveSelections],
@@ -250,11 +253,11 @@ export function getAlternateMonkDerived(character) {
     spellStats: {
       ability: "wisdom",
       spellcastingModifier: wisdomModifier,
-      spellSaveDc: techniqueSaveDc,
+      spellSaveDc: racialSaveDc,
       spellAttackBonus,
       formattedSpellAttackBonus: spellAttackBonus >= 0 ? `+${spellAttackBonus}` : String(spellAttackBonus)
     },
-    spellSaveDc: techniqueSaveDc,
+    spellSaveDc: racialSaveDc,
     spellAttackBonus,
     formattedSpellAttackBonus: spellAttackBonus >= 0 ? `+${spellAttackBonus}` : String(spellAttackBonus),
     spellSlots: [],

@@ -1,4 +1,5 @@
 import { getDerivedStats } from "../calculations.js";
+import { asFlag } from "./flags.js";
 import { SKILL_ID_META } from "../rules.js";
 import { getSaraHudModel, updateSaraHudRegion, renderSaraEndBattleButton } from "../render/sara-hud.js";
 import {
@@ -145,6 +146,7 @@ import {
   receiveSaraExternalHealing,
   spendSaraHitDie,
   useSaraPotion,
+  useSaraDragonhideBelt,
 } from "../actions/sara-functional.js";
 import {
   getEffectiveSelectedTechniqueIds,
@@ -374,7 +376,9 @@ function parseForm(form) {
   for (const control of form.elements) {
     if (!control.name) continue;
     if (control.type === "radio" && !control.checked) continue;
-    values[control.name] = control.type === "checkbox" ? control.checked : control.value;
+    values[control.name] = control.dataset?.number === "true"
+      ? (control.value === "" ? 0 : Number(control.value))
+      : control.value;
   }
   return values;
 }
@@ -1625,7 +1629,7 @@ function updateInput(field) {
         saveSource: "source",
         saveDamage: "damage",
       }[field.name] ?? field.name;
-      draft.saveDraft[key] = field.type === "checkbox" ? field.checked : field.value;
+      draft.saveDraft[key] = field.value;
       if (field.name === "saveSource" && field.value === "spell" &&
           draft.saveDraft.d20InputMode !== "selected") {
         draft.saveDraft.rollMode = "advantage";
@@ -1662,7 +1666,7 @@ function updateInput(field) {
   }
   const draft = getStepDraft();
   const previousValue = draft[field.name];
-  draft[field.name] = field.type === "checkbox" ? field.checked : field.value;
+  draft[field.name] = field.value;
   if (session.scenarioId === "currency-editor" && /^amount-(cp|sp|ep|gp|pp)$/.test(field.name)) {
     session.currencyDrafts ??= {};
     const mode = draft.mode ?? "set";
@@ -3283,7 +3287,7 @@ function submitDamage() {
       : result.status === "replayed" ? session.appliedUnsaved : result.persistence?.ok === false;
     session.strikeParent = committedAttack
       ? { sequenceId: committedSequence.id, attackId: committedAttack.id } : null;
-    session.status = "Атака и физический урон записаны атомарно.";
+    session.status = "Атака и физический урон записаны.";
     setStep("checkpoint", normalizedRequest.attackId);
     return;
   }
@@ -3357,7 +3361,7 @@ function submitDamage() {
         : result.persistence?.ok === false;
     session.strikeParent = committedAttack
       ? { sequenceId: committedSequence.id, attackId: committedAttack.id } : null;
-    session.status = "Атака и урон записаны атомарно.";
+    session.status = "Атака и урон записаны.";
     setStep("checkpoint", request.attackId);
     return;
   }
@@ -3456,7 +3460,7 @@ function applyStrikeToCurrentHit() {
     confirmed: true,
     paymentMode,
     ownTurnConfirmed: paymentMode === "practiced" && ownTurn,
-    unarmedHitConfirmed: paymentMode === "practiced" && values.practicedConditions === true,
+    unarmedHitConfirmed: paymentMode === "practiced" && asFlag(values.practicedConditions),
     effect: values.effect || undefined,
   }, operationId(`strike:${attack.id}`));
   session.submitting = false;
@@ -3511,8 +3515,8 @@ function startCommandAttack(kind, values, { parentFeature = null } = {}) {
     session.workspaceType = "attack";
     session.sequenceKind = kind;
     session.bonusStart = {
-      confirmed: values.confirmed === true,
-      triggerConfirmed: values.triggerConfirmed === true,
+      confirmed: true,
+      triggerConfirmed: true,
       parentId: session.parentSequenceId ?? null,
       parentFeature: null,
     };
@@ -3541,8 +3545,8 @@ function startCommandAttack(kind, values, { parentFeature = null } = {}) {
     kind,
     sequenceId: session.sequenceId,
     parentId: session.parentSequenceId ?? operation,
-    confirmed: values.confirmed === true,
-    triggerConfirmed: values.triggerConfirmed === true,
+    confirmed: true,
+    triggerConfirmed: true,
     parentFeature,
   }, operation);
   if (result.status !== "applied") return result;
@@ -3625,7 +3629,7 @@ function getWhitelistedRollInput(values) {
     rollMode: values.rollMode,
     firstD20: values.firstD20,
     secondD20: values.secondD20,
-    spellSaveSource: values.spellSaveSource === true,
+    spellSaveSource: values.spellSaveSource,
     advantageReason: typeof values.advantageReason === "string" ? values.advantageReason : "",
     disadvantageReason: typeof values.disadvantageReason === "string" ? values.disadvantageReason : "",
   };
@@ -3709,7 +3713,7 @@ function submitRollWithAmendment(techniqueId) {
     {
       owner: getSessionContext(),
       operationId: operation,
-      timingConfirmed: values.timingConfirmed === true,
+      timingConfirmed: true,
     },
   );
   finishRollMutation(result);
@@ -3807,24 +3811,29 @@ function submitCommand() {
     : operationId(`apply:${id}`);
   if (id === "mystic-regeneration") {
     result = commitRegeneration(session.owner, values.dieResult, operation, {
-      confirmNoHealing: values.confirmNoHealing === true,
+      confirmNoHealing: asFlag(values.confirmNoHealing),
       allowOutsideCombat: !getActiveBattle(state),
+    });
+  } else if (id === "dragonhide-belt") {
+    result = useSaraDragonhideBelt(session.owner, {
+      id: operation,
+      roll: Number(values.dieResult),
     });
   } else if (id.startsWith("racial-spell:")) {
     result = castSaraRacialSpell(session.owner, id.slice("racial-spell:".length), {
-      confirmed: values.confirmed === true,
-      replaceConcentration: values.replaceConcentration === true,
+      confirmed: true,
+      replaceConcentration: asFlag(values.replaceConcentration),
       expectedConcentration: session.expectedConcentration,
       operationId: operation,
     });
   } else if (id === "dash" || id === "disengage") {
-    result = values.confirmed === true
+    result = true
       ? recordBasicSaraAction(session.owner, id, operation)
       : { status: "rejected", reason: "Подтвердите ручное применение действия." };
   } else if (id === "step-of-the-wind" || id === "patient-defense") {
     result = executeMonkTechnique(session.owner,
       id === "step-of-the-wind" ? "ll-monk:step-of-the-wind" : "ll-monk:patient-defense", {
-        confirmed: values.confirmed === true,
+        confirmed: true,
         mode: values.mode,
         operationId: operation,
       });
@@ -3833,14 +3842,14 @@ function submitCommand() {
     result = executeMonkTechnique(session.owner, techniqueId, {
       ...values,
       confirmed: true,
-      replaceConcentration: values.replaceConcentration === true,
+      replaceConcentration: asFlag(values.replaceConcentration),
       expectedConcentration: values.expectedConcentration,
-      stopOnSurface: values.stopOnSurface === true,
-      meditationConfirmed: values.meditationConfirmed === true,
-      confirmNoHealing: values.confirmNoHealing === true,
-      freeHand: values.freeHand === true,
-      physicalProjectile: values.physicalProjectile === true,
-      caught: values.caught === true,
+      stopOnSurface: asFlag(values.stopOnSurface),
+      meditationConfirmed: true,
+      confirmNoHealing: asFlag(values.confirmNoHealing),
+      freeHand: asFlag(values.freeHand),
+      physicalProjectile: asFlag(values.physicalProjectile),
+      caught: asFlag(values.caught),
       applyDamageToSara: values.applyDamageToSara === "true",
       operationId: operation,
     });
@@ -3851,9 +3860,7 @@ function submitCommand() {
   } else if (id === "opportunity-unarmed") {
     result = startCommandAttack("reaction-unarmed", values, { parentFeature: "opportunity-attack" });
   } else if (id === "ebb-and-flow") {
-    if (values.triggerConfirmed !== true) {
-      result = { status: "rejected", reason: "Подтвердите видимый промах рукопашной атаки." };
-    } else if (values.mode === "unarmed") {
+    if (values.mode === "unarmed") {
       result = startCommandAttack("reaction-unarmed", values, { parentFeature: "ebb-and-flow" });
     } else {
       result = applySaraCombatAction(session.owner, id, {
@@ -3864,12 +3871,6 @@ function submitCommand() {
       });
     }
   } else if (id === "deflect-strike" || id === "deflect-missile") {
-    if (values.triggerConfirmed !== true) {
-      session.submitting = false;
-      setError("Подтвердите подходящее попадание по решению игрока или ведущего.");
-      render();
-      return;
-    }
     const deflection = {
       kind: id === "deflect-missile" ? "missile" : "strike",
       mode: values.mode,
@@ -3877,9 +3878,9 @@ function submitCommand() {
       deflectRoll: values.deflectRoll,
       finalAdjustedDamage: values.finalAdjustedDamage === "" ? undefined : values.finalAdjustedDamage,
       applyDamageToSara: values.applyDamageToSara === "true",
-      freeHand: values.freeHand === true,
-      physicalProjectile: values.physicalProjectile === true,
-      caught: values.caught === true,
+      freeHand: asFlag(values.freeHand),
+      physicalProjectile: asFlag(values.physicalProjectile),
+      caught: asFlag(values.caught),
     };
     result = commitDeflection(session.owner, deflection, operation);
   } else if (id.startsWith("pending-save:")) {
@@ -3897,7 +3898,7 @@ function submitCommand() {
     };
   } else if (id === "incoming-damage") {
     result = recordSaraIncomingDamage(session.owner, values.damage, {
-      confirmed: values.confirmed === true,
+      confirmed: true,
       operationId: operation,
     });
   } else if (id === "external-healing") {
@@ -3905,7 +3906,7 @@ function submitCommand() {
       id: operation,
       amount: values.amount,
       source: values.source,
-      confirmed: values.confirmed === true,
+      confirmed: true,
     });
   } else if (id === "currency-editor") {
     const amounts = Object.fromEntries(["cp", "sp", "ep", "gp", "pp"].map((key) =>
@@ -3924,7 +3925,7 @@ function submitCommand() {
       itemId: currentCommand.itemId,
       target: values.target,
       sum: values.sum,
-      intentionalWaste: values.intentionalWaste === true,
+      intentionalWaste: asFlag(values.intentionalWaste),
     });
   } else if (id === "completed-rest") {
     session.pendingRestId ??= createId("rest");
@@ -4117,7 +4118,7 @@ function submitMissileReturn() {
   const result = submitWorkspaceSequenceAttack(session.owner, sequenceId,
       `${sequenceId}:returned-attack`, "returned-projectile", {
         parentId: session.returnContinuationId,
-        proficiencyConfirmed: values.proficiencyConfirmed === true,
+        proficiencyConfirmed: true,
         profileId: "returnedProjectile",
         rollMode: "normal",
         firstD20: values.attackRoll,
@@ -4325,7 +4326,7 @@ function makeCompletedSeekingRequest(intent, values, damageRolls = []) {
       secondD20: values.secondD20,
       targetArmorClass: values.targetArmorClass,
       dmHitResult: values.dmHitResult,
-      dmExceptionConfirmed: values.dmExceptionConfirmed === true,
+      dmExceptionConfirmed: values.dmHitResult === "hit" || values.dmHitResult === "miss",
     },
     damageRolls,
   };
@@ -4376,7 +4377,7 @@ function applyCompletedSeekingResult(taskSession, result, request, intent) {
     getUsedAttackSlots(updatedSequence) < updatedSequence.maximumAttacks;
   session.capabilities.canRecordAttack = session.capabilities.canContinueSequence;
   session.capabilities.canRecordDamage = false;
-  session.status = "Seeking Strike и замена результата записаны атомарно.";
+  session.status = "Искомая техника заменила результат записи.";
   session.currentStep = "checkpoint";
   session.currentStepKey = stepKey("checkpoint", updatedAttack.id);
   session.attackId = updatedAttack.id;

@@ -109,6 +109,51 @@ export function receiveExternalHealing(state, request, derive) {
   });
 }
 
+export function useDragonhideBelt(state, request, derive) {
+  const payload = { roll: integer(request.roll, 1, derive(state).monk.martialDieSides) };
+  return recordedMutation(state, {
+    id: request.id,
+    kind: "dragonhide-belt",
+    payload,
+  }, (draft) => {
+    const belt = (draft.inventory?.items ?? []).find((item) => item?.id === "dragonhide-belt-plus-2");
+    assert(belt && belt.equipped === true && belt.attuned === true, "Пояс должен быть надет и настроен.");
+    assert(Number(belt.uses?.current) > 0, "Использование пояса восстановится после долгого отдыха.");
+    const max = integer(derive(draft).monk.kiMaximum);
+    const before = integer(draft.combat?.ki?.current);
+    assert(before < max, "Ци уже полная.");
+    const after = Math.min(max, before + payload.roll);
+    draft.combat.ki.current = after;
+    belt.uses.current = 0;
+    if (draft.battleConsole?.current) draft.ui.turn.actionUsed = true;
+    return { kiBefore: before, kiAfter: after, gained: after - before, roll: payload.roll };
+  });
+}
+
+export function addSaraCanonicalItem(state, request) {
+  return recordedMutation(state, {
+    id: request.id,
+    kind: "sara-canonical-item",
+    payload: { itemId: "dragonhide-belt-plus-2" },
+  }, (draft) => {
+    const items = draft.inventory?.items;
+    assert(Array.isArray(items), "Раздел инвентаря отсутствует.");
+    const canonicalId = "dragonhide-belt-plus-2";
+    if (items.some((item) => item?.id === canonicalId)) {
+      return { added: false, reason: "Предмет уже находится в инвентаре." };
+    }
+    const name = "Пояс из драконьей кожи +2";
+    if (items.some((item) => String(item?.name ?? "").trim().normalize("NFKC").toLocaleLowerCase("ru")
+      .replace(/ё/g, "е").includes("пояс") && String(item?.name ?? "").toLocaleLowerCase("ru").includes("дракон"))) {
+      assert(false, "Похожий предмет уже есть в инвентаре; добавление отменено.");
+    }
+    const item = starterItems().find((entry) => entry.id === canonicalId);
+    assert(item, "Канонический предмет не найден.");
+    items.push(clone(item));
+    return { added: true, itemId: canonicalId, name };
+  });
+}
+
 export function changeCurrency(state, request) {
   assert(["add", "subtract", "set"].includes(request.mode),
     "Выберите операцию с деньгами.");
@@ -163,6 +208,12 @@ export function starterItems() {
   return [
     item('amulet-of-health','Амулет здоровья',1,{equipped:true,attuned:true}),
     item('insignia-of-claws','Эмблема когтей',1,{equipped:true,requiresAttunement:false}),
+    item('dragonhide-belt-plus-2','Пояс из драконьей кожи +2',1,{
+      equipped:true,attuned:true,requiresAttunement:true,rarity:'rare',
+      tags:['магическое','требует настройки'],
+      uses:{current:1,max:1,refresh:'Долгий отдых'},
+      description:'+2 к СЛ спасбросков ци-способностей. Действием восстанавливает ци на значение одного броска кости Боевых искусств; один раз до рассвета. Не усиливает расовые заклинания, атаку, урон, КД и ХП.'
+    }),
     item('velaris-signet-ring','Кольцо с гербом дома Веларис',1,{tags:['священный символ'],description:'Личный священный символ без дополнительных магических бонусов.'}),
     item('club','Дубинка',1,{type:'weapon',weapon:{category:'simple-melee',proficiencyName:'Club',attackStat:'strength',damageDice:'1d4',damageType:'bludgeoning',properties:['light'],magicalBonusAttack:0,magicalBonusDamage:0}}),
     item('darts','Дротики',20,{type:'weapon',weapon:{category:'ranged',proficiencyName:'Dart',attackStat:'dexterity',damageDice:'1d4',damageType:'piercing',properties:['finesse','thrown'],range:'20/60',magicalBonusAttack:0,magicalBonusDamage:0}}),
@@ -398,6 +449,11 @@ export function completeRest(s, request, derive, closeBattleBoundary) {
       d.combat.hp.current=integer(x.maxHitPoints);d.combat.hp.temp=0;d.combat.concentration='';
       d.combat.practiced.current=integer(x.monk.practicedMaximum);
       d.combat.hitDice={...d.combat.hitDice,total:level,remaining:Math.min(level,before+Math.max(1,Math.floor(level/2)))};
+      for (const item of d.inventory?.items ?? []) {
+        if (item?.uses && item.uses.refresh === "Долгий отдых") {
+          item.uses.current = integer(item.uses.max, 0);
+        }
+      }
       for(const spell of d.spellcasting?.racialSpells??[])if(spell.uses&&
         (spell.uses.refresh==='long-rest'||spell.id==='suggestion-2014'))spell.uses.current=integer(spell.uses.max);
     }

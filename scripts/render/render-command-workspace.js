@@ -11,6 +11,7 @@ import { POTIONS } from "../sara-functional.js";
 import { previewSaraPotion } from "../actions/sara-functional.js";
 import { previewExternalHealing } from "../sara-functional.js";
 import { changeCurrency } from "../sara-functional.js";
+import { renderDiePicker, renderNumericField, renderChoice } from "./workspace-inputs.js";
 import {
   CLERIC_CANTRIPS,
   MONK_TECHNIQUES,
@@ -23,14 +24,16 @@ function escapeHtml(value) {
 }
 
 function numberField(name, label, min = 1, max = null, value = "") {
-  return `<label class="workspace-field">${label}
-    <input data-workspace-field="${name}" name="${name}" type="number" min="${min}" value="${escapeHtml(value)}"
-      ${max == null ? "" : `max="${max}"`} step="1" inputmode="numeric" required></label>`;
+  return renderNumericField({ name, label, min, max, value });
 }
 
-function checkbox(name, label, checked = false) {
-  return `<label class="workspace-check"><input data-workspace-field="${name}"
-    name="${name}" type="checkbox" ${checked ? "checked" : ""}> ${label}</label>`;
+function renderYesNoChoice(name, label, checked = false) {
+  return renderChoice({
+    name,
+    label,
+    options: [["yes", "Да"], ["no", "Нет"]],
+    value: checked ? "yes" : "",
+  });
 }
 
 function selectField(name, label, options, value = "") {
@@ -46,7 +49,7 @@ function renderCommandForm(session, state) {
   const draft = session.rawInputsByStep?.[session.currentStepKey] ?? {};
   const number = (name, label, min = 1, max = null) =>
     numberField(name, label, min, max, draft[name] ?? "");
-  const check = (name, label) => checkbox(name, label, draft[name] === true);
+  const check = (name, label) => renderYesNoChoice(name, label, draft[name] === true);
   const select = (name, label, options) => selectField(name, label, options, draft[name] ?? "");
   if (id.startsWith("potion-use:")) {
     const potion = POTIONS[session.command?.potionId];
@@ -113,8 +116,7 @@ function renderCommandForm(session, state) {
   }
   if (id === "incoming-damage") {
     return `<p>Введите итоговый урон, полученный от ведущего. Реакция не требуется; временные HP учитываются автоматически.</p>
-      ${number("damage", "Полученный урон", 0)}
-      ${check("confirmed", "Подтверждаю полученный итоговый урон.")}`;
+      ${number("damage", "Полученный урон", 0)}`;
   }
   if (id === "external-healing") {
     return `<p>Лечение получает Сару как внешний эффект. Ци, действия и предметы не расходуются.</p>
@@ -122,7 +124,6 @@ function renderCommandForm(session, state) {
       <label class="workspace-field">Источник (необязательно)
         <input data-workspace-field="source" name="source" maxlength="160" value="${escapeHtml(draft.source ?? "")}">
       </label>
-      ${check("confirmed", "Подтвердить получение лечения")}
       <section class="workspace-entry-result" aria-live="polite">
         <span class="workspace-attack-result__label">Предпросмотр ХП</span>
         <output data-healing-hp>—</output>
@@ -279,8 +280,16 @@ function renderCommandForm(session, state) {
   }
   if (id === "mystic-regeneration") {
     return `<p>Физически бросьте кость Боевых искусств. Лечение не может превысить максимум HP; временные HP не выдаются.</p>
-      ${number("dieResult", `Физический результат к${die}`, 1, die)}
-      ${check("confirmNoHealing", "Подтверждаю применение без полезного лечения, если HP уже полные.")}`;
+      ${renderDiePicker({ name:"dieResult", label:`Физический результат к${die}`, sides:die, value:draft.dieResult ?? "" })}`;
+  }
+  if (id === "dragonhide-belt") {
+    const ki = Number(state.combat?.ki?.current ?? 0);
+    const kiMax = getDerivedStats(state).monk.kiMaximum;
+    const roll = Number(draft.dieResult ?? 0);
+    const preview = roll > 0 ? `Ци ${ki} -> ${Math.min(kiMax, ki + roll)} из ${kiMax}` : "Выберите физический результат кости.";
+    return `<p>Один раз до рассвета: кость Боевых искусств восстанавливает ци.</p>
+      ${renderDiePicker({ name:"dieResult", label:`Физический результат к${die}`, sides:die, value:draft.dieResult ?? "" })}
+      <p data-belt-ki-preview>${preview}</p>`;
   }
   if (id.startsWith("racial-spell:")) {
     const spellId = id.slice("racial-spell:".length);
@@ -288,31 +297,31 @@ function renderCommandForm(session, state) {
       ${session.expectedConcentration
         ? check("replaceConcentration", `Заменить текущую концентрацию «${escapeHtml(session.expectedConcentration)}».`)
         : ""}
-      ${check("confirmed", "Подтверждаю применение; цель и результат определяются вручную.")}`;
+      `;
   }
   if (id === "step-of-the-wind") {
     return `${select("mode", "Выберите вариант", [["dash", "Рывок"], ["disengage", "Отход"]])}
       <p>Прыжок удваивается до конца текущего хода; расстояние определяет ведущий.</p>
-      ${check("confirmed", "Подтверждаю применение выбранной техники.")}`;
+      `;
   }
   if (id === "patient-defense") {
     return `<p>Бонусное действие · 1 ци. Эффект определяется выбранной техникой.</p>
-      ${check("confirmed", "Подтверждаю применение.")}`;
+      `;
   }
   if (id === "flurry") {
     return `<p>Шквал создаёт ${Number(state.profile?.level) >= 17 ? 3 : 2} удара. 1 ци и бонусное действие расходуются при записи первого завершённого удара; при промахе оплата сохраняется.</p>
-      ${check("confirmed", "Подтверждаю расход 1 ци и начало Шквала.")}`;
+      `;
   }
   if (id === "bonus-unarmed") {
     return `<p>Один безоружный удар. Бонусное действие используется при записи завершённого результата, включая промах.</p>
-      ${check("triggerConfirmed", "Подтверждаю фактическое условие бонусной атаки Martial Arts.")}`;
+      `;
   }
   if (id === "ebb-and-flow") {
     return `${select("mode", "Ответ после промаха вблизи", [
       ["unarmed", "Ответный безоружный удар"],
       ["dexterity-save", "Спасбросок Ловкости цели"],
     ])}
-      ${check("triggerConfirmed", "Подтверждаю, что по мне промахнулись вблизи.")}`;
+      `;
   }
   if (id === "opportunity-unarmed") {
     return `<p>Один безоружный удар реакцией. Выбор этой команды подтверждает подходящий триггер; это не действие «Атака» и не дополнительная атака.</p>`;
@@ -321,11 +330,10 @@ function renderCommandForm(session, state) {
     return `<p>${id === "dash"
       ? "Рывок будет отмечен как использованное действие. Дистанция не моделируется."
       : "Отход будет отмечен как использованное действие. Цели и провоцированные атаки не моделируются."}</p>
-      ${check("confirmed", "Подтверждаю ручное применение действия.")}`;
+      `;
   }
   if (id === "deflect-strike") {
-    return `${check("triggerConfirmed", "Подтверждаю подходящее попадание вблизи по решению игрока/ведущего.")}
-      ${select("mode", "Вид входящей атаки", [
+    return `${select("mode", "Вид входящей атаки", [
       ["weapon-melee", "Попадание рукопашным оружием"],
       ["other-melee", "Иное рукопашное попадание"],
     ])}
@@ -338,8 +346,7 @@ function renderCommandForm(session, state) {
       ])}`;
   }
   if (id === "deflect-missile") {
-    return `${check("triggerConfirmed", "Подтверждаю подходящее дальнобойное попадание по решению игрока/ведущего.")}
-      ${select("mode", "Вид входящей атаки", [
+    return `${select("mode", "Вид входящей атаки", [
       ["weapon", "Дальнобойная атака оружием"],
       ["other-ranged", "Иная дальнобойная атака"],
     ])}

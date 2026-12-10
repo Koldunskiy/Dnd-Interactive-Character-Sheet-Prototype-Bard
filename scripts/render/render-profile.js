@@ -227,7 +227,9 @@ function renderAbilityCard(card) {
         </div>
 
         <div class="ability-card-stat-inline ability-card-stat-inline--save">
-          <span class="ability-card-stat-label">Спасбросок</span>
+          <span class="ability-card-stat-label">Спасбросок
+            ${card.saveProficient ? `<small class="ability-card-stat-badge">Владение</small>` : ""}
+          </span>
           <strong class="ability-card-stat-value">${escapeHtml(formatSigned(card.saveValue))}</strong>
           ${card.characterId === "sara-velaris" ? `<button type="button" class="btn btn--utility profile-roll-button" data-open-character-roll data-roll-kind="saving-throw" data-roll-id="${escapeHtml(card.id)}">Бросить</button>` : ""}
           ${
@@ -245,7 +247,7 @@ function renderAbilityCard(card) {
             В
           </button>
               `
-              : `<span class="save-proficiency-indicator">${card.saveProficient ? "Владение" : ""}</span>`
+              : ""
           }
         </div>
       </div>

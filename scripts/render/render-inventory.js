@@ -218,9 +218,9 @@ function renderInventoryItemCard(item, expandedItemIds = [], isSara = false) {
             <div class="inventory-item-summary">${renderItemSummary(item)}</div>
           </div>
           <div class="inventory-item-main__controls">
-            <label class="inventory-equip-toggle"><input type="checkbox" data-action="inventory-toggle-equipped"
-              data-item-id="${escapeHtml(itemId)}" ${item.equipped ? "checked" : ""}>
-              <span>Надето / используется</span></label>
+            <button type="button" class="btn btn--utility inventory-equip-toggle"
+              data-action="inventory-toggle-equipped" data-desired="${item.equipped ? "unequip" : "equip"}"
+              data-item-id="${escapeHtml(itemId)}" aria-pressed="${item.equipped ? "true" : "false"}">${item.equipped ? "Снять" : "Надеть"}</button>
             <button type="button" class="btn btn--utility inventory-toggle-btn" data-action="inventory-toggle-expand"
               data-item-id="${escapeHtml(itemId)}" aria-expanded="${isExpanded}" aria-controls="${contentId}">${toggleLabel}</button>
           </div>
@@ -242,12 +242,14 @@ function renderInventoryItemCard(item, expandedItemIds = [], isSara = false) {
                 <input class="inventory-input inventory-input--name" type="text" value="${escapeHtml(item.name)}"
                   data-bind-item-field="name" data-item-id="${escapeHtml(itemId)}" placeholder="Название предмета"></label>
               <label class="inventory-edit-field inventory-edit-field--quantity"><span>Количество</span>
-                <input class="inventory-input inventory-input--qty" type="number" min="0" step="1"
+                <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true" min="0" step="1"
                   value="${escapeHtml(item.quantity ?? 1)}" data-bind-item-field="quantity"
                   data-item-id="${escapeHtml(itemId)}" placeholder="Кол-во"></label>
-              ${item.id === "amulet-of-health" ? `<label class="inventory-edit-field">
-                <input type="checkbox" data-bind-item-field="attuned" data-item-id="${escapeHtml(itemId)}" ${item.attuned ? "checked" : ""}>
-                <span>Настроен</span></label>` : ""}
+              ${item.requiresAttunement || item.id === "amulet-of-health"
+                ? `<button type="button" class="btn btn--utility" data-bind-item-field="attuned"
+                    data-desired="${item.attuned ? "unattune" : "attune"}"
+                    data-item-id="${escapeHtml(itemId)}" aria-pressed="${item.attuned ? "true" : "false"}">${item.attuned ? "Снять настройку" : "Настроить"}</button>`
+                : ""}
               <label class="inventory-edit-field inventory-edit-field--notes"><span>Заметки</span>
                 <textarea class="inventory-textarea" rows="${getItemNoteRows(item.notes)}"
                   data-bind-item-field="notes" data-item-id="${escapeHtml(itemId)}"
@@ -280,15 +282,9 @@ function renderInventoryItemCard(item, expandedItemIds = [], isSara = false) {
         </div>
 
         <div class="inventory-item-main__controls">
-          ${equippable ? `<label class="inventory-equip-toggle">
-            <input
-              type="checkbox"
-              data-action="inventory-toggle-equipped"
-              data-item-id="${escapeHtml(itemId)}"
-              ${item.equipped ? "checked" : ""}
-            />
-            <span>Надето / используется</span>
-          </label>` : ""}
+          ${equippable ? `<button type="button" class="btn btn--utility inventory-equip-toggle"
+            data-action="inventory-toggle-equipped" data-desired="${item.equipped ? "unequip" : "equip"}"
+            data-item-id="${escapeHtml(itemId)}" aria-pressed="${item.equipped ? "true" : "false"}">${item.equipped ? "Снять" : "Надеть"}</button>` : ""}
           ${item.consumable?.kind === "healing-potion" && Number(item.quantity ?? 0) > 0
               ? `<button type="button" class="btn btn--primary" data-action="open-potion-use"
                   data-command-id="potion-use:${escapeHtml(item.consumable.potionId)}:${encodeURIComponent(itemId)}">
@@ -351,7 +347,7 @@ function renderInventoryItemCard(item, expandedItemIds = [], isSara = false) {
               <span>Количество</span>
               <input
                 class="inventory-input inventory-input--qty"
-                type="number"
+                type="text" inputmode="numeric" pattern="[0-9]*"
                 min="0"
                 step="1"
                 value="${escapeHtml(item.quantity ?? 1)}"
@@ -360,11 +356,11 @@ function renderInventoryItemCard(item, expandedItemIds = [], isSara = false) {
                 placeholder="Кол-во"
               />
             </label>
-            ${item.id === "amulet-of-health" ? `
-              <label class="inventory-edit-field">
-                <input type="checkbox" data-bind-item-field="attuned" data-item-id="${escapeHtml(itemId)}" ${item.attuned ? "checked" : ""}>
-                <span>Настроен</span>
-              </label>` : ""}
+            ${item.requiresAttunement || item.id === "amulet-of-health"
+              ? `<button type="button" class="btn btn--utility" data-bind-item-field="attuned"
+                  data-desired="${item.attuned ? "unattune" : "attune"}"
+                  data-item-id="${escapeHtml(itemId)}" aria-pressed="${item.attuned ? "true" : "false"}">${item.attuned ? "Снять настройку" : "Настроить"}</button>`
+              : ""}
 
             <label class="inventory-edit-field inventory-edit-field--notes">
               <span>Заметки</span>
@@ -412,7 +408,7 @@ export function renderInventoryMarkup(state) {
         ${["cp", "sp", "ep", "gp", "pp"].map((coin) => `
           <label class="currency-field">
             <span>${coin.toUpperCase()}</span>
-            <input class="inventory-input" type="number" min="0" step="1"
+            <input class="inventory-input" type="text" inputmode="numeric" pattern="[0-9]*" min="0" step="1"
               value="${escapeHtml(currency[coin] ?? 0)}" data-bind="inventory.currency.${coin}">
           </label>`).join("")}
       </div>`;
@@ -465,6 +461,9 @@ export function renderInventoryMarkup(state) {
         <p class="sara-inventory-summary">Настроено: ${attunedCount}</p>
         <p class="sara-inventory-wallet">Кошелёк: <strong>${escapeHtml(currencySummary)}</strong></p>
         <button type="button" class="btn btn--utility" data-action="open-currency-editor">Изменить деньги</button>
+        ${!items.some((item) => item?.id === "dragonhide-belt-plus-2")
+          ? `<button type="button" class="btn btn--utility" data-action="add-sara-canonical-belt">Добавить Пояс из драконьей кожи +2</button>`
+          : ""}
         <details class="sara-details sara-inventory-editors">
           <summary>Заметки о снаряжении</summary>
           <section class="info-card"><h3>Заметки</h3>
@@ -557,7 +556,7 @@ export function captureMovingItemStates(panel, items) {
           field,
           preserve,
           value: preserve ? field.value : undefined,
-          checked: preserve && field.matches('input[type="checkbox"], input[type="radio"]')
+          checked: preserve && field.matches('input[type="radio"]')
             ? field.checked : undefined,
           selectedValues: preserve && field.tagName === "SELECT" && field.multiple
             ? [...field.selectedOptions].map((option) => option.value) : undefined,

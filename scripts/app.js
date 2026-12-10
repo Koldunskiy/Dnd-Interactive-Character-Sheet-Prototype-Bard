@@ -42,7 +42,7 @@ import {
   reconcileWorkspaceAfterStateChange,
   isWorkspaceOpen,
 } from "./workspace/controller.js";
-import { changeSaraItemQuantity } from "./actions/sara-functional.js";
+import { addSaraBelt, changeSaraItemQuantity } from "./actions/sara-functional.js";
 import { renderSpells } from "./render/render-spells.js";
 import { renderLorePanel } from "./render/render-lore.js";
 import {
@@ -160,7 +160,7 @@ function persistPreferences(patch) {
 }
 
 function parseInputValue(input) {
-  if (input.type === "number") {
+  if (input.type === "number" || input.dataset?.number === "true") {
     if (input.value === "") {
       return 0;
     }
@@ -168,9 +168,6 @@ function parseInputValue(input) {
     return Number(input.value);
   }
 
-  if (input.type === "checkbox") {
-    return input.checked;
-  }
 
   return input.value;
 }
@@ -233,7 +230,6 @@ function bindEditableFields(root = document) {
     }
 
     const isImmediate =
-      element.type === "checkbox" ||
       element.dataset.bindImmediate === "true";
 
     const eventName = isImmediate ? "input" : "change";
@@ -264,7 +260,7 @@ function bindActionButtons(root = document) {
       return;
     }
 
-    const eventName = element.type === "checkbox" ? "change" : "click";
+    const eventName = "click";
 
     element.addEventListener(eventName, (event) => {
       const target = event.currentTarget;
@@ -359,7 +355,6 @@ function bindEffectFields(root = document) {
     }
 
     const isImmediate =
-      element.type === "checkbox" ||
       element.dataset.bindImmediate === "true";
 
     const eventName = isImmediate ? "input" : "change";
@@ -369,7 +364,7 @@ function bindEffectFields(root = document) {
       if (!isActiveSheetTarget(target)) return;
       const effectId = target.dataset.effectId;
       const field = target.dataset.bindEffectField;
-      const value = target.type === "checkbox" ? target.checked : target.value;
+      const value = target.value;
 
       updateCurrentSession((draft) => {
         const activeEffects = ensureEffectsState(draft);
@@ -389,13 +384,45 @@ function bindEffectFields(root = document) {
 }
 
 function bindInventoryFields(root = document) {
+  root.querySelectorAll("[data-action=\"add-sara-canonical-belt\"]").forEach((element) => {
+    if (boundElements.has(element)) return;
+    element.addEventListener("click", () => {
+      const result = addSaraBelt(getSessionContext(), {
+        id: newFunctionalOperationId("add-sara-canonical-belt"),
+      });
+      if (!["applied", "replayed"].includes(result.status)) {
+        showPersistenceWarning(result.reason || "Не удалось добавить пояс.");
+      }
+    });
+    boundElements.add(element);
+  });
   root.querySelectorAll("[data-bind-item-field]").forEach((element) => {
     if (boundElements.has(element)) {
       return;
     }
+    if (element.tagName === "BUTTON" && element.dataset.bindItemField === "attuned") {
+      element.addEventListener("click", (event) => {
+        const target = event.currentTarget;
+        if (!isActiveSheetTarget(target)) return;
+        const itemId = target.dataset.itemId;
+        const nextAttuned = target.dataset.desired === "attune";
+        updateCurrentSession((draft) => {
+          const inventory = ensureInventoryState(draft);
+          const item = inventory.items.find((entry) => entry.id === itemId);
+          if (!item) return draft;
+          if (nextAttuned && inventory.items.filter((entry) => entry.attuned === true).length >= 3 && !item.attuned) {
+            showPersistenceWarning("Нельзя настроить четвертый предмет: лимит настройки — 3.");
+            return draft;
+          }
+          item.attuned = nextAttuned;
+          return draft;
+        });
+      });
+      boundElements.add(element);
+      return;
+    }
 
     const isImmediate =
-      element.type === "checkbox" ||
       element.dataset.bindImmediate === "true";
 
     const eventName = isImmediate ? "input" : "change";
@@ -407,9 +434,7 @@ function bindInventoryFields(root = document) {
       const field = target.dataset.bindItemField;
 
       let value;
-      if (target.type === "checkbox") {
-        value = target.checked;
-      } else if (target.type === "number") {
+      if (target.type === "number" || target.dataset?.number === "true") {
         value = target.value === "" ? 0 : Number(target.value);
       } else {
         value = target.value;
@@ -971,15 +996,15 @@ function flushEditableFields() {
     .map((element) => ({
       itemId: element.dataset.itemId,
       field: element.dataset.bindItemField,
-      value: element.type === "checkbox" ? element.checked :
-        element.type === "number" ? (element.value === "" ? 0 : Number(element.value)) : element.value
+      value: element.type === "number" || element.dataset?.number === "true"
+          ? (element.value === "" ? 0 : Number(element.value)) : element.value
     }));
   const effectFields = [...document.querySelectorAll("[data-bind-effect-field]")]
     .filter(isVisibleSheetField)
     .map((element) => ({
       effectId: element.dataset.effectId,
       field: element.dataset.bindEffectField,
-      value: element.type === "checkbox" ? element.checked : element.value
+      value: element.value
     }));
   const noteFields = [...document.querySelectorAll("#loreNotesRoot [data-note-field]")]
     .filter(isVisibleSheetField)
@@ -1230,8 +1255,7 @@ function configureSaraPresentation(characterId) {
       document.addEventListener("focusin", (event) => {
         const target = event.target;
         if (target?.matches?.("input, textarea, select")) {
-          target.dataset.saraEditStart = target.type === "checkbox"
-            ? String(target.checked) : target.value;
+          target.dataset.saraEditStart = target.value;
           delete target.dataset.saraDirty;
         }
       });

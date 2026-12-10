@@ -1,5 +1,6 @@
 import { getDerivedStats } from "../calculations.js";
 import {
+  addSaraCanonicalItem,
   changeCurrency,
   changeQuantity,
   completeRest,
@@ -10,6 +11,7 @@ import {
   receiveExternalHealing,
   spendHitDie,
   usePotion,
+  useDragonhideBelt,
 } from "../sara-functional.js";
 import { executeBattleBoundaryInDraft } from "../battle/commands.js";
 import { commitFunctionalSessionOperation } from "../state.js";
@@ -27,6 +29,16 @@ function commit(owner, request, kind, execute) {
 export function receiveSaraExternalHealing(owner, request) {
   return commit(owner, request, "sara-external-healing",
     (state) => receiveExternalHealing(state, request, getDerivedStats));
+}
+
+export function addSaraBelt(owner, request) {
+  return commit(owner, request, "sara-canonical-item",
+    (state) => addSaraCanonicalItem(state, request));
+}
+
+export function useSaraDragonhideBelt(owner, request) {
+  return commit(owner, request, "sara-dragonhide-belt",
+    (state) => useDragonhideBelt(state, request, getDerivedStats));
 }
 
 export function changeSaraCurrency(owner, request) {

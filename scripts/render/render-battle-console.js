@@ -1,4 +1,5 @@
 import { escapeHtml } from "./shared/spell-card.js";
+import { renderDiePicker } from "./workspace-inputs.js";
 import { executeBattleCommand } from "../battle/commands.js";
 import {
   getActiveWorkspaceSession,
@@ -286,10 +287,11 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     data-battle-form="${mode === "start" ? "start" : "correct-initiative"}"
     data-owner="${escapeHtml(uiState.ownerKey ?? "")}" data-scene="${escapeHtml(uiState.sceneKey ?? "")}"
     data-battle-id="${escapeHtml(view.battle?.id ?? "")}">
-    <header><strong>${mode === "start" ? "Начало боя" : "Исправление инициативы"}</strong>${endBattleButton}</header>
-    <div class="battle-console-init-fields"><label>Физический к20 инициативы<input name="rawD20" type="number" min="1" max="20"
-      step="1" required inputmode="numeric" data-initiative-entry data-modifier="${initiativeModifier}"
-      value="${escapeHtml(uiState.initiativeDraft?.rawD20 ?? "")}"></label></div>
+    <header><strong>${mode === "start" ? "Начало боя" : "Исправление инициативы"}</strong></header>
+    <div class="battle-console-init-fields">
+      ${renderDiePicker({ name:"rawD20", label:"Физический к20 инициативы", sides:20, value:uiState.initiativeDraft?.rawD20 ?? "",
+        inputAttributes:`data-initiative-entry data-modifier="${initiativeModifier}"` })}
+    </div>
     <div class="battle-console-init-actions"><output data-initiative-total aria-live="polite">${initiativePreview}</output>
     ${uiState.error ? `<p role="alert">${escapeHtml(uiState.error)}</p>` : ""}
     <button type="submit" class="btn btn--primary">${mode === "start" ? "В бой" : "Сохранить"}</button>

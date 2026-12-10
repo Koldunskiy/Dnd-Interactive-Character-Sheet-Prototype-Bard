@@ -596,9 +596,9 @@ body:has(.page[data-character-id="sara-velaris"][data-sara-theme="wine-gold"]) .
   color: var(--sara-error);
 }
 
-.page[data-character-id="sara-velaris"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.page[data-character-id="sara-velaris"] input:not([type="radio"]):not([type="file"]),
 .page[data-character-id="sara-velaris"] textarea,
-.page[data-character-id="sara-velaris"] .sara-task-dock input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.page[data-character-id="sara-velaris"] .sara-task-dock input:not([type="radio"]):not([type="file"]),
 .page[data-character-id="sara-velaris"] .sara-task-dock textarea {
   width: 100%;
   min-width: 0;
@@ -617,10 +617,6 @@ body:has(.page[data-character-id="sara-velaris"][data-sara-theme="wine-gold"]) .
   font-size: 16px;
 }
 
-.page[data-character-id="sara-velaris"] input[type="checkbox"],
-.page[data-character-id="sara-velaris"] .sara-task-dock input[type="checkbox"] {
-  accent-color: var(--sara-accent);
-}
 
 .page[data-character-id="sara-velaris"] :focus-visible,
 .page[data-character-id="sara-velaris"] .sara-task-dock :focus-visible {

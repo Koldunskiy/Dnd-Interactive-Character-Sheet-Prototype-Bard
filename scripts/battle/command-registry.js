@@ -144,6 +144,20 @@ function getDefinitions(state, derived, effective, budget) {
     : !actionAvailable ? "Действие уже использовано."
       : !regenerationKiKnown ? "Не удалось определить текущий запас ци."
         : !regenerationHasKi ? "Недостаточно ци для применения." : "";
+  const belt = state.inventory?.items?.find((item) =>
+    item?.id === "dragonhide-belt-plus-2");
+  const beltActive = Boolean(belt?.equipped && belt?.attuned);
+  const beltUses = Number(belt?.uses?.current ?? 0);
+  const beltKiMax = Number(derived.monk.kiMaximum);
+  const beltReason = !beltActive
+    ? "Пояс из драконьей кожи +2 должен быть надет и настроен."
+    : beltUses <= 0
+      ? "Использование пояса восстановится после долгого отдыха."
+      : !actionAvailable
+        ? "Действие уже использовано."
+        : Number(state.combat?.ki?.current ?? 0) >= beltKiMax
+          ? "Ци уже полная."
+          : "";
 
   return [
     command("character-roll", "Проверка или спасбросок", ["action"], "none", "Без расхода",
@@ -169,6 +183,11 @@ function getDefinitions(state, derived, effective, budget) {
       "Техника должна быть выбрана; физическая кость Боевых искусств.", regeneration?.description ?? "",
       openAction(regenerationSelected && actionAvailable && regenerationHasKi,
         regenerationReason)),
+    command("dragonhide-belt", "Ци от Пояса из драконьей кожи +2", ["action"], "action", "Без ци",
+      "Надетый и настроенный пояс восстанавливает ци по броску кости Боевых искусств.",
+      "Пояс из драконьей кожи +2",
+      openAction(beltActive && beltUses > 0 && actionAvailable &&
+        Number(state.combat?.ki?.current ?? 0) < beltKiMax, beltReason)),
     ...racialSpells,
     command("dash", "Рывок", ["action", "movement"], "action", "Действие",
       "Отметьте действие; фактическое перемещение и расстояние определяются за столом.", "Базовое действие Dash",

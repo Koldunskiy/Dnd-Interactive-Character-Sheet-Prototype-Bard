@@ -1083,3 +1083,29 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+@media (max-width: 767px) {
+  #profilePanel .profile-skill-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #profilePanel .profile-skill-card {
+    grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 12px;
+    padding: 8px 0; border-radius: 0; background: transparent;
+    border-bottom: 1px solid rgba(213, 171, 146, .12);
+  }
+  #profilePanel .profile-skill-card:last-child { border-bottom: 0; }
+  #profilePanel .profile-skill-name { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+  #profilePanel .profile-skill-value { min-width: 2.2ch; text-align: right; white-space: nowrap; }
+}
+#profilePanel .profile-skill-group { padding: 10px 12px; }
+#profilePanel .ability-card-stat-inline,
+#profilePanel .ability-card-stat-inline--save {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "label value roll"; align-items: center; gap: 4px 10px;
+  min-height: 48px; padding: 6px 0;
+}
+#profilePanel .ability-card-stat-inline .ability-card-stat-label {
+  grid-area: label; min-width: 0; font-size: .78rem; letter-spacing: .04em; white-space: nowrap;
+}
+#profilePanel .ability-card-stat-inline .ability-card-stat-badge {
+  display: block; margin-top: 2px; color: var(--gold, #d2a85d); font-size: .75rem; letter-spacing: 0; text-transform: none;
+}
+#profilePanel .ability-card-stat-inline .ability-card-stat-value { grid-area: value; text-align: right; }
+#profilePanel .ability-card-stat-inline > .profile-roll-button { grid-area: roll; justify-self: end; min-height: 44px; }

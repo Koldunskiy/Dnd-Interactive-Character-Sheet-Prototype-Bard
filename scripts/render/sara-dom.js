@@ -33,19 +33,13 @@ function syncAttributes(current, next, preserveValue) {
 function markFieldConflict(current, next) {
   const field = current.matches?.("input, textarea, select") ? current : null;
   if (!field) return;
-  const oldValue = field.dataset.saraEditStart ?? (field.type === "checkbox"
-    ? String(field.hasAttribute("checked")) : field.tagName === "TEXTAREA"
-      ? field.defaultValue : field.getAttribute("value") ?? field.value);
+  const oldValue = field.dataset.saraEditStart ?? (field.tagName === "TEXTAREA"
+    ? field.defaultValue : field.getAttribute("value") ?? field.value);
   const nextValue = next.tagName === "TEXTAREA"
-    ? next.textContent : field.type === "checkbox"
-      ? String(next.hasAttribute("checked")) : next.getAttribute("value") ?? next.value;
-  const currentValue = field.type === "checkbox" ? String(field.checked) : field.value;
+    ? next.textContent : next.getAttribute("value") ?? next.value;
+  const currentValue = field.value;
   if (!field.dataset.saraDirty || currentValue === nextValue) {
-    if (field.type === "checkbox") {
-      field.checked = next.checked;
-      if (next.checked) field.setAttribute("checked", "");
-      else field.removeAttribute("checked");
-    } else if (field.tagName === "TEXTAREA") {
+    if (field.tagName === "TEXTAREA") {
       field.defaultValue = nextValue;
       field.value = nextValue;
     } else {
@@ -89,8 +83,9 @@ function reconcileNode(current, next) {
   if (current.matches("input") && !preserveValue && current.value !== next.value) {
     current.value = next.value;
   }
-  if (current.matches("input[type=checkbox]") && !preserveValue &&
-      current.checked !== next.checked) current.checked = next.checked;
+  if (current.matches("input[type=radio]") && !preserveValue) {
+    current.checked = next.checked;
+  }
   return current;
 }
 

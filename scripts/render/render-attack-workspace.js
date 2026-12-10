@@ -16,6 +16,7 @@ import { getEligibleAttackProfiles } from "../combat/attack-profile-eligibility.
 import { featureTitle } from "../presentation/ru.js";
 import { getUsedAttackSlots } from "../actions/sara-combat.js";
 import { pendingSeeking, readSeekingHistory } from "../combat/seeking-history.js";
+import { renderDiePicker, renderNumericField, renderChoice } from "./workspace-inputs.js";
 
 const STRIKE_SAVE_ABILITIES = Object.freeze({
   "ll-monk:empowered-strike": "Сила",
@@ -30,12 +31,12 @@ function escapeHtml(value) {
 }
 
 function field(name, label, value, { type = "text", min = null, max = null, required = false } = {}) {
+  if (type === "number") {
+    return renderNumericField({ name, label, value, min: min ?? 0, max, optional: !required });
+  }
   return `<label class="workspace-field">${label}
-    <input data-workspace-field="${name}" name="${name}" type="${type}" value="${escapeHtml(value)}"
-      ${min == null ? "" : `min="${min}"`} ${max == null ? "" : `max="${max}"`}
-      ${type === "number" ? 'step="1" inputmode="numeric"' : ""}
-      ${required ? "required" : ""}>
-  </label>`;
+    <input data-workspace-field="${name}" name="${name}" type="text" value="${escapeHtml(value)}"
+      ${required ? "required" : ""}></label>`;
 }
 
 function currentInputs(session) {
@@ -138,14 +139,9 @@ function renderAttackForm(session, state) {
     </fieldset>
     <div class="workspace-entry-core">
       <div class="workspace-entry-fields ${values.rollMode === "advantage" || values.rollMode === "disadvantage" ? "workspace-entry-fields--pair" : ""}">
-      ${field("firstD20", "К20", values.firstD20 ?? "", {
-        type: "number", min: 1, max: 20, required: true,
-      })}
+      ${renderDiePicker({ name:"firstD20", label:"Физический к20", sides:20, value:values.firstD20 ?? "" })}
       <div data-workspace-second-d20 ${values.rollMode === "advantage" || values.rollMode === "disadvantage" ? "" : "hidden"}>
-        ${field("secondD20", "Второй физический к20", values.secondD20 ?? "", {
-          type: "number", min: 1, max: 20,
-          required: values.rollMode === "advantage" || values.rollMode === "disadvantage",
-        })}
+        ${renderDiePicker({ name:"secondD20", label:"Второй физический к20", sides:20, value:values.secondD20 ?? "" })}
       </div>
       </div>
       <section class="workspace-entry-result workspace-attack-result" aria-label="Итог атаки">
@@ -156,11 +152,8 @@ function renderAttackForm(session, state) {
       </section>
     </div>
     <div class="workspace-entry-validation"><p class="workspace-input-message" data-attack-validation role="status"></p>
-    ${actionUsed ? `<label class="workspace-check"><input data-workspace-field="confirmSeparateAction" name="confirmSeparateAction" type="checkbox" ${values.confirmSeparateAction ? "checked" : ""}> Подтверждаю отдельное дополнительное действие или ручную корректировку</label>` : ""}
     ${hasNaturalException ? `<div class="workspace-natural-exception" data-natural-exception>
       <p>${naturalExceptionText}</p>
-      <label class="workspace-check"><input data-workspace-field="dmExceptionConfirmed" name="dmExceptionConfirmed" type="checkbox" ${values.dmExceptionConfirmed ? "checked" : ""}>
-        Подтверждаю исключение, назначенное мастером</label>
     </div>` : ""}
     ${session.confirmationRequired ? `<p class="workspace-warning" role="alert">Расчёт или доступность изменились. Проверьте обновлённый результат и явно подтвердите его.</p>` : ""}
     ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}
@@ -233,25 +226,12 @@ function renderSeekingForm(session) {
         <option value="disadvantage" ${mode === "disadvantage" ? "selected" : ""}>Помеха</option>
       </select>
     </label>
-    ${field("firstD20", "Новый физический к20", values.firstD20 ?? "", {
-      type: "number", min: 1, max: 20, required: true,
-    })}
-    ${mode === "normal" ? "" : field("secondD20", "Второй физический к20", values.secondD20 ?? "", {
-      type: "number", min: 1, max: 20, required: true,
-    })}
+    ${renderDiePicker({ name:"firstD20", label:"Новый физический к20", sides:20, value:values.firstD20 ?? "" })}
+    ${mode === "normal" ? "" : renderDiePicker({ name:"secondD20", label:"Второй физический к20", sides:20, value:values.secondD20 ?? "" })}
     ${field("targetArmorClass", "КД цели (необязательно)", values.targetArmorClass ?? "", {
       type: "number", min: 1, max: 99,
     })}
-    <label class="workspace-field">Ручной исход без известной КД
-      <select data-workspace-field="dmHitResult" name="dmHitResult">
-        <option value="" ${!values.dmHitResult ? "selected" : ""}>Не указан</option>
-        <option value="hit" ${values.dmHitResult === "hit" ? "selected" : ""}>Попадание</option>
-        <option value="miss" ${values.dmHitResult === "miss" ? "selected" : ""}>Промах</option>
-      </select>
-    </label>
-    <label class="workspace-check"><input data-workspace-field="dmExceptionConfirmed"
-      name="dmExceptionConfirmed" type="checkbox" ${values.dmExceptionConfirmed ? "checked" : ""}>
-      Подтверждаю исключение ведущего для натурального результата</label>
+    ${renderChoice({name:"dmHitResult", label:"Ручной исход ведущего", options:[["hit","Попадание"],["miss","Промах"]], value:values.dmHitResult ?? ""})}
     ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}
   </form>`;
 }
@@ -464,9 +444,7 @@ function renderStrikeForm(session, state) {
           <option value="unable-to-speak" ${values.effect === "unable-to-speak" ? "selected" : ""}>Невозможность говорить</option>
         </select>
       </label>` : ""}
-      ${values.paymentMode === "practiced" ? `<label class="workspace-check"><input data-workspace-field="practicedConditions"
-        name="practicedConditions" type="checkbox" ${values.practicedConditions ? "checked" : ""}>
-        Подтверждаю свой ход и безоружное попадание для отработанного удара</label>` : ""}` : ""}
+      ${values.paymentMode === "practiced" ? renderChoice({name:"practicedConditions", label:"Условия отработанного удара", options:[["true","Да"],["false","Нет"]], value:values.practicedConditions ? "true" : ""}) : ""}` : ""}
     ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}
   </form>`;
 }

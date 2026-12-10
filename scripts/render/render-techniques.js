@@ -101,7 +101,7 @@ function renderTechniqueCard(entry, character, draft) {
   const disabled = !availability.available && !isSelected;
   const source = sourceLabel(entry.sourceId);
   const editControl = draft
-    ? `<label><input type="checkbox" data-technique-draft="${escapeHtml(entry.id)}" ${ordinaryChecked ? "checked" : ""} ${disabled ? "disabled" : ""}> Обычный выбор</label>`
+    ? `<button type="button" class="btn btn--utility" data-technique-draft="${escapeHtml(entry.id)}" data-desired="${ordinaryChecked ? "remove" : "select"}" aria-pressed="${ordinaryChecked ? "true" : "false"}" ${disabled ? "disabled" : ""}>${ordinaryChecked ? "Убрать" : "Выбрать"}</button>`
     : `<span class="technique-card__status">${isSelected ? isEffective ? "Выбрана · действует" : `Сохранена, но недоступна: ${escapeHtml(availability.reason ?? "проверьте требования")}` : availability.available ? "Доступна" : escapeHtml(availability.reason)}</span>`;
   const isStrikeFollowUp = Boolean(entry.eligibleStrike);
   const isRollAmendment = ["ll-monk:mantle-of-courtesy", "ll-monk:indomitable-spirit"].includes(entry.id);
@@ -282,14 +282,10 @@ export function renderTechniquesPanel(character) {
     </section>
     ${thirdEye.awakenThirdEyePending ? `<section class="sara-status" role="status">
       <p>Требуется вручную подтвердить завершение минутной медитации. 8 ци уже потрачены; прерывание не возмещает их.</p>
-      <label class="sara-form-check"><input type="checkbox" data-awaken-complete-confirm>
-        Подтверждаю завершение медитации</label>
       <button type="button" class="btn" data-awaken-complete>Подтвердить завершение медитации</button>
     </section>` : ""}
     ${thirdEye.awakenThirdEyeActive ? `<section class="sara-status" role="status">
       <p>${escapeHtml(featureTitle("Foresight"))} действует до 8 часов. Текущий максимум ци уменьшен на 8; эффекты отмечаются вручную.</p>
-      <label class="sara-form-check"><input type="checkbox" data-awaken-end-confirm>
-        Подтверждаю завершение эффекта; потраченная ци не возвращается</label>
       <button type="button" class="btn btn--utility" data-awaken-end>Завершить эффект вручную</button>
     </section>` : ""}
     <div class="technique-list" data-technique-list>${entries.map((entry) => renderTechniqueCard(entry, character, draft)).join("")}</div>
@@ -394,10 +390,6 @@ export function renderTechniquesPanel(character) {
         return;
       }
       if (target.matches("[data-awaken-complete]")) {
-        if (!panel.querySelector("[data-awaken-complete-confirm]")?.checked) {
-          if (status) status.textContent = "Подтвердите завершение медитации.";
-          return;
-        }
         const result = completeAwakenThirdEyeMeditation(
           currentContext,
           globalThis.crypto?.randomUUID?.() ?? `third-eye-complete-${Date.now()}`
@@ -408,10 +400,6 @@ export function renderTechniquesPanel(character) {
         }
       }
       if (target.matches("[data-awaken-end]")) {
-        if (!panel.querySelector("[data-awaken-end-confirm]")?.checked) {
-          if (status) status.textContent = "Подтвердите завершение эффекта третьего глаза.";
-          return;
-        }
         const result = endAwakenThirdEye(
           currentContext,
           globalThis.crypto?.randomUUID?.() ?? `third-eye-end-${Date.now()}`
@@ -456,7 +444,7 @@ export function renderTechniquesPanel(character) {
       if (target.matches("[data-technique-draft]")) {
         const id = target.dataset.techniqueDraft;
         const values = pending.draft.ordinaryTechniqueIds;
-        pending.draft.ordinaryTechniqueIds = target.checked
+        pending.draft.ordinaryTechniqueIds = target.dataset.desired === "select"
           ? [...values, id]
           : values.filter((value) => value !== id);
       } else if (target.matches("[data-signature-slot]")) {

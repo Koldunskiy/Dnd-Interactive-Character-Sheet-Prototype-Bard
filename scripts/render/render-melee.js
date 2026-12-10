@@ -163,7 +163,8 @@ function renderHpCard(state, derived) {
         <span>Временные хиты</span>
         <input
           class="input"
-          type="number"
+          type="text" inputmode="numeric" pattern="[0-9]*"
+          data-number="true"
           min="0"
           data-bind="combat.hp.temp"
           value="${escapeHtml(String(tempHp))}"
@@ -175,7 +176,8 @@ function renderHpCard(state, derived) {
           <span class="hp-adjust-label">Количество хитов</span>
           <input
             class="input input--compact"
-            type="number"
+            type="text" inputmode="numeric" pattern="[0-9]*"
+            data-number="true"
             min="0"
             data-bind="ui.hpAdjustAmount"
             value="${escapeHtml(String(hpAdjustAmount))}"

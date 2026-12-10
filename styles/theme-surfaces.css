@@ -105,7 +105,7 @@
 }
 
 :root[data-theme] .input,
-:root[data-theme] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:root[data-theme] input:not([type="radio"]):not([type="file"]),
 :root[data-theme] select,
 :root[data-theme] textarea,
 :root[data-theme] .inventory-input,

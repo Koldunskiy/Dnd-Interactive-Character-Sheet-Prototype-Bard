@@ -208,6 +208,11 @@ function handleLongRest(draft) {
     combat.practiced ??= { current: 0 };
     combat.practiced.current = derived.monk.practicedMaximum;
     if (meditate) combat.ki.current = derived.monk.kiMaximum;
+    for (const item of ensureInventoryState(draft).items) {
+      if (item?.uses?.refresh === "Долгий отдых") {
+        item.uses.current = Number(item.uses.max ?? 0);
+      }
+    }
     draft.spellcasting.racialSpells?.forEach((spell) => {
       if (spell.id === "suggestion-2014" && spell.uses) spell.uses.current = spell.uses.max;
     });
@@ -961,7 +966,9 @@ function handleInventoryToggleEquipped(draft, target) {
     return;
   }
 
-  const nextEquipped = !Boolean(item.equipped);
+  const nextEquipped = target.dataset.desired
+    ? target.dataset.desired === "equip"
+    : !Boolean(item.equipped);
 
   if (item.type === "armor" && nextEquipped) {
     for (const entry of inventory.items) {
@@ -972,6 +979,21 @@ function handleInventoryToggleEquipped(draft, target) {
   }
 
   item.equipped = nextEquipped;
+}
+
+function handleInventoryToggleAttuned(draft, target) {
+  const itemId = String(target.dataset.itemId ?? "");
+  const inventory = ensureInventoryState(draft);
+  const item = inventory.items.find((entry) => entry.id === itemId);
+  if (!item) return;
+  const nextAttuned = target.dataset.desired === "attune";
+  if (nextAttuned && !item.attuned) {
+    const count = inventory.items.filter((entry) => entry.attuned === true).length;
+    if (count >= 3) {
+      throw new Error("Нельзя настроить четвертый предмет: лимит настройки — 3.");
+    }
+  }
+  item.attuned = nextAttuned;
 }
 
 function handleInventoryToggleExpand(draft, target) {

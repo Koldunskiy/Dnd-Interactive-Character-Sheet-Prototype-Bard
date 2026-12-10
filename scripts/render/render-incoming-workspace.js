@@ -9,6 +9,7 @@ import { incomingContextIsCurrent } from "../battle/incoming-event-draft.js";
 import { getEffectiveTechniqueIds } from "../selectors/techniques.js";
 import { previewIncomingReplyAttack } from "../actions/sara-combat.js";
 import { projectSavingThrow } from "../rolls/saving-throw-flow.js";
+import { renderDiePicker, renderNumericField, renderChoice } from "./workspace-inputs.js";
 
 const ABILITIES = [
   ["strength", "Сила"], ["dexterity", "Ловкость"], ["constitution", "Телосложение"],
@@ -56,7 +57,18 @@ export function renderIncomingSaveFooter(session, state) {
 }
 
 function field(name, label, value, attrs = "") {
-  return `<label>${escapeHtml(label)}<input data-workspace-field name="${escapeHtml(name)}" value="${escapeHtml(value)}" ${attrs}></label>`;
+  if (!/\btype="number"|type\s*=\s*["']number["']/.test(attrs)) {
+    return `<label>${escapeHtml(label)}<input data-workspace-field name="${escapeHtml(name)}" type="text" value="${escapeHtml(value)}" ${attrs}></label>`;
+  }
+  const minMatch = attrs.match(/min="([^"]+)"/);
+  const maxMatch = attrs.match(/max="([^"]+)"/);
+  return renderNumericField({
+    name,
+    label,
+    value,
+    min: minMatch ? Number(minMatch[1]) : 0,
+    max: maxMatch ? Number(maxMatch[1]) : null,
+  });
 }
 
 function buildIncomingReplyPreviewRequest(draft, reply) {
@@ -228,8 +240,9 @@ export function renderIncomingWorkspace(session, state) {
     case "deflect":
       body = `<p>КД ${derived.armorClass}</p>
         ${field("incomingDamage", "Входящий урон", draft.rawDamage, 'type="number" min="0" step="1" inputmode="numeric"')}
-        ${field("deflectRoll", `Кость Боевых искусств (1–${derived.monk.martialDieSides})`,
-    draft.rawDeflectRoll, `type="number" min="1" max="${derived.monk.martialDieSides}" step="1" inputmode="numeric"`)}
+        ${derived.monk.martialDieSides <= 20
+          ? renderDiePicker({ name:"deflectRoll", label:"Кость Боевых искусств", sides:derived.monk.martialDieSides, value:draft.rawDeflectRoll ?? "" })
+          : field("deflectRoll", "Кость Боевых искусств", draft.rawDeflectRoll ?? "", 'type="number" min="1" step="1"')}
         <div data-incoming-catch-controls>${renderIncomingCatchControls(session, state)}</div>
         <div data-incoming-preview>${renderIncomingPreview(session, state)}</div>`;
       footer = `${button("incoming-apply-deflection", "Применить отражение", 'class="btn btn--primary"')}
@@ -252,15 +265,15 @@ export function renderIncomingWorkspace(session, state) {
         <label>Спасбросок<select data-workspace-field name="saveAbility">${ABILITIES.map(([key, label]) =>
         `<option value="${key}" ${save.ability === key ? "selected" : ""}>${label}</option>`).join("")}</select></label>
         ${selectedD20
-          ? `${field("firstD20", "Выбранный физический к20", save.firstD20 ?? "", 'type="number" min="1" max="20" step="1"')}
+          ? `${renderDiePicker({ name:"firstD20", label:"Выбранный физический к20", sides:20, value:save.firstD20 ?? "" })}
              <p>При преимуществе введите больший результат двух костей, при помехе - меньший. Приложение добавит модификатор.</p>
              <input type="hidden" data-workspace-field name="d20InputMode" value="selected">
              <input type="hidden" data-workspace-field name="rollMode" value="preselected">
              <input type="hidden" data-workspace-field name="secondD20" value="">`
-          : `${field("firstD20", "Первый физический к20", save.firstD20 ?? "", 'type="number" min="1" max="20" step="1"')}
+          : `${renderDiePicker({ name:"firstD20", label:"Первый физический к20", sides:20, value:save.firstD20 ?? "" })}
              <label>Режим<select data-workspace-field name="rollMode">${modes.map((mode) =>
              `<option value="${mode}" ${save.rollMode === mode ? "selected" : ""}>${mode}</option>`).join("")}</select></label>
-             ${save.rollMode !== "normal" ? field("secondD20", "Второй физический к20", save.secondD20 ?? "", 'type="number" min="1" max="20" step="1"') : ""}`}
+             ${save.rollMode !== "normal" ? renderDiePicker({ name:"secondD20", label:"Второй физический к20", sides:20, value:save.secondD20 ?? "" }) : ""}`}
         ${field("dc", "Сложность (если известна)", save.dc ?? "", 'type="number" min="1" max="99" step="1"')}
         ${save.source === "spell" ? "<small>Спасбросок от заклинания использует текущее правило: преимущество «Сопротивления магии» Юань-ти.</small>" : ""}
         <div data-incoming-preview>${renderIncomingPreview(session, state)}</div>`;
@@ -362,8 +375,8 @@ export function renderIncomingWorkspace(session, state) {
         <label>Режим броска<select data-workspace-field name="replyRollMode">
         ${Object.entries(modeLabel).map(([key, label]) =>
           `<option value="${key}" ${reply.attack.rollMode === key ? "selected" : ""}>${label}</option>`).join("")}</select></label>
-        ${field("replyFirstD20", "Первый физический к20", reply.attack.firstD20 ?? "", 'type="number" min="1" max="20" step="1"')}
-        ${reply.attack.rollMode !== "normal" ? field("replySecondD20", "Второй физический к20", reply.attack.secondD20 ?? "", 'type="number" min="1" max="20" step="1"') : ""}
+        ${renderDiePicker({ name:"replyFirstD20", label:"Первый физический к20", sides:20, value:reply.attack.firstD20 ?? "" })}
+        ${reply.attack.rollMode !== "normal" ? renderDiePicker({ name:"replySecondD20", label:"Второй физический к20", sides:20, value:reply.attack.secondD20 ?? "" }) : ""}
         ${field("replyTargetArmorClass", "КД цели (если известна)", reply.attack.targetArmorClass ?? "", 'type="number" min="1" max="99" step="1"')}
         <div data-incoming-reply-hit-controls>${renderIncomingReplyHitControls(session)}</div>
         ${field("replyTargetLabel", "Цель", reply.attack.targetLabel ?? "")}

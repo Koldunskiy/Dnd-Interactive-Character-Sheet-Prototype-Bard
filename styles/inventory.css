@@ -61,12 +61,6 @@
   font-weight: 500;
 }
 
-.inventory-equip-toggle input[type="checkbox"] {
-  width: 1rem;
-  height: 1rem;
-  margin: 0;
-  accent-color: var(--accent);
-}
 
 .inventory-item-notes {
   display: grid;
@@ -234,9 +228,6 @@
   line-height: 1.25;
 }
 
-#inventoryPanel .inventory-equip-toggle input[type="checkbox"] {
-  flex: 0 0 16px;
-}
 
 #inventoryPanel .inventory-toggle-btn,
 #inventoryPanel .inventory-item-actions .btn {

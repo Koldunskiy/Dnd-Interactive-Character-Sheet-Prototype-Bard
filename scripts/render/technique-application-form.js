@@ -6,14 +6,19 @@ function escapeHtml(value) {
 }
 
 function numberField(name, label, { min, max, required = true } = {}, draft = {}) {
-  return `<label class="field-label">${label}<input class="input" data-workspace-field="${name}" type="number" name="${name}"
+  return `<label class="field-label">${label}<input class="input" data-workspace-field="${name}" type="text" inputmode="numeric" pattern="[0-9]*" name="${name}"
     value="${escapeHtml(draft[name] ?? "")}" ${min != null ? `min="${min}"` : ""} ${max != null ? `max="${max}"` : ""}
     step="1" inputmode="numeric" ${required ? "required" : ""}></label>`;
 }
 
-function checkbox(name, label, draft, required = false) {
-  return `<label class="sara-form-check"><input data-workspace-field="${name}" type="checkbox" name="${name}"
-    ${draft[name] === true ? "checked" : ""} ${required ? "required" : ""}> ${label}</label>`;
+function renderYesNoChoice(name, label, draft, required = false) {
+  const checked = draft[name] === true || draft[name] === "true" || draft[name] === "yes";
+  return `<fieldset class="choice-group"><legend class="choice-group__legend">${escapeHtml(label)}</legend>
+    <div class="choice-group__row">
+      ${["true","false"].map((value) => `<label class="choice-group__option"><input type="radio" class="choice-group__input"
+        data-workspace-field name="${name}" value="${value}" ${draft[name] != null && ((value === "true") === checked) ? "checked" : ""} ${required ? "required" : ""}>
+        <span class="choice-group__face">${value === "true" ? "Да" : "Нет"}</span></label>`).join("")}
+    </div></fieldset>`;
 }
 
 export function renderTechniqueApplicationFields(entry, character, draft = {}) {
@@ -38,9 +43,9 @@ export function renderTechniqueApplicationFields(entry, character, draft = {}) {
       ${number("incomingDamage", "Входящий урон", { min: 0 })}
       ${number("deflectRoll", `Физический результат к${die}`, { min: 1, max: die })}
       ${number("finalAdjustedDamage", "Итоговый остаток после других поправок (необязательно)", { min: 0, required: false })}
-      ${checkbox("freeHand", "Свободная рука", draft)}
-      ${checkbox("physicalProjectile", "Физический снаряд", draft)}
-      ${checkbox("caught", "Поймать снаряд", draft)}
+      ${renderYesNoChoice("freeHand", "Свободная рука", draft)}
+      ${renderYesNoChoice("physicalProjectile", "Физический снаряд", draft)}
+      ${renderYesNoChoice("caught", "Поймать снаряд", draft)}
       <fieldset><legend>Применить остаток к моим хитам?</legend>
         <label><input data-workspace-field="applyDamageToSara" type="radio" name="applyDamageToSara" value="true" ${draft.applyDamageToSara === "true" ? "checked" : ""} required> Да</label>
         <label><input data-workspace-field="applyDamageToSara" type="radio" name="applyDamageToSara" value="false" ${draft.applyDamageToSara === "false" ? "checked" : ""} required> Нет, хиты отслеживаются отдельно</label></fieldset>`;
@@ -48,9 +53,7 @@ export function renderTechniqueApplicationFields(entry, character, draft = {}) {
   if (entry.id === "ll-monk:mystic-regeneration") {
     const derived = getDerivedStats(character);
     return `${number("dieResult", `Физический результат к${die}`, { min: 1, max: die })}
-      ${derived.currentHitPoints >= derived.maxHitPoints
-        ? checkbox("confirmNoHealing", "Подтверждаю расход 2 ци и действия без полезного лечения", draft, true)
-        : ""}`;
+      ${""}`;
   }
   if (entry.id === "ll-monk:step-of-the-wind") {
     return `<label class="field-label">Бонусное действие<select class="input" data-workspace-field="mode" name="mode" required>
@@ -78,14 +81,14 @@ export function renderTechniqueApplicationFields(entry, character, draft = {}) {
   if (entry.id === "ll-monk:conjure-previous-life") {
     const concentration = String(character.combat?.concentration ?? "");
     return `${number("transferredKi", "Дополнительная ци призванному (от 0)", { min: 0, required: false })}
-      ${concentration ? checkbox("replaceConcentration", `Заменить концентрацию «${escapeHtml(concentration)}»`, draft, true) : ""}
+      ${concentration ? renderYesNoChoice("replaceConcentration", `Заменить концентрацию «${escapeHtml(concentration)}»`, draft, true) : ""}
       <input data-workspace-field="expectedConcentration" type="hidden" name="expectedConcentration" value="${escapeHtml(draft.expectedConcentration ?? concentration)}">`;
   }
   if (entry.id === "ll-monk:heavenly-step") {
-    return checkbox("stopOnSurface", "Подтверждаю остановку на стене, жидкости или потолке; эффект до начала следующего хода", draft, true);
+    return "";
   }
   if (entry.id === "ll-monk:awaken-the-third-eye") {
-    return checkbox("meditationConfirmed", "Начать минутную медитацию; 8 ци тратятся сейчас и не возвращаются при прерывании", draft, true);
+    return "";
   }
   return "";
 }
