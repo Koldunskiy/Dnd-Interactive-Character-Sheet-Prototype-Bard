@@ -26,6 +26,189 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+const NOTE_PREVIEW_LIMIT = 90;
+const LORE_GROUPS = [
+  { id: "past", label: "Прошлое", from: 1, to: 8 },
+  { id: "visions", label: "Видения и побег", from: 9, to: 12 },
+  { id: "now", label: "Сейчас", from: 13, to: 14 },
+  { id: "gm", label: "Для разговора с мастером", from: 15, to: 16 },
+];
+const LORE_BRIEF_NUMBER = 17;
+const loreSearchQueries = new Map();
+const loreWasSearching = new Set();
+
+export function notePreview(text) {
+  const preview = String(text ?? "").replace(/\s+/g, " ").trim();
+  return preview.length > NOTE_PREVIEW_LIMIT ? `${preview.slice(0, NOTE_PREVIEW_LIMIT)}…` : preview || "Нет текста.";
+}
+
+export function parseLoreSectionTitle(title) {
+  const match = String(title ?? "").match(/^\s*(\d+)\.\s*(.*)$/);
+  return match
+    ? { number: Number(match[1]), name: match[2].trim() }
+    : { number: null, name: String(title ?? "").trim() };
+}
+
+export function groupLoreSections(biography) {
+  const sections = (Array.isArray(biography?.sections) ? biography.sections : [])
+    .map((section) => ({
+      ...parseLoreSectionTitle(section.title),
+      text: String(section.text ?? ""),
+      title: section.title,
+    }));
+  const brief = sections.find((section) => section.number === LORE_BRIEF_NUMBER) ?? null;
+  const rest = sections.filter((section) => section !== brief);
+  const groups = LORE_GROUPS.map((group) => ({
+    id: group.id,
+    label: group.label,
+    sections: rest.filter((section) =>
+      section.number != null && section.number >= group.from && section.number <= group.to),
+  }));
+  const placed = new Set(groups.flatMap((group) => group.sections));
+  groups[0].sections.push(...rest.filter((section) => !placed.has(section)));
+  return { brief, groups };
+}
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function highlightText(raw, query) {
+  const text = String(raw ?? "");
+  const needle = String(query ?? "").trim();
+  if (!needle) return escapeHtml(text);
+  const pattern = new RegExp(escapeRegExp(needle), "giu");
+  let result = "";
+  let last = 0;
+  for (const match of text.matchAll(pattern)) {
+    result += `${escapeHtml(text.slice(last, match.index))}<mark>${escapeHtml(match[0])}</mark>`;
+    last = match.index + match[0].length;
+  }
+  return result + escapeHtml(text.slice(last));
+}
+
+export function renderLoreText(text, query = "") {
+  const blocks = [];
+  let paragraph = [];
+  let list = [];
+  const flushParagraph = () => {
+    if (paragraph.length) {
+      blocks.push(`<p>${paragraph.map((line) => highlightText(line, query)).join("<br>")}</p>`);
+    }
+    paragraph = [];
+  };
+  const flushList = () => {
+    if (list.length) {
+      blocks.push(`<ul>${list.map((item) => `<li>${highlightText(item, query)}</li>`).join("")}</ul>`);
+    }
+    list = [];
+  };
+  for (const line of String(text ?? "").replace(/\r\n/g, "\n").split("\n")) {
+    if (line.trim() === "") {
+      flushParagraph();
+      flushList();
+      continue;
+    }
+    const bullet = line.match(/^\s*-\s+(.*)$/);
+    if (bullet) {
+      flushParagraph();
+      list.push(bullet[1]);
+    } else {
+      flushList();
+      paragraph.push(line.trim());
+    }
+  }
+  flushParagraph();
+  flushList();
+  return blocks.join("");
+}
+
+export function countMatchingNotes(lore, query) {
+  const needle = String(query ?? "").trim().toLocaleLowerCase("ru");
+  const entries = Array.isArray(lore?.noteEntries) ? lore.noteEntries : [];
+  if (!needle) return entries.length;
+  return entries.filter((note) =>
+    `${note.title}\n${note.text}`.toLocaleLowerCase("ru").includes(needle)).length;
+}
+
+export function renderSaraLoreMarkup(biography, query = "", noteMatches = 0) {
+  if (!biography || !Array.isArray(biography.sections)) return { markup: "", matches: 0 };
+  const needle = String(query ?? "").trim();
+  const lowered = needle.toLocaleLowerCase("ru");
+  const matchesSection = (section) =>
+    !needle || `${section.name}\n${section.text}`.toLocaleLowerCase("ru").includes(lowered);
+  const { brief, groups } = groupLoreSections(biography);
+  let matches = 0;
+  const matchFlag = needle ? "true" : "false";
+  const sectionMarkup = (section, index) => {
+    if (!matchesSection(section)) return "";
+    matches += 1;
+    const key = section.number ?? `x${index}`;
+    return `<details class="info-card sara-lore-section profile-responsive-disclosure" data-sara-key="lore-section-${key}"
+      data-profile-disclosure="sara-lore-section-${key}" data-lore-match="${matchFlag}">
+      <summary class="info-card-title">${highlightText(section.name, needle)}</summary>
+      <div class="info-card-text sara-lore-text">${renderLoreText(section.text, needle)}</div></details>`;
+  };
+  let briefMarkup = "";
+  if (brief && matchesSection(brief)) {
+    matches += 1;
+    briefMarkup = `<details class="info-card sara-lore-brief profile-responsive-disclosure" data-sara-key="lore-brief"
+      data-profile-disclosure="sara-lore-brief" data-default-open="true" data-lore-match="${matchFlag}"${needle ? "" : " open"}>
+      <summary class="info-card-title">Кратко</summary>
+      <div class="info-card-text sara-lore-text">${renderLoreText(brief.text, needle)}</div></details>`;
+  }
+  const groupMarkup = groups.map((group) => {
+    const inner = group.sections.map((section, index) => sectionMarkup(section, index)).join("");
+    if (!inner) return "";
+    const matchingCount = needle
+      ? group.sections.filter((section) => matchesSection(section)).length
+      : group.sections.length;
+    return `<details class="info-card sara-lore-group profile-responsive-disclosure" data-sara-key="lore-group-${group.id}"
+      data-profile-disclosure="sara-lore-group-${group.id}" data-lore-match="${matchFlag}">
+      <summary class="info-card-title">${escapeHtml(group.label)} · ${matchingCount}</summary>
+      <div class="sara-lore-group__body">${inner}</div></details>`;
+  }).join("");
+  const about = needle ? "" : `<details class="info-card sara-lore-about profile-responsive-disclosure" data-sara-key="lore-about"
+    data-profile-disclosure="sara-lore-about"><summary class="info-card-title">О биографии</summary>
+    <div class="info-card-text"><p>${escapeHtml(biography.title)} · ${escapeHtml(biography.subtitle)}</p>
+    <p>${escapeHtml(biography.disclaimer)}</p></div></details>`;
+  const empty = needle && matches === 0 && noteMatches === 0
+    ? `<p class="sara-empty-state" role="status">Ничего не найдено</p>` : "";
+  return { markup: `<section class="sara-biography">${briefMarkup}${groupMarkup}${empty}${about}</section>`, matches };
+}
+
+function createLoreSearchBox() {
+  const wrap = document.createElement("label");
+  wrap.className = "sara-lore-search";
+  wrap.setAttribute("data-lore-search-wrap", "");
+  wrap.append(document.createTextNode("Поиск по лору"));
+  const input = document.createElement("input");
+  input.type = "search";
+  input.className = "input";
+  input.placeholder = "Имя, место, событие";
+  input.setAttribute("data-lore-search", "");
+  const apply = () => {
+    loreSearchQueries.set("sara-velaris", input.value);
+    renderLorePanel(getState());
+  };
+  input.addEventListener("input", (event) => {
+    if (!event.isComposing) apply();
+  });
+  input.addEventListener("compositionend", apply);
+  wrap.append(input);
+  return wrap;
+}
+
+function applyNoteSearch(notesRoot, lore, query) {
+  const needle = String(query ?? "").trim().toLocaleLowerCase("ru");
+  const entries = Array.isArray(lore?.noteEntries) ? lore.noteEntries : [];
+  for (const card of notesRoot.querySelectorAll(".lore-note-card")) {
+    const note = entries.find((entry) => entry.id === card.dataset.noteId);
+    card.hidden = Boolean(needle) &&
+      !(note && `${note.title}\n${note.text}`.toLocaleLowerCase("ru").includes(needle));
+  }
+}
+
 function renderInfoCard(key, title, text, fallback = "—") {
   return `
     <details class="info-card profile-responsive-disclosure" data-profile-disclosure="lore-${escapeHtml(key)}" open>
@@ -100,12 +283,18 @@ function createNoteCard(note) {
   return card;
 }
 
-function updateNoteCard(card, note, transient) {
+function loreNotePreview(text, characterId) {
+  if (characterId !== "sara-velaris") {
+    const preview = String(text ?? "").replace(/\s+/g, " ").trim();
+    return preview.length > 180 ? `${preview.slice(0, 180)}…` : preview || "Нет текста.";
+  }
+  return notePreview(text);
+}
+
+function updateNoteCard(card, note, transient, characterId) {
   const isExpanded = transient.expanded.has(note.id);
   card.querySelector(".lore-note-title").textContent = note.title.trim() || "Без названия";
-  const preview = note.text.replace(/\s+/g, " ").trim();
-  card.querySelector(".lore-note-preview").textContent =
-    preview.length > 180 ? `${preview.slice(0, 180)}…` : preview || "Нет текста.";
+  card.querySelector(".lore-note-preview").textContent = loreNotePreview(note.text, characterId);
   const toggle = card.querySelector("[data-note-toggle]");
   toggle.textContent = isExpanded ? "Свернуть" : "Открыть";
   toggle.setAttribute("aria-expanded", String(isExpanded));
@@ -166,7 +355,7 @@ function renderNoteCards(root, lore, characterId) {
     } else if (cardsRoot.children[index] !== card) {
       cardsRoot.insertBefore(card, cardsRoot.children[index] ?? null);
     }
-    updateNoteCard(card, note, transient);
+    updateNoteCard(card, note, transient, characterId);
   });
   for (const id of [...transient.expanded]) {
     if (!wantedIds.has(id)) transient.expanded.delete(id);
@@ -183,9 +372,7 @@ export function updateLoreNoteEditView(metadata) {
   const note = state.lore?.noteEntries?.find((entry) => entry.id === metadata.noteId);
   if (!note) return;
   card.querySelector(".lore-note-title").textContent = note.title.trim() || "Без названия";
-  const preview = note.text.replace(/\s+/g, " ").trim();
-  card.querySelector(".lore-note-preview").textContent =
-    preview.length > 180 ? `${preview.slice(0, 180)}…` : preview || "Нет текста.";
+  card.querySelector(".lore-note-preview").textContent = loreNotePreview(note.text, state.profile?.id ?? "aurelia");
   const saved = metadata.persistenceResult?.ok;
   const transient = getCharacterTransientState(state.profile?.id ?? "aurelia");
   const conflict = [...card.querySelectorAll("[data-note-field]")].some((input) =>
@@ -243,7 +430,10 @@ export function renderLorePanel(state) {
   if (!lorePanel) return;
   const lore = state.lore ?? {};
   const characterId = state.profile?.id ?? "aurelia";
-  if (activeLoreCharacterId === characterId) {
+  const isSaraLore = characterId === "sara-velaris" && Boolean(lore.biography);
+  const query = isSaraLore ? String(loreSearchQueries.get(characterId) ?? "").trim() : "";
+  const searching = query !== "";
+  if (activeLoreCharacterId === characterId && !loreWasSearching.has(characterId)) {
     loreDisclosureStates.set(activeLoreCharacterId, new Map(
       [...lorePanel.querySelectorAll("#loreCardsRoot details[data-profile-disclosure]")]
         .map((details) => [details.dataset.profileDisclosure, details.open]),
@@ -282,9 +472,22 @@ export function renderLorePanel(state) {
   }
   if (cardsRoot.parentElement !== lorePanel) lorePanel.append(cardsRoot);
   if (mount.parentElement !== lorePanel) lorePanel.append(mount);
-  lorePanel.insertBefore(mount, cardsRoot);
-
-  const biographyMarkup = lore.biography ? renderSaraBiography(lore.biography, characterId === "sara-velaris") : [
+  let searchBox = lorePanel.querySelector("[data-lore-search-wrap]");
+  if (isSaraLore) {
+    if (!searchBox) searchBox = createLoreSearchBox();
+    lorePanel.insertBefore(searchBox, cardsRoot);
+    lorePanel.append(mount);
+    const input = searchBox.querySelector("[data-lore-search]");
+    const stored = loreSearchQueries.get(characterId) ?? "";
+    if (input && input.value !== stored && document.activeElement !== input) input.value = stored;
+  } else {
+    searchBox?.remove();
+    lorePanel.insertBefore(mount, cardsRoot);
+  }
+  const noteMatches = countMatchingNotes(lore, query);
+  const biographyMarkup = isSaraLore
+    ? renderSaraLoreMarkup(lore.biography, query, noteMatches).markup
+    : lore.biography ? renderSaraBiography(lore.biography, false) : [
     renderInfoCard("appearance", "Внешний вид", lore.appearance),
     renderInfoCard("order", "Орден", lore.order),
     renderInfoCard("motivation", "Цель", lore.motivation),
@@ -297,16 +500,24 @@ export function renderLorePanel(state) {
   setPanelMarkup(cardsRoot, biographyMarkup, characterId);
   cardsRoot.querySelectorAll("details[data-profile-disclosure]").forEach((details) => {
     const key = details.dataset.profileDisclosure;
-    details.open = disclosureState.has(key) ? disclosureState.get(key) : defaultOpen;
+    if (searching) {
+      details.open = details.dataset.loreMatch === "true";
+      return;
+    }
+    details.open = disclosureState.has(key) ? disclosureState.get(key)
+      : details.dataset.defaultOpen === "true" ? true : defaultOpen;
   });
-  loreDisclosureStates.set(characterId, new Map(
-    [...cardsRoot.querySelectorAll("details[data-profile-disclosure]")]
-      .map((details) => [details.dataset.profileDisclosure, details.open]),
-  ));
+  if (!searching) {
+    loreDisclosureStates.set(characterId, new Map(
+      [...cardsRoot.querySelectorAll("details[data-profile-disclosure]")]
+        .map((details) => [details.dataset.profileDisclosure, details.open]),
+    ));
+  }
   for (const details of cardsRoot.querySelectorAll("details[data-profile-disclosure]")) {
     if (boundLoreDisclosures.has(details)) continue;
     details.addEventListener("toggle", () => {
       const currentCharacterId = document.querySelector(".page")?.dataset.characterId ?? characterId;
+      if (String(loreSearchQueries.get(currentCharacterId) ?? "").trim() !== "") return;
       loreDisclosureStates.set(currentCharacterId, new Map(
         [...cardsRoot.querySelectorAll("details[data-profile-disclosure]")]
           .map((entry) => [entry.dataset.profileDisclosure, entry.open]),
@@ -314,9 +525,11 @@ export function renderLorePanel(state) {
     });
     boundLoreDisclosures.add(details);
   }
-
+  if (searching) loreWasSearching.add(characterId);
+  else loreWasSearching.delete(characterId);
   notesRoot = renderLoreNotes(lore, characterId, notesRoot);
   if (notesRoot.parentElement !== mount) mount.append(notesRoot);
+  if (isSaraLore) applyNoteSearch(notesRoot, lore, query);
   activeLoreCharacterId = characterId;
 }
 
