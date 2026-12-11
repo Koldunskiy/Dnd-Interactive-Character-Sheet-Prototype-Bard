@@ -1432,9 +1432,9 @@ async function selectCharacter(characterId) {
     let workspaceTransition;
     if (isSheetVisible && hasDirtyWorkspaceInput(activeContext)) {
       const confirmed = await openConfirmSheet({
-        title: "Есть незавершённый ввод?",
-        message: "Незавершённый ввод будет закрыт без применения перед переходом.",
-        confirmLabel: "Перейти",
+        title: "Закрыть незавершённый ввод?",
+        message: "Незавершённый ввод в рабочей панели будет закрыт без применения.",
+        confirmLabel: "Закрыть без применения",
         cancelLabel: "Остаться",
         tone: "danger",
       });
@@ -1528,9 +1528,9 @@ async function returnToCharacterPicker() {
     let workspaceTransition;
     if (hasDirtyWorkspaceInput(context)) {
       const confirmed = await openConfirmSheet({
-        title: "Есть незавершённый ввод?",
-        message: "Незавершённый ввод будет закрыт без применения перед переходом.",
-        confirmLabel: "Перейти",
+        title: "Закрыть незавершённый ввод?",
+        message: "Незавершённый ввод в рабочей панели будет закрыт без применения.",
+        confirmLabel: "Закрыть без применения",
         cancelLabel: "Остаться",
         tone: "danger",
       });

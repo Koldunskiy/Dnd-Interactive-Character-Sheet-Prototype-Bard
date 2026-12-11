@@ -1936,8 +1936,8 @@ body:has(.page[data-character-id="sara-velaris"][data-sara-theme="wine-gold"]) .
 }
 
 .confirm-sheet[data-confirm-tone="danger"] [data-confirm-sheet-confirm] {
-  border-color: #7a2638;
-  background: #7a2638;
+  border-color: var(--wine, #7a2a3a);
+  background: var(--wine, #7a2a3a);
   color: #fff;
 }
 

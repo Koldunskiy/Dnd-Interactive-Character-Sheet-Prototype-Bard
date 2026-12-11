@@ -1194,6 +1194,7 @@
 
   .page[data-character-id="sara-velaris"] .profile-ability-row {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .page[data-character-id="sara-velaris"] .profile-ability-row th {

@@ -223,11 +223,17 @@ export function requestEndBattle(
         !["waiting", "own-turn", "paused"].includes(battle.phase)) return "Этот бой больше не активен.";
     return "";
   };
+  const settle = (result) => {
+    onSettled?.(result);
+    return result;
+  };
   if (uncertainEndBattles.has(key)) {
     if (!ownerMatches(owner)) {
       uncertainEndBattles.delete(key);
       reportEndBattleVerificationRequired();
-      return { status: "verification-required", cleanupSkipped: true, staleContext: true };
+      const result = { status: "verification-required", cleanupSkipped: true, staleContext: true };
+      onSettled?.(result);
+      return result;
     }
     const evidence = endBattleEvidence(owner, battleId);
     if (evidence === "ended") {
@@ -252,13 +258,9 @@ export function requestEndBattle(
     return { status: "verification-required" };
   }
   const invalid = validate();
-  if (invalid) return { status: "rejected", reason: invalid };
-  if (endBattleRequests.has(key)) return { status: "rejected", reason: "Завершение боя уже выполняется." };
+  if (invalid) return settle({ status: "rejected", reason: invalid });
+  if (endBattleRequests.has(key)) return settle({ status: "rejected", reason: "Завершение боя уже выполняется." });
   endBattleRequests.add(key);
-  const settle = (result) => {
-    onSettled?.(result);
-    return result;
-  };
   const performEndBattle = (alreadyConfirmed = false) => {
     try {
       if (!alreadyConfirmed && !confirm(END_BATTLE_CONFIRMATION)) return { status: "cancelled" };
@@ -5240,7 +5242,6 @@ function handleAction(action, button = null) {
       { owner, battleId: button?.dataset.battleId },
       { onSettled: reportSettled },
     );
-    if (result.status === "rejected" || result.status === "verification-required") reportSettled(result);
     return;
   }
   if (session?.workspaceType === "incoming" && action.startsWith("incoming-")) {
