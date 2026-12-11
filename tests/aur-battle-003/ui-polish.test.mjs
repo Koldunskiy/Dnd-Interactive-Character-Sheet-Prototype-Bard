@@ -115,7 +115,7 @@ test("battle cards use compact reference composition and keep full spell details
   };
   const ownTurnMarkup = renderBattleConsole(ownTurn);
   assert.match(ownTurnMarkup, /aria-label="Бюджет хода"/);
-  assert.equal((ownTurnMarkup.match(/class="combat-budget__item /g) ?? []).length, 2);
+  assert.equal((ownTurnMarkup.match(/class="combat-budget__item /g) ?? []).length, 3);
   assert.doesNotMatch(ownTurnMarkup, /<strong>1<\/strong>|<strong>0<\/strong>/);
   const waiting = structuredClone(sara);
   assert.equal(startBattle(waiting, { rawD20: "10" }).ok, true);

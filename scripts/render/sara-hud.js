@@ -48,10 +48,21 @@ export function renderSaraEndBattleButton(state, owner) {
     data-battle-owner="${escapeHtml(JSON.stringify([owner.characterId, owner.sessionGeneration]))}">Завершить бой</button>`;
 }
 
+export function renderSaraQuickActions({ hp, workspaceOpen = false } = {}) {
+  const disabled = workspaceOpen ? ' disabled title="Сначала закройте открытую панель"' : "";
+  return `<div class="sara-quick-actions" role="group" aria-label="Быстрые действия с ХП">
+    <button type="button" class="btn sara-quick-actions__damage" data-battle-incoming-direct${disabled}>− Урон</button>
+    <button type="button" class="btn${hp === 0 ? " btn--primary" : ""} sara-quick-actions__heal" data-battle-command-open="external-healing"${disabled}>+ Лечение</button>
+  </div>`;
+}
+
 export function renderSaraHud(model, {
   compact = false,
   presentation = "scene",
   section = "all",
+  hideReaction = false,
+  showZeroHpBanner = false,
+  quickActionsMarkup = "",
 } = {}) {
   const layout = ["scene", "header", "task"].includes(presentation) ? presentation : "scene";
   const format = (value) => escapeHtml(value ?? "—");
@@ -98,14 +109,16 @@ export function renderSaraHud(model, {
               ? `<span>Инициатива <strong>${format(model.initiative.total)}</strong></span>` : ""}
             <span>Приёмы <strong>${format(model.practiced?.current)}/${format(model.practiced?.maximum)}</strong></span>
             <span>Скорость <strong>${format(model.speed)} фт</strong></span>
-            <span>Реакция <strong>${model.reactionAvailable ? "готова" : "потрачена"}</strong></span>
+            ${hideReaction ? "" : `<span>Реакция <strong>${model.reactionAvailable ? "готова" : "потрачена"}</strong></span>`}
             ${model.concentration ? `<p>Концентрация: <strong>${format(model.concentration)}</strong></p>` : ""}
           </div>
           ${!isHeader && effects ? `<details class="sara-hud__effects"><summary>Эффекты · ${model.effects.length}</summary><ul>${effects}</ul></details>` : ""}`;
   return `<section class="sara-hud sara-hud--${layout}${compact ? " sara-hud--compact" : ""}" aria-label="Показатели Сары">
+    ${showZeroHpBanner && model.hp === 0 ? `<p class="sara-hud__zero" role="status">0 ХП: Сара без сознания. Лечение возвращает сознание.</p>` : ""}
     ${includeResources ? `<div class="sara-hud__primary">${resource("ХП", model.hp, model.maxHp, "hp")}
       ${resource("Ци", model.ki?.current, model.ki?.maximum, "ki")}</div>
-    ${typeof model.tempHp === "number" && Number.isFinite(model.tempHp) && model.tempHp > 0 ? `<span class="sara-hud__temp">Временные ХП <strong>${format(model.tempHp)}</strong></span>` : ""}` : ""}
+    ${typeof model.tempHp === "number" && Number.isFinite(model.tempHp) && model.tempHp > 0 ? `<span class="sara-hud__temp">Временные ХП <strong>${format(model.tempHp)}</strong></span>` : ""}
+    ${quickActionsMarkup}` : ""}
     ${statusMarkup}
   </section>`;
 }
@@ -114,9 +127,10 @@ export function updateSaraHudRegion(region, model, {
   compact = false,
   presentation = "scene",
   section = "all",
+  ...hudOptions
 } = {}) {
   if (!region) return;
-  const markup = renderSaraHud(model, { compact, presentation, section });
+  const markup = renderSaraHud(model, { compact, presentation, section, ...hudOptions });
   if (region.innerHTML === markup) return;
   const openDetails = [...region.querySelectorAll("details")].map((details) => details.open);
   region.innerHTML = markup;

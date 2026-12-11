@@ -105,3 +105,12 @@ test("interactive rendering requires an explicit matching owner and presents a n
   assert.match(markup, /data-battle-id=/);
   assert.match(markup, /data-battle-owner=/);
 });
+
+test("battle heading renders exactly one end-battle control", () => {
+  const { owner } = setup();
+  const markup = renderBattleConsole(getState(), {
+    panel: "home",
+    ownerKey: JSON.stringify([owner.characterId, owner.sessionGeneration]),
+  });
+  assert.equal((markup.match(/data-sara-end-battle/g) ?? []).length, 1);
+});

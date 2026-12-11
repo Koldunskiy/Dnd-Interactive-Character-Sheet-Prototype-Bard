@@ -29,6 +29,7 @@ import {
   renderSaraHud,
   updateSaraHudRegion,
   renderSaraEndBattleButton,
+  renderSaraQuickActions,
 } from "./sara-hud.js";
 import {
   dispatchSceneUi,
@@ -44,6 +45,18 @@ function renderInitiative(battle) {
   return `<details class="battle-console-initiative">
     <summary>Инициатива: <strong>${initiative.rawD20} + ${escapeHtml(details)} = ${initiative.total}</strong></summary>
   </details>`;
+}
+
+function getBattleHudOptions(state) {
+  const model = getSaraHudModel(state);
+  return {
+    showZeroHpBanner: true,
+    hideReaction: getPlayerHubViewModel(state).phase === "own-turn",
+    quickActionsMarkup: renderSaraQuickActions({
+      hp: model.hp,
+      workspaceOpen: Boolean(getActiveWorkspaceSession()),
+    }),
+  };
 }
 
 function renderBattleCommandCard(entry) {
@@ -97,6 +110,7 @@ export function renderHomeActionCard({
   hook,
   disabled = false,
   reason = "",
+  warning = "",
   prominent = false,
 }) {
   const paths = {
@@ -117,6 +131,7 @@ export function renderHomeActionCard({
       <strong>${escapeHtml(title)}</strong>
       <span>${escapeHtml(description)}</span>
       ${reason ? `<small class="battle-home-action__reason">${escapeHtml(reason)}</small>` : ""}
+      ${warning ? `<small class="battle-home-action__warning">${escapeHtml(warning)}</small>` : ""}
     </span>
     <span class="battle-home-action__meta">${escapeHtml(actionType)}${cost ? `<small>${escapeHtml(cost)}</small>` : ""}</span>
   </button>`;
@@ -218,8 +233,8 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
   const commands = getSaraBattleCommandRegistry(state);
   const initiativeSnapshot = getSaraInitiativeSnapshot(state);
   const saraHudModel = getSaraHudModel(state, derived);
-  const saraHudResources = renderSaraHud(saraHudModel, { section: "resources" });
-  const saraHudStatus = renderSaraHud(saraHudModel, { section: "status" });
+  const saraHudResources = renderSaraHud(saraHudModel, { section: "resources", ...getBattleHudOptions(state) });
+  const saraHudStatus = renderSaraHud(saraHudModel, { section: "status", ...getBattleHudOptions(state) });
   const savedRecords = getSavedPlayerRecords(state);
   let savedRecordsOwner = null;
   try {
@@ -248,6 +263,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     ].map(([, label, available]) =>
       `<span class="combat-budget__item ${available ? "is-available" : "is-spent"}">
         ${label}<b>${available ? "Доступно" : "Потрачено"}</b></span>`).join("")}
+    <span class="combat-budget__item is-available">Перемещение<b>${escapeHtml(derived.monk?.speedFeet ?? "—")} фт</b></span>
   </section>` : "";
 
   let phaseBody = "";
@@ -358,6 +374,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
         hook: 'data-battle-command-open="normal-attack"',
         disabled: !normalAttack?.availability.enabled,
         reason: normalAttack?.availability.reasonRu ?? "",
+        warning: derived.currentHitPoints === 0 ? "0 ХП" : "",
         prominent: true,
       })}
       ${renderHomeActionCard({ icon: "menu", title: "Другое действие", description: "Выбрать действие из доступных команд.", actionType: "Открывает меню", hook: 'data-battle-menu="action"' })}
@@ -532,12 +549,12 @@ export function updateBattleConsole(root, state, { forceUi = false } = {}) {
   updateSaraHudRegion(
     shell.querySelector("[data-sara-home-hud]"),
     getSaraHudModel(state),
-    { section: "resources" },
+    { section: "resources", ...getBattleHudOptions(state) },
   );
   updateSaraHudRegion(
     shell.querySelector("[data-sara-combat-status]"),
     getSaraHudModel(state),
-    { section: "status" },
+    { section: "status", ...getBattleHudOptions(state) },
   );
   updateRegion("[data-sara-budget]", regions.budget);
   const navigation = shell.querySelector("[data-sara-navigation]");

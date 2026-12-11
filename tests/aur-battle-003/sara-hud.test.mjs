@@ -286,3 +286,20 @@ test("targeted HUD update preserves details state without replacing its own regi
   assert.equal(region.details[0].open, true);
   assert.deepEqual(firstModel, firstModelBefore);
 });
+
+test("HUD combat options hide reaction, show zero HP banner, and render quick actions", () => {
+  const model = {
+    hp: 0, maxHp: 134, tempHp: 0, ki: { current: 17, maximum: 17 },
+    practiced: { current: 4, maximum: 4 }, speed: 50,
+    reactionAvailable: true, concentration: "", effects: [],
+  };
+  assert.doesNotMatch(renderSaraHud(model, { section: "status", hideReaction: true }), /Реакция/);
+  assert.match(renderSaraHud(model, { section: "status" }), /Реакция <strong>готова/);
+  assert.match(renderSaraHud(model, { section: "resources", showZeroHpBanner: true }),
+    /0 ХП: Сара без сознания\. Лечение возвращает сознание\./);
+  assert.doesNotMatch(renderSaraHud(model, { section: "resources" }), /Сара без сознания/);
+  assert.match(renderSaraHud(model, {
+    section: "resources",
+    quickActionsMarkup: `<button class="btn btn--primary" data-battle-command-open="external-healing" disabled title="Сначала закройте открытую панель">+ Лечение</button>`,
+  }), /btn--primary[\s\S]*disabled title="Сначала закройте открытую панель"/);
+});
