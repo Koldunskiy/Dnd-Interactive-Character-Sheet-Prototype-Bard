@@ -161,3 +161,30 @@ test("U1/Aurelia: Aurelia keeps ability grid and has no Sara skill roll buttons"
     assert.doesNotMatch(root.innerHTML, /profile-skill-card--button|data-open-character-roll[^>]*data-roll-id="(?:acrobatics|sleightOfHand|stealth)"/);
   });
 });
+
+test("U1.2/Aurelia: level 13 does not add a constitution save badge for Aurelia", () => {
+  const count = (level) => {
+    let markup = "";
+    withProfileDom(() => {
+      const previousDocument = globalThis.document;
+      globalThis.document = {
+        activeElement: null,
+        querySelectorAll: () => [],
+        querySelector: (selector) => selector === ".page" ? { dataset: { characterId: "aurelia" } } : null,
+      };
+      try {
+        const state = structuredClone(aurelia);
+        state.profile.level = level;
+        state.savingThrows ??= {};
+        state.savingThrows.constitution = { ...(state.savingThrows.constitution ?? {}), proficient: false };
+        const root = { innerHTML: "" };
+        renderProfile(root, state, getDerivedStats(state));
+        markup = root.innerHTML;
+      } finally {
+        globalThis.document = previousDocument;
+      }
+    });
+    return (markup.match(/ability-card-stat-badge">Владение</g) ?? []).length;
+  };
+  assert.equal(count(13), count(12));
+});

@@ -114,3 +114,23 @@ test("battle heading renders exactly one end-battle control", () => {
   });
   assert.equal((markup.match(/data-sara-end-battle/g) ?? []).length, 1);
 });
+
+test("rejected battle end calls onSettled exactly once", () => {
+  const { owner } = setup();
+  let settled = 0;
+  let settledResult = null;
+  const result = requestEndBattle(
+    { owner, battleId: "battle-that-does-not-exist" },
+    {
+      confirm: () => true,
+      onSettled(value) {
+        settled += 1;
+        settledResult = value;
+      },
+    },
+  );
+  assert.equal(result.status, "rejected");
+  assert.equal(settled, 1);
+  assert.equal(settledResult.status, "rejected");
+  assert.equal(settledResult.reason, result.reason);
+});

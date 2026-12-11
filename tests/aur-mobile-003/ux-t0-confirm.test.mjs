@@ -232,3 +232,12 @@ test("T0.5d PRECONFIRM spell-cast concentration variants", async () => {
   draft.combat.concentration = "Другое заклинание";
   assert.equal(PRECONFIRM["spell-cast"](draft, nonConcentrationTarget), null);
 });
+
+test("F.10 PRECONFIRM spell-cast names the new spell in Russian", async () => {
+  const { PRECONFIRM } = await import("../../scripts/actions.js");
+  const draft = structuredClone(sara);
+  draft.combat.concentration = "Чужое заклинание";
+  const preconfirm = PRECONFIRM["spell-cast"](draft, { dataset: { spellId: "hypnotic-pattern-2014" } });
+  assert.match(preconfirm?.message ?? "", /Гипнотический узор/);
+  assert.doesNotMatch(preconfirm?.message ?? "", /Hypnotic Pattern/);
+});

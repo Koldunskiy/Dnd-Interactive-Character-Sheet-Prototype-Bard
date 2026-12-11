@@ -134,3 +134,46 @@ test("T5B racial spell summaries include DC and poison damage rule", () => {
   assert.match(animal.displaySummaryRu, /СЛ 17/);
   assert.match(suggestion.displaySummaryRu, /СЛ 17/);
 });
+
+test("T5B concentration result covers damage DC, zero HP and missing HP", () => {
+  const state = structuredClone(sara);
+  state.combat.concentration = "Внушение";
+  const six = createIncomingEventDraft(state, owner(), { source: "melee" });
+  six.stage = "result";
+  six.appliedReceipt = { kind: "incoming-event", outcome: {
+    hpBefore: 100, hpAfter: 94, tempHpBefore: 0, tempHpAfter: 0, effects: {},
+  } };
+  assert.match(incomingView(state, six), /СЛ 10/);
+
+  const twentyFour = createIncomingEventDraft(state, owner(), { source: "melee" });
+  twentyFour.stage = "result";
+  twentyFour.appliedReceipt = { kind: "incoming-event", outcome: {
+    hpBefore: 100, hpAfter: 76, tempHpBefore: 0, tempHpAfter: 0, effects: {},
+  } };
+  assert.match(incomingView(state, twentyFour), /СЛ 12/);
+
+  const zero = createIncomingEventDraft(state, owner(), { source: "melee" });
+  zero.stage = "result";
+  zero.appliedReceipt = { kind: "incoming-event", outcome: {
+    hpBefore: 100, hpAfter: 0, tempHpBefore: 0, tempHpAfter: 0, effects: {},
+  } };
+  const zeroMarkup = incomingView(state, zero);
+  assert.match(zeroMarkup, /ХП 0: концентрация теряется/);
+  assert.match(zeroMarkup, /incoming-concentration-clear"[^>]*>Снять концентрацию/);
+
+  const unknown = createIncomingEventDraft(state, owner(), { source: "melee" });
+  unknown.stage = "result";
+  unknown.appliedReceipt = { kind: "incoming-event", outcome: { effects: {} } };
+  assert.match(incomingView(state, unknown), /СЛ 10 или половина урона, что больше/);
+
+  const before = structuredClone(state);
+  incomingView(state, twentyFour);
+  assert.deepEqual(state, before);
+  delete state.combat.concentration;
+  const noConcentration = createIncomingEventDraft(state, owner(), { source: "melee" });
+  noConcentration.stage = "result";
+  noConcentration.appliedReceipt = { kind: "incoming-event", outcome: {
+    hpBefore: 100, hpAfter: 76, tempHpBefore: 0, tempHpAfter: 0, effects: {},
+  } };
+  assert.doesNotMatch(incomingView(state, noConcentration), /incoming-concentration/);
+});

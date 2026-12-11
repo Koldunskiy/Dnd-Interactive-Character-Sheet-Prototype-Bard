@@ -48,6 +48,9 @@ test("Sara lore markup starts with brief and has four closed groups", () => {
   assert.doesNotMatch(result.markup, /История и характер/);
   assert.match(result.markup, /О биографии/);
   assert.ok(result.markup.lastIndexOf("О биографии") > result.markup.lastIndexOf("sara-lore-group-gm"));
+  const about = [...result.markup.matchAll(/<details[^>]*data-profile-disclosure="sara-lore-about"[^>]*>/g)];
+  assert.equal(about.length, 1);
+  assert.doesNotMatch(about[0][0], /\bopen\b/);
 });
 
 test("Sara lore search highlights matches and handles no matches", () => {

@@ -112,3 +112,31 @@ test("HUD zero HP banner is opt-in and quick heal becomes primary", () => {
   });
   assert.match(quick, /btn--primary/);
 });
+
+test("D.2 single end-battle control in outside, waiting and own-turn", () => {
+  const outside = structuredClone(sara);
+  outside.battleConsole = { ...(outside.battleConsole ?? {}), current: null };
+  const owner = setupBattle();
+  const waiting = structuredClone(getState());
+  const ownTurn = structuredClone(waiting);
+  ownTurn.battleConsole.current.phase = "own-turn";
+  for (const state of [outside, waiting, ownTurn]) {
+    const markup = markupFor(state, owner);
+    assert.ok((markup.match(/data-sara-end-battle/g) ?? []).length <= 1);
+  }
+});
+
+test("D.3 zero HP attack card warns without disabling attack", () => {
+  setupBattle();
+  executeBattleCommand("begin-own-turn");
+  const zero = structuredClone(getState());
+  zero.combat.hp.current = 0;
+  const markup = markupFor(zero, getSessionContext());
+  assert.match(markup, /battle-home-action__warning[^>]*>0 ХП</);
+  const attackCard = markup.match(/<button[^>]*data-battle-command-open="normal-attack"[\s\S]*?<\/button>/)?.[0] ?? "";
+  assert.doesNotMatch(attackCard, /\bdisabled\b/);
+
+  const alive = structuredClone(zero);
+  alive.combat.hp.current = 1;
+  assert.doesNotMatch(markupFor(alive, getSessionContext()), /battle-home-action__warning/);
+});

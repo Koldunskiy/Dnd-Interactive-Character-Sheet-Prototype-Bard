@@ -122,3 +122,49 @@ test("U3.12: befuddling strike keeps its current Russian name", () => {
   const entry = MONK_TECHNIQUES.find((item) => item.id === "ll-monk:befuddling-strike");
   assert.equal(entry.nameRu, "Ошеломляющий разум удар");
 });
+
+test("U3.8 prepare mode shows level-up banner and missing entitlement", () => {
+  const pending = structuredClone(sara);
+  pending.profile.level = 13;
+  pending.monk.processedLevel = 12;
+  pending.monk.replacementEntitlements = [];
+  pending.ui = pending.ui ?? {};
+  pending.ui.techniques = { ...(pending.ui.techniques ?? {}), mode: "prepare" };
+  withTechniquesDom(pending, (panel) => {
+    assert.match(panel.innerHTML, /Повышение до 13 уровня не оформлено/);
+    assert.match(panel.innerHTML, /Запись права на оформление 13 уровня отсутствует/);
+    assert.match(panel.innerHTML, /<button[^>]*data-technique-edit[^>]*disabled[^>]*>Нет права на замену<\/button>/);
+  });
+
+  const processed = structuredClone(pending);
+  processed.monk.processedLevel = 13;
+  withTechniquesDom(processed, (panel) => {
+    assert.doesNotMatch(panel.innerHTML, /Повышение до 13 уровня не оформлено/);
+  });
+});
+
+test("U3.9 prepare draft commit and draft actions are represented", () => {
+  const state = structuredClone(sara);
+  state.profile.level = 13;
+  state.monk.processedLevel = 12;
+  state.monk.replacementEntitlements = [{
+    id: "level:13:event",
+    type: "level-up",
+    level: 13,
+    consumed: false,
+  }];
+  state.ui = state.ui ?? {};
+  state.ui.techniques = { ...(state.ui.techniques ?? {}), mode: "prepare" };
+  withTechniquesDom(state, (panel) => {
+    assert.match(panel.innerHTML, /data-technique-edit/);
+  });
+});
+
+test("U3.10 mine rows keep activation and cost badges without source text", () => {
+  const state = structuredClone(sara);
+  withTechniquesDom(state, (panel) => {
+    assert.doesNotMatch(panel.innerHTML, /Источник:|Оригинал и источник|пульт/);
+    assert.equal((panel.innerHTML.match(/Активация:/g) ?? []).length, 10);
+    assert.equal((panel.innerHTML.match(/Стоимость:/g) ?? []).length, 10);
+  });
+});
