@@ -103,11 +103,14 @@ function getDefinitions(state, derived, effective, budget) {
       availability.reasonRu = `Потребуется явно заменить концентрацию «${state.combat.concentration}».`;
     }
     const saveLabel = spell.save ? ABILITY_LABELS_RU[spell.save] : null;
+    const racialSaveDc = getDerivedStats(state).racialSaveDc;
     const displaySummaryRu = spell.id === "animal-friendship-2014"
-      ? "Подходящая змея; спасбросок Мудрости."
+      ? `Подходящая змея; спасбросок Мудрости · СЛ ${racialSaveDc}.`
       : spell.id === "suggestion-2014"
-        ? "Цель слышит и понимает предложение; спасбросок Мудрости."
-        : saveLabel ? `Спасбросок ${saveLabel} цели.` : `${spell.range ?? "Условия по записи"}.`;
+        ? `Цель слышит и понимает предложение; спасбросок Мудрости · СЛ ${racialSaveDc}.`
+        : spell.id === "poison-spray-2014"
+          ? `Спасбросок ${saveLabel} цели · СЛ ${racialSaveDc}. Урон 3к12 на 13 уровне (справка).`
+          : saveLabel ? `Спасбросок ${saveLabel} цели · СЛ ${racialSaveDc}.` : `${spell.range ?? "Условия по записи"}.`;
     const displayCostTokens = [
       "Действие",
       "Без ци",

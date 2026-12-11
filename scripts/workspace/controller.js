@@ -139,6 +139,7 @@ import {
   isCurrentSession,
   retryPersistedState,
   getState,
+  updateSessionState,
 } from "../state.js";
 import { MONK_TECHNIQUE_BY_ID } from "../../data/monk-techniques.js";
 import { POTIONS } from "../sara-functional.js";
@@ -1126,6 +1127,31 @@ function handleIncomingAction(action) {
   const draft = active.incomingDraft;
   const state = getState();
   if (!draft || active.workspaceType !== "incoming") return false;
+  if (action === "incoming-concentration-held") {
+    draft.concentrationDismissed = true;
+    render();
+    return true;
+  }
+  if (action === "incoming-concentration-clear") {
+    const cleared = updateSessionState(getSessionContext(), (next) => {
+      if (next.combat) next.combat.concentration = "";
+      return next;
+    });
+    if (cleared.status === "applied") draft.concentrationDismissed = true;
+    else draft.error = cleared.reason ?? "Не удалось снять концентрацию.";
+    render();
+    return true;
+  }
+  if (action === "incoming-concentration-roll") {
+    if (draft.stage === "verification" || active.appliedUnsaved) return true;
+    handleIncomingAction("incoming-close");
+    if (session === active) {
+      render();
+      return true;
+    }
+    openSaraSavingThrow(null, { ability: "constitution", source: "other" });
+    return true;
+  }
   if (active.submitting || draft.stage === "verification" &&
       !["incoming-verify"].includes(action)) return true;
   if (!action.startsWith("incoming-ebb")) draft.error = "";
@@ -2308,6 +2334,7 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
   };
   if (commandId === "character-roll") {
     const preset = options.rollPreset ?? {};
+    session.rollPresetLocked = options.rollPreset != null;
     session.rawInputsByStep[session.currentStepKey] = {
       kind: preset.kind ?? "ability-check",
       id: preset.id ?? "strength",
@@ -3513,7 +3540,7 @@ function applyStrikeToCurrentHit() {
        Number(state.combat?.practiced?.current) < 1 ||
        runtime.practicedUsedThisTurn === true ||
        values.practicedConditions !== true)) {
-    setError("Practiced требует подходящую технику, свой ход, доступный заряд и подтверждение безоружного попадания.");
+    setError("Отработано требует подходящую технику, свой ход, доступный заряд и подтверждение безоружного попадания.");
     render();
     return;
   }
@@ -3549,7 +3576,7 @@ function applyStrikeToCurrentHit() {
   session.error = "";
   session.status = result.persistence?.ok === false
     ? "Техника применена, но не сохранена."
-    : `Техника применена · ${application?.paymentAmount ?? "—"} ${application?.paymentKind === "practiced" ? "заряд Practiced потрачен" : "ци потрачено"} · результат мастера ожидается.`;
+    : `Техника применена · ${application?.paymentAmount ?? "—"} ${application?.paymentKind === "practiced" ? "заряд Отработано потрачен" : "ци потрачено"} · результат мастера ожидается.`;
   setStep("checkpoint", attack.id);
 }
 
@@ -5199,8 +5226,8 @@ function handleAction(action, button = null) {
       if (error) { error.hidden = false; error.textContent = "Не удалось проверить владельца кнопки завершения боя."; }
       return;
     }
-    const result = requestEndBattle({ owner, battleId: button?.dataset.battleId });
-    if (result.status === "rejected" || result.status === "verification-required") {
+    const reportSettled = (result) => {
+      if (result.status !== "rejected" && result.status !== "verification-required") return;
       const error = getWorkspaceHost()?.querySelector("[data-workspace-error]");
       if (error) {
         error.hidden = false;
@@ -5208,7 +5235,12 @@ function handleAction(action, button = null) {
           ? "Не удалось подтвердить завершение боя. Повторное выполнение не выполнялось."
           : result.reason;
       }
-    }
+    };
+    const result = requestEndBattle(
+      { owner, battleId: button?.dataset.battleId },
+      { onSettled: reportSettled },
+    );
+    if (result.status === "rejected" || result.status === "verification-required") reportSettled(result);
     return;
   }
   if (session?.workspaceType === "incoming" && action.startsWith("incoming-")) {
@@ -5570,7 +5602,11 @@ export function hasUnsavedWorkspaceOperation(owner = null) {
       owner.sessionGeneration === entry.owner.sessionGeneration)));
 }
 
-export function prepareWorkspaceCharacterTransition(target, continuation = null) {
+export function hasDirtyWorkspaceInput(owner = null) {
+  return hasDirtyWorkspaceDraft(owner);
+}
+
+export function prepareWorkspaceCharacterTransition(target, continuation = null, { confirmed = false } = {}) {
   const sessions = getAllWorkspaceSessions();
   if (!sessions.length) return { ok: true };
   if (sessions.some((entry) => entry.appliedUnsaved)) {
@@ -5578,8 +5614,8 @@ export function prepareWorkspaceCharacterTransition(target, continuation = null)
     if (!saved.ok) return { ok: false, reason: "Изменение применено, но не сохранено. Переключение персонажа отменено." };
     for (const entry of sessions) entry.appliedUnsaved = false;
   }
-  if (sessions.some((entry) => entry.dirty) &&
-      !globalThis.window?.confirm?.("Есть незавершённый ввод. Остаться — Отмена. Закрыть без применения и перейти к другому персонажу?")) {
+  if (sessions.some((entry) => entry.dirty) && !confirmed &&
+      !requestConfirmSheet("Есть незавершённый ввод. Остаться — Отмена. Закрыть без применения и перейти к другому персонажу?")) {
     return { ok: false, reason: "Переход отменён." };
   }
   if (continuation && session) session.pendingTransition = { target, continuation };

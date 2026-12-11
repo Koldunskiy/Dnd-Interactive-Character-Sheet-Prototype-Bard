@@ -162,6 +162,7 @@ function renderCommandForm(session, state) {
   }
   if (id === "character-roll") {
     const kind = draft.kind === "saving-throw" ? "saving-throw" : "ability-check";
+    const presetLocked = session.rollPresetLocked === true;
     const selectedD20 = draft.d20InputMode === "selected";
     const rollMode = ["normal", "advantage", "disadvantage"].includes(draft.rollMode)
       ? draft.rollMode : "normal";
@@ -174,13 +175,24 @@ function renderCommandForm(session, state) {
     const effective = getEffectiveSelectedTechniqueIds(state);
     const rollBreakdown = getSaraRollBreakdown(state, kind, draft.id);
     const selectedLabel = rollBreakdown.ok ? rollBreakdown.label.toLocaleUpperCase("ru-RU") : "ФИЗИЧЕСКИЙ БРОСОК";
-    return `<label class="workspace-field">Тип броска
+    const presetTitle = kind === "ability-check"
+      ? `Проверка: ${rollBreakdown.ok ? rollBreakdown.label : draft.id}`
+      : `Спасбросок: ${rollBreakdown.ok ? rollBreakdown.label : draft.id}`;
+    const changeFields = `${select("kind", "Тип броска", [
+      ["ability-check", "Проверка характеристики или навыка"],
+      ["saving-throw", "Спасбросок"],
+    ])}
+    ${select("id", kind === "saving-throw" ? "Характеристика спасброска" : "Характеристика или навык", choices)}
+    `;
+    return `${presetLocked ? `<strong>${escapeHtml(presetTitle)}</strong>
+      <details class="workspace-roll-change"><summary>Изменить</summary>${changeFields}</details>`
+      : `<label class="workspace-field">Тип броска
       <select data-workspace-field="kind" name="kind">
         <option value="ability-check" ${kind === "ability-check" ? "selected" : ""}>Проверка характеристики или навыка</option>
         <option value="saving-throw" ${kind === "saving-throw" ? "selected" : ""}>Спасбросок</option>
       </select>
     </label>
-    ${select("id", kind === "saving-throw" ? "Характеристика спасброска" : "Характеристика или навык", choices)}
+    ${select("id", kind === "saving-throw" ? "Характеристика спасброска" : "Характеристика или навык", choices)}`}
     ${selectedD20
       ? `<p>При преимуществе введите больший результат двух костей, при помехе - меньший. Приложение добавит модификатор.</p>
         <div class="workspace-entry-core">
@@ -295,7 +307,11 @@ function renderCommandForm(session, state) {
   }
   if (id.startsWith("racial-spell:")) {
     const spellId = id.slice("racial-spell:".length);
+    const derived = getDerivedStats(state);
+    const racialDc = ["poison-spray-2014", "animal-friendship-2014", "suggestion-2014"].includes(spellId)
+      ? `<p>Спасбросок цели: СЛ ${derived.racialSaveDc}</p>` : "";
     return `<p>Расовое заклинание · применение и исход цели определяются вручную.</p>
+      ${racialDc}
       ${session.expectedConcentration
         ? check("replaceConcentration", `Заменить текущую концентрацию «${escapeHtml(session.expectedConcentration)}».`)
         : ""}

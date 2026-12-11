@@ -1,0 +1,136 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { sara } from "../../data/sara.js";
+import { createIncomingEventDraft } from "../../scripts/battle/incoming-event-draft.js";
+import { renderIncomingWorkspace } from "../../scripts/render/render-incoming-workspace.js";
+import { renderCommandWorkspace } from "../../scripts/render/render-command-workspace.js";
+import { getSaraBattleCommandRegistry } from "../../scripts/battle/command-registry.js";
+
+function owner() {
+  return { characterId: "sara-velaris", sessionGeneration: 1 };
+}
+
+function incomingView(state, draft) {
+  const view = renderIncomingWorkspace({
+    owner: owner(),
+    workspaceType: "incoming",
+    workspaceSessionId: "t5b-test",
+    incomingDraft: draft,
+  }, state);
+  return `${view.body}${view.footer}`;
+}
+
+test("T5B save input presents compact save summary and optional DC", () => {
+  const state = structuredClone(sara);
+  const draft = createIncomingEventDraft(state, owner(), {
+    saveContext: { ability: "dexterity", source: "unknown", rollMode: "normal" },
+  });
+  const markup = incomingView(state, draft);
+  assert.match(markup, /Спасбросок:\s*Ловкость\s*\(\+10\)/);
+  assert.match(markup, /<summary>Изменить<\/summary>/);
+  assert.match(markup, /<details class="incoming-save-change">[\s\S]*<select[^>]*name="saveSource"/);
+  assert.match(markup, /<details class="incoming-save-change">[\s\S]*<select[^>]*name="saveAbility"/);
+  assert.match(markup, /<details class="incoming-save-dc"[^\n]*>[\s\S]*Сложность \(необязательно\)/);
+  assert.match(markup, /Успех/);
+  assert.match(markup, /Провал/);
+  assert.match(markup, /Пока неизвестно/);
+});
+
+test("T5B spell save uses resistance-magic advantage copy", () => {
+  const state = structuredClone(sara);
+  const draft = createIncomingEventDraft(state, owner(), {
+    saveContext: { ability: "dexterity", source: "spell", rollMode: "advantage" },
+  });
+  const markup = incomingView(state, draft);
+  assert.doesNotMatch(markup, /<select[^>]*name="rollMode"/);
+  assert.match(markup, /name="rollMode" value="advantage"/);
+  assert.match(markup, /Сопротивление магии/);
+});
+
+test("T5B save consequence orders Spirit and damage basis details", () => {
+  const state = structuredClone(sara);
+  const draft = createIncomingEventDraft(state, owner(), {
+    saveContext: { ability: "wisdom", source: "other", rollMode: "normal", dc: 12 },
+  });
+  draft.stage = "save-consequence";
+  draft.saveDraft.firstD20 = "10";
+  draft.saveDraft.rollMode = "normal";
+  draft.saveDraft.baseOutcome = "failure";
+  draft.saveDraft.baseOutcomeMode = "auto";
+  draft.saveDraft.finalOutcome = "failure";
+  draft.saveDraft.finalOutcomeMode = "auto";
+  draft.saveDraft.hasDamage = true;
+  draft.saveDraft.damageBasis = "full-effect";
+  const markup = incomingView(state, draft);
+  assert.ok(markup.indexOf("Дух спокойствия") < markup.indexOf("Выберите последствие спасброска"));
+  assert.match(markup, /<details class="incoming-damage-basis"[^\n]*>[\s\S]*Как считать урон/);
+  assert.match(markup, /name="damageBasis"/);
+  assert.match(markup, /name="effectProfile"/);
+});
+
+test("T5B result renders concentration check and clear action", () => {
+  const state = structuredClone(sara);
+  state.combat.concentration = "Внушение";
+  const draft = createIncomingEventDraft(state, owner(), { source: "melee" });
+  draft.stage = "result";
+  draft.appliedReceipt = {
+    kind: "incoming-event",
+    outcome: { hpBefore: 100, hpAfter: 76, tempHpBefore: 0, tempHpAfter: 0, effects: {} },
+  };
+  const markup = incomingView(state, draft);
+  assert.match(markup, /Концентрация:\s*<strong>Внушение<\/strong>/);
+  assert.match(markup, /СЛ 12/);
+});
+
+test("T5B result offers return and counteractions before close", () => {
+  const state = structuredClone(sara);
+  const draft = createIncomingEventDraft(state, owner(), { source: "projectile" });
+  draft.stage = "result";
+  draft.appliedReceipt = {
+    kind: "incoming-event",
+    outcome: { hpBefore: 100, hpAfter: 94, tempHpBefore: 0, tempHpAfter: 0,
+      effects: { techniqueResult: { canCounterattack: true, canCatch: true } } },
+  };
+  const markup = incomingView(state, draft);
+  assert.match(markup, /Контратаковать/);
+  assert.match(markup, /Вернуть снаряд · 1 ци/);
+  assert.ok(markup.indexOf("incoming-open-counter") < markup.indexOf('data-workspace-action="incoming-close"'));
+});
+
+test("T5B outcome hit is labeled as Попал", () => {
+  const state = structuredClone(sara);
+  const draft = createIncomingEventDraft(state, owner(), { source: "melee" });
+  draft.stage = "outcome";
+  const markup = incomingView(state, draft);
+  assert.match(markup, /incoming-hit"[^>]*>Попал</);
+  assert.match(markup, /incoming-miss"/);
+});
+
+test("T5B ability-check preset keeps change fields collapsed", () => {
+  const state = structuredClone(sara);
+  const session = {
+    scenarioId: "character-roll",
+    workspaceType: "command",
+    currentStep: "command-input",
+    currentStepKey: "command-input:character-roll",
+    rawInputsByStep: { "command-input:character-roll": {
+      kind: "ability-check", id: "persuasion", d20InputMode: "selected",
+    } },
+    rollPresetLocked: true,
+  };
+  const view = renderCommandWorkspace(session, state);
+  assert.match(view.body, /Проверка:/);
+  assert.match(view.body, /<details class="workspace-roll-change"[^>]*><summary>Изменить<\/summary>/);
+});
+
+test("T5B racial spell summaries include DC and poison damage rule", () => {
+  const state = structuredClone(sara);
+  const registry = getSaraBattleCommandRegistry(state);
+  const poison = registry.find((entry) => entry.id === "racial-spell:poison-spray-2014");
+  const animal = registry.find((entry) => entry.id === "racial-spell:animal-friendship-2014");
+  const suggestion = registry.find((entry) => entry.id === "racial-spell:suggestion-2014");
+  assert.match(poison.displaySummaryRu, /СЛ 17/);
+  assert.match(poison.displaySummaryRu, /3к12 на 13 уровне/);
+  assert.match(animal.displaySummaryRu, /СЛ 17/);
+  assert.match(suggestion.displaySummaryRu, /СЛ 17/);
+});
