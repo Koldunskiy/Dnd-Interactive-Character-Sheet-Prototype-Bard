@@ -143,6 +143,12 @@ import {
 } from "../state.js";
 import { MONK_TECHNIQUE_BY_ID } from "../../data/monk-techniques.js";
 import { POTIONS } from "../sara-functional.js";
+
+const CONCENTRATION_CLEAR_ERRORS = {
+  "stale-session": "Сеанс персонажа изменился. Концентрация не снята.",
+  "stale-revision": "Состояние персонажа изменилось. Повторите действие.",
+  "duplicate-operation": "Действие уже выполнено.",
+};
 import {
   changeSaraCurrency,
   completeSaraRest,
@@ -1129,6 +1135,9 @@ function handleIncomingAction(action) {
   const draft = active.incomingDraft;
   const state = getState();
   if (!draft || active.workspaceType !== "incoming") return false;
+  if (active.submitting || draft.stage === "verification" &&
+      !["incoming-verify"].includes(action)) return true;
+  if (!action.startsWith("incoming-ebb")) draft.error = "";
   if (action === "incoming-concentration-held") {
     draft.concentrationDismissed = true;
     render();
@@ -1139,8 +1148,9 @@ function handleIncomingAction(action) {
       if (next.combat) next.combat.concentration = "";
       return next;
     });
-    if (cleared.status === "applied") draft.concentrationDismissed = true;
-    else draft.error = cleared.reason ?? "Не удалось снять концентрацию.";
+    if (["applied", "unchanged"].includes(cleared.status)) draft.concentrationDismissed = true;
+    else draft.error = CONCENTRATION_CLEAR_ERRORS[cleared.reason] ??
+      "Не удалось снять концентрацию.";
     render();
     return true;
   }
@@ -1154,9 +1164,6 @@ function handleIncomingAction(action) {
     openSaraSavingThrow(null, { ability: "constitution", source: "other" });
     return true;
   }
-  if (active.submitting || draft.stage === "verification" &&
-      !["incoming-verify"].includes(action)) return true;
-  if (!action.startsWith("incoming-ebb")) draft.error = "";
   if (action === "incoming-cancel" || action === "incoming-reply-cancel") {
     if (["reply-input", "reply-damage"].includes(draft.stage)) {
       draft.stage = draft.replyDraft?.replyKind === "ebb-unarmed"
@@ -3542,7 +3549,7 @@ function applyStrikeToCurrentHit() {
        Number(state.combat?.practiced?.current) < 1 ||
        runtime.practicedUsedThisTurn === true ||
        values.practicedConditions !== true)) {
-    setError("Отработано требует подходящую технику, свой ход, доступный заряд и подтверждение безоружного попадания.");
+    setError("Приёмы требуют подходящую технику, свой ход, доступный заряд и подтверждение безоружного попадания.");
     render();
     return;
   }
@@ -3578,7 +3585,7 @@ function applyStrikeToCurrentHit() {
   session.error = "";
   session.status = result.persistence?.ok === false
     ? "Техника применена, но не сохранена."
-    : `Техника применена · ${application?.paymentAmount ?? "—"} ${application?.paymentKind === "practiced" ? "заряд Отработано потрачен" : "ци потрачено"} · результат мастера ожидается.`;
+    : `Техника применена · ${application?.paymentAmount ?? "—"} ${application?.paymentKind === "practiced" ? "заряд приёма потрачен" : "ци потрачено"} · результат мастера ожидается.`;
   setStep("checkpoint", attack.id);
 }
 
@@ -5238,7 +5245,7 @@ function handleAction(action, button = null) {
           : result.reason;
       }
     };
-    const result = requestEndBattle(
+    requestEndBattle(
       { owner, battleId: button?.dataset.battleId },
       { onSettled: reportSettled },
     );

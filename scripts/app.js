@@ -1430,7 +1430,7 @@ async function selectCharacter(characterId) {
     if (!isCurrentSession(activeContext)) return;
     if (isSheetVisible && hasChangedTechniqueDraft(activeContext) && !discardChangedDraft) return;
     let workspaceTransition;
-    if (isSheetVisible && hasDirtyWorkspaceInput(activeContext)) {
+    if (isSheetVisible && hasDirtyWorkspaceInput()) {
       const confirmed = await openConfirmSheet({
         title: "Закрыть незавершённый ввод?",
         message: "Незавершённый ввод в рабочей панели будет закрыт без применения.",
@@ -1526,7 +1526,7 @@ async function returnToCharacterPicker() {
       if (!isCurrentSession(context)) return;
     }
     let workspaceTransition;
-    if (hasDirtyWorkspaceInput(context)) {
+    if (hasDirtyWorkspaceInput()) {
       const confirmed = await openConfirmSheet({
         title: "Закрыть незавершённый ввод?",
         message: "Незавершённый ввод в рабочей панели будет закрыт без применения.",
