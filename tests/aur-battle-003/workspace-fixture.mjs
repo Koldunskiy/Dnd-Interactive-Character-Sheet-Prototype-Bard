@@ -160,7 +160,13 @@ export class FixtureNode {
   }
   querySelector(selector) {
     const name = selector.match(/name="([^"]+)"/)?.[1];
-    if (name) return this.childNodes.find((node) => node.name === name) ?? null;
+    if (name) {
+      const value = selector.match(/\[value="([^"]+)"\]/)?.[1];
+      const matching = this.childNodes.filter((node) => node.name === name);
+      return value == null
+        ? matching[0] ?? null
+        : matching.find((node) => String(node.value) === value) ?? null;
+    }
     const action = selector.match(/data-workspace-action="([^"]+)"/)?.[1];
     if (action) return this.childNodes.find((node) => node.dataset.workspaceAction === action) ?? null;
     if (selector === "[data-gentling-mechanics]") {

@@ -13,6 +13,7 @@ import {
 } from "../../scripts/workspace/controller.js";
 import { readIncomingEventReceipt } from "../../scripts/actions/incoming-event.js";
 import { renderWorkspaceHost } from "../../scripts/workspace/host.js";
+import { getSaraRollBreakdown } from "../../scripts/rolls/providers/sara.js";
 import { fireWorkspaceAction, fireWorkspacePick, installWorkspaceFixture } from "./workspace-fixture.mjs";
 
 function typeIncoming(dialog, name, value, type = "number") {
@@ -42,7 +43,6 @@ function typeIncoming(dialog, name, value, type = "number") {
 function openSaveInput(dialog) {
   assert.equal(executeBattleCommand("start-battle", { rawD20: "12" }).status, "applied");
   assert.equal(openIncomingAttack().ok, true);
-  fireWorkspaceAction(dialog, "incoming-hit");
   fireWorkspaceAction(dialog, "incoming-source-spell");
   fireWorkspaceAction(dialog, "incoming-spell-save");
   assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "save-input");
@@ -52,7 +52,9 @@ function chooseFailedSave(dialog) {
   openSaveInput(dialog);
   typeIncoming(dialog, "firstD20", "15");
   typeIncoming(dialog, "secondD20", "1");
-  typeIncoming(dialog, "dc", "25");
+  const breakdown = getSaraRollBreakdown(getState(), "saving-throw", "dexterity");
+  const checkTotal = 15 + breakdown.totalModifier;
+  typeIncoming(dialog, "dc", String(checkTotal + 1));
   fireWorkspaceAction(dialog, "incoming-save-continue");
   fireWorkspaceAction(dialog, "incoming-set-no-damage");
   assert.equal(getWorkspaceSessionForTests().incomingDraft.rollDraft.baseOutcome, "failure");

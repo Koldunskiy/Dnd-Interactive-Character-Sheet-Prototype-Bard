@@ -1,4 +1,5 @@
 import { getDerivedStats } from "./calculations.js";
+import { requestConfirmation as requestConfirmSheet } from "./ui/confirm-sheet.js";
 import {
   clamp,
   ensureCombatState,
@@ -15,17 +16,46 @@ import {
 import {
   isGrantedSpell,
   resolveSpellById,
+  buildCharacterSpellCollections,
 } from "./selectors/spellcasting.js";
-import {
-  SKILL_ID_META,
-} from "./rules.js";
-import { buildCharacterSpellCollections } from "./selectors/spellcasting.js";
+import { SKILL_ID_META } from "./rules.js";
 import { applyDamagePools } from "./combat/damage-pools.js";
 import { executeBattleBoundaryInDraft } from "./battle/commands.js";
 import { endOwnTurn } from "./battle/transitions.js";
 
 
 export const STATELESS_ACTIONS = new Set(["print-sheet", "reset-runtime"]);
+
+export const PRECONFIRM = {
+  "inventory-remove-item": (draft, target) => {
+    const itemId = String(target?.dataset?.itemId ?? "");
+    const item = draft.inventory?.items?.find((entry) => String(entry.id ?? "") === itemId);
+    if (!item) return null;
+    const name = String(item.name ?? "").trim() || "предмет";
+    return {
+      title: "Удалить предмет?",
+      message: `«${name}» будет удалён.`,
+      confirmLabel: "Удалить",
+      cancelLabel: "Отмена",
+      tone: "danger",
+    };
+  },
+  "spell-cast": (draft, target) => {
+    const spellId = String(target?.dataset?.spellId ?? "");
+    if (!spellId) return null;
+    const spell = resolveSpellById(spellId);
+    const concentration = String(draft.combat?.concentration ?? "");
+    if (!spell?.concentration || !concentration) return null;
+    const spellTitle = String(spell.nameRu ?? spell.name ?? "новое заклинание").trim();
+    return {
+      title: "Заменить концентрацию?",
+      message: `Заменить «${concentration}» заклинанием «${spellTitle}»?`,
+      confirmLabel: "Заменить",
+      cancelLabel: "Остаться",
+      tone: "danger",
+    };
+  },
+};
 
 function buildRuntimeId(prefix) {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -145,12 +175,7 @@ function handleInventoryAddItem(draft) {
 }
 
 function requestConfirmation(message) {
-  const browserWindow = globalThis.window;
-  if (!browserWindow || typeof browserWindow.confirm !== "function") {
-    throw new Error("Confirmation dialog is unavailable; the operation was cancelled.");
-  }
-
-  return Boolean(browserWindow.confirm(message));
+  return requestConfirmSheet(message);
 }
 
 function handleInventoryRemoveItem(draft, target) {
@@ -177,7 +202,7 @@ function handleInventoryRemoveItem(draft, target) {
 
 function handleLongRest(draft) {
   if (draft.profile?.id === "sara-velaris") {
-    if (!requestConfirmation("Долгий отдых восстановит HP, временные HP, practised uses, Suggestion, кости хитов и отметки хода. Ци восстанавливается только после подтверждения 30 минут медитации. Снять концентрацию Suggestion/другого эффекта? Продолжить?")) return false;
+    if (!requestConfirmation("Долгий отдых восстановит ХП, временные ХП, отработанные приёмы, Внушение, кости хитов и отметки хода. Ци восстанавливается только после подтверждения 30 минут медитации. Снять концентрацию Внушения или другого эффекта? Продолжить?")) return false;
     const meditate = requestConfirmation("Подтвердите, что Сара посвятила не менее 30 минут долгого отдыха медитации для восстановления ци.");
     const practice = Number(draft.profile.level) >= 10 &&
       requestConfirmation("Подтвердите 10 минут практики для одной замены обычной техники Open Hand.");

@@ -1,4 +1,9 @@
 import { getDerivedStats } from "../calculations.js";
+import {
+  askConfirmation,
+  isConfirmationSheetMode,
+  requestConfirmation as requestConfirmSheet,
+} from "../ui/confirm-sheet.js";
 import { asFlag } from "./flags.js";
 import { SKILL_ID_META } from "../rules.js";
 import { getSaraHudModel, updateSaraHudRegion, renderSaraEndBattleButton } from "../render/sara-hud.js";
@@ -134,9 +139,16 @@ import {
   isCurrentSession,
   retryPersistedState,
   getState,
+  updateSessionState,
 } from "../state.js";
 import { MONK_TECHNIQUE_BY_ID } from "../../data/monk-techniques.js";
 import { POTIONS } from "../sara-functional.js";
+
+const CONCENTRATION_CLEAR_ERRORS = {
+  "stale-session": "Сеанс персонажа изменился. Концентрация не снята.",
+  "stale-revision": "Состояние персонажа изменилось. Повторите действие.",
+  "duplicate-operation": "Действие уже выполнено.",
+};
 import {
   changeSaraCurrency,
   completeSaraRest,
@@ -205,8 +217,10 @@ function cleanupEndedBattleUi(owner, battleId, detail) {
   return true;
 }
 
-export function requestEndBattle({ owner, battleId }, { confirm = (message) =>
-  window.confirm(message) } = {}) {
+export function requestEndBattle(
+  { owner, battleId },
+  { confirm = requestConfirmSheet, onSettled } = {},
+) {
   const key = JSON.stringify([owner?.characterId, owner?.sessionGeneration, battleId]);
   const validate = () => {
     if (!ownerMatches(owner)) return "Владелец боя изменился.";
@@ -215,11 +229,17 @@ export function requestEndBattle({ owner, battleId }, { confirm = (message) =>
         !["waiting", "own-turn", "paused"].includes(battle.phase)) return "Этот бой больше не активен.";
     return "";
   };
+  const settle = (result) => {
+    onSettled?.(result);
+    return result;
+  };
   if (uncertainEndBattles.has(key)) {
     if (!ownerMatches(owner)) {
       uncertainEndBattles.delete(key);
       reportEndBattleVerificationRequired();
-      return { status: "verification-required", cleanupSkipped: true, staleContext: true };
+      const result = { status: "verification-required", cleanupSkipped: true, staleContext: true };
+      onSettled?.(result);
+      return result;
     }
     const evidence = endBattleEvidence(owner, battleId);
     if (evidence === "ended") {
@@ -244,67 +264,101 @@ export function requestEndBattle({ owner, battleId }, { confirm = (message) =>
     return { status: "verification-required" };
   }
   const invalid = validate();
-  if (invalid) return { status: "rejected", reason: invalid };
-  if (endBattleRequests.has(key)) return { status: "rejected", reason: "Завершение боя уже выполняется." };
+  if (invalid) return settle({ status: "rejected", reason: invalid });
+  if (endBattleRequests.has(key)) return settle({ status: "rejected", reason: "Завершение боя уже выполняется." });
   endBattleRequests.add(key);
-  try {
-    if (!confirm(END_BATTLE_CONFIRMATION)) return { status: "cancelled" };
-    const changed = validate();
-    if (changed) return { status: "rejected", reason: changed };
-    if (session && owner.characterId === session.owner.characterId &&
-        owner.sessionGeneration === session.owner.sessionGeneration && session.submitting) {
-      return { status: "rejected", reason: "Дождитесь завершения текущей операции." };
-    }
-    let result;
+  const performEndBattle = (alreadyConfirmed = false) => {
     try {
-      result = executeBattleCommand("end-battle");
-    } catch (error) {
-      if (!ownerMatches(owner)) {
-        uncertainEndBattles.delete(key);
-        reportEndBattleVerificationRequired();
-        return { status: "verification-required", cleanupSkipped: true, staleContext: true };
+      if (!alreadyConfirmed && !confirm(END_BATTLE_CONFIRMATION)) return { status: "cancelled" };
+      const changed = validate();
+      if (changed) return { status: "rejected", reason: changed };
+      if (session && owner.characterId === session.owner.characterId &&
+          owner.sessionGeneration === session.owner.sessionGeneration && session.submitting) {
+        return { status: "rejected", reason: "Дождитесь завершения текущей операции." };
       }
-      uncertainEndBattles.add(key);
-      if (endBattleEvidence(owner, battleId) === "ended") {
-        uncertainEndBattles.delete(key);
-        const cleanupPerformed = cleanupEndedBattleUi(owner, battleId, {
-          reason: "battle-ended", persistenceUnconfirmed: true,
-        });
-        if (!cleanupPerformed) {
+      let result;
+      try {
+        result = executeBattleCommand("end-battle");
+      } catch (error) {
+        if (!ownerMatches(owner)) {
+          uncertainEndBattles.delete(key);
+          reportEndBattleVerificationRequired();
+          return { status: "verification-required", cleanupSkipped: true, staleContext: true };
+        }
+        uncertainEndBattles.add(key);
+        if (endBattleEvidence(owner, battleId) === "ended") {
+          uncertainEndBattles.delete(key);
+          const cleanupPerformed = cleanupEndedBattleUi(owner, battleId, {
+            reason: "battle-ended", persistenceUnconfirmed: true,
+          });
+          if (!cleanupPerformed) {
+            return {
+              status: "applied",
+              persistenceUnconfirmed: true,
+              cleanupSkipped: true,
+              staleContext: true,
+              warning: error instanceof Error ? error.message : String(error),
+            };
+          }
           return {
             status: "applied",
             persistenceUnconfirmed: true,
-            cleanupSkipped: true,
-            staleContext: true,
+            cleanupSkipped: false,
+            staleContext: false,
             warning: error instanceof Error ? error.message : String(error),
           };
         }
-        return {
-          status: "applied",
-          persistenceUnconfirmed: true,
-          cleanupSkipped: false,
-          staleContext: false,
-          warning: error instanceof Error ? error.message : String(error),
-        };
+        reportEndBattleVerificationRequired();
+        return { status: "verification-required" };
       }
-      reportEndBattleVerificationRequired();
-      return { status: "verification-required" };
+      if (result.status !== "applied" || result.changed === false) {
+        return { status: "rejected", reason: result.reason ?? "Бой не был завершён." };
+      }
+      const persistence = result.persistence ?? result.persistenceResult ?? { ok: true };
+      const cleanupPerformed = cleanupEndedBattleUi(owner, battleId, {
+        reason: "battle-ended", persistenceFailed: persistence.ok === false,
+      });
+      return {
+        status: "applied",
+        persistence,
+        cleanupSkipped: !cleanupPerformed,
+        staleContext: !cleanupPerformed,
+      };
+    } finally {
+      endBattleRequests.delete(key);
     }
-    if (result.status !== "applied" || result.changed === false) {
-      return { status: "rejected", reason: result.reason ?? "Бой не был завершён." };
-    }
-    const persistence = result.persistence ?? result.persistenceResult ?? { ok: true };
-    const cleanupPerformed = cleanupEndedBattleUi(owner, battleId, {
-      reason: "battle-ended", persistenceFailed: persistence.ok === false,
+  };
+  if (confirm === requestConfirmSheet && isConfirmationSheetMode()) {
+    askConfirmation({
+      title: "Завершить бой?",
+      message: END_BATTLE_CONFIRMATION,
+      confirmLabel: "Завершить бой",
+      cancelLabel: "Остаться",
+      tone: "danger",
+    }, (confirmed) => {
+      if (!confirmed) {
+        endBattleRequests.delete(key);
+        settle({ status: "cancelled" });
+        return;
+      }
+      try {
+        settle(performEndBattle(true));
+      } catch (error) {
+        settle({
+          status: "rejected",
+          reason: error instanceof Error ? error.message : "Не удалось завершить бой.",
+        });
+      }
     });
-    return {
-      status: "applied",
-      persistence,
-      cleanupSkipped: !cleanupPerformed,
-      staleContext: !cleanupPerformed,
-    };
-  } finally {
-    endBattleRequests.delete(key);
+    return { status: "pending-confirmation" };
+  }
+  try {
+    return settle(performEndBattle());
+  } catch (error) {
+    return settle({
+      status: "rejected",
+      reason: error instanceof Error ? error.message : "Не удалось получить подтверждение.",
+    });
   }
 }
 
@@ -1084,6 +1138,32 @@ function handleIncomingAction(action) {
   if (active.submitting || draft.stage === "verification" &&
       !["incoming-verify"].includes(action)) return true;
   if (!action.startsWith("incoming-ebb")) draft.error = "";
+  if (action === "incoming-concentration-held") {
+    draft.concentrationDismissed = true;
+    render();
+    return true;
+  }
+  if (action === "incoming-concentration-clear") {
+    const cleared = updateSessionState(getSessionContext(), (next) => {
+      if (next.combat) next.combat.concentration = "";
+      return next;
+    });
+    if (["applied", "unchanged"].includes(cleared.status)) draft.concentrationDismissed = true;
+    else draft.error = CONCENTRATION_CLEAR_ERRORS[cleared.reason] ??
+      "Не удалось снять концентрацию.";
+    render();
+    return true;
+  }
+  if (action === "incoming-concentration-roll") {
+    if (draft.stage === "verification" || active.appliedUnsaved) return true;
+    handleIncomingAction("incoming-close");
+    if (session === active) {
+      render();
+      return true;
+    }
+    openSaraSavingThrow(null, { ability: "constitution", source: "other" });
+    return true;
+  }
   if (action === "incoming-cancel" || action === "incoming-reply-cancel") {
     if (["reply-input", "reply-damage"].includes(draft.stage)) {
       draft.stage = draft.replyDraft?.replyKind === "ebb-unarmed"
@@ -1119,7 +1199,9 @@ function handleIncomingAction(action) {
     if (draft.appliedReceipt) return true;
     const previous = {
       source: "outcome",
-      damage: draft.source === "spell" ? "spell-choice" : "source",
+      damage: draft.source === "spell" ? "spell-choice"
+        : ["melee", "projectile"].includes(draft.source) ? "outcome" : "source",
+      outcome: "source",
       deflect: "damage",
       "spell-choice": "source",
       "save-input": "spell-choice",
@@ -1311,8 +1393,15 @@ function handleIncomingAction(action) {
   } else if (action === "incoming-set-no-damage") {
     draft.saveDraft.hasDamage = false;
   }
-  else if (action === "incoming-hit") draft.stage = "source";
+  else if (action === "incoming-hit") {
+    if (draft.stage !== "outcome" ||
+        !["melee", "projectile"].includes(draft.source)) return true;
+    draft.outcome = "hit";
+    draft.stage = "damage";
+  }
   else if (action === "incoming-miss") {
+    if (draft.stage !== "outcome" ||
+        !["melee", "projectile"].includes(draft.source)) return true;
     draft.outcome = "miss";
     draft.stage = "miss-response";
   } else   if (action === "incoming-finish-miss") {
@@ -1414,10 +1503,15 @@ function handleIncomingAction(action) {
     draft.stage = draft.stage === "reply-damage" ? "reply-input"
       : draft.replyDraft?.replyKind === "ebb-unarmed" ? "miss-response" : "result";
   } else if (action.startsWith("incoming-source-")) {
+    if (draft.stage !== "source") return true;
     const source = action.slice("incoming-source-".length);
     if (!["melee", "projectile", "spell"].includes(source)) return true;
     draft.source = source;
-    draft.stage = source === "spell" ? "spell-choice" : "damage";
+    if (source === "spell") {
+      draft.stage = "spell-choice";
+    } else {
+      draft.stage = draft.outcome === "hit" ? "damage" : "outcome";
+    }
   } else if (action === "incoming-spell-damage") {
     draft.source = "spell";
     draft.stage = "damage";
@@ -1721,8 +1815,8 @@ function updateInput(field) {
   }
   if (session.workspaceType === "command" && session.scenarioId === "character-roll" &&
       field.name === "kind" && field.value === "saving-throw") {
-    draft.kind = "saving-throw";
-    draft.rollMode = "advantage";
+    switchGenericToSavingThrow(session, draft);
+    return;
   }
   session.dirty = true;
   session.error = "";
@@ -2249,6 +2343,7 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
   };
   if (commandId === "character-roll") {
     const preset = options.rollPreset ?? {};
+    session.rollPresetLocked = options.rollPreset != null;
     session.rawInputsByStep[session.currentStepKey] = {
       kind: preset.kind ?? "ability-check",
       id: preset.id ?? "strength",
@@ -3454,7 +3549,7 @@ function applyStrikeToCurrentHit() {
        Number(state.combat?.practiced?.current) < 1 ||
        runtime.practicedUsedThisTurn === true ||
        values.practicedConditions !== true)) {
-    setError("Practiced требует подходящую технику, свой ход, доступный заряд и подтверждение безоружного попадания.");
+    setError("Приёмы требуют подходящую технику, свой ход, доступный заряд и подтверждение безоружного попадания.");
     render();
     return;
   }
@@ -3490,7 +3585,7 @@ function applyStrikeToCurrentHit() {
   session.error = "";
   session.status = result.persistence?.ok === false
     ? "Техника применена, но не сохранена."
-    : `Техника применена · ${application?.paymentAmount ?? "—"} ${application?.paymentKind === "practiced" ? "заряд Practiced потрачен" : "ци потрачено"} · результат мастера ожидается.`;
+    : `Техника применена · ${application?.paymentAmount ?? "—"} ${application?.paymentKind === "practiced" ? "заряд приёма потрачен" : "ци потрачено"} · результат мастера ожидается.`;
   setStep("checkpoint", attack.id);
 }
 
@@ -5140,8 +5235,8 @@ function handleAction(action, button = null) {
       if (error) { error.hidden = false; error.textContent = "Не удалось проверить владельца кнопки завершения боя."; }
       return;
     }
-    const result = requestEndBattle({ owner, battleId: button?.dataset.battleId });
-    if (result.status === "rejected" || result.status === "verification-required") {
+    const reportSettled = (result) => {
+      if (result.status !== "rejected" && result.status !== "verification-required") return;
       const error = getWorkspaceHost()?.querySelector("[data-workspace-error]");
       if (error) {
         error.hidden = false;
@@ -5149,7 +5244,11 @@ function handleAction(action, button = null) {
           ? "Не удалось подтвердить завершение боя. Повторное выполнение не выполнялось."
           : result.reason;
       }
-    }
+    };
+    requestEndBattle(
+      { owner, battleId: button?.dataset.battleId },
+      { onSettled: reportSettled },
+    );
     return;
   }
   if (session?.workspaceType === "incoming" && action.startsWith("incoming-")) {
@@ -5511,7 +5610,11 @@ export function hasUnsavedWorkspaceOperation(owner = null) {
       owner.sessionGeneration === entry.owner.sessionGeneration)));
 }
 
-export function prepareWorkspaceCharacterTransition(target, continuation = null) {
+export function hasDirtyWorkspaceInput(owner = null) {
+  return hasDirtyWorkspaceDraft(owner);
+}
+
+export function prepareWorkspaceCharacterTransition(target, continuation = null, { confirmed = false } = {}) {
   const sessions = getAllWorkspaceSessions();
   if (!sessions.length) return { ok: true };
   if (sessions.some((entry) => entry.appliedUnsaved)) {
@@ -5519,8 +5622,8 @@ export function prepareWorkspaceCharacterTransition(target, continuation = null)
     if (!saved.ok) return { ok: false, reason: "Изменение применено, но не сохранено. Переключение персонажа отменено." };
     for (const entry of sessions) entry.appliedUnsaved = false;
   }
-  if (sessions.some((entry) => entry.dirty) &&
-      !window.confirm("Есть незавершённый ввод. Остаться — Отмена. Закрыть без применения и перейти к другому персонажу?")) {
+  if (sessions.some((entry) => entry.dirty) && !confirmed &&
+      !requestConfirmSheet("Есть незавершённый ввод. Остаться — Отмена. Закрыть без применения и перейти к другому персонажу?")) {
     return { ok: false, reason: "Переход отменён." };
   }
   if (continuation && session) session.pendingTransition = { target, continuation };

@@ -34,6 +34,30 @@ export const RU_LABELS = Object.freeze({
   onMiss: "При промахе"
 });
 
+export const TECHNIQUE_TARGET_SAVE = Object.freeze({
+  "ll-monk:arresting-strike": "dexterity",
+  "ll-monk:crippling-strike": "constitution",
+  "ll-monk:dazing-strike": "wisdom",
+  "ll-monk:empowered-strike": "strength",
+  "ll-monk:typhoon-strike": "dexterity",
+  "ll-monk:slowing-strike": "wisdom",
+  "ll-monk:stunning-strike": "constitution",
+  "ll-monk:quivering-palm": "constitution",
+  "ll-monk:envenomed-strike": "constitution",
+  "ll-monk:gale-rush": "dexterity",
+  "ll-monk:impairing-strike": "charisma",
+  "ll-monk:befuddling-strike": "intelligence",
+  "ll-monk:tremor-strike": "strength",
+  "ll-monk:banishing-strike": "charisma",
+  "ll-monk:word-of-creation": "charisma",
+});
+
+export function getTechniqueTargetSave(techniqueId) {
+  const normalized = String(techniqueId ?? "").replace(/^ll-monk:/, "");
+  if (!normalized) return null;
+  return TECHNIQUE_TARGET_SAVE[`ll-monk:${normalized}`] ?? null;
+}
+
 export const RU_FEATURE_TITLES = Object.freeze({
   Foresight: "Предвидение",
   "Gentling Touch": "Усыпляющее прикосновение",

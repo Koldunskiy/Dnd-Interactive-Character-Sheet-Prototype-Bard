@@ -48,8 +48,8 @@ test("incoming cancel keeps state and Map storage unchanged and does not project
   const stateBefore = structuredClone(getState());
   const storageBefore = new Map(window.localStorage.values);
   assert.equal(openIncomingAttack().ok, true);
-  fireWorkspaceAction(dialog, "incoming-hit");
   fireWorkspaceAction(dialog, "incoming-source-melee");
+  fireWorkspaceAction(dialog, "incoming-hit");
   typeIncoming(dialog, "incomingDamage", "23");
   const draftSession = getWorkspaceSessionForTests();
   assert.equal(draftSession.incomingDraft.rawDamage, "23");
@@ -381,7 +381,6 @@ test("production structural changes preserve incoming fields and focus the chang
     dialog.fire("input", { target: field });
   };
   assert.equal(openIncomingAttack().ok, true);
-  fireWorkspaceAction(dialog, "incoming-hit");
   fireWorkspaceAction(dialog, "incoming-source-spell");
   fireWorkspaceAction(dialog, "incoming-spell-save");
   structuralInput("rollMode", "advantage");
@@ -411,7 +410,6 @@ test("production handler preserves verification on receipt-inspection failure, t
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   startBattle();
   assert.equal(openIncomingAttack().ok, true);
-  fireWorkspaceAction(dialog, "incoming-hit");
   fireWorkspaceAction(dialog, "incoming-source-spell");
   fireWorkspaceAction(dialog, "incoming-spell-save");
   typeIncoming(dialog, "rollMode", "advantage");

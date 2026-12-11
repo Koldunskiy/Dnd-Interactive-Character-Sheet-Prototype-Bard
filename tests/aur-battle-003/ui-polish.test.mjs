@@ -115,7 +115,7 @@ test("battle cards use compact reference composition and keep full spell details
   };
   const ownTurnMarkup = renderBattleConsole(ownTurn);
   assert.match(ownTurnMarkup, /aria-label="Бюджет хода"/);
-  assert.equal((ownTurnMarkup.match(/class="combat-budget__item /g) ?? []).length, 2);
+  assert.equal((ownTurnMarkup.match(/class="combat-budget__item /g) ?? []).length, 3);
   assert.doesNotMatch(ownTurnMarkup, /<strong>1<\/strong>|<strong>0<\/strong>/);
   const waiting = structuredClone(sara);
   assert.equal(startBattle(waiting, { rawD20: "10" }).ok, true);
@@ -399,7 +399,7 @@ test("spell-source selection preserves the chosen saving-throw ability", async (
     new URL("../../scripts/workspace/controller.js", import.meta.url), "utf8",
   );
   const inputBranch = controller.match(
-    /field\.name === "spellSaveSource" && field\.checked\) \{([\s\S]*?)\n  \}/,
+    /field\.name === "spellSaveSource" && field\.value === "spell" && field\.checked\) \{([\s\S]*?)\n  \}/,
   )?.[1] ?? "";
   assert.match(inputBranch, /draft\.kind = "saving-throw"/);
   assert.match(inputBranch, /draft\.rollMode = "advantage"/);

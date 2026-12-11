@@ -1,5 +1,13 @@
 import { initTabs } from "./tabs.js";
 import {
+  askConfirmation,
+  closeConfirmationSheet,
+  isConfirmationTestMode,
+  openConfirmSheet,
+  setConfirmationMode,
+  withConfirmationGrant,
+} from "./ui/confirm-sheet.js";
+import {
   getState,
   subscribe,
   getSessionContext,
@@ -26,8 +34,11 @@ import {
   markCharacterRollSaved,
 } from "./rolls/controller.js";
 import { renderQuickStats, renderSidebarSummary } from "./render/render-sidebar.js";
-import { renderProfile } from "./render/render-profile.js";
-import { resetProfileEditing, toggleProfileEditing } from "./render/render-profile.js";
+import {
+  renderProfile,
+  resetProfileEditing,
+  toggleProfileEditing,
+} from "./render/render-profile.js";
 import { renderMeleePanel } from "./render/render-melee.js";
 import {
   bindBattleConsole,
@@ -37,17 +48,28 @@ import {
   disposeWorkspaceOwner,
   initActionWorkspace,
   openSaraBattleCommand,
+  hasDirtyWorkspaceInput,
   prepareWorkspaceCharacterTransition,
   prepareWorkspaceTabTransition,
   reconcileWorkspaceAfterStateChange,
   isWorkspaceOpen,
 } from "./workspace/controller.js";
 import { addSaraBelt, changeSaraItemQuantity } from "./actions/sara-functional.js";
-import { renderSpells } from "./render/render-spells.js";
-import { renderLorePanel } from "./render/render-lore.js";
+import {
+  renderSpells,
+  setSpellSlotChoice,
+} from "./render/render-spells.js";
+import {
+  clearLoreNoteStatus,
+  setLoreNoteExpanded,
+  updateLoreNoteEditView,
+  activateLoreCharacter,
+  renderLorePanel,
+} from "./render/render-lore.js";
 import {
   renderInventoryPanel,
   updateInventorySearchVisibility,
+  handleInventoryFilterClick,
 } from "./render/render-inventory.js";
 import { renderSpellLibrary } from "./render/render-spell-library.js";
 import {
@@ -55,15 +77,6 @@ import {
   clearTechniqueDrafts,
   hasChangedTechniqueDraft
 } from "./render/render-techniques.js";
-import {
-  setSpellSlotChoice,
-} from "./render/render-spells.js";
-import {
-  clearLoreNoteStatus,
-  setLoreNoteExpanded,
-  updateLoreNoteEditView,
-  activateLoreCharacter
-} from "./render/render-lore.js";
 import {
   createNoteEntry,
   deleteNoteEntry,
@@ -79,8 +92,7 @@ import {
   resolveCharacterTheme,
   setRuntimeCharacterThemeOverride,
 } from "./themes.js";
-
-import { createActionHandlers, STATELESS_ACTIONS } from "./actions.js";
+import { createActionHandlers, PRECONFIRM, STATELESS_ACTIONS } from "./actions.js";
 import {
   ensureEffectsState,
   ensureInventoryState,
@@ -182,18 +194,18 @@ function getSaraBoundValueError(character, path, value) {
   }
   if (path === "combat.practiced.current" &&
       (!finiteInteger || value < 0 || value > derived.monk.practicedMaximum)) {
-    return `Practiced должно быть целым числом от 0 до ${derived.monk.practicedMaximum}.`;
+    return `Отработано должно быть целым числом от 0 до ${derived.monk.practicedMaximum}.`;
   }
   if (path === "combat.hp.current" &&
       (!finiteInteger || value < 0 || value > derived.maxHitPoints)) {
-    return `HP должно быть целым числом от 0 до ${derived.maxHitPoints}.`;
+    return `ХП должно быть целым числом от 0 до ${derived.maxHitPoints}.`;
   }
   if (path === "combat.hp.temp" && (!finiteInteger || value < 0)) {
-    return "Временные HP должны быть неотрицательным целым числом.";
+    return "Временные ХП должны быть неотрицательным целым числом.";
   }
   if (path === "combat.hitDice.remaining" &&
       (!finiteInteger || value < 0 || value > Number(character.profile?.level ?? 1))) {
-    return `Оставшиеся Hit Dice должны быть целым числом от 0 до ${Number(character.profile?.level ?? 1)}.`;
+    return `Оставшиеся кости хитов должны быть целым числом от 0 до ${Number(character.profile?.level ?? 1)}.`;
   }
   if (path.startsWith("abilities.") &&
       (!finiteInteger || value < 1 || value > 30)) {
@@ -325,22 +337,38 @@ function bindActionButtons(root = document) {
         handler();
         return;
       }
-
-      const context = getSessionContext();
-      const restOperationId = ["short-rest", "long-rest"].includes(action)
-        ? globalThis.crypto?.randomUUID?.() ??
-          `rest-${action}-${Date.now()}-${Math.random().toString(16).slice(2)}`
-        : null;
-      const result = updateSessionState(context, (draft) => {
-        const outcome = handler(draft, target);
-        if (outcome === false) return false;
-        return draft;
-      }, {
-        operationId: restOperationId,
-        metadata: restOperationId ? { kind: "rest", restType: action } : null
-      });
-      if (result.status === "rejected" && result.reason !== "stale-session") {
-        showPersistenceWarning(`Операция не выполнена: ${result.reason}`);
+      const executeAction = () => {
+        const context = getSessionContext();
+        const restOperationId = ["short-rest", "long-rest"].includes(action)
+          ? globalThis.crypto?.randomUUID?.() ??
+            `rest-${action}-${Date.now()}-${Math.random().toString(16).slice(2)}`
+          : null;
+        const result = updateSessionState(context, (draft) => {
+          const outcome = handler(draft, target);
+          if (outcome === false) return false;
+          return draft;
+        }, {
+          operationId: restOperationId,
+          metadata: restOperationId ? { kind: "rest", restType: action } : null
+        });
+        if (result.status === "rejected" && result.reason !== "stale-session") {
+          showPersistenceWarning(`Операция не выполнена: ${result.reason}`);
+        }
+      };
+      const preconfirm = PRECONFIRM[action]?.(getState(), target);
+      if (preconfirm) {
+        askConfirmation(preconfirm, (confirmed) => {
+          if (!confirmed) {
+            if (action === "spell-cast") {
+              delete target.dataset.processing;
+              target.disabled = false;
+            }
+            return;
+          }
+          withConfirmationGrant(executeAction);
+        });
+      } else {
+        executeAction();
       }
     });
 
@@ -477,21 +505,38 @@ function bindClickAction(root, selector, actionKey) {
       const target = event.currentTarget;
       if (!isActiveSheetTarget(target)) return;
 
-      let result;
-      try {
-        result = updateCurrentSession((draft) => {
-          handler(draft, target);
-          return draft;
-        });
-      } catch (error) {
-        if (error?.userFacing === true) {
-          showPersistenceWarning(error.message);
-          return;
+      const executeAction = () => {
+        let result;
+        try {
+          result = updateCurrentSession((draft) => {
+            handler(draft, target);
+            return draft;
+          });
+        } catch (error) {
+          if (error?.userFacing === true) {
+            showPersistenceWarning(error.message);
+            return;
+          }
+          throw error;
         }
-        throw error;
-      }
-      if (result.status === "rejected" && result.reason !== "stale-session") {
-        showPersistenceWarning(`Операция не выполнена: ${result.reason}`);
+        if (result.status === "rejected" && result.reason !== "stale-session") {
+          showPersistenceWarning(`Операция не выполнена: ${result.reason}`);
+        }
+      };
+      const preconfirm = PRECONFIRM[actionKey]?.(getState(), target);
+      if (preconfirm) {
+        askConfirmation(preconfirm, (confirmed) => {
+          if (!confirmed) {
+            if (actionKey === "spell-cast") {
+              delete target.dataset.processing;
+              target.disabled = false;
+            }
+            return;
+          }
+          withConfirmationGrant(executeAction);
+        });
+      } else {
+        executeAction();
       }
     });
 
@@ -631,7 +676,7 @@ function bindLoreNoteControls() {
     input.dataset.composing = "false";
     persistLoreNoteField(input);
   });
-  root.addEventListener("click", (event) => {
+  root.addEventListener("click", async (event) => {
     const target = event.target.closest?.("button");
     if (!target || !root.contains(target) || !isActiveSheetTarget(target)) return;
     const card = target.closest("[data-note-id]");
@@ -682,7 +727,14 @@ function bindLoreNoteControls() {
       flushLoreNotes();
       const entry = getState().lore.noteEntries.find((note) => note.id === noteId);
       const title = entry?.title.trim() || "Без названия";
-      if (!window.confirm(`Удалить заметку «${title}»?`)) return;
+      const confirmed = await openConfirmSheet({
+        title: "Удалить заметку?",
+        message: `Заметка «${title}» будет удалена из листа.`,
+        confirmLabel: "Удалить",
+        cancelLabel: "Оставить",
+        tone: "danger",
+      });
+      if (!confirmed) return;
       updateCurrentSession((draft) => {
         const deleted = deleteNoteEntry(draft.lore.noteEntries, noteId);
         if (!deleted.issue) draft.lore.noteEntries = deleted.entries;
@@ -769,6 +821,9 @@ function bindSaraFilters() {
       const input = event.target.closest("[data-sara-inventory-search]");
       if (!input || input.closest("[hidden]")) return;
       updateInventorySearchVisibility(inventory);
+    });
+    inventory.addEventListener("click", (event) => {
+      handleInventoryFilterClick(event, inventory);
     });
     inventory.dataset.saraInventorySearchBound = "true";
   }
@@ -1130,11 +1185,11 @@ function showSaraSetup(context) {
         </select>
       </label>
       <div class="character-setup__fields">
-        <label class="field-label">HP<input class="input" name="hp" type="number" min="0" max="${derived.maxHitPoints}" step="1" value="${derived.maxHitPoints}"></label>
-        <label class="field-label">Ki<input class="input" name="ki" type="number" min="0" max="${derived.monk.kiMaximum}" step="1" value="${derived.monk.kiMaximum}"></label>
-        <label class="field-label">Practiced<input class="input" name="practiced" type="number" min="0" max="${derived.monk.practicedMaximum}" step="1" value="${derived.monk.practicedMaximum}"></label>
-        <label class="field-label">Suggestion<input class="input" name="suggestion" type="number" min="0" max="1" step="1" value="1"></label>
-        <label class="field-label">Оставшиеся Hit Dice<input class="input" name="hitDice" type="number" min="0" max="${state.profile.level}" step="1" value="${state.profile.level}"></label>
+        <label class="field-label">ХП<input class="input" name="hp" type="number" min="0" max="${derived.maxHitPoints}" step="1" value="${derived.maxHitPoints}"></label>
+        <label class="field-label">Ци<input class="input" name="ki" type="number" min="0" max="${derived.monk.kiMaximum}" step="1" value="${derived.monk.kiMaximum}"></label>
+        <label class="field-label">Отработано<input class="input" name="practiced" type="number" min="0" max="${derived.monk.practicedMaximum}" step="1" value="${derived.monk.practicedMaximum}"></label>
+        <label class="field-label">Внушение<input class="input" name="suggestion" type="number" min="0" max="1" step="1" value="1"></label>
+        <label class="field-label">Оставшиеся кости хитов<input class="input" name="hitDice" type="number" min="0" max="${state.profile.level}" step="1" value="${state.profile.level}"></label>
       </div>
       <button class="btn" type="submit">Подтвердить создание листа Сары</button>
       <button class="btn btn--utility" type="button" data-setup-retry hidden>Повторить сохранение</button>
@@ -1149,7 +1204,7 @@ function showSaraSetup(context) {
   form.querySelector("[data-setup-cancel]").addEventListener("click", () => {
     showPicker("Создание Сары отменено; сохранение не создано.");
   });
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (confirmedInMemory || !isCurrentSession(context)) return;
     const data = new FormData(form);
@@ -1177,7 +1232,13 @@ function showSaraSetup(context) {
       values.suggestion = 1;
       values.hitDice = state.profile.level;
     }
-    if (!window.confirm("Создать и сохранить лист Сары? Это действие создаст новое сохранение.")) return;
+    const confirmed = await openConfirmSheet({
+      title: "Создать лист Сары?",
+      message: "Будет создано и сохранено начальное состояние листа.",
+      confirmLabel: "Создать",
+      cancelLabel: "Отмена",
+    });
+    if (!confirmed || !isCurrentSession(context)) return;
     const result = updateSessionState(context, (draft) => {
       draft.combat.hp.current = values.hp;
       draft.combat.hp.temp = 0;
@@ -1332,13 +1393,22 @@ function completeCharacterOpen(characterId, warning = "") {
   }
 }
 
-function selectCharacter(characterId) {
+async function selectCharacter(characterId) {
   if (switchingCharacter) return;
   switchingCharacter = true;
+  closeConfirmationSheet();
   try {
     const activeContext = getSessionContext();
-    const discardRollDraft = isSheetVisible && hasChangedCharacterRollDraft() &&
-      window.confirm("Остаться на текущем персонаже — Отмена. Отбросить незаписанный бросок и перейти к выбору персонажа?");
+    const discardRollDraft = isSheetVisible && hasChangedCharacterRollDraft()
+      ? await openConfirmSheet({
+          title: "Отбросить незаписанный бросок?",
+          message: "Незаписанный бросок будет отброшен перед переходом к выбору персонажа.",
+          confirmLabel: "Отбросить и перейти",
+          cancelLabel: "Остаться",
+          tone: "danger",
+        })
+      : false;
+    if (!isCurrentSession(activeContext)) return;
     if (isSheetVisible && hasChangedCharacterRollDraft() && !discardRollDraft) return;
     if (isSheetVisible && hasUnsavedCharacterRoll()) {
       const savedRoll = retryPersistedState();
@@ -1348,11 +1418,31 @@ function selectCharacter(characterId) {
       }
       markCharacterRollSaved();
     }
-    const discardChangedDraft = isSheetVisible &&
-      hasChangedTechniqueDraft(activeContext) &&
-      window.confirm("Остаться на текущем персонаже — Отмена. Отбросить изменённый черновик техник и перейти к выбору персонажа?");
+    const discardChangedDraft = isSheetVisible && hasChangedTechniqueDraft(activeContext)
+      ? await openConfirmSheet({
+          title: "Отбросить черновик техник?",
+          message: "Изменённый черновик техник будет отброшен перед переходом.",
+          confirmLabel: "Отбросить и перейти",
+          cancelLabel: "Остаться",
+          tone: "danger",
+        })
+      : false;
+    if (!isCurrentSession(activeContext)) return;
     if (isSheetVisible && hasChangedTechniqueDraft(activeContext) && !discardChangedDraft) return;
-    const workspaceTransition = prepareWorkspaceCharacterTransition(characterId);
+    let workspaceTransition;
+    if (isSheetVisible && hasDirtyWorkspaceInput()) {
+      const confirmed = await openConfirmSheet({
+        title: "Закрыть незавершённый ввод?",
+        message: "Незавершённый ввод в рабочей панели будет закрыт без применения.",
+        confirmLabel: "Закрыть без применения",
+        cancelLabel: "Остаться",
+        tone: "danger",
+      });
+      if (!confirmed || !isCurrentSession(activeContext)) return;
+      workspaceTransition = prepareWorkspaceCharacterTransition(characterId, null, { confirmed: true });
+    } else {
+      workspaceTransition = prepareWorkspaceCharacterTransition(characterId);
+    }
     if (!workspaceTransition.ok) {
       showPersistenceWarning(workspaceTransition.reason);
       return;
@@ -1398,13 +1488,22 @@ function selectCharacter(characterId) {
   }
 }
 
-function returnToCharacterPicker() {
+async function returnToCharacterPicker() {
   if (switchingCharacter || !isSheetVisible) return;
   switchingCharacter = true;
+  closeConfirmationSheet();
   try {
     const context = getSessionContext();
-    const discardRollDraft = hasChangedCharacterRollDraft() &&
-      window.confirm("Остаться на текущем персонаже — Отмена. Отбросить незаписанный бросок и открыть выбор персонажей?");
+    const discardRollDraft = hasChangedCharacterRollDraft()
+      ? await openConfirmSheet({
+          title: "Отбросить незаписанный бросок?",
+          message: "Незаписанный бросок будет отброшен перед открытием выбора персонажей.",
+          confirmLabel: "Отбросить и перейти",
+          cancelLabel: "Остаться",
+          tone: "danger",
+        })
+      : false;
+    if (!isCurrentSession(context)) return;
     if (hasChangedCharacterRollDraft() && !discardRollDraft) return;
     if (hasUnsavedCharacterRoll()) {
       const savedRoll = retryPersistedState();
@@ -1415,9 +1514,31 @@ function returnToCharacterPicker() {
       markCharacterRollSaved();
     }
     const discardChangedDraft = hasChangedTechniqueDraft(context);
-    if (discardChangedDraft &&
-        !window.confirm("Остаться на текущем персонаже — Отмена. Отбросить изменённый черновик техник и перейти к выбору персонажа?")) return;
-    const workspaceTransition = prepareWorkspaceCharacterTransition(null);
+    if (discardChangedDraft) {
+      const confirmed = await openConfirmSheet({
+        title: "Отбросить черновик техник?",
+        message: "Изменённый черновик техник будет отброшен перед переходом.",
+        confirmLabel: "Отбросить и перейти",
+        cancelLabel: "Остаться",
+        tone: "danger",
+      });
+      if (!confirmed) return;
+      if (!isCurrentSession(context)) return;
+    }
+    let workspaceTransition;
+    if (hasDirtyWorkspaceInput()) {
+      const confirmed = await openConfirmSheet({
+        title: "Закрыть незавершённый ввод?",
+        message: "Незавершённый ввод в рабочей панели будет закрыт без применения.",
+        confirmLabel: "Закрыть без применения",
+        cancelLabel: "Остаться",
+        tone: "danger",
+      });
+      if (!confirmed || !isCurrentSession(context)) return;
+      workspaceTransition = prepareWorkspaceCharacterTransition(null, null, { confirmed: true });
+    } else {
+      workspaceTransition = prepareWorkspaceCharacterTransition(null);
+    }
     if (!workspaceTransition.ok) {
       showPersistenceWarning(workspaceTransition.reason);
       return;
@@ -1496,6 +1617,9 @@ function initTelegramWebApp() {
 function initApp() {
   initTelegramWebApp();
   initActionWorkspace();
+  if (typeof document !== "undefined" && document.body && !isConfirmationTestMode()) {
+    setConfirmationMode("sheet");
+  }
   bindAppControls();
   const preferences = readAppPreferences();
   if (preferences.status === "loaded" && preferences.preferences.lastCharacterId) {

@@ -150,45 +150,41 @@ test("a changed or invalid roll preset rejects without replacing the open draft"
 });
 
 test("spell source preserves Dexterity, Wisdom, Constitution dice, and recorded modifiers", () => {
-  const fixture = installWorkspaceFixture();
+  const fixture = installWorkspaceFixture({ embeddedHost: true });
   try {
-    assert.equal(openSaraBattleCommand("character-roll").ok, true);
-    fireWorkspaceInput(fixture.dialog, "kind", "saving-throw", "text");
-    fixture.dialog.forms.command = new FixtureForm("command", {
-      kind: "saving-throw",
-      id: "dexterity",
-      rollMode: "normal",
-      firstD20: "",
-      secondD20: "",
-      spellSaveSource: "other",
-    });
+    assert.equal(openSaraBattleCommand("character-roll", null, {
+      rollPreset: { kind: "saving-throw", id: "dexterity" },
+    }).ok, true);
+    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "save-input");
     for (const ability of ["dexterity", "wisdom", "constitution"]) {
-      fireWorkspaceInput(fixture.dialog, "id", ability, "text");
-      fireWorkspaceInput(fixture.dialog, "rollMode", "normal", "text");
+      fireWorkspaceInput(fixture.dialog, "saveAbility", ability, "select-one");
+      fireWorkspaceInput(fixture.dialog, "saveSource", "other", "select-one");
+      fireWorkspaceInput(fixture.dialog, "rollMode", "normal", "select-one");
       fireWorkspacePick(fixture.dialog, "firstD20", "14");
-      fireWorkspacePick(fixture.dialog, "spellSaveSource", "other");
-      let draft = getWorkspaceSessionForTests().rawInputsByStep[
-        getWorkspaceSessionForTests().currentStepKey
-      ];
-      assert.equal(draft.kind, "saving-throw");
+      let draft = getWorkspaceSessionForTests().incomingDraft.saveDraft;
+      assert.equal(draft.ability, ability);
+      assert.equal(draft.source, "other");
       assert.equal(draft.rollMode, "normal");
-      assert.equal(draft.id, ability);
-      fireWorkspaceInput(fixture.dialog, "rollMode", "advantage", "text");
-      fireWorkspacePick(fixture.dialog, "secondD20", "15");
-      fireWorkspacePick(fixture.dialog, "spellSaveSource", "spell");
-      draft = getWorkspaceSessionForTests().rawInputsByStep[
-        getWorkspaceSessionForTests().currentStepKey
-      ];
-      assert.equal(draft.kind, "saving-throw");
-      assert.equal(draft.rollMode, "advantage");
-      assert.equal(draft.id, ability);
       assert.equal(draft.firstD20, "14");
-      assert.equal(draft.secondD20, "15");
+      fireWorkspaceInput(fixture.dialog, "saveSource", "spell", "select-one");
+      draft = getWorkspaceSessionForTests().incomingDraft.saveDraft;
+      assert.equal(draft.ability, ability);
+      assert.equal(draft.source, "spell");
+      assert.equal(draft.rollMode, "advantage");
+      assert.equal(draft.firstD20, "14");
+      fireWorkspacePick(fixture.dialog, "secondD20", "15");
+      assert.equal(getWorkspaceSessionForTests().incomingDraft.saveDraft.secondD20, "15");
     }
 
-    fireWorkspacePick(fixture.dialog, "spellSaveSource", "spell");
-    fireWorkspaceAction(fixture.dialog, "record-roll", { rollOutcome: "success" });
-    const saved = getState().characterRolls.records.at(-1);
+    fireWorkspaceInput(fixture.dialog, "dc", "30", "number");
+    fireWorkspaceAction(fixture.dialog, "incoming-save-continue");
+    fireWorkspaceAction(fixture.dialog, "incoming-set-no-damage");
+    fireWorkspaceAction(fixture.dialog, "incoming-apply-save");
+    const draft = getWorkspaceSessionForTests().incomingDraft;
+    assert.equal(draft.stage, "result");
+    const saved = getState().characterRolls.records.find((record) =>
+      record.id === draft.operationIds.save);
+    assert.ok(saved);
     assert.equal(saved.ability, "constitution");
     assert.equal(saved.spellSaveSource, true);
     assert.deepEqual(saved.rawD20Rolls, [14, 15]);

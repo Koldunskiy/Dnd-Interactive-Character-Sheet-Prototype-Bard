@@ -168,7 +168,6 @@ test("incoming spell save initializes the same unified draft and supported mode"
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   executeBattleCommand("start-battle", { rawD20: "12" });
   assert.equal(openIncomingAttack().ok, true);
-  fireWorkspaceAction(dialog, "incoming-hit");
   fireWorkspaceAction(dialog, "incoming-source-spell");
   fireWorkspaceAction(dialog, "incoming-spell-save");
   const save = getWorkspaceSessionForTests().incomingDraft;
@@ -338,7 +337,6 @@ test("strict live save footer works for incoming spell entry too", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   executeBattleCommand("start-battle", { rawD20: "12" });
   assert.equal(openIncomingAttack().ok, true);
-  clickRenderedAction(dialog, "incoming-hit", { enabled: true });
   clickRenderedAction(dialog, "incoming-source-spell", { enabled: true });
   clickRenderedAction(dialog, "incoming-spell-save", { enabled: true });
   typeWorkspaceField(dialog, "firstD20", "20");
