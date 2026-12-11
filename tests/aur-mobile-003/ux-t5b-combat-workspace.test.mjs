@@ -1,10 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { sara } from "../../data/sara.js";
 import { createIncomingEventDraft } from "../../scripts/battle/incoming-event-draft.js";
 import { renderIncomingWorkspace } from "../../scripts/render/render-incoming-workspace.js";
 import { renderCommandWorkspace } from "../../scripts/render/render-command-workspace.js";
 import { getSaraBattleCommandRegistry } from "../../scripts/battle/command-registry.js";
+import {
+  installWorkspaceFixture,
+  fireWorkspaceAction,
+  fireWorkspaceInput,
+} from "../aur-battle-003/workspace-fixture.mjs";
+import {
+  openIncomingAttack,
+  getWorkspaceSessionForTests,
+} from "../../scripts/workspace/controller.js";
+import {
+  executeBattleCommand,
+} from "../../scripts/battle/commands.js";
+import {
+  getState,
+  getSessionContext,
+  updateSessionState,
+  openCharacterSession,
+} from "../../scripts/state.js";
 
 function owner() {
   return { characterId: "sara-velaris", sessionGeneration: 1 };
@@ -176,4 +195,45 @@ test("T5B concentration result covers damage DC, zero HP and missing HP", () => 
     hpBefore: 100, hpAfter: 76, tempHpBefore: 0, tempHpAfter: 0, effects: {},
   } };
   assert.doesNotMatch(incomingView(state, noConcentration), /incoming-concentration/);
+});
+
+test("H2 controller presents practice resources as Приёмы", () => {
+  const source = readFileSync(new URL("../../scripts/workspace/controller.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /Practiced требует|заряд Отработано/);
+  assert.match(source, /Приёмы требуют подходящую технику/);
+  assert.match(source, /заряд приёма потрачен/);
+});
+
+test("H3 concentration held and clear actions preserve state in result stage", () => {
+  const fixture = installWorkspaceFixture({ embeddedHost: true });
+  openCharacterSession("sara-velaris", () => ({ status: "missing" }));
+  executeBattleCommand("start-battle", { rawD20: "10" });
+  updateSessionState(getSessionContext(), (draft) => {
+    draft.combat.concentration = "suggestion-2014";
+    return draft;
+  });
+  assert.equal(openIncomingAttack(null, { mode: "direct-damage" }).ok, true);
+  fireWorkspaceInput(fixture.dialog, "incomingDamage", "5");
+  fireWorkspaceAction(fixture.dialog, "incoming-apply-damage");
+  const heldDraftBefore = getWorkspaceSessionForTests().incomingDraft;
+  assert.equal(heldDraftBefore.stage, "result");
+  fireWorkspaceAction(fixture.dialog, "incoming-concentration-held");
+  assert.equal(getState().combat.concentration, "suggestion-2014");
+  assert.equal(getWorkspaceSessionForTests().incomingDraft.concentrationDismissed, true);
+  assert.doesNotMatch(fixture.dialog.body.innerHTML, /incoming-concentration/);
+
+  updateSessionState(getSessionContext(), (draft) => {
+    draft.combat.concentration = "suggestion-2014";
+    return draft;
+  });
+  const draft = getWorkspaceSessionForTests().incomingDraft;
+  draft.concentrationDismissed = false;
+  fireWorkspaceAction(fixture.dialog, "incoming-concentration-clear");
+  assert.equal(getState().combat.concentration, "");
+});
+
+test("H4 racial summaries use derived racial save DC", () => {
+  const source = readFileSync(new URL("../../scripts/battle/command-registry.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /const racialSaveDc\s*=/);
+  assert.match(source, /derived\.racialSaveDc/);
 });

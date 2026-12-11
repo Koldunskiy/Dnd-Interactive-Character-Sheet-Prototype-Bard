@@ -140,3 +140,26 @@ test("D.3 zero HP attack card warns without disabling attack", () => {
   alive.combat.hp.current = 1;
   assert.doesNotMatch(markupFor(alive, getSessionContext()), /battle-home-action__warning/);
 });
+
+test("H1 zero HP banner is included only in resources", () => {
+  const model = {
+    hp: 0,
+    maxHp: 134,
+    tempHp: 0,
+    ki: { current: 17, maximum: 17 },
+    practiced: { current: 4, maximum: 4 },
+    speed: 50,
+    reactionAvailable: true,
+  };
+  assert.doesNotMatch(renderSaraHud(model, { section: "status", showZeroHpBanner: true }), /sara-hud__zero/);
+  const resources = renderSaraHud(model, { section: "resources", showZeroHpBanner: true });
+  assert.equal((resources.match(/sara-hud__zero/g) ?? []).length, 1);
+
+  setupBattle();
+  executeBattleCommand("begin-own-turn");
+  const state = structuredClone(getState());
+  state.combat.hp.current = 0;
+  const owner = getSessionContext();
+  const markup = markupFor(state, owner);
+  assert.equal((markup.match(/sara-hud__zero/g) ?? []).length, 1);
+});

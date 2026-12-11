@@ -92,3 +92,35 @@ test("F.11 dirty workspace transition is guarded and confirmed transitions skip 
   assert.equal(controller.prepareWorkspaceCharacterTransition("aurelia", null, { confirmed: true }).ok, true);
   delete globalThis.window;
 });
+
+test("H6 dirty workspace checks use all sessions and exact Russian copy", () => {
+  const source = readFileSync(new URL("../../scripts/app.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /Есть незавершённый ввод\?/);
+  assert.match(source, /title: "Закрыть незавершённый ввод\?"/);
+  assert.doesNotMatch(source, /hasDirtyWorkspaceInput\(activeContext\)|hasDirtyWorkspaceInput\(context\)/);
+  assert.equal((source.match(/hasDirtyWorkspaceInput\(\)/g) ?? []).length, 2);
+});
+
+test("H7 Sara ability grid CSS is not used for a nonexistent profile grid", () => {
+  const css = readFileSync(new URL("../../styles/profile.css", import.meta.url), "utf8");
+  const profileSource = readFileSync(new URL("../../scripts/render/render-profile.js", import.meta.url), "utf8");
+  assert.match(profileSource, /profile-ability-grid/);
+  assert.match(css, /\.page\[data-character-id="sara-velaris"\] \.profile-ability-row\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+});
+
+test("H5 end-battle handler reports settlement only through onSettled", () => {
+  const source = readFileSync(new URL("../../scripts/workspace/controller.js", import.meta.url), "utf8");
+  const block = source.match(/if \(action === "end-battle"\) \{([\s\S]*?)\n  \}/)?.[1] ?? "";
+  assert.doesNotMatch(block, /if \(result\.status === "rejected"/);
+  assert.match(block, /onSettled:\s*reportSettled/);
+});
+
+test("H3 concentration handlers are guarded after submission verification", () => {
+  const source = readFileSync(new URL("../../scripts/workspace/controller.js", import.meta.url), "utf8");
+  const guard = 'if (active.submitting || draft.stage === "verification"';
+  const held = 'if (action === "incoming-concentration-held")';
+  assert.ok(source.indexOf(guard) < source.indexOf(held));
+  assert.match(source, /CONCENTRATION_CLEAR_ERRORS/);
+  assert.match(source, /"stale-session": "Сеанс персонажа изменился\. Концентрация не снята\."/);
+  assert.match(source, /\["applied", "unchanged"\]\.includes\(cleared\.status\)/);
+});
