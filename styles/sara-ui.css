@@ -1902,6 +1902,66 @@ body:has(.page[data-character-id="sara-velaris"][data-sara-theme="wine-gold"]) .
   gap: 8px;
 }
 
+.confirm-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 12px env(safe-area-inset-bottom, 12px);
+  background: var(--backdrop, rgba(4, 8, 12, 0.72));
+  backdrop-filter: blur(4px);
+}
+
+.confirm-sheet__backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+.confirm-sheet__panel {
+  position: relative;
+  z-index: 1;
+  width: min(430px, calc(100vw - 24px));
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line, #304152);
+  border-radius: 16px;
+  color: var(--text, #edf2f6);
+  background: var(--surface-2, #192737);
+  box-shadow: 0 20px 60px #0008;
+}
+
+.confirm-sheet__panel h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.confirm-sheet__panel p {
+  margin: 0;
+  color: var(--muted, #a6b6c6);
+  line-height: 1.5;
+}
+
+.confirm-sheet__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.confirm-sheet[data-confirm-tone="danger"] [data-confirm-sheet-confirm] {
+  border-color: var(--error, #efada5);
+  color: var(--error, #efada5);
+}
+
+@media (max-width: 699px) {
+  .confirm-sheet {
+    width: calc(100vw - 24px);
+  }
+}
+
 .page[data-character-id="sara-velaris"] [data-sara-task-dock] :focus-visible,
 .page[data-character-id="sara-velaris"] [data-active-tab="melee"] :focus-visible {
   outline: 3px solid var(--sara-warm);

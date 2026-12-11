@@ -235,8 +235,7 @@ function renderSaraBiography(biography, isSara) {
           <summary class="info-card-title">${escapeHtml(section.title)}</summary>
           <div class="info-card-text">${escapeHtml(section.text)}</div>
         </details>`).join("")}
-    </section>
-  `;
+    </section>`;
 }
 
 export function renderLorePanel(state) {
@@ -263,6 +262,10 @@ export function renderLorePanel(state) {
   if (!heading) {
     heading = document.createElement("h2");
     heading.textContent = "Лор";
+  }
+  if (characterId === "sara-velaris") {
+    heading.removeAttribute("id");
+    heading.className = "sara-tab-heading";
   }
   if (!cardsRoot) {
     cardsRoot = document.createElement("div");

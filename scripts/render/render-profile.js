@@ -172,10 +172,12 @@ function getAbilityCardsData(character, derived) {
       mod,
       checkValue: derived?.abilityChecks?.[abilityId] ?? mod,
       saveValue: save,
-      saveProficient: Boolean(character.savingThrows?.[abilityId]?.proficient),
+      saveProficient: Boolean(character.savingThrows?.[abilityId]?.proficient) ||
+        (abilityId === "constitution" && Number(character.profile?.level ?? 1) >= 13),
       editable: Boolean(character.ui?.abilitiesEditable),
       profileEditing: getProfilePresentationEditing(character),
       characterId: character.profile?.id,
+      level: Number(character.profile?.level ?? 1),
       activeItemEffects: abilityId === "constitution"
         ? (character.inventory?.items ?? []).filter((item) =>
           item?.id === "amulet-of-health" && item.equipped === true &&
@@ -186,6 +188,46 @@ function getAbilityCardsData(character, derived) {
 }
 
 function renderAbilityCard(card) {
+  if (card.characterId === "sara-velaris") {
+    const isConstitution = card.id === "constitution";
+    const canEdit = card.profileEditing && card.editable && isConstitution;
+    const saveProficiency = card.saveProficient
+      ? isConstitution && card.level >= 13
+        ? "Владение (13 ур.)"
+        : "Владение"
+      : "";
+    return `
+      <tr class="profile-ability-row" data-sara-ability="${escapeHtml(card.id)}">
+        <th scope="row" class="profile-ability-name">
+          <span>${escapeHtml(card.label)}</span>
+          <strong class="ability-card-score" title="${card.effectiveScore !== card.score ? `Базовое значение: ${escapeHtml(card.score)}` : ""}">
+            ${escapeHtml(card.effectiveScore)} · ${escapeHtml(formatSigned(card.mod))}
+          </strong>
+          ${canEdit ? `<details class="ability-card-base-editor">
+            <summary>Изменить исходное значение · ${escapeHtml(card.score)}</summary>
+            <div class="ability-card-base-editor__actions">
+              <button type="button" class="ability-adjust-btn" data-action="ability-adjust" data-ability-id="constitution" data-delta="-1">−</button>
+              <button type="button" class="ability-adjust-btn" data-action="ability-adjust" data-ability-id="constitution" data-delta="1">+</button>
+            </div>
+          </details>` : ""}
+        </th>
+        <td>
+          <button type="button" class="btn profile-ability-roll"
+            data-open-character-roll data-roll-kind="ability-check" data-roll-id="${escapeHtml(card.id)}"
+            aria-label="Бросить проверку: ${escapeHtml(card.label)}, ${escapeHtml(formatSigned(card.checkValue))}">
+            Проверка · ${escapeHtml(formatSigned(card.checkValue))}
+          </button>
+        </td>
+        <td>
+          <button type="button" class="btn profile-ability-roll"
+            data-open-character-roll data-roll-kind="saving-throw" data-roll-id="${escapeHtml(card.id)}"
+            aria-label="Бросить спасбросок: ${escapeHtml(card.label)}, ${escapeHtml(formatSigned(card.saveValue))}">
+            Спасбросок · ${escapeHtml(formatSigned(card.saveValue))}
+            ${saveProficiency ? `<small class="ability-card-stat-badge">${escapeHtml(saveProficiency)}</small>` : ""}
+          </button>
+        </td>
+      </tr>`;
+  }
   const canEdit = card.profileEditing &&
     card.editable &&
     (card.characterId !== "sara-velaris" || card.id === "constitution");
@@ -223,7 +265,6 @@ function renderAbilityCard(card) {
         <div class="ability-card-stat-inline">
           <span class="ability-card-stat-label">Проверка</span>
           <strong class="ability-card-stat-value">${escapeHtml(formatSigned(card.checkValue))}</strong>
-          ${card.characterId === "sara-velaris" ? `<button type="button" class="btn btn--utility profile-roll-button" data-open-character-roll data-roll-kind="ability-check" data-roll-id="${escapeHtml(card.id)}">Бросить</button>` : ""}
         </div>
 
         <div class="ability-card-stat-inline ability-card-stat-inline--save">
@@ -231,7 +272,6 @@ function renderAbilityCard(card) {
             ${card.saveProficient ? `<small class="ability-card-stat-badge">Владение</small>` : ""}
           </span>
           <strong class="ability-card-stat-value">${escapeHtml(formatSigned(card.saveValue))}</strong>
-          ${card.characterId === "sara-velaris" ? `<button type="button" class="btn btn--utility profile-roll-button" data-open-character-roll data-roll-kind="saving-throw" data-roll-id="${escapeHtml(card.id)}">Бросить</button>` : ""}
           ${
             card.profileEditing && card.editable
               ? `
@@ -280,6 +320,16 @@ function renderFeatureToggle({
 
 function renderAbilitiesSection(character, derived) {
   const cards = getAbilityCardsData(character, derived);
+  if (character.profile?.id === "sara-velaris") {
+    return `
+      <section class="panel-section" data-sara-key="profile-abilities">
+        <div class="section-heading-row"><h2 class="section-title">Характеристики</h2></div>
+        <table class="profile-ability-table">
+          <thead><tr><th>Характеристика</th><th>Проверка</th><th>Спасбросок</th></tr></thead>
+          <tbody>${cards.map(renderAbilityCard).join("")}</tbody>
+        </table>
+      </section>`;
+  }
 
   return `
     <section class="panel-section" data-sara-key="profile-abilities">
@@ -310,6 +360,28 @@ function renderSkillCard(skillId, character, derived) {
   const editing = getProfilePresentationEditing(character);
   const canEdit = editing && editable;
   const status = skill.expertise ? "Экспертность" : skill.proficient ? "Владение" : "";
+  if (character.profile?.id === "sara-velaris" && canEdit) {
+    return `
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="${escapeHtml(skillId)}">
+        <span class="profile-skill-name">${escapeHtml(SKILL_LABELS[skillId])}</span>
+        <strong class="profile-skill-value">${escapeHtml(formatSigned(value))}</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn ${skill.proficient ? "skill-toggle-btn--active" : ""}" data-action="skill-toggle" data-skill-id="${escapeHtml(skillId)}" data-toggle="proficient" aria-pressed="${Boolean(skill.proficient)}" aria-label="Владение: ${escapeHtml(SKILL_LABELS[skillId])}">Владение</button>
+          <button type="button" class="skill-toggle-btn ${skill.expertise ? "skill-toggle-btn--active" : ""}" data-action="skill-toggle" data-skill-id="${escapeHtml(skillId)}" data-toggle="expertise" aria-pressed="${Boolean(skill.expertise)}" aria-label="Экспертность: ${escapeHtml(SKILL_LABELS[skillId])}">Экспертность</button>
+        </div>
+      </div>`;
+  }
+  if (character.profile?.id === "sara-velaris") {
+    return `
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="${escapeHtml(skillId)}"
+        aria-label="Бросить проверку: ${escapeHtml(SKILL_LABELS[skillId])}, ${escapeHtml(formatSigned(value))}"
+        data-sara-skill="${escapeHtml(skillId)}">
+        <span class="profile-skill-name">${escapeHtml(SKILL_LABELS[skillId])}</span>
+        ${status ? `<span class="profile-skill-status">${escapeHtml(status)}</span>` : ""}
+        <strong class="profile-skill-value">${escapeHtml(formatSigned(value))}</strong>
+      </button>`;
+  }
   return `
     <article class="profile-skill-card${character.profile?.id === "sara-velaris" ? " profile-skill-card--rollable" : ""}" data-sara-skill="${escapeHtml(skillId)}">
       <div class="profile-skill-card-main">
@@ -317,12 +389,6 @@ function renderSkillCard(skillId, character, derived) {
         ${status ? `<span class="profile-skill-status">${escapeHtml(status)}</span>` : ""}
       </div>
       <strong class="profile-skill-value">${escapeHtml(formatSigned(value))}</strong>
-      ${character.profile?.id === "sara-velaris" ? `
-        <button type="button" class="btn btn--utility profile-roll-button"
-          data-open-character-roll data-roll-kind="ability-check"
-          data-roll-id="${escapeHtml(skillId)}"
-          aria-label="Бросить: ${escapeHtml(SKILL_LABELS[skillId])}">Бросить</button>
-      ` : ""}
       ${canEdit ? `
         <div class="profile-skill-controls">
           <button type="button" class="skill-toggle-btn ${skill.proficient ? "skill-toggle-btn--active" : ""}" data-action="skill-toggle" data-skill-id="${escapeHtml(skillId)}" data-toggle="proficient" aria-pressed="${Boolean(skill.proficient)}" aria-label="Владение: ${escapeHtml(SKILL_LABELS[skillId])}">Владение</button>
@@ -344,7 +410,7 @@ function renderSkillsSection(character, derived) {
       <div class="section-heading-row">
         <div><h2 class="section-title">${isSara ? "Проверки" : "Навыки"}</h2><p class="section-subtitle">${isSara ? "Навыки персонажа" : "Все навыки персонажа"}</p></div>
         ${isSara ? `<label class="sara-skill-search">Поиск навыка<input type="search" data-sara-skill-search placeholder="Название навыка"></label>` : ""}
-        ${isSara ? `<button type="button" class="btn btn--utility profile-edit-toggle" data-action="toggle-profile-edit">${editing ? "Готово" : "Изменить"}</button>`
+        ${isSara ? ""
           : `<button type="button" class="btn btn--utility profile-edit-toggle" data-action="toggle-abilities-edit">${editable ? "Готово" : "Изменить"}</button>`}
       </div>
       <div class="profile-skill-groups">
@@ -367,7 +433,7 @@ function renderSkillsSection(character, derived) {
   `;
 }
 
-function renderRaceDetails(raceDetails) {
+function renderRaceDetails(raceDetails, characterId = "aurelia") {
   if (!raceDetails) return "";
 
   const traits = Array.isArray(raceDetails.traits) ? raceDetails.traits : [];
@@ -436,7 +502,7 @@ function renderRaceDetails(raceDetails) {
                     <details
                       class="feature-card profile-responsive-disclosure"
                       data-profile-disclosure="race-trait-${index}"
-                      open
+                      ${characterId === "sara-velaris" ? "" : "open"}
                     >
                       <summary class="profile-disclosure-summary profile-feature-summary">
                         <span class="feature-title" role="heading" aria-level="3">${escapeHtml(trait.name)}</span>
@@ -456,7 +522,7 @@ function renderRaceDetails(raceDetails) {
   `;
 }
 
-function renderBackgroundDetails(backgroundDetails) {
+function renderBackgroundDetails(backgroundDetails, characterId = "aurelia") {
   if (!backgroundDetails) return "";
   const toolLabels = {
     "thieves-tools": "Воровские инструменты",
@@ -502,7 +568,7 @@ function renderBackgroundDetails(backgroundDetails) {
               <details
                 class="profile-text-disclosure profile-responsive-disclosure"
                 data-profile-disclosure="background-feature"
-                open
+                ${characterId === "sara-velaris" ? "" : "open"}
               >
                 <summary class="profile-disclosure-summary">
                   <span class="feature-title" role="heading" aria-level="3">${escapeHtml(backgroundDetails.feature.name)}</span>
@@ -520,7 +586,7 @@ function renderBackgroundDetails(backgroundDetails) {
 
       ${personaFields.length ? `<div class="feature-list">
         ${personaFields.map(([label, value]) => `<details class="feature-card profile-responsive-disclosure"
-          data-profile-disclosure="background-persona-${label}" open>
+          data-profile-disclosure="background-persona-${label}" ${characterId === "sara-velaris" ? "" : "open"}>
           <summary class="profile-disclosure-summary profile-feature-summary">
             <span class="feature-title" role="heading" aria-level="3">${escapeHtml(label)}</span>
           </summary>
@@ -575,7 +641,7 @@ function renderClassFeatures(features, character, derived) {
   return `
     <section class="panel-section" data-sara-key="profile-class-features">
       <div class="section-heading-row">
-        <h2 class="section-title">Черты и умения</h2>
+        <h2 class="section-title">${character.profile?.id === "sara-velaris" ? `Черты и умения (${projectedFeatures.length})` : "Черты и умения"}</h2>
       </div>
 
       <div class="feature-list">
@@ -587,7 +653,7 @@ function renderClassFeatures(features, character, derived) {
                 <details
                   class="feature-card profile-responsive-disclosure"
                   data-profile-disclosure="class-feature-${index}"
-                  open
+                  ${character.profile?.id === "sara-velaris" ? "" : "open"}
                 >
                   <summary class="profile-disclosure-summary profile-feature-summary">
                     <span class="feature-topline">
@@ -612,19 +678,11 @@ function renderClassFeatures(features, character, derived) {
   `;
 }
 
-function renderLevelControl(level, editable = true) {
+function renderLevelControl(level, editable = true, characterId = "aurelia") {
   const safeLevel = Math.max(1, Number(level ?? 1));
-
-  return `
-    <div class="hero-stat-card hero-stat-card--level-control">
-      <div class="hero-stat-label">Уровень</div>
-
-      <div class="level-stat-row" aria-label="Управление уровнем персонажа">
-        <div class="hero-stat-value level-stat-row__value">
-          ${escapeHtml(safeLevel)}
-        </div>
-
-        <div class="level-stat-row__controls" ${editable ? "" : "hidden"}>
+  const controls = characterId === "sara-velaris" && !editable
+    ? ""
+    : `<div class="level-stat-row__controls"${editable ? "" : " hidden"}>
           <button
             type="button"
             class="level-inline-btn"
@@ -646,7 +704,17 @@ function renderLevelControl(level, editable = true) {
           >
             ▾
           </button>
+        </div>`;
+  return `
+    <div class="hero-stat-card hero-stat-card--level-control">
+      <div class="hero-stat-label">Уровень</div>
+
+      <div class="level-stat-row" aria-label="Управление уровнем персонажа">
+        <div class="hero-stat-value level-stat-row__value">
+          ${escapeHtml(safeLevel)}
         </div>
+
+        ${controls}
       </div>
     </div>
   `;
@@ -678,14 +746,14 @@ export function renderProfile(root, character, derived) {
   const speedFeet = derived?.monk?.speedFeet ?? character.combat?.speedFeet ??
     character.raceDetails?.speedFeet;
   const heroStats = (isSara ? [
-    renderLevelControl(profile.level, editable),
-    renderHeroStat("Класс брони", derived?.armorClass ?? "—"),
+    renderLevelControl(profile.level, editing, "sara-velaris"),
+    renderHeroStat("КД", derived?.armorClass ?? "—"),
     renderHeroStat("Скорость", Number.isFinite(speedFeet) ? `${speedFeet} фт` : null),
     renderHeroStat("Бонус мастерства", formatSigned(derived?.proficiencyBonus)),
     renderHeroStat("Инициатива", derived?.formattedInitiative ?? "—"),
     renderHeroStat("Пассивное восприятие", derived?.passivePerception ?? "—"),
   ] : [
-    renderLevelControl(profile.level),
+    renderLevelControl(profile.level, true, "aurelia"),
     renderHeroStat("КД", derived?.armorClass ?? "—"),
     renderHeroStat("Скорость", Number.isFinite(speedFeet) ? `${speedFeet} фт` : null),
     renderHeroStat("Бонус мастерства", formatSigned(derived?.proficiencyBonus)),
@@ -730,12 +798,12 @@ export function renderProfile(root, character, derived) {
     ${renderSkillsSection(character, derived)}
     ${
       profile.summary
-        ? `<details class="profile-summary-disclosure profile-responsive-disclosure" data-profile-disclosure="hero-summary" open><summary class="profile-disclosure-summary">Описание персонажа</summary><p class="profile-summary">${escapeHtml(profile.summary)}</p></details>`
+        ? `<details class="profile-summary-disclosure profile-responsive-disclosure" data-profile-disclosure="hero-summary"${isSara ? "" : " open"}><summary class="profile-disclosure-summary">Описание персонажа</summary><p class="profile-summary">${escapeHtml(profile.summary)}</p></details>`
         : ""
     }
 
-    ${renderRaceDetails(character.raceDetails)}
-    ${renderBackgroundDetails(character.backgroundDetails)}
+    ${renderRaceDetails(character.raceDetails, characterId)}
+    ${renderBackgroundDetails(character.backgroundDetails, characterId)}
     ${renderClassFeatures(character.classFeatures, character, derived)}
   `;
 

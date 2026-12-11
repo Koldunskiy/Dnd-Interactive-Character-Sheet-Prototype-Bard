@@ -68,8 +68,8 @@ function renderArmorSummary(item) {
   return `
     <div class="info-card-text">
       Категория: <strong>${escapeHtml(armor.category ?? "—")}</strong><br>
-      Базовый AC: <strong>${escapeHtml(armor.baseAc ?? "—")}</strong><br>
-      Лимит DEX: ${escapeHtml(dexCap)}
+      Базовый КД: <strong>${escapeHtml(armor.baseAc ?? "—")}</strong><br>
+      Лимит ЛОВ: ${escapeHtml(dexCap)}
     </div>
   `;
 }
@@ -462,7 +462,7 @@ export function renderInventoryMarkup(state) {
         <p class="sara-inventory-summary">Настроено: ${attunedCount}</p>
         <p class="sara-inventory-wallet">Кошелёк: <strong>${escapeHtml(currencySummary)}</strong></p>
         <button type="button" class="btn btn--utility" data-action="open-currency-editor">Изменить деньги</button>
-        ${!items.some((item) => item?.id === "dragonhide-belt-plus-2")
+        ${!itemsList.some((item) => item?.id === "dragonhide-belt-plus-2")
           ? `<button type="button" class="btn btn--utility" data-action="add-sara-canonical-belt">Добавить Пояс из драконьей кожи +2</button>`
           : ""}
         <details class="sara-details sara-inventory-editors">

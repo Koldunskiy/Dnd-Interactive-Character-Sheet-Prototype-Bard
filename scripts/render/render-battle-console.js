@@ -700,10 +700,14 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
       const result = requestEndBattle({
         owner: { characterId: context.characterId, sessionGeneration: context.sessionGeneration },
         battleId: state.battleConsole?.current?.id,
+      }, {
+        onSettled: (settled) => {
+          if (settled.status === "rejected") reportFailure(settled.reason);
+          else if (settled.status === "verification-required") {
+            reportFailure("Не удалось подтвердить завершение боя. Повторное выполнение не выполнялось.");
+          } else if (settled.status === "applied") rerender();
+        },
       });
-      if (result.status === "rejected") reportFailure(result.reason);
-      else if (result.status === "verification-required") reportFailure("Не удалось подтвердить завершение боя. Повторное выполнение не выполнялось.");
-      if (result.status === "applied") rerender();
       return result.status === "applied";
     }
     const result = executeBattleCommand(command);
@@ -730,9 +734,17 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
         reportFailure("Не удалось проверить владельца кнопки завершения боя.");
         return;
       }
-      const result = requestEndBattle({ owner, battleId: endButton.dataset.battleId });
-      if (result.status === "rejected") reportFailure(result.reason);
-      else if (result.status === "verification-required") reportFailure("Не удалось подтвердить завершение боя. Повторное выполнение не выполнялось.");
+      const result = requestEndBattle(
+        { owner, battleId: endButton.dataset.battleId },
+        {
+          onSettled: (settled) => {
+            if (settled.status === "rejected") reportFailure(settled.reason);
+            else if (settled.status === "verification-required") {
+              reportFailure("Не удалось подтвердить завершение боя. Повторное выполнение не выполнялось.");
+            } else if (settled.status === "applied") rerender();
+          },
+        },
+      );
       return;
     }
     const shell = root.querySelector(".sara-combat-shell");

@@ -132,15 +132,15 @@ export function renderIncomingPreview(session, state) {
     }));
     return preview.ok
       ? `<p>Снижение: ${preview.reduction}; остаток: ${preview.rawRemainder}; к применению: <strong>${preview.finalRemainder}</strong></p>
-        <p>Временные HP ${preview.damagePools.tempHpBefore} → ${preview.damagePools.tempHpAfter}; HP ${preview.damagePools.hpBefore} → ${preview.damagePools.hpAfter}</p>`
+        <p>Временные ХП ${preview.damagePools.tempHpBefore} → ${preview.damagePools.tempHpAfter}; ХП ${preview.damagePools.hpBefore} → ${preview.damagePools.hpAfter}</p>`
       : `<p role="status">${escapeHtml(preview.reason)}</p>`;
   }
   if (draft.stage === "damage") {
     const parsed = parsePhysicalInteger(draft.rawDamage, 0, Number.MAX_SAFE_INTEGER, "Полученный урон");
     if (!parsed.ok) return `<p role="status">${escapeHtml(parsed.reason)}</p>`;
     const tempHp = Math.min(Number(state.combat?.hp?.temp ?? 0), parsed.value);
-    return `<p>Урон: ${parsed.value}; временные HP ${state.combat?.hp?.temp ?? 0} → ${Number(state.combat?.hp?.temp ?? 0) - tempHp};
-      HP ${state.combat?.hp?.current ?? "—"} → ${Math.max(0, Number(state.combat?.hp?.current ?? 0) - (parsed.value - tempHp))}</p>`;
+    return `<p>Урон: ${parsed.value}; временные ХП ${state.combat?.hp?.temp ?? 0} → ${Number(state.combat?.hp?.temp ?? 0) - tempHp};
+      ХП ${state.combat?.hp?.current ?? "—"} → ${Math.max(0, Number(state.combat?.hp?.current ?? 0) - (parsed.value - tempHp))}</p>`;
   }
   if (["save-input", "save-consequence"].includes(draft.stage)) {
     const projection = projectSavingThrow(state, draft.stage === "save-input"
@@ -206,9 +206,9 @@ export function renderIncomingWorkspace(session, state) {
   switch (draft.stage) {
     case "outcome":
       body = `${renderIncomingPreview(session, state)}
-        <p>Выберите исход вражеской атаки.</p>`;
+        <p>Урон по КД.</p>`;
       footer = `${button("incoming-hit", "Попадание", 'class="btn btn--primary"')}
-        ${button("incoming-miss", "Промах")}
+        ${button("incoming-miss", "Мимо")}
         ${button("incoming-cancel", "Отмена")}`;
       break;
     case "source":
@@ -219,10 +219,10 @@ export function renderIncomingWorkspace(session, state) {
         ${button("incoming-back", "Назад")}${button("incoming-cancel", "Отмена")}`;
       break;
     case "miss-response":
-      body = "<p>Промах не меняет HP.</p>";
+      body = "<p>Промах не меняет ХП.</p>";
       footer = `${button("incoming-finish-miss", "Завершить событие")}
-        ${ebbAvailable ? button("incoming-ebb-save", "Ответить на промах вблизи · спасбросок цели") : ""}
-        ${ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}
+        ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-save", "Ответить на промах вблизи · спасбросок цели") : ""}
+        ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}
         ${button("incoming-back", "Назад")}`;
       break;
     case "damage":
@@ -292,7 +292,7 @@ export function renderIncomingWorkspace(session, state) {
       const amendmentUnavailable = amendmentSelected &&
         (!decisionProjection.ok || !decisionProjection.amendmentPreview?.ok);
       body = `<p>Выберите последствие спасброска.</p>
-        ${decisionProjection.ok && decisionProjection.finalOutcome === "unknown" ? "<p>Запись будет сохранена без исхода и без изменения HP.</p>" : ""}
+        ${decisionProjection.ok && decisionProjection.finalOutcome === "unknown" ? "<p>Запись будет сохранена без исхода и без изменения ХП.</p>" : ""}
         ${canOfferAmendment ? button("incoming-save-amendment",
           `Дух спокойствия · +${derived.abilityModifiers.wisdom} · 1 ци`) : ""}
         ${amendmentSelected ? `<p>Поправка выбрана.${needsFinalOutcome ? " Уточните окончательный исход у ведущего." : " Исход рассчитан по СЛ."}</p>
@@ -342,14 +342,14 @@ export function renderIncomingWorkspace(session, state) {
                 ? `Применённый урон: ${effects.consequence.finalDamage}.`
                 : effects.consequence?.status === "no-damage"
                   ? "Итог: без урона (выбрано явно)." : "Последствие не применялось."}</p>
-            <p>Временные HP ${outcome?.tempHpBefore ?? "—"} → ${outcome?.tempHpAfter ?? "—"};
-              HP ${outcome?.hpBefore ?? "—"} → ${outcome?.hpAfter ?? "—"}.</p>`;
+            <p>Временные ХП ${outcome?.tempHpBefore ?? "—"} → ${outcome?.tempHpAfter ?? "—"};
+              ХП ${outcome?.hpBefore ?? "—"} → ${outcome?.hpAfter ?? "—"}.</p>`;
         } else {
           body = `<p>Входящее событие применено.</p>
             <p>Исходный урон: ${effects.incomingDamage ?? effects.finalDamage ?? "—"};
               уменьшение: ${effects.reduction ?? "—"}; остаток: ${effects.finalRemainder ?? effects.finalDamage ?? "—"}.</p>
-            <p>Временные HP ${outcome?.tempHpBefore ?? "—"} → ${outcome?.tempHpAfter ?? "—"};
-              HP ${outcome?.hpBefore ?? "—"} → ${outcome?.hpAfter ?? "—"}.</p>`;
+            <p>Временные ХП ${outcome?.tempHpBefore ?? "—"} → ${outcome?.tempHpAfter ?? "—"};
+              ХП ${outcome?.hpBefore ?? "—"} → ${outcome?.hpAfter ?? "—"}.</p>`;
         }
       }
       footer = `${draft.appliedReceipt?.kind === "incoming-event"

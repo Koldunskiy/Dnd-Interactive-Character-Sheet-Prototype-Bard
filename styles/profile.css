@@ -1109,3 +1109,86 @@
 }
 #profilePanel .ability-card-stat-inline .ability-card-stat-value { grid-area: value; text-align: right; }
 #profilePanel .ability-card-stat-inline > .profile-roll-button { grid-area: roll; justify-self: end; min-height: 44px; }
+.page[data-character-id="sara-velaris"] .profile-hero-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  table-layout: fixed;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-table th,
+.page[data-character-id="sara-velaris"] .profile-ability-table td {
+  border: 0;
+  text-align: left;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-row th,
+.page[data-character-id="sara-velaris"] .profile-ability-row td {
+  min-height: 48px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-row th {
+  width: 34%;
+  border-radius: 12px 0 0 12px;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-row td {
+  width: 33%;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-row td:last-child {
+  border-radius: 0 12px 12px 0;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-name {
+  display: grid;
+  gap: 4px;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-roll {
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+}
+
+.page[data-character-id="sara-velaris"] .profile-skill-card--button {
+  width: 100%;
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  background: transparent;
+  text-align: left;
+}
+
+.page[data-character-id="sara-velaris"] .profile-skill-card--editing {
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 699px) {
+  .page[data-character-id="sara-velaris"] .profile-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page[data-character-id="sara-velaris"] .profile-ability-table thead {
+    display: none;
+  }
+
+  .page[data-character-id="sara-velaris"] .profile-ability-row {
+    display: grid;
+  }
+}

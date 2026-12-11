@@ -399,7 +399,7 @@ test("spell-source selection preserves the chosen saving-throw ability", async (
     new URL("../../scripts/workspace/controller.js", import.meta.url), "utf8",
   );
   const inputBranch = controller.match(
-    /field\.name === "spellSaveSource" && field\.checked\) \{([\s\S]*?)\n  \}/,
+    /field\.name === "spellSaveSource" && field\.value === "spell" && field\.checked\) \{([\s\S]*?)\n  \}/,
   )?.[1] ?? "";
   assert.match(inputBranch, /draft\.kind = "saving-throw"/);
   assert.match(inputBranch, /draft\.rollMode = "advantage"/);

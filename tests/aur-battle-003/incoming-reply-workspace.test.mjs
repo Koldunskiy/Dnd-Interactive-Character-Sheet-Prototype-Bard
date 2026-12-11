@@ -52,8 +52,8 @@ function startCaughtProjectile(dialog) {
     return draft;
   });
   assert.equal(openIncomingAttack().ok, true);
-  fireWorkspaceAction(dialog, "incoming-hit");
   fireWorkspaceAction(dialog, "incoming-source-projectile");
+  fireWorkspaceAction(dialog, "incoming-hit");
   typeIncoming(dialog, "incomingDamage", "0");
   fireWorkspaceAction(dialog, "incoming-open-deflect");
   typeIncoming(dialog, "incomingDamage", "0");

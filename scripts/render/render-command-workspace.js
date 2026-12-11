@@ -88,7 +88,7 @@ function renderCommandForm(session, state) {
       <section class="workspace-entry-result workspace-damage-result" aria-live="polite">
         <span>Телосложение ${constitution >= 0 ? "+" : ""}${constitution}</span>
         <span>Лечение <output data-hit-die-healing>${healing ?? "—"}</output></span>
-        <span>HP ${hp} → <output data-hit-die-hp-after>${healing == null ? "—" : Math.min(derived.maxHitPoints, hp + healing)}</output></span>
+        <span>ХП ${hp} → <output data-hit-die-hp-after>${healing == null ? "—" : Math.min(derived.maxHitPoints, hp + healing)}</output></span>
       </section>
       <p>Предпросмотр не тратит кость. Предыдущий бросок не повторяется.</p>`;
   }
@@ -116,7 +116,7 @@ function renderCommandForm(session, state) {
         : `<p class="workspace-error" role="alert">Параметры техники недоступны.</p>`}`;
   }
   if (id === "incoming-damage") {
-    return `<p>Введите итоговый урон, полученный от ведущего. Реакция не требуется; временные HP учитываются автоматически.</p>
+    return `<p>Введите итоговый урон, полученный от ведущего. Реакция не требуется; временные ХП учитываются автоматически.</p>
       ${number("damage", "Полученный урон", 0)}`;
   }
   if (id === "external-healing") {
@@ -246,8 +246,8 @@ function renderCommandForm(session, state) {
   }
   if (id === "resource-correction") {
     const resources = [
-      ["hp-current", "Текущие HP"],
-      ["hp-temp", "Временные HP"],
+      ["hp-current", "Текущие ХП"],
+      ["hp-temp", "Временные ХП"],
       ["ki", "Ци"],
       ["practiced", "Отработанные удары"],
       ...(state.spellcasting?.racialSpells ?? [])
@@ -281,7 +281,7 @@ function renderCommandForm(session, state) {
       ])}`;
   }
   if (id === "mystic-regeneration") {
-    return `<p>Физически бросьте кость Боевых искусств. Лечение не может превысить максимум HP; временные HP не выдаются.</p>
+    return `<p>Физически бросьте кость Боевых искусств. Лечение не может превысить максимум ХП; временные ХП не выдаются.</p>
       ${renderDiePicker({ name:"dieResult", label:`Физический результат к${die}`, sides:die, value:draft.dieResult ?? "" })}`;
   }
   if (id === "dragonhide-belt") {
@@ -342,9 +342,9 @@ function renderCommandForm(session, state) {
       ${number("incomingDamage", "Входящий урон", 0)}
       ${number("deflectRoll", `Физический результат к${die}`, 1, die)}
       ${number("finalAdjustedDamage", "Остаток после других поправок (необязательно)", 0)}
-      ${select("applyDamageToSara", "Применить рассчитанный остаток к HP?", [
-        ["true", "Да, применить с учётом временных HP"],
-        ["false", "Нет, HP учитываются отдельно"],
+      ${select("applyDamageToSara", "Применить рассчитанный остаток к ХП?", [
+        ["true", "Да, применить с учётом временных ХП"],
+        ["false", "Нет, ХП учитываются отдельно"],
       ])}`;
   }
   if (id === "deflect-missile") {
@@ -357,9 +357,9 @@ function renderCommandForm(session, state) {
       ${check("freeHand", "Есть свободная рука")}
       ${check("physicalProjectile", "Это физический снаряд")}
       ${check("caught", "Подтверждаю попытку поймать снаряд")}
-      ${select("applyDamageToSara", "Применить рассчитанный остаток к HP?", [
-        ["true", "Да, применить с учётом временных HP"],
-        ["false", "Нет, HP учитываются отдельно"],
+      ${select("applyDamageToSara", "Применить рассчитанный остаток к ХП?", [
+        ["true", "Да, применить с учётом временных ХП"],
+        ["false", "Нет, ХП учитываются отдельно"],
       ])}
       <p>Режим «иное дальнобойное» доступен только на условиях техники; возврат стоит отдельно 1 ци.</p>`;
   }
@@ -608,10 +608,10 @@ export function renderWorkspacePotionPreview(session, state) {
       sum: draft.sum,
       intentionalWaste: draft.intentionalWaste === true,
     });
-    output.textContent = `+${result.healing} HP`;
+    output.textContent = `+${result.healing} ХП`;
     summary.textContent = result.target === "self"
-      ? `HP ${result.hpBefore} → ${result.hpAfter}; полезное лечение ${result.usefulHealing}.`
-      : `Потенциальное лечение другой цели: ${result.healing} HP; HP Сары не меняются.`;
+      ? `ХП ${result.hpBefore} → ${result.hpAfter}; полезное лечение ${result.usefulHealing}.`
+      : `Потенциальное лечение другой цели: ${result.healing} ХП; ХП Сары не меняются.`;
     summary.dataset.state = "ready";
   } catch (error) {
     output.textContent = "—";
@@ -637,7 +637,7 @@ export function renderWorkspaceConsequencePreview(session, state) {
   if (ruleNode) ruleNode.textContent = preview.ok ? preview.ruleExplanation : preview.reason;
   if (hpNode) {
     hpNode.textContent = preview.ok
-      ? `HP ${preview.hpBefore} → ${preview.hpAfter} · временные HP ${preview.tempHpBefore} → ${preview.tempHpAfter}`
+      ? `ХП ${preview.hpBefore} → ${preview.hpAfter} · временные ХП ${preview.tempHpBefore} → ${preview.tempHpAfter}`
       : "";
   }
 }
@@ -680,7 +680,7 @@ function renderConsequenceInput(record, state, session) {
         <output class="workspace-damage-result__total" data-consequence-total>${preview.ok ? preview.finalDamage : "—"}</output>
         <span class="workspace-consequence-preview__rule" data-consequence-rule>${escapeHtml(preview.ok ? preview.ruleExplanation : preview.reason)}</span>
         <span data-consequence-hp>${preview.ok
-          ? `HP ${preview.hpBefore} → ${preview.hpAfter} · временные HP ${preview.tempHpBefore} → ${preview.tempHpAfter}` : ""}</span>
+          ? `ХП ${preview.hpBefore} → ${preview.hpAfter} · временные ХП ${preview.tempHpBefore} → ${preview.tempHpAfter}` : ""}</span>
         </section>
       </div>
     </form>`;
@@ -700,7 +700,7 @@ export function renderCommandWorkspace(session, state) {
     <div><h2 id="workspaceDialogTitle" tabindex="-1" data-workspace-title>${escapeHtml(title)}</h2>
       <p>${escapeHtml(session.stepLabel ?? "Подтверждение и ввод физических результатов")}</p></div>
     <div class="workspace-resources">
-      <span>HP <b data-workspace-hp>${state.combat?.hp?.current ?? "—"}/${derived.maxHitPoints}</b></span>
+      <span>ХП <b data-workspace-hp>${state.combat?.hp?.current ?? "—"}/${derived.maxHitPoints}</b></span>
       <span>Ци <b data-workspace-ki>${state.combat?.ki?.current ?? "—"}</b></span>
     </div>`;
   const body = session.currentStep === "confirm-close"
@@ -792,11 +792,11 @@ function renderRollResult(session, state) {
     consequenceStatus == null
     ? `<p>Последствие не задано автоматически. Если ведущий назвал урон, его можно учесть отдельно.</p>` : "";
   const amendmentCorrectionWarning = consequence.outcomeCorrectedAfterApplication
-    ? `<p class="workspace-warning">Исход исправлен после применения урона. HP не пересчитаны; при необходимости исправьте их вручную.</p>` : "";
+    ? `<p class="workspace-warning">Исход исправлен после применения урона. ХП не пересчитаны; при необходимости исправьте их вручную.</p>` : "";
   const outcomeCorrection = outcome
     ? session.correctingOutcome
       ? `<section class="workspace-roll-outcome-correction" aria-label="Исправление исхода">
-          <p>Исправление не перебрасывает кости и не пересчитывает уже применённые HP.</p>
+          <p>Исправление не перебрасывает кости и не пересчитывает уже применённые ХП.</p>
           ${rollOutcomeButtons("roll-outcome", session.submitting || session.appliedUnsaved)}
           <button type="button" class="btn btn--utility" data-workspace-action="roll-cancel-outcome">Не менять</button>
         </section>`
@@ -823,10 +823,10 @@ function renderRollResult(session, state) {
       ${applied ? `<section class="workspace-roll-consequence-result" role="status">
         <strong>Урон применён: ${escapeHtml(String(consequence.finalDamage ?? consequence.calculatedDamage ?? 0))}</strong>
         <p>${escapeHtml(consequence.ruleExplanation ?? "")}</p>
-        <p>HP ${consequence.hpBefore ?? "—"} → ${consequence.hpAfter ?? "—"} · временные HP ${consequence.tempHpBefore ?? "—"} → ${consequence.tempHpAfter ?? "—"}.</p>
+        <p>ХП ${consequence.hpBefore ?? "—"} → ${consequence.hpAfter ?? "—"} · временные ХП ${consequence.tempHpBefore ?? "—"} → ${consequence.tempHpAfter ?? "—"}.</p>
       </section>` : ""}
       ${consequenceStatus === "resolved-none" ? `<p class="workspace-roll-consequence-result" role="status">Отмечено: урона по хитам нет. Решение сохранено.</p>` : ""}
-      ${consequenceStatus === "tracked-elsewhere" ? `<p class="workspace-roll-consequence-result" role="status">Последствие учтено вне листа; на HP листа не повлияло.</p>` : ""}
+      ${consequenceStatus === "tracked-elsewhere" ? `<p class="workspace-roll-consequence-result" role="status">Последствие учтено вне листа; на ХП листа не повлияло.</p>` : ""}
       ${amendmentCorrectionWarning}
       ${session.appliedUnsaved ? `<section class="workspace-error" role="alert"><strong>Результат применён, но не сохранён</strong><p>Повторное применение отключено. Повторите сохранение.</p></section>` : ""}
       ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}

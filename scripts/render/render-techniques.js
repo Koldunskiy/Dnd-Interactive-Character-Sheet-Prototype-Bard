@@ -22,6 +22,7 @@ import {
   fightingStylePresentation,
   featureTitle,
   paymentLabel,
+  getTechniqueTargetSave,
   sourceLabel,
   subchoiceLabel,
   techniqueTitle,
@@ -93,8 +94,21 @@ function selectedIds(character) {
   ]);
 }
 
-function renderTechniqueCard(entry, character, draft) {
+function renderTechniqueCard(entry, character, draft, mode = "catalog") {
   const availability = getTechniqueAvailability(character, entry);
+  const derived = getDerivedStats(character);
+  const targetSaveId = getTechniqueTargetSave(entry.id);
+  const targetSaveLabels = {
+    constitution: "Телосложение",
+    dexterity: "Ловкость",
+    wisdom: "Мудрость",
+    strength: "Сила",
+    charisma: "Харизма",
+    intelligence: "Интеллект",
+  };
+  const targetSaveChip = targetSaveId
+    ? `<span class="technique-card__badge">Спасбросок цели: ${targetSaveLabels[targetSaveId]} · СЛ ${derived.monk.techniqueSaveDc}</span>`
+    : "";
   const isSelected = selectedIds(character).has(entry.id);
   const isEffective = isTechniqueEffectivelySelected(character, entry.id);
   const ordinaryChecked = draft?.ordinaryTechniqueIds.includes(entry.id) ?? isSelected;
@@ -111,16 +125,16 @@ function renderTechniqueCard(entry, character, draft) {
     !isRollAmendment && !isUnroutedRollContinuation && isEffective && availability.available &&
     (entry.category !== "passive" || entry.id === "ll-monk:heavenly-step") && !draft
     ? `<button type="button" class="btn btn--utility" data-technique-use="${escapeHtml(entry.id)}"
-        data-workspace-invoker="technique-use:${escapeHtml(entry.id)}">Открыть применение</button>`
+        data-workspace-invoker="technique-use:${escapeHtml(entry.id)}">Применить</button>`
     : "";
   const workspaceHint = isStrikeFollowUp
-    ? `<p class="technique-card__status">Доступна как продолжение после подходящего попадания в боевом пульте.</p>`
+    ? `<p class="technique-card__status">В бою: после попадания, на панели удара</p>`
     : isRollAmendment
       ? `<p class="technique-card__status">Доступна только как продолжение подходящего физического броска.</p>`
     : isUnroutedRollContinuation
       ? `<p class="technique-card__status">Требует записи подходящего промаха; отдельный запуск недоступен, так как продолжение промаха не подключено.</p>`
     : BATTLE_WORKSPACE_TECHNIQUES.has(entry.id)
-      ? `<p class="technique-card__status">Боевой сценарий доступен через категории боевого пульта.</p>` : "";
+      ? `<p class="technique-card__status">В бою: в разделе «По мне атакуют»</p>` : "";
   const iconPath = entry.category === "passive"
     ? '<path d="M12 3 14.5 9.5 21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>'
     : entry.category === "choice"
@@ -130,6 +144,7 @@ function renderTechniqueCard(entry, character, draft) {
     <article class="technique-card ${isSelected ? "technique-card--selected" : ""}"
       data-technique-card data-available="${availability.available}" data-effective="${isEffective}"
       data-source="${entry.sourceId === "laserllama-core" ? "core" : "expanded"}"
+      data-target-save="${targetSaveId ?? "none"}" data-level="${entry.minimumMonkLevel}"
       data-type="${escapeHtml(entry.category)}" data-selected="${isSelected}">
       <header class="technique-card__heading">
         <svg class="technique-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -137,15 +152,16 @@ function renderTechniqueCard(entry, character, draft) {
         <h3>${escapeHtml(techniqueTitle(entry))}</h3>
       </header>
       <div class="technique-card__meta">
-        <span class="technique-card__badge">Источник: ${escapeHtml(source)}</span>
-        <span class="technique-card__badge">Уровень ${entry.minimumMonkLevel}</span>
+        ${targetSaveChip}
+        ${mode === "mine" ? "" : `<span class="technique-card__badge">Источник: ${escapeHtml(source)}</span>
+        <span class="technique-card__badge">Уровень ${entry.minimumMonkLevel}</span>`}
         <span class="technique-card__badge">Активация: ${escapeHtml(activationLabel(entry.activation))}</span>
         <span class="technique-card__badge">Стоимость: ${escapeHtml(paymentLabel(entry.payment))}</span>
       </div>
       <p class="technique-card__description">${escapeHtml(entry.trigger)}</p>
       <details><summary>Подробнее</summary>
         <p class="technique-card__description">${escapeHtml(entry.description)}</p>
-        <p><strong>Оригинал и источник:</strong> ${escapeHtml(entry.nameEn)} · ${escapeHtml(entry.sourceRevision)}</p>
+        ${mode === "mine" ? "" : `<p><strong>Оригинал и источник:</strong> ${escapeHtml(entry.nameEn)} · ${escapeHtml(entry.sourceRevision)}</p>`}
       </details>
       <div class="technique-card__state">${editControl}</div>
       ${useControl}
