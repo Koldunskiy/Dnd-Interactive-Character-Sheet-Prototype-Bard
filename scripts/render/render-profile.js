@@ -173,7 +173,9 @@ function getAbilityCardsData(character, derived) {
       checkValue: derived?.abilityChecks?.[abilityId] ?? mod,
       saveValue: save,
       saveProficient: Boolean(character.savingThrows?.[abilityId]?.proficient) ||
-        (abilityId === "constitution" && Number(character.profile?.level ?? 1) >= 13),
+        (character.profile?.id === "sara-velaris" &&
+          abilityId === "constitution" &&
+          Number(character.profile?.level ?? 1) >= 13),
       editable: Boolean(character.ui?.abilitiesEditable),
       profileEditing: getProfilePresentationEditing(character),
       characterId: character.profile?.id,

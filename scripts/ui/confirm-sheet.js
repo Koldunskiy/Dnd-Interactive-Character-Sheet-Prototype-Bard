@@ -81,10 +81,11 @@ export function askConfirmation({
   sheet.className = "confirm-sheet";
   sheet.setAttribute("role", "dialog");
   sheet.setAttribute("aria-modal", "true");
+  sheet.setAttribute("aria-labelledby", "confirm-sheet-title");
   sheet.innerHTML = `
     <div class="confirm-sheet__backdrop" data-confirm-sheet-backdrop></div>
     <div class="confirm-sheet__panel">
-      <h2 data-confirm-sheet-title></h2>
+      <h2 id="confirm-sheet-title" data-confirm-sheet-title></h2>
       <p data-confirm-sheet-message></p>
       <div class="confirm-sheet__actions">
         <button type="button" class="btn btn--utility" data-confirm-sheet-cancel></button>

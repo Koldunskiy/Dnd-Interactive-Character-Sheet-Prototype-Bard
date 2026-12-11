@@ -48,6 +48,7 @@ import {
   disposeWorkspaceOwner,
   initActionWorkspace,
   openSaraBattleCommand,
+  hasDirtyWorkspaceInput,
   prepareWorkspaceCharacterTransition,
   prepareWorkspaceTabTransition,
   reconcileWorkspaceAfterStateChange,
@@ -68,6 +69,7 @@ import {
 import {
   renderInventoryPanel,
   updateInventorySearchVisibility,
+  handleInventoryFilterClick,
 } from "./render/render-inventory.js";
 import { renderSpellLibrary } from "./render/render-spell-library.js";
 import {
@@ -820,6 +822,9 @@ function bindSaraFilters() {
       if (!input || input.closest("[hidden]")) return;
       updateInventorySearchVisibility(inventory);
     });
+    inventory.addEventListener("click", (event) => {
+      handleInventoryFilterClick(event, inventory);
+    });
     inventory.dataset.saraInventorySearchBound = "true";
   }
   if (inventory) {
@@ -1233,7 +1238,7 @@ function showSaraSetup(context) {
       confirmLabel: "Создать",
       cancelLabel: "Отмена",
     });
-    if (!confirmed) return;
+    if (!confirmed || !isCurrentSession(context)) return;
     const result = updateSessionState(context, (draft) => {
       draft.combat.hp.current = values.hp;
       draft.combat.hp.temp = 0;
@@ -1403,6 +1408,7 @@ async function selectCharacter(characterId) {
           tone: "danger",
         })
       : false;
+    if (!isCurrentSession(activeContext)) return;
     if (isSheetVisible && hasChangedCharacterRollDraft() && !discardRollDraft) return;
     if (isSheetVisible && hasUnsavedCharacterRoll()) {
       const savedRoll = retryPersistedState();
@@ -1421,8 +1427,22 @@ async function selectCharacter(characterId) {
           tone: "danger",
         })
       : false;
+    if (!isCurrentSession(activeContext)) return;
     if (isSheetVisible && hasChangedTechniqueDraft(activeContext) && !discardChangedDraft) return;
-    const workspaceTransition = prepareWorkspaceCharacterTransition(characterId);
+    let workspaceTransition;
+    if (isSheetVisible && hasDirtyWorkspaceInput(activeContext)) {
+      const confirmed = await openConfirmSheet({
+        title: "Есть незавершённый ввод?",
+        message: "Незавершённый ввод будет закрыт без применения перед переходом.",
+        confirmLabel: "Перейти",
+        cancelLabel: "Остаться",
+        tone: "danger",
+      });
+      if (!confirmed || !isCurrentSession(activeContext)) return;
+      workspaceTransition = prepareWorkspaceCharacterTransition(characterId, null, { confirmed: true });
+    } else {
+      workspaceTransition = prepareWorkspaceCharacterTransition(characterId);
+    }
     if (!workspaceTransition.ok) {
       showPersistenceWarning(workspaceTransition.reason);
       return;
@@ -1483,6 +1503,7 @@ async function returnToCharacterPicker() {
           tone: "danger",
         })
       : false;
+    if (!isCurrentSession(context)) return;
     if (hasChangedCharacterRollDraft() && !discardRollDraft) return;
     if (hasUnsavedCharacterRoll()) {
       const savedRoll = retryPersistedState();
@@ -1502,8 +1523,22 @@ async function returnToCharacterPicker() {
         tone: "danger",
       });
       if (!confirmed) return;
+      if (!isCurrentSession(context)) return;
     }
-    const workspaceTransition = prepareWorkspaceCharacterTransition(null);
+    let workspaceTransition;
+    if (hasDirtyWorkspaceInput(context)) {
+      const confirmed = await openConfirmSheet({
+        title: "Есть незавершённый ввод?",
+        message: "Незавершённый ввод будет закрыт без применения перед переходом.",
+        confirmLabel: "Перейти",
+        cancelLabel: "Остаться",
+        tone: "danger",
+      });
+      if (!confirmed || !isCurrentSession(context)) return;
+      workspaceTransition = prepareWorkspaceCharacterTransition(null, null, { confirmed: true });
+    } else {
+      workspaceTransition = prepareWorkspaceCharacterTransition(null);
+    }
     if (!workspaceTransition.ok) {
       showPersistenceWarning(workspaceTransition.reason);
       return;

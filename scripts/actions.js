@@ -46,9 +46,10 @@ export const PRECONFIRM = {
     const spell = resolveSpellById(spellId);
     const concentration = String(draft.combat?.concentration ?? "");
     if (!spell?.concentration || !concentration) return null;
+    const spellTitle = String(spell.nameRu ?? spell.name ?? "новое заклинание").trim();
     return {
       title: "Заменить концентрацию?",
-      message: `Заменить «${concentration}» заклинанием «${spell.name ?? "новое заклинание"}»?`,
+      message: `Заменить «${concentration}» заклинанием «${spellTitle}»?`,
       confirmLabel: "Заменить",
       cancelLabel: "Остаться",
       tone: "danger",
