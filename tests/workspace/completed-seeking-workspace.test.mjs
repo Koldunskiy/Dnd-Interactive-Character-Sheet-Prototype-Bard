@@ -10,7 +10,7 @@ import {
 import {
   beginSeekingStrike,
   readCompletedSeekingStrikeReceipt,
-} from "../../scripts/actions/sara-combat.js";
+} from "../../scripts/actions/combat-actions.js";
 import {
   discardWorkspaceDraft,
   disposeWorkspaceOwner,
@@ -29,7 +29,7 @@ import {
   installWorkspaceFixture,
 } from "../helpers/workspace-fixture.mjs";
 import { readSeekingHistory } from "../../scripts/combat/seeking-history.js";
-import { executeBattleCommand } from "../../scripts/battle/commands.js";
+import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
 
 function openMissCheckpoint(dialog, { rollMode = "normal" } = {}) {
   updateState((draft) => {

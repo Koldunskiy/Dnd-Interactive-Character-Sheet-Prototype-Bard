@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { executeBattleCommand } from "../../scripts/battle/commands.js";
+import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
 import { getActionBudget } from "../../scripts/battle/model.js";
 import { getState, openCharacterSession, updateSessionState, getSessionContext } from "../../scripts/state.js";
 

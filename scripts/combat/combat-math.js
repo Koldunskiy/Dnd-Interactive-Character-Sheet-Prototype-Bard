@@ -1,4 +1,4 @@
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import { parsePhysicalInteger } from "./physical-input.js";
 import { applyDamagePools, applyHealing } from "./damage-pools.js";
 

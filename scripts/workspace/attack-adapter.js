@@ -1,4 +1,4 @@
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import {
   closeAttackSequence,
   buildSeekingParentBasis,
@@ -22,8 +22,8 @@ import {
   readCompletedOpportunityAttackReceipt,
   recordAttackDamage,
   recordAttackOutcome,
-} from "../actions/sara-combat.js";
-import { calculateAttackDamage, calculateAttackPreview } from "../combat/sara-combat.js";
+} from "../actions/combat-actions.js";
+import { calculateAttackDamage, calculateAttackPreview } from "../combat/combat-math.js";
 import { getSessionContext, getState, isCurrentSession } from "../state.js";
 
 export { getSaraAttackCount };

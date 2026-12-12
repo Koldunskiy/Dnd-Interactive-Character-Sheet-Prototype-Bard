@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sara } from "../../data/sara.js";
-import { executeBattleCommand } from "../../scripts/battle/commands.js";
+import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
 import { openCharacterSession, getSessionContext, getState } from "../../scripts/state.js";
 import { renderBattleConsole } from "../../scripts/render/render-battle-console.js";
 import { getSaraHudModel, renderSaraHud } from "../../scripts/render/sara-hud.js";

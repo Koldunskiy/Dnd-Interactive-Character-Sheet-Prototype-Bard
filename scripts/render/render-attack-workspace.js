@@ -1,4 +1,4 @@
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import {
   calculateWorkspaceAttackPreview,
   calculateWorkspaceDamagePreview,
@@ -8,13 +8,13 @@ import {
   getSaraAttackCount,
   previewWorkspaceCompletedGentlingTouch,
 } from "../workspace/attack-adapter.js";
-import { gentlingPreview } from "../sara-functional.js";
+import { gentlingPreview } from "../functional-mutations.js";
 import { MONK_TECHNIQUES, MONK_TECHNIQUE_BY_ID } from "../../data/monk-techniques.js";
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
 import { getWorkspaceHost } from "../workspace/host.js";
 import { getEligibleAttackProfiles } from "../combat/attack-profile-eligibility.js";
 import { featureTitle } from "../presentation/ru.js";
-import { getUsedAttackSlots } from "../actions/sara-combat.js";
+import { getUsedAttackSlots } from "../actions/combat-actions.js";
 import { pendingSeeking, readSeekingHistory } from "../combat/seeking-history.js";
 import { renderDiePicker, renderNumericField, renderChoice } from "./workspace-inputs.js";
 

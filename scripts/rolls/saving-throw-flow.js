@@ -1,5 +1,5 @@
-import { getSaraRollBreakdown } from "./providers/sara.js";
-import { calculateCharacterRoll } from "./calculations.js";
+import { getSaraRollBreakdown } from "./providers/sara-roll-breakdown.js";
+import { calculateCharacterRoll } from "./character-roll.js";
 import { previewIncomingSaveAmendment } from "./incoming-save-amendment.js";
 import { calculateRollConsequencePreview } from "./consequences.js";
 

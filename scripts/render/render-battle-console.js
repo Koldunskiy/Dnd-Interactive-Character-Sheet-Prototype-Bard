@@ -1,6 +1,6 @@
 import { escapeHtml } from "./shared/spell-card.js";
 import { renderDiePicker } from "./workspace-inputs.js";
-import { executeBattleCommand } from "../battle/commands.js";
+import { executeBattleCommand } from "../battle/battle-commands.js";
 import {
   getActiveWorkspaceSession,
   getWorkspaceRecoverySessions,
@@ -15,7 +15,7 @@ import {
   BATTLE_CATEGORIES,
   getSaraBattleCommandRegistry,
 } from "../battle/command-registry.js";
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import { buildRestHitDieCommandId, buildRestReplacementCommandId } from "../workspace/rest-command.js";
 import { getState, getSessionContext } from "../state.js";
 import {
@@ -23,7 +23,7 @@ import {
   getSavedPlayerRecords,
   getOwnTurnContinuationTasks,
 } from "../battle/player-hub.js";
-import { getSaraInitiativeSnapshot } from "../battle/providers/sara.js";
+import { getSaraInitiativeSnapshot } from "../battle/providers/sara-initiative.js";
 import {
   getSaraHudModel,
   renderSaraHud,

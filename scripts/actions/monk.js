@@ -1,5 +1,5 @@
 import { MONK_TECHNIQUE_BY_ID } from "../../data/monk-techniques.js";
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import {
   getTechniqueAvailability,
   isTechniqueEffectivelySelected
@@ -11,8 +11,8 @@ import { applyDamagePools } from "../combat/damage-pools.js";
 import {
   calculateAttackDamage,
   parsePhysicalInteger
-} from "../combat/sara-combat.js";
-import { closeRestWindow } from "../sara-functional.js";
+} from "../combat/combat-math.js";
+import { closeRestWindow } from "../functional-mutations.js";
 
 function isSara(character) {
   return character.profile?.id === "sara-velaris" &&

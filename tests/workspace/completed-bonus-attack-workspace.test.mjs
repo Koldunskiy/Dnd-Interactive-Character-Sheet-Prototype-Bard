@@ -22,7 +22,7 @@ import {
   FixtureForm,
   installWorkspaceFixture,
 } from "../helpers/workspace-fixture.mjs";
-import { recordAttackOutcome, startAttackSequence } from "../../scripts/actions/sara-combat.js";
+import { recordAttackOutcome, startAttackSequence } from "../../scripts/actions/combat-actions.js";
 import { beginOwnTurn, startBattle } from "../../scripts/battle/transitions.js";
 
 function openCommand(dialog, kind) {

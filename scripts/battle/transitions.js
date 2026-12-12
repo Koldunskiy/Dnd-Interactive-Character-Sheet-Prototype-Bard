@@ -1,8 +1,8 @@
 import { parsePhysicalInteger } from "../combat/physical-input.js";
 import { BATTLE_HISTORY_LIMIT, getBattleConsole } from "./model.js";
-import { getSaraInitiativeSnapshot } from "./providers/sara.js";
-import { getDerivedStats } from "../calculations.js";
-import { closeRestWindow } from "../sara-functional.js";
+import { getSaraInitiativeSnapshot } from "./providers/sara-initiative.js";
+import { getDerivedStats } from "../derived-stats.js";
+import { closeRestWindow } from "../functional-mutations.js";
 import { getEffectiveTechniqueIds } from "../selectors/techniques.js";
 
 let battleSequence = 0;

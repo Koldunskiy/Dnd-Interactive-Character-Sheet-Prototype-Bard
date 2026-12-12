@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getSavedPlayerRecords } from "../../scripts/battle/player-hub.js";
-import { getDerivedStats } from "../../scripts/calculations.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
 import { renderBattleConsole } from "../../scripts/render/render-battle-console.js";
 import { getSessionContext } from "../../scripts/state.js";
 import {
@@ -23,7 +23,7 @@ import {
   recordAttackOutcome,
   readCompletedOpportunityAttackReceipt,
   startAttackSequence,
-} from "../../scripts/actions/sara-combat.js";
+} from "../../scripts/actions/combat-actions.js";
 import { getState, openCharacterSession, updateState } from "../../scripts/state.js";
 import {
   fireWorkspaceAction,

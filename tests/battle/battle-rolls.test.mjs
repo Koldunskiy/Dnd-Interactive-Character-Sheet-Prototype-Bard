@@ -12,9 +12,9 @@ import {
   resumeBattle,
   startBattle,
 } from "../../scripts/battle/transitions.js";
-import { getSaraRollBreakdown } from "../../scripts/rolls/providers/sara.js";
-import { calculateCharacterRoll } from "../../scripts/rolls/calculations.js";
-import { getDerivedStats } from "../../scripts/calculations.js";
+import { getSaraRollBreakdown } from "../../scripts/rolls/providers/sara-roll-breakdown.js";
+import { calculateCharacterRoll } from "../../scripts/rolls/character-roll.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
 import { renderBattleConsole } from "../../scripts/render/render-battle-console.js";
 import { dispatchSceneUi } from "../../scripts/battle/scene-ui-state.js";
 import { getSaraBattleCommandRegistry } from "../../scripts/battle/command-registry.js";
@@ -23,7 +23,7 @@ import {
   correctCharacterRollOutcome,
   recordCharacterRoll,
   resolveCharacterRollConsequence,
-} from "../../scripts/rolls/commands.js";
+} from "../../scripts/rolls/roll-commands.js";
 import {
   getSessionContext,
   getState,
@@ -34,8 +34,8 @@ import {
   recordAttackDamage,
   recordAttackOutcome,
   startAttackSequence,
-} from "../../scripts/actions/sara-combat.js";
-import { executeBattleCommand } from "../../scripts/battle/commands.js";
+} from "../../scripts/actions/combat-actions.js";
+import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
 
 const cloneSara = () => structuredClone(sara);
 

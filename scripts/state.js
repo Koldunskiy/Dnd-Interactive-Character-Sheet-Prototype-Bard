@@ -11,12 +11,12 @@ import {
   getCharacterDescriptor
 } from "./characters.js";
 import { isThemeId } from "./themes.js";
-import { getDerivedStats } from "./calculations.js";
+import { getDerivedStats } from "./derived-stats.js";
 import {
   adoptStarter,
   initializeNewSara,
   recordedMutation,
-} from "./sara-functional.js";
+} from "./functional-mutations.js";
 
 let state = normalizeCharacterState(character);
 let activeCharacterId = character.profile.id;

@@ -17,7 +17,7 @@ import {
 } from "../../scripts/workspace/controller.js";
 import {
   executeBattleCommand,
-} from "../../scripts/battle/commands.js";
+} from "../../scripts/battle/battle-commands.js";
 import {
   getState,
   getSessionContext,

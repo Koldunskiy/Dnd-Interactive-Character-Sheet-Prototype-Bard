@@ -1,4 +1,4 @@
-import { getItemRuleReference } from "../rule-reference.js";
+import { getItemRuleReference } from "../rules/reference.js";
 import { setPanelMarkup } from "./sara-dom.js";
 
 function escapeHtml(value) {

@@ -6,14 +6,14 @@ import {
   subscribe,
   updateSessionState,
 } from "../../../scripts/state.js";
-import { executeBattleCommand } from "../../../scripts/battle/commands.js";
+import { executeBattleCommand } from "../../../scripts/battle/battle-commands.js";
 import {
   getWorkspaceSessionForTests,
   openIncomingAttack,
 } from "../../../scripts/workspace/controller.js";
 import { readIncomingEventReceipt } from "../../../scripts/actions/incoming-event.js";
 import { renderWorkspaceHost } from "../../../scripts/workspace/host.js";
-import { getSaraRollBreakdown } from "../../../scripts/rolls/providers/sara.js";
+import { getSaraRollBreakdown } from "../../../scripts/rolls/providers/sara-roll-breakdown.js";
 import { fireWorkspaceAction, fireWorkspacePick, installWorkspaceFixture } from "../../helpers/workspace-fixture.mjs";
 
 function typeIncoming(dialog, name, value, type = "number") {

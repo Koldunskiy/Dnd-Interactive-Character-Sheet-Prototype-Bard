@@ -1,4 +1,4 @@
-import { getBardCantripLimit, getBardPreparedSpellLimit } from "../rules.js";
+import { getBardCantripLimit, getBardPreparedSpellLimit } from "../rules/core.js";
 import {
   SPELL_LIBRARY,
   SPELL_LIBRARY_BY_ID as SPELL_LIBRARY_INDEX,

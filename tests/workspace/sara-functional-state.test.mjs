@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { sara } from "../../data/sara.js";
 import { getCharacterDescriptor } from "../../scripts/characters.js";
-import { getDerivedStats } from "../../scripts/calculations.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
 import {
   adoptStarter,
   changeCurrency,
@@ -10,7 +10,7 @@ import {
   previewExternalHealing,
   previewPotion,
   receiveExternalHealing,
-} from "../../scripts/sara-functional.js";
+} from "../../scripts/functional-mutations.js";
 import {
   changeSaraItemQuantity,
   useSaraPotion,

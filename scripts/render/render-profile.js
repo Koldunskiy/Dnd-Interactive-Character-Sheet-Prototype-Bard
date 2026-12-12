@@ -1,4 +1,4 @@
-import { getFeatureReference, getRaceTraitReference } from "../rule-reference.js";
+import { getFeatureReference, getRaceTraitReference } from "../rules/reference.js";
 import { setPanelMarkup } from "./sara-dom.js";
 
 const ABILITY_META = {

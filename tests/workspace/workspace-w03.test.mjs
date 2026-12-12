@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getSessionContext, getState } from "../../scripts/state.js";
-import { recordAttackOutcome } from "../../scripts/actions/sara-combat.js";
+import { recordAttackOutcome } from "../../scripts/actions/combat-actions.js";
 import {
   getWorkspaceSessionForTests,
   openNormalAttack,

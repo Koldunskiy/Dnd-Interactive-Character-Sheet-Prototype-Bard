@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { sara } from "../../data/sara.js";
 import { character as aurelia } from "../../data/character.js";
-import { getDerivedStats } from "../../scripts/calculations.js";
-import { createActionHandlers } from "../../scripts/actions.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
+import { createActionHandlers } from "../../scripts/action-handlers.js";
 import {
   renderProfile,
   toggleProfileEditing,

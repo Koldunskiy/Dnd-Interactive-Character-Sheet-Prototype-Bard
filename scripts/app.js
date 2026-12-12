@@ -21,18 +21,12 @@ import {
 } from "./state.js";
 import { CHARACTER_DESCRIPTORS } from "./characters.js";
 import { loadCharacterState } from "./storage.js";
-import { getDerivedStats } from "./calculations.js";
+import { getDerivedStats } from "./derived-stats.js";
 import { renderPortraitMedia, initPortraitControls, resetPortraitForCharacter } from "./media.js";
 
 import { renderHeader } from "./render/render-header.js";
 import { getSaraHudModel, updateSaraHudRegion, renderSaraEndBattleButton } from "./render/sara-hud.js";
 import { resetSceneUi } from "./battle/scene-ui-state.js";
-import {
-  clearCharacterRollDraft,
-  hasChangedCharacterRollDraft,
-  hasUnsavedCharacterRoll,
-  markCharacterRollSaved,
-} from "./rolls/controller.js";
 import { renderQuickStats, renderSidebarSummary } from "./render/render-sidebar.js";
 import {
   renderProfile,
@@ -84,7 +78,7 @@ import {
   updateNoteEntry,
   validateNoteEntries,
 } from "./lore-notes.js";
-import { getSpellPersonalHint } from "./rule-reference.js";
+import { getSpellPersonalHint } from "./rules/reference.js";
 import { buildCharacterSpellCollections } from "./selectors/spellcasting.js";
 import {
   applyResolvedTheme,
@@ -93,7 +87,7 @@ import {
   resolveCharacterTheme,
   setRuntimeCharacterThemeOverride,
 } from "./themes.js";
-import { createActionHandlers, PRECONFIRM, STATELESS_ACTIONS } from "./actions.js";
+import { createActionHandlers, PRECONFIRM, STATELESS_ACTIONS } from "./action-handlers.js";
 import {
   ensureEffectsState,
   ensureInventoryState,
@@ -1383,7 +1377,6 @@ function completeCharacterOpen(characterId, warning = "") {
     preferences.status === "loaded" ? preferences.preferences : null,
   ));
   clearTechniqueDrafts(characterId);
-  clearCharacterRollDraft();
   activateLoreCharacter(characterId);
   showPersistenceWarning("");
   configureTabs(characterId);
@@ -1406,25 +1399,7 @@ async function selectCharacter(characterId) {
   closeConfirmationSheet();
   try {
     const activeContext = getSessionContext();
-    const discardRollDraft = isSheetVisible && hasChangedCharacterRollDraft()
-      ? await openConfirmSheet({
-          title: "Отбросить незаписанный бросок?",
-          message: "Незаписанный бросок будет отброшен перед переходом к выбору персонажа.",
-          confirmLabel: "Отбросить и перейти",
-          cancelLabel: "Остаться",
-          tone: "danger",
-        })
-      : false;
     if (!isCurrentSession(activeContext)) return;
-    if (isSheetVisible && hasChangedCharacterRollDraft() && !discardRollDraft) return;
-    if (isSheetVisible && hasUnsavedCharacterRoll()) {
-      const savedRoll = retryPersistedState();
-      if (!savedRoll.ok) {
-        showPersistenceWarning("Бросок применён, но не сохранён. Повторите сохранение перед переключением.");
-        return;
-      }
-      markCharacterRollSaved();
-    }
     const discardChangedDraft = isSheetVisible && hasChangedTechniqueDraft(activeContext)
       ? await openConfirmSheet({
           title: "Отбросить черновик техник?",
@@ -1472,7 +1447,6 @@ async function selectCharacter(characterId) {
       return;
     }
     if (discardChangedDraft) clearTechniqueDrafts(activeContext.characterId);
-    clearCharacterRollDraft();
     const shouldPersistOpenState = opened.status === "missing" ||
       opened.migrations?.includes("sara-starter-manifest");
     let openWarning = "";
@@ -1501,25 +1475,7 @@ async function returnToCharacterPicker() {
   closeConfirmationSheet();
   try {
     const context = getSessionContext();
-    const discardRollDraft = hasChangedCharacterRollDraft()
-      ? await openConfirmSheet({
-          title: "Отбросить незаписанный бросок?",
-          message: "Незаписанный бросок будет отброшен перед открытием выбора персонажей.",
-          confirmLabel: "Отбросить и перейти",
-          cancelLabel: "Остаться",
-          tone: "danger",
-        })
-      : false;
     if (!isCurrentSession(context)) return;
-    if (hasChangedCharacterRollDraft() && !discardRollDraft) return;
-    if (hasUnsavedCharacterRoll()) {
-      const savedRoll = retryPersistedState();
-      if (!savedRoll.ok) {
-        showPersistenceWarning("Бросок применён, но не сохранён. Выбор персонажей не открыт.");
-        return;
-      }
-      markCharacterRollSaved();
-    }
     const discardChangedDraft = hasChangedTechniqueDraft(context);
     if (discardChangedDraft) {
       const confirmed = await openConfirmSheet({
@@ -1557,7 +1513,6 @@ async function returnToCharacterPicker() {
       return;
     }
     if (discardChangedDraft) clearTechniqueDrafts(context.characterId);
-    clearCharacterRollDraft();
     showPersistenceWarning("");
     disposeWorkspaceOwner(context, "character-picker");
     showPicker();
@@ -1574,7 +1529,6 @@ function bindAppControls() {
       if (button.dataset.appAction === "choose-characters") returnToCharacterPicker();
       if (button.dataset.appAction === "retry-save") {
         const result = retryPersistedState();
-        if (result.ok) markCharacterRollSaved();
         showPersistenceWarning(result.ok ? "" : "Сохранение не удалось. Попробуйте ещё раз.");
       }
     });
@@ -1683,7 +1637,6 @@ subscribe((_state, metadata) => {
     showPersistenceWarning("Изменения применены в памяти, но не сохранены. Повторите сохранение.");
   }
   if (metadata?.kind === "persistence-retry" && metadata.persistenceResult?.ok) {
-    markCharacterRollSaved();
     showPersistenceWarning("");
   }
   if (metadata?.kind === "reset") {

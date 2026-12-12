@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { character } from "../../data/character.js";
-import { getDerivedStats } from "../../scripts/calculations.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
 import { renderSpellLibrary } from "../../scripts/render/render-spell-library.js";
 import { renderSpells } from "../../scripts/render/render-spells.js";
 import { renderMeleePanel } from "../../scripts/render/render-melee.js";
@@ -30,7 +30,7 @@ import {
   getItemRuleReference,
   getSongOfRestDie,
   getSpellPersonalHint,
-} from "../../scripts/rule-reference.js";
+} from "../../scripts/rules/reference.js";
 
 const persisted = new Map();
 let failStorageWrite = false;
@@ -48,7 +48,7 @@ globalThis.window = {
 };
 const alerts = [];
 
-const { createActionHandlers } = await import("../../scripts/actions.js");
+const { createActionHandlers } = await import("../../scripts/action-handlers.js");
 const { getState, subscribe, updateState } = await import("../../scripts/state.js");
 const { savePersistedState } = await import("../../scripts/storage.js");
 const actions = createActionHandlers({ resetState: () => {} });

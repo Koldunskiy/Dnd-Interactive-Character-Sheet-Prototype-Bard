@@ -1,4 +1,4 @@
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import { getEffectiveTechniqueIds } from "../selectors/techniques.js";
 
 export const SPIRIT_OF_TRANQUILITY_ID = "base:spirit-of-tranquility";

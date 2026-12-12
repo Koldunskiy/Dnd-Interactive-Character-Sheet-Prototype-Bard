@@ -9,7 +9,7 @@ import {
   openSaraBattleCommand,
 } from "../../scripts/workspace/controller.js";
 import { fireWorkspaceAction, fireWorkspacePick } from "../helpers/workspace-fixture.mjs";
-import { executeBattleCommand } from "../../scripts/battle/commands.js";
+import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
 import {
   commitIncomingEvent,
   readIncomingEventReceipt,

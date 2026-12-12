@@ -109,7 +109,7 @@ test("U0.1 sheet confirm, cancel, Escape and repeat-call behavior", async () => 
 
 test("U0.2 inventory removal uses scoped grant and rejects outside grant", async () => {
   const mod = await import("../../scripts/ui/confirm-sheet.js");
-  const { createActionHandlers } = await import("../../scripts/actions.js");
+  const { createActionHandlers } = await import("../../scripts/action-handlers.js");
   mod.setConfirmationMode("native");
   globalThis.window = { confirm: () => false };
   const handlers = createActionHandlers({ resetState: () => {} });

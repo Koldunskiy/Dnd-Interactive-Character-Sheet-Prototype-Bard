@@ -23,7 +23,7 @@ import {
 } from "../../scripts/workspace/controller.js";
 import { getSessionContext, getState, updateSessionState } from "../../scripts/state.js";
 import { beginOwnTurn, startBattle } from "../../scripts/battle/transitions.js";
-import { executeBattleCommand } from "../../scripts/battle/commands.js";
+import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
 
 test("exploration home presents the agreed entry actions and closed initiative", () => {
   const markup = renderBattleConsole(structuredClone(sara));

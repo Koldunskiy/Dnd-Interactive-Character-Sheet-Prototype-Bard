@@ -3,7 +3,7 @@ import {
   MONK_TECHNIQUE_BY_ID,
   WARRIOR_ADEPT_STYLES
 } from "../data/monk-techniques.js";
-import { eligibleEntitlement } from "./sara-functional.js";
+import { eligibleEntitlement } from "./functional-mutations.js";
 
 const SIGNATURE_LEVELS = [3, 5, 9];
 

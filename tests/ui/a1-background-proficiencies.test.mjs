@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { sara } from "../../data/sara.js";
 import { character as aurelia } from "../../data/character.js";
-import { getDerivedStats } from "../../scripts/calculations.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
 import { renderBackgroundDetails, renderProfile } from "../../scripts/render/render-profile.js";
 
 function extractBackground(html) {

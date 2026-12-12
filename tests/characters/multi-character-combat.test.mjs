@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sara } from "../../data/sara.js";
-import { getDerivedStats } from "../../scripts/calculations.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
 import {
   SARA_BUILD_PATCH_ID,
   applySaraBuildUpdate,
@@ -13,7 +13,7 @@ import {
   calculateAttackPreview,
   getSaraAttackProfiles,
   parsePhysicalInteger
-} from "../../scripts/combat/sara-combat.js";
+} from "../../scripts/combat/combat-math.js";
 import { getEffectiveSelectedTechniqueIds } from "../../scripts/selectors/techniques.js";
 import { completeSaraRest } from "../../scripts/actions/sara-functional.js";
 import { getEligibleAttackProfiles } from "../../scripts/combat/attack-profile-eligibility.js";
@@ -23,7 +23,7 @@ import {
   beginSeekingStrike,
   getUsedAttackSlots,
   resolveSeekingStrike,
-} from "../../scripts/actions/sara-combat.js";
+} from "../../scripts/actions/combat-actions.js";
 
 const persisted = new Map();
 let storageFails = false;
@@ -46,7 +46,7 @@ const {
   retryPersistedState,
   updateSessionState
 } = stateModule;
-const combatActions = await import("../../scripts/actions/sara-combat.js");
+const combatActions = await import("../../scripts/actions/combat-actions.js");
 
 function openFreshSession() {
   persisted.clear();

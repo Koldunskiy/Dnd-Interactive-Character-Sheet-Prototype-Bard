@@ -17,7 +17,7 @@ import {
   completeAwakenThirdEyeMeditation,
   endAwakenThirdEye
 } from "../actions/monk.js";
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import {
   activationLabel,
   fightingStylePresentation,
@@ -30,7 +30,7 @@ import {
   spellTitle
 } from "../presentation/ru.js";
 import { isTechniqueEffectivelySelected } from "../selectors/techniques.js";
-import { eligibleEntitlement } from "../sara-functional.js";
+import { eligibleEntitlement } from "../functional-mutations.js";
 import { setPanelMarkup } from "./sara-dom.js";
 import { openSaraTechniqueApplication } from "../workspace/controller.js";
 

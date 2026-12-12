@@ -2,7 +2,7 @@ import {
   formatSpellSave,
   formatSpellDamage,
   formatHealing
-} from '../../calculations.js';
+} from '../../derived-stats.js';
 import { spellTitle } from '../../presentation/ru.js';
 
 export function escapeHtml(value) {

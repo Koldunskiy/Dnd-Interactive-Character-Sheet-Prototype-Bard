@@ -1,4 +1,4 @@
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import { getActionBudget } from "../battle/model.js";
 import { escapeHtml } from "./shared/spell-card.js";
 

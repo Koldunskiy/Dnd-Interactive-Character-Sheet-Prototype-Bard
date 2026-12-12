@@ -9,7 +9,7 @@ import {
   commitCompletedNormalAttack,
   previewCompletedNormalAttack,
   readCompletedNormalAttackReceipt,
-} from "../../../scripts/actions/sara-combat.js";
+} from "../../../scripts/actions/combat-actions.js";
 
 const request = (overrides = {}) => ({
   sequenceId: "completed-normal-sequence",

@@ -9,10 +9,10 @@ import {
   renderBattleConsole,
   updateBattleConsole,
 } from "../../scripts/render/render-battle-console.js";
-import { executeBattleCommand } from "../../scripts/battle/commands.js";
+import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
 import { getSceneUiState } from "../../scripts/battle/scene-ui-state.js";
-import { getDerivedStats } from "../../scripts/calculations.js";
-import { getSaraInitiativeSnapshot } from "../../scripts/battle/providers/sara.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
+import { getSaraInitiativeSnapshot } from "../../scripts/battle/providers/sara-initiative.js";
 import {
   getState,
   getSessionContext,
@@ -23,7 +23,7 @@ import {
   recordAttackDamage,
   recordAttackOutcome,
   startAttackSequence,
-} from "../../scripts/actions/sara-combat.js";
+} from "../../scripts/actions/combat-actions.js";
 
 class FixtureElement {
   constructor(region = null) {
