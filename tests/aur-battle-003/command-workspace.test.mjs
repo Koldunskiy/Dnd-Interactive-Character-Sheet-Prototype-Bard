@@ -90,7 +90,7 @@ test("P5 battle quick Roll uses choices while profile preset keeps select contro
   }).ok, true);
   assert.equal(getWorkspaceSessionForTests().battleQuickRollEntry, true);
   assert.match(dialog.body.innerHTML, /data-choice-group="kind"/);
-  assert.match(dialog.body.innerHTML, /data-choice-group="id"[\s\S]*class="workspace-roll-skills"/);
+  assert.match(dialog.body.innerHTML, /<details class="roll-skill-picker"><summary>Навыки<\/summary>[\s\S]*data-choice-group="id"/);
   assert.match(dialog.body.innerHTML, /<summary>Навыки<\/summary>[\s\S]*data-choice-group="id"/);
   assert.match(dialog.body.innerHTML, /choice-group--grid[\s\S]*--choice-columns:3/);
   assert.match(dialog.body.innerHTML, /choice-group--grid[\s\S]*--choice-columns:2/);

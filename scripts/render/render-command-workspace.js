@@ -202,7 +202,7 @@ function renderCommandForm(session, state) {
       columns: 3,
     });
     const quickSkillFields = kind === "ability-check"
-      ? `<details class="workspace-roll-skills"><summary>Навыки</summary>
+      ? `<details class="roll-skill-picker"><summary>Навыки</summary>
           ${renderChoice({
             name: "id",
             label: "Навык",
