@@ -300,6 +300,6 @@ test("HUD combat options hide reaction, show zero HP banner, and render quick ac
   assert.doesNotMatch(renderSaraHud(model, { section: "resources" }), /Сара без сознания/);
   assert.match(renderSaraHud(model, {
     section: "resources",
-    quickActionsMarkup: `<button class="btn btn--primary" data-battle-command-open="external-healing" disabled title="Сначала закройте открытую панель">+ Лечение</button>`,
-  }), /btn--primary[\s\S]*disabled title="Сначала закройте открытую панель"/);
+    quickActionsMarkup: `<button class="qbtn heal gold" data-battle-command-open="external-healing" disabled title="Сначала закройте открытую панель">+ Лечение</button>`,
+  }), /qbtn heal gold[\s\S]*disabled title="Сначала закройте открытую панель"/);
 });

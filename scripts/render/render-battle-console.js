@@ -123,7 +123,7 @@ export function renderHomeActionCard({
     inventory: '<path d="M4 7h16l-1 13H5L4 7Zm4 0a4 4 0 0 1 8 0"/>',
     rest: '<path d="M20 15.5A8 8 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/>',
   };
-  return `<button type="button" class="battle-home-action${prominent ? " battle-home-action--primary" : ""}"
+  return `<button type="button" class="battle-home-action${prominent ? " battle-home-action--primary primary" : ""}"
     ${hook} ${disabled ? "disabled" : ""}>
     <span class="battle-home-action__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
       stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[icon] ?? paths.menu}</svg></span>
@@ -151,6 +151,60 @@ function getCommandCost(entry) {
   return entry?.displayCostTokens
     ?.filter((token) => token !== actionType)
     .join(" · ") ?? "";
+}
+
+function renderBattleCommandRow(entry) {
+  const enabled = entry.availability.enabled;
+  const reason = enabled ? "" : (entry.availability.reasonRu ?? "");
+  return `<button type="button" class="battle-command-row" data-battle-command-open="${escapeHtml(entry.id)}"
+    ${enabled ? "" : "disabled"}><span>${escapeHtml(entry.titleRu)}${reason ? `<small>${escapeHtml(reason)}</small>` : ""}</span>
+    <em>${escapeHtml(getCommandCost(entry))}</em></button>`;
+}
+
+function renderTurnStatus(available) {
+  return `<span class="s${available ? "" : " off"}">${available ? "доступно" : "потрачено"}</span>`;
+}
+
+function renderSaraOwnTurnHome({ commands, view, derived }) {
+  const normalAttack = commands.find((entry) => entry.id === "normal-attack");
+  const opportunityAttack = commands.find((entry) => entry.id === "opportunity-unarmed");
+  const rowsFor = (group) => commands.filter((entry) =>
+    entry.navigationGroups.includes(group) && entry.activationBudget !== "none" &&
+    entry.id !== "normal-attack" && entry.id !== "movement-reference");
+  return `
+    <h2>Действие ${renderTurnStatus(view.budget?.actionAvailable !== false)}</h2>
+    <div class="rows battle-quick-rolls">
+      ${renderHomeActionCard({
+        icon: "attack",
+        title: "Атаковать",
+        description: normalAttack?.displaySummaryRu ?? normalAttack?.trigger ?? "Открыть обычную атаку.",
+        actionType: getCommandActionType(normalAttack),
+        cost: getCommandCost(normalAttack),
+        hook: 'data-battle-command-open="normal-attack"',
+        disabled: !normalAttack?.availability.enabled,
+        reason: normalAttack?.availability.reasonRu ?? "",
+        warning: derived.currentHitPoints === 0 ? "0 ХП" : "",
+        prominent: true,
+      })}
+      ${rowsFor("action").map(renderBattleCommandRow).join("")}
+    </div>
+    <h2>Бонусное ${renderTurnStatus(view.budget?.bonusActionAvailable !== false)}</h2>
+    <div class="rows">${rowsFor("bonus").map(renderBattleCommandRow).join("")}</div>
+    <h2>События</h2>
+    <div class="rows battle-quick-rolls">
+      ${renderHomeActionCard({ icon: "incoming", title: "По мне атакуют", description: "КД · отражение · спасбросок", actionType: "разбор", hook: 'data-battle-menu="incoming"' })}
+      ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all"' })}
+      ${renderHomeActionCard({
+        icon: "opportunity",
+        title: "Провоцированная атака",
+        description: opportunityAttack?.displaySummaryRu ?? opportunityAttack?.trigger ?? "Открыть форму реакции.",
+        actionType: "реакция",
+        cost: getCommandCost(opportunityAttack),
+        hook: 'data-battle-command-open="opportunity-unarmed"',
+        disabled: Boolean(opportunityAttack && !opportunityAttack.availability.enabled),
+        reason: opportunityAttack?.availability.reasonRu ?? "",
+      })}
+    </div>`;
 }
 
 function renderSavedRecords(records, owner, continuationIds) {
@@ -310,7 +364,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     </div>
     <div class="battle-console-init-actions"><output data-initiative-total aria-live="polite">${initiativePreview}</output>
     ${uiState.error ? `<p role="alert">${escapeHtml(uiState.error)}</p>` : ""}
-    <button type="submit" class="btn btn--primary">${mode === "start" ? "В бой" : "Сохранить"}</button>
+    <button type="submit" class="primary">${mode === "start" ? "В бой" : "Сохранить"}</button>
     <button type="button" data-battle-menu="home">Отмена</button></div></form>`;
   const toolsPanel = uiState.panel === "tools" ? `<section class="battle-secondary-tools">
     ${renderInitiative(view.battle)}
@@ -325,11 +379,13 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
   if (view.phase === "outside") {
     const outsideAbilities = commands.filter((entry) =>
       entry.id.startsWith("racial-spell:") || entry.id === "mystic-regeneration");
-    const home = `<div class="battle-quick-rolls">
-      ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "Проверка характеристики или навыка либо спасбросок.", actionType: "Открыть форму", hook: 'data-battle-roll-shortcut="all"' })}
+    const home = `<h2>Вне боя</h2>
+    <div class="rows battle-quick-rolls">
+      ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all"' })}
       ${renderHomeActionCard({ icon: "ability", title: "Способности", description: "Перейти к доступным способностям.", actionType: "Открыть меню", hook: 'data-battle-menu="abilities"' })}
-      ${renderHomeActionCard({ icon: "inventory", title: "Инвентарь", description: "Просмотр и использование предметов.", actionType: "Перейти", hook: 'data-battle-navigate="inventory"' })}
-      ${renderHomeActionCard({ icon: "rest", title: "Отдых", description: "Записать завершённый отдых.", actionType: "Открыть форму", hook: 'data-battle-command-open="completed-rest"' })}
+      ${renderHomeActionCard({ icon: "inventory", title: "Вещи", description: "", actionType: "перейти", hook: 'data-battle-navigate="inventory"' })}
+      ${renderHomeActionCard({ icon: "ability", title: "Техники", description: "", actionType: "перейти", hook: 'data-battle-navigate="techniques"' })}
+      ${renderHomeActionCard({ icon: "rest", title: "Отдых", description: "записать завершённый отдых", actionType: "открыть", hook: 'data-battle-command-open="completed-rest"' })}
     </div>`;
     const abilities = `<section><div class="battle-command-grid">${outsideAbilities.map(renderBattleCommandCard).join("")}</div>
       <button type="button" data-battle-navigate="techniques">Все техники</button>
@@ -337,63 +393,38 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     phaseBody = `${uiState.panel === "initiative-start" ? initiativeForm("start")
       : uiState.panel === "abilities" ? abilities : uiState.panel === "home" ? home : ""}
       ${toolsPanel}${savedRecordsPanel}`;
-    primaryFooter = uiState.panel === "home" ? `<button type="button" class="btn btn--primary"
+    primaryFooter = uiState.panel === "home" ? `<button type="button" class="primary"
       data-battle-scene-action="initiative">Начать бой</button>` : "";
   } else if (view.phase === "waiting") {
     const opportunityAttack = commands.find((entry) => entry.id === "opportunity-unarmed");
-    phaseBody = `${uiState.panel === "initiative-correct" ? initiativeForm("correct") : `<div class="battle-quick-rolls">
-      ${renderHomeActionCard({ icon: "incoming", title: "По мне атакуют", description: "Открыть входящее воздействие и ответ.", actionType: "Открыть меню", hook: 'data-battle-menu="incoming"' })}
-      ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "Проверка характеристики или навыка либо спасбросок.", actionType: "Открыть форму", hook: 'data-battle-roll-shortcut="all"' })}
+    const model = saraHudModel;
+    phaseBody = `${uiState.panel === "initiative-correct" ? initiativeForm("correct") : `<h2>Пока не мой ход <span class="s${model.reactionAvailable ? "" : " off"}">${model.reactionAvailable ? "реакция готова" : "реакция потрачена"}</span></h2>
+      <div class="rows battle-quick-rolls">
+      ${renderHomeActionCard({ icon: "incoming", title: "По мне атакуют", description: "КД · отражение · спасбросок", actionType: "разбор", hook: 'data-battle-menu="incoming"' })}
+      ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all"' })}
       ${renderHomeActionCard({
         icon: "opportunity",
         title: "Провоцированная атака",
         description: opportunityAttack?.displaySummaryRu ?? opportunityAttack?.trigger ?? "Открыть форму реакции.",
-        actionType: getCommandActionType(opportunityAttack),
+        actionType: "реакция",
         cost: getCommandCost(opportunityAttack),
         hook: 'data-battle-command-open="opportunity-unarmed"',
         disabled: !opportunityAttack?.availability.enabled,
         reason: opportunityAttack?.availability.reasonRu ?? "",
       })}</div>
       ${toolsPanel}${savedRecordsPanel}`}`;
-    primaryFooter = uiState.panel === "initiative-correct" ? "" : `<button type="button" class="btn btn--primary"
+    primaryFooter = uiState.panel === "initiative-correct" ? "" : `<button type="button" class="primary"
       data-battle-command="begin-own-turn">Мой ход</button>`;
   } else if (view.phase === "own-turn") {
     const panel = uiState.panel === "action" || uiState.panel === "bonus" ? `<section class="battle-menu-panel">
       <div class="battle-command-grid">${menuEntries.map(renderBattleCommandCard).join("") ||
         "<p>Нет доступных команд в этой категории.</p>"}</div>
       <button type="button" data-battle-menu="home">Назад к ходу</button></section>` : "";
-    const normalAttack = commands.find((entry) => entry.id === "normal-attack");
-    const opportunityAttack = commands.find((entry) => entry.id === "opportunity-unarmed");
-    const home = `<div class="battle-quick-rolls">
-      ${renderHomeActionCard({
-        icon: "attack",
-        title: "Атаковать",
-        description: normalAttack?.displaySummaryRu ?? normalAttack?.trigger ?? "Открыть обычную атаку.",
-        actionType: getCommandActionType(normalAttack),
-        cost: getCommandCost(normalAttack),
-        hook: 'data-battle-command-open="normal-attack"',
-        disabled: !normalAttack?.availability.enabled,
-        reason: normalAttack?.availability.reasonRu ?? "",
-        warning: derived.currentHitPoints === 0 ? "0 ХП" : "",
-        prominent: true,
-      })}
-      ${renderHomeActionCard({ icon: "menu", title: "Другое действие", description: "Выбрать действие из доступных команд.", actionType: "Открывает меню", hook: 'data-battle-menu="action"' })}
-      ${renderHomeActionCard({ icon: "menu", title: "Бонусное действие", description: "Выбрать бонусное действие из доступных команд.", actionType: "Открывает меню", hook: 'data-battle-menu="bonus"' })}
-      ${renderHomeActionCard({ icon: "incoming", title: "По мне атакуют", description: "Открыть входящее воздействие и ответ.", actionType: "Открывает меню", hook: 'data-battle-menu="incoming"' })}
-      ${renderHomeActionCard({
-        icon: "opportunity",
-        title: "Провоцированная атака",
-        description: opportunityAttack?.displaySummaryRu ?? opportunityAttack?.trigger ?? "Открыть форму реакции.",
-        actionType: getCommandActionType(opportunityAttack),
-        cost: getCommandCost(opportunityAttack),
-        hook: 'data-battle-command-open="opportunity-unarmed"',
-        disabled: Boolean(opportunityAttack && !opportunityAttack.availability.enabled),
-        reason: opportunityAttack?.availability.reasonRu ?? "",
-      })}</div>`;
+    const home = renderSaraOwnTurnHome({ commands, view, derived });
     phaseBody = `${uiState.panel === "initiative-correct" ? initiativeForm("correct")
       : uiState.panel === "home" ? home : panel}
       ${toolsPanel}${savedRecordsPanel}`;
-    primaryFooter = uiState.panel === "initiative-correct" ? "" : `<button type="button" class="btn btn--primary"
+    primaryFooter = uiState.panel === "initiative-correct" ? "" : `<button type="button" class="primary"
       data-battle-command="end-own-turn">Завершить ход</button>`;
   } else {
     const resumable = ["waiting", "own-turn"].includes(view.battle?.phaseBeforePause);
@@ -405,7 +436,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
         ${renderInitiative(view.battle)}
       </div>
     </section>`}    ${toolsPanel}${savedRecordsPanel}`;
-    primaryFooter = uiState.panel === "initiative-correct" ? "" : `${resumable ? `<button type="button" class="btn btn--primary"
+    primaryFooter = uiState.panel === "initiative-correct" ? "" : `${resumable ? `<button type="button" class="primary"
       data-battle-command="resume-battle">Продолжить прежний ход</button>` : ""}
       `;
   }
@@ -414,10 +445,10 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     .filter((entry) => !(entry.workspaceSessionId === activeWorkspace?.workspaceSessionId &&
       (activeWorkspace.appliedUnsaved || activeWorkspace.verificationRequired)));
   const recoveryPanel = recoveries.length ? `<section data-sara-workspace-recovery
-      aria-label="Техническое восстановление">${recoveries.map((entry) => `<article class="combat-save-recovery__item" role="alert">
+      aria-label="Техническое восстановление">${recoveries.map((entry) => `<article class="combat-save-recovery__item alert" role="alert">
       <strong>${entry.recoveryKind === "verification" ? "Не удалось подтвердить результат" : "Результат применён, но не сохранён"}</strong>
       <p>${entry.recoveryKind === "verification" ? "Повторное применение заблокировано." : "Повторное применение не требуется."}</p>
-      <button type="button" class="btn btn--utility" data-workspace-recovery="${escapeHtml(entry.workspaceSessionId)}">
+      <button type="button" data-workspace-recovery="${escapeHtml(entry.workspaceSessionId)}">
         ${entry.recoveryKind === "verification" ? "Открыть проверку результата" : "Открыть сохранение"}</button>
     </article>`).join("")}</section>` : "";
   const workspaceHostMarkup = `<div class="combat-workspace-host" data-combat-workspace-root
