@@ -13,9 +13,31 @@ import {
   openNormalAttack,
 } from "../../scripts/workspace/controller.js";
 import { readIncomingEventReceipt } from "../../scripts/actions/incoming-event.js";
-import { fireWorkspaceAction, installWorkspaceFixture } from "./workspace-fixture.mjs";
+import {
+  fireWorkspaceAction,
+  fireWorkspacePick,
+  installWorkspaceFixture,
+} from "./workspace-fixture.mjs";
 
 function typeIncoming(dialog, name, value) {
+  if (["firstD20", "secondD20", "replyFirstD20", "replySecondD20", "deflectRoll", "attackRoll", "roll"].includes(name)) {
+    if (value === "") {
+      const controls = dialog.body.childNodes.filter((node) => node.name === name);
+      for (const control of controls) control.checked = false;
+      const field = {
+        name,
+        value: "",
+        type: "radio",
+        checked: false,
+        dataset: { workspaceField: name },
+        closest(selector) { return selector === "[data-workspace-field]" ? this : null; },
+      };
+      dialog.fire("change", { target: field });
+      dialog.fire("input", { target: field });
+      return controls[0] ?? null;
+    }
+    return fireWorkspacePick(dialog, name, value);
+  }
   const control = dialog.body.querySelector?.(`[data-workspace-field][name="${name}"]`);
   if (control) {
     control.value = value;
@@ -187,7 +209,11 @@ test("target label is informational; attack edits after damage clear rolls and r
   const firstD20 = typeIncoming(dialog, "replyFirstD20", "19");
   draft = getWorkspaceSessionForTests().incomingDraft;
   assert.equal(draft.stage, "reply-input");
-  assert.equal(dialog.body.querySelector('[data-workspace-field][name="replyFirstD20"]'), firstD20);
+  assert.equal(firstD20.checked, true);
+  assert.equal(
+    dialog.body.querySelector('[data-workspace-field][name="replyFirstD20"][value="19"]'),
+    firstD20,
+  );
   assert.equal(globalThis.document.activeElement, firstD20);
   assert.equal(firstD20.isConnected, true);
   assert.equal(draft.replyDraft.attack.firstD20, "19");
@@ -206,20 +232,19 @@ test("reply numeric input preserves DOM identity and focus across typing, cleari
   fireWorkspaceAction(dialog, "incoming-open-return");
 
   let firstD20 = typeIncoming(dialog, "replyFirstD20", "1");
-  assert.equal(assertStableReplyInput(dialog, "replyFirstD20"), firstD20);
-  typeIncoming(dialog, "replyFirstD20", "19");
-  assert.equal(assertStableReplyInput(dialog, "replyFirstD20"), firstD20);
+  assert.equal(firstD20.checked, true);
+  assert.equal(globalThis.document.activeElement, firstD20);
+  firstD20 = typeIncoming(dialog, "replyFirstD20", "19");
+  assert.equal(firstD20.checked, true);
+  assert.equal(globalThis.document.activeElement, firstD20);
   assert.equal(firstD20.value, "19");
   assert.equal(getWorkspaceSessionForTests().incomingDraft.replyDraft.attack.firstD20, "19");
 
   typeIncoming(dialog, "replyRollMode", "advantage");
-  firstD20 = dialog.body.querySelector('[data-workspace-field][name="replyFirstD20"]');
-  const second = dialog.body.querySelector('[data-workspace-field][name="replySecondD20"]');
-  typeIncoming(dialog, "replySecondD20", "1");
-  assert.equal(assertStableReplyInput(dialog, "replySecondD20"), second);
-  typeIncoming(dialog, "replySecondD20", "19");
-  assert.equal(assertStableReplyInput(dialog, "replySecondD20"), second);
-  assert.equal(second.value, "19");
+  const selectedSecond = typeIncoming(dialog, "replySecondD20", "19");
+  assert.equal(selectedSecond.checked, true);
+  assert.equal(globalThis.document.activeElement, selectedSecond);
+  assert.equal(selectedSecond.value, "19");
 
   const armorClass = typeIncoming(dialog, "replyTargetArmorClass", "1");
   typeIncoming(dialog, "replyTargetArmorClass", "19");
@@ -228,17 +253,18 @@ test("reply numeric input preserves DOM identity and focus across typing, cleari
 
   typeIncoming(dialog, "replyFirstD20", "");
   typeIncoming(dialog, "replyFirstD20", "2");
-  assert.equal(assertStableReplyInput(dialog, "replyFirstD20"), firstD20);
+  firstD20 = dialog.body.querySelector('[data-workspace-field][name="replyFirstD20"][value="2"]');
+  assert.equal(firstD20.checked, true);
+  assert.equal(globalThis.document.activeElement, firstD20);
   assert.equal(firstD20.value, "2");
 
   fireWorkspaceAction(dialog, "incoming-reply-hit");
   typeIncoming(dialog, "replyDamage1", "5");
-  const fieldBeforeEdit = dialog.body.querySelector(
-    '[data-workspace-field][name="replyFirstD20"]',
-  );
-  assert.equal(fieldBeforeEdit.isConnected, true);
   typeIncoming(dialog, "replyFirstD20", "3");
-  assert.equal(assertStableReplyInput(dialog, "replyFirstD20"), fieldBeforeEdit);
+  const selectedFirst = dialog.body.querySelector(
+    '[data-workspace-field][name="replyFirstD20"][value="3"]',
+  );
+  assert.equal(selectedFirst.checked, true);
   assert.equal(getWorkspaceSessionForTests().incomingDraft.replyDraft.damageRolls.length, 0);
   assert.equal(dialog.body.querySelector('[data-workspace-field][name="replyDamage1"]'), null);
   assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "reply-input");

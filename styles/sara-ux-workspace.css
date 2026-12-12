@@ -1,56 +1,57 @@
 /* Бой: рабочие панели и листы (волна 6) -> styles/sara-ux-workspace.css. Разметка не меняется. */
-.sara-ux button.btn--primary{background:linear-gradient(180deg,var(--wine2),var(--wine));border-color:var(--wine2);font-weight:600}
-.sara-ux button.btn--danger{border-color:var(--wine2);color:#ffb3bd}
-.sara-ux .combat-workspace-host,.sara-ux .sara-task-dock{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
-.sara-ux .action-workspace__header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-.sara-ux .action-workspace__header strong,.sara-ux .action-workspace__header h2,.sara-ux .action-workspace__header h3{margin:0;font-size:17px;color:var(--text);text-transform:none;letter-spacing:0;display:block}
-.sara-ux .action-workspace__body{display:grid;gap:10px}
-.sara-ux .action-workspace__footer{display:grid;gap:8px;margin-top:12px}
-.sara-ux [data-workspace-footer]{display:flex;gap:8px}
-.sara-ux [data-workspace-footer] > *{flex:1}
-.sara-ux [data-workspace-status]{margin:0;color:var(--muted);font-size:13px}
-.sara-ux .workspace-live-error,.sara-ux .workspace-error{margin:0;padding:10px;border-radius:12px;border:1px solid var(--bad);background:rgba(181,58,79,.16);color:#ffd2d8}
-.sara-ux .workspace-field{display:grid;gap:4px;color:var(--muted);font-size:13px}
-.sara-ux .workspace-field input,.sara-ux .workspace-field select{width:100%;min-height:46px;padding:10px 12px;font-size:16px;color:var(--text);background:#12090b;border:1px solid var(--line);border-radius:12px;font-family:inherit}
-.sara-ux .workspace-field input[data-number="true"]{min-height:54px;font-size:26px;text-align:center;border-color:var(--gold)}
-.sara-ux .die-picker,.sara-ux .choice-group{margin:8px 0;padding:0;border:0}
-.sara-ux .die-picker__legend,.sara-ux .choice-group__legend{margin-bottom:4px;padding:0;color:var(--muted);font-size:13px}
-.sara-ux .die-picker__grid{display:grid;grid-template-columns:repeat(var(--die-picker-columns,5),1fr);gap:6px}
-.sara-ux .die-picker__option,.sara-ux .choice-group__option{position:relative;display:block}
-.sara-ux .die-picker__input,.sara-ux .choice-group__input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
-.sara-ux .die-picker__face{display:flex;align-items:center;justify-content:center;min-height:48px;font-size:18px;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:12px}
-.sara-ux .die-picker__input:checked + .die-picker__face{background:var(--gold);color:#241505;font-weight:700}
-.sara-ux .die-picker__input:focus-visible + .die-picker__face,.sara-ux .choice-group__input:focus-visible + .choice-group__face{outline:2px solid var(--gold2)}
-.sara-ux .die-picker__hint{margin:4px 0 0;color:var(--muted);font-size:12px}
-.sara-ux .choice-group__row{display:flex;flex-wrap:wrap;gap:6px}
-.sara-ux .choice-group__option{flex:1}
-.sara-ux .choice-group__face{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;font-size:14px;text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:12px}
-.sara-ux .choice-group__input:checked + .choice-group__face{border-color:var(--gold);background:#3a1c22}
-.sara-ux .workspace-roll-mode{margin:8px 0;padding:0;border:0}
-.sara-ux .workspace-roll-mode legend{margin-bottom:4px;padding:0;color:var(--muted);font-size:13px}
-.sara-ux .workspace-roll-mode > div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.sara-ux .workspace-roll-mode__option{min-height:40px;font-size:14px}
-.sara-ux .workspace-roll-mode__option[aria-pressed="true"]{border-color:var(--gold);background:#3a1c22}
-.sara-ux .workspace-entry-result{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin:10px 0;padding:10px;color:var(--muted);font-size:14px;background:#12090b;border:1px solid var(--line);border-radius:12px}
-.sara-ux .workspace-entry-result output,.sara-ux .workspace-attack-result__total{font-size:26px;font-weight:700;color:var(--gold2)}
-.sara-ux .workspace-attack-result__label{font-size:12px;letter-spacing:.04em;text-transform:uppercase}
-.sara-ux .workspace-entry-fields--pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sara-ux .workspace-currency-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.sara-ux .workspace-currency-grid input{min-height:44px;font-size:16px;padding:4px;text-align:center}
-.sara-ux .workspace-roll-change,.sara-ux .workspace-roll-sources,.sara-ux .incoming-save-change,.sara-ux .incoming-save-dc,.sara-ux .incoming-damage-basis{margin:8px 0;padding:0 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
-.sara-ux .workspace-roll-change > summary,.sara-ux .workspace-roll-sources > summary,.sara-ux .incoming-save-change > summary,.sara-ux .incoming-save-dc > summary,.sara-ux .incoming-damage-basis > summary{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
-.sara-ux .incoming-hit,.sara-ux .incoming-miss{min-height:64px;font-size:18px}
-.sara-ux .incoming-concentration-clear{border-color:var(--wine2);color:#ffb3bd}
-.sara-ux .confirm-sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
-.sara-ux .confirm-sheet__backdrop{position:absolute;inset:0;background:rgba(0,0,0,.7)}
-.sara-ux .confirm-sheet__panel{position:relative;width:100%;max-width:430px;padding:16px 14px calc(16px + env(safe-area-inset-bottom));background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0}
-.sara-ux .confirm-sheet__panel h2{display:block;margin:0 0 8px;font-size:18px;color:var(--text);text-transform:none;letter-spacing:0}
-.sara-ux .confirm-sheet__panel p{margin:0 0 12px;color:var(--text)}
-.sara-ux .confirm-sheet__actions{display:flex;gap:8px}
-.sara-ux .confirm-sheet__actions button{flex:1}
-.sara-ux .confirm-sheet [data-confirm-sheet-confirm]{background:linear-gradient(180deg,var(--wine2),var(--wine));border-color:var(--wine2);font-weight:600}
-.sara-ux .confirm-sheet[data-confirm-tone="danger"] [data-confirm-sheet-confirm]{background:var(--card2);border-color:var(--wine2);color:#ffb3bd}
+body.sara-ux.sara-ux.sara-ux button.btn--primary{background:var(--sx-primary);border:1px solid var(--sx-accent);color:var(--sx-text);font-weight:600}
+body.sara-ux.sara-ux.sara-ux button.btn--danger{border:1px solid var(--sx-danger-line);color:var(--sx-danger-text)}
+body.sara-ux.sara-ux.sara-ux .combat-workspace-host,body.sara-ux.sara-ux.sara-ux .sara-task-dock{background:var(--sx-card);border:1px solid var(--sx-line);border-radius:14px;padding:12px;margin-top:10px}
+body.sara-ux.sara-ux.sara-ux .sara-task-dock{padding:0;margin:0;background:var(--sx-bg)}
+body.sara-ux.sara-ux.sara-ux .action-workspace__header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+body.sara-ux.sara-ux.sara-ux .action-workspace__header strong,body.sara-ux.sara-ux.sara-ux .action-workspace__header h2,body.sara-ux.sara-ux.sara-ux .action-workspace__header h3{margin:0;font-size:17px;color:var(--sx-text);text-transform:none;letter-spacing:0;display:block}
+body.sara-ux.sara-ux.sara-ux .action-workspace__body{display:grid;gap:10px}
+body.sara-ux.sara-ux.sara-ux .action-workspace__footer{display:grid;gap:8px;margin-top:12px}
+body.sara-ux.sara-ux.sara-ux [data-workspace-footer]{display:flex;gap:8px}
+body.sara-ux.sara-ux.sara-ux [data-workspace-footer] > *{flex:1}
+body.sara-ux.sara-ux.sara-ux [data-workspace-status]{margin:0;color:var(--sx-muted);font-size:13px}
+body.sara-ux.sara-ux.sara-ux .workspace-live-error,body.sara-ux.sara-ux.sara-ux .workspace-error{margin:0;padding:10px;border-radius:12px;border:1px solid var(--sx-danger-line);background:var(--sx-danger-bg);color:var(--sx-danger-text)}
+body.sara-ux.sara-ux.sara-ux .workspace-field{display:grid;gap:4px;color:var(--sx-muted);font-size:13px}
+body.sara-ux.sara-ux.sara-ux .workspace-field input,body.sara-ux.sara-ux.sara-ux .workspace-field select{width:100%;min-height:46px;padding:10px 12px;font-size:16px;color:var(--sx-text);background:var(--sx-field);border:1px solid var(--sx-line);border-radius:12px;font-family:inherit}
+body.sara-ux.sara-ux.sara-ux .workspace-field input[data-number="true"]{min-height:54px;font-size:26px;text-align:center;border-color:var(--sx-accent)}
+body.sara-ux.sara-ux.sara-ux .die-picker,body.sara-ux.sara-ux.sara-ux .choice-group{margin:8px 0;padding:0;border:0}
+body.sara-ux.sara-ux.sara-ux .die-picker__legend,body.sara-ux.sara-ux.sara-ux .choice-group__legend{margin-bottom:4px;padding:0;color:var(--sx-muted);font-size:13px}
+body.sara-ux.sara-ux.sara-ux .die-picker__grid{display:grid;grid-template-columns:repeat(var(--die-picker-columns,5),1fr);gap:6px}
+body.sara-ux.sara-ux.sara-ux .die-picker__option,body.sara-ux.sara-ux.sara-ux .choice-group__option{position:relative;display:block}
+body.sara-ux.sara-ux.sara-ux .die-picker__input,body.sara-ux.sara-ux.sara-ux .choice-group__input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+body.sara-ux.sara-ux.sara-ux .die-picker__face{display:flex;align-items:center;justify-content:center;min-height:48px;font-size:18px;color:var(--sx-text);background:var(--sx-card2);border:1px solid var(--sx-line);border-radius:12px}
+body.sara-ux.sara-ux.sara-ux .die-picker__input:checked + .die-picker__face{background:var(--sx-accent);color:var(--sx-on-accent);font-weight:700}
+body.sara-ux.sara-ux.sara-ux .die-picker__input:focus-visible + .die-picker__face,body.sara-ux.sara-ux.sara-ux .choice-group__input:focus-visible + .choice-group__face{outline:2px solid var(--sx-accent2)}
+body.sara-ux.sara-ux.sara-ux .die-picker__hint{margin:4px 0 0;color:var(--sx-muted);font-size:12px}
+body.sara-ux.sara-ux.sara-ux .choice-group__row{display:flex;flex-wrap:wrap;gap:6px}
+body.sara-ux.sara-ux.sara-ux .choice-group__option{flex:1}
+body.sara-ux.sara-ux.sara-ux .choice-group__face{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;font-size:14px;text-align:center;background:var(--sx-card2);border:1px solid var(--sx-line);border-radius:12px}
+body.sara-ux.sara-ux.sara-ux .choice-group__input:checked + .choice-group__face{border-color:var(--sx-accent);background:var(--sx-sel)}
+body.sara-ux.sara-ux.sara-ux .workspace-roll-mode{margin:8px 0;padding:0;border:0}
+body.sara-ux.sara-ux.sara-ux .workspace-roll-mode legend{margin-bottom:4px;padding:0;color:var(--sx-muted);font-size:13px}
+body.sara-ux.sara-ux.sara-ux .workspace-roll-mode > div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+body.sara-ux.sara-ux.sara-ux .workspace-roll-mode__option{min-height:40px;font-size:14px}
+body.sara-ux.sara-ux.sara-ux .workspace-roll-mode__option[aria-pressed="true"]{border-color:var(--sx-accent);background:var(--sx-sel)}
+body.sara-ux.sara-ux.sara-ux .workspace-entry-result{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin:10px 0;padding:10px;color:var(--sx-muted);font-size:14px;background:var(--sx-field);border:1px solid var(--sx-line);border-radius:12px}
+body.sara-ux.sara-ux.sara-ux .workspace-entry-result output,body.sara-ux.sara-ux.sara-ux .workspace-attack-result__total{font-size:26px;font-weight:700;color:var(--sx-accent2)}
+body.sara-ux.sara-ux.sara-ux .workspace-attack-result__label{font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+body.sara-ux.sara-ux.sara-ux .workspace-entry-fields--pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.sara-ux.sara-ux.sara-ux .workspace-currency-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+body.sara-ux.sara-ux.sara-ux .workspace-currency-grid input{min-height:44px;font-size:16px;padding:4px;text-align:center}
+body.sara-ux.sara-ux.sara-ux .workspace-roll-change,body.sara-ux.sara-ux.sara-ux .workspace-roll-sources,body.sara-ux.sara-ux.sara-ux .incoming-save-change,body.sara-ux.sara-ux.sara-ux .incoming-save-dc,body.sara-ux.sara-ux.sara-ux .incoming-damage-basis{margin:8px 0;padding:0 12px;background:var(--sx-card);border:1px solid var(--sx-line);border-radius:12px}
+body.sara-ux.sara-ux.sara-ux .workspace-roll-change > summary,body.sara-ux.sara-ux.sara-ux .workspace-roll-sources > summary,body.sara-ux.sara-ux.sara-ux .incoming-save-change > summary,body.sara-ux.sara-ux.sara-ux .incoming-save-dc > summary,body.sara-ux.sara-ux.sara-ux .incoming-damage-basis > summary{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+body.sara-ux.sara-ux.sara-ux .incoming-hit,body.sara-ux.sara-ux.sara-ux .incoming-miss{min-height:64px;font-size:18px}
+body.sara-ux.sara-ux.sara-ux .incoming-concentration-clear{border:1px solid var(--sx-danger-line);color:var(--sx-danger-text)}
+body.sara-ux.sara-ux.sara-ux .confirm-sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+body.sara-ux.sara-ux.sara-ux .confirm-sheet__backdrop{position:absolute;inset:0;background:rgba(0,0,0,.7)}
+body.sara-ux.sara-ux.sara-ux .confirm-sheet__panel{position:relative;width:100%;max-width:430px;padding:16px 14px calc(16px + env(safe-area-inset-bottom));background:var(--sx-card);border:1px solid var(--sx-line);border-radius:20px 20px 0 0}
+body.sara-ux.sara-ux.sara-ux .confirm-sheet__panel h2{display:block;margin:0 0 8px;font-size:18px;color:var(--sx-text);text-transform:none;letter-spacing:0}
+body.sara-ux.sara-ux.sara-ux .confirm-sheet__panel p{margin:0 0 12px;color:var(--sx-text)}
+body.sara-ux.sara-ux.sara-ux .confirm-sheet__actions{display:flex;gap:8px}
+body.sara-ux.sara-ux.sara-ux .confirm-sheet__actions button{flex:1}
+body.sara-ux.sara-ux.sara-ux .confirm-sheet [data-confirm-sheet-confirm]{background:var(--sx-primary);border:1px solid var(--sx-accent);color:var(--sx-text);font-weight:600}
+body.sara-ux.sara-ux.sara-ux .confirm-sheet[data-confirm-tone="danger"] [data-confirm-sheet-confirm]{background:var(--sx-danger-bg);border:1px solid var(--sx-danger-line);color:var(--sx-danger-text)}
 
 /* Dialog action workspace is present and used as a bottom sheet in the Sara lane. */
-.sara-ux dialog#actionWorkspaceRoot{inset:auto 0 0;margin:0 auto;width:min(430px,100%);max-width:430px;max-height:92vh;padding:0;overflow:auto;border:1px solid var(--line);border-radius:20px 20px 0 0;background:var(--card)}
-.sara-ux dialog#actionWorkspaceRoot::backdrop{background:rgba(0,0,0,.7)}
+body.sara-ux.sara-ux.sara-ux dialog#actionWorkspaceRoot{inset:auto 0 0;margin:0 auto;width:min(430px,100%);max-width:430px;max-height:92vh;padding:0;overflow:auto;border:1px solid var(--sx-line);border-radius:20px 20px 0 0;background:var(--sx-card)}
+body.sara-ux.sara-ux.sara-ux dialog#actionWorkspaceRoot::backdrop{background:rgba(0,0,0,.7)}

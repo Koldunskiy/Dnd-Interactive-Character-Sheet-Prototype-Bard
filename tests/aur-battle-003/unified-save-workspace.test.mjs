@@ -8,7 +8,7 @@ import {
   openIncomingAttack,
   openSaraBattleCommand,
 } from "../../scripts/workspace/controller.js";
-import { fireWorkspaceAction } from "./workspace-fixture.mjs";
+import { fireWorkspaceAction, fireWorkspacePick } from "./workspace-fixture.mjs";
 import { executeBattleCommand } from "../../scripts/battle/commands.js";
 import {
   commitIncomingEvent,
@@ -16,6 +16,9 @@ import {
 } from "../../scripts/actions/incoming-event.js";
 
 function typeWorkspaceField(dialog, name, value) {
+  if (["firstD20", "secondD20"].includes(name)) {
+    return fireWorkspacePick(dialog, name, value);
+  }
   const field = dialog.body.querySelector(`[data-workspace-field][name="${name}"]`);
   assert.ok(field, `missing field ${name}`);
   field.value = value;
@@ -250,6 +253,8 @@ test("strict standalone controls track DC and damage validity without replacing 
       rollPreset: { kind: "saving-throw", id: "wisdom" },
     }).ok, true);
     const first = typeWorkspaceField(dialog, "firstD20", "1");
+    assert.equal(first.type, "radio");
+    assert.equal(first.checked, true);
     assert.equal(first.isConnected, true);
     assert.equal(globalThis.document.activeElement, first);
     typeWorkspaceField(dialog, "firstD20", "19");

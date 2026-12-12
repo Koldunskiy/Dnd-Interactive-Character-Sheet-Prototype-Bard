@@ -77,6 +77,7 @@ export function startBattle(character, input, { id = null, now = new Date().toIS
   if (character.monk?.techniqueRuntime?.deflectContinuation) {
     character.monk.techniqueRuntime.deflectContinuation = null;
   }
+  if (character.ui?.turn) character.ui.turn.reactionUsed = false;
   const battleId = id ?? `battle-${Date.now()}-${++battleSequence}`;
   const battleConsole = getBattleConsole(character);
   battleConsole.current = {

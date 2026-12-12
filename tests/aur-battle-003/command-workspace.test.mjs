@@ -11,6 +11,7 @@ import {
   fireWorkspaceAction,
   fireWorkspaceActionStrict,
   fireWorkspaceInput,
+  fireWorkspacePick,
   installWorkspaceFixture,
 } from "./workspace-fixture.mjs";
 
@@ -59,6 +60,24 @@ test("external healing and currency apply buttons follow preview inputs", () => 
   assert.equal(apply.disabled, false);
   fireWorkspaceActionStrict(dialog, "apply-command", { apply: true });
 
+  unsubscribe();
+});
+
+test("P3 die pickers keep character-roll DOM identity and radio drafts", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture();
+  assert.equal(openSaraBattleCommand("character-roll").ok, true);
+  const first = dialog.body.querySelector('input[name="firstD20"]');
+  assert.ok(first);
+  assert.equal(first.type, "radio");
+
+  fireWorkspacePick(dialog, "firstD20", "12");
+  const sameFirst = dialog.body.querySelector('input[name="firstD20"]');
+  assert.equal(sameFirst, first);
+  assert.equal(getWorkspaceSessionForTests().rawInputsByStep[
+    getWorkspaceSessionForTests().currentStepKey
+  ].firstD20, "12");
+
+  disposeWorkspaceOwner(getSessionContext(), "test-complete");
   unsubscribe();
 });
 
