@@ -122,9 +122,6 @@ function renderCommandForm(session, state) {
   if (id === "external-healing") {
     return `<p>Лечение получает Сару как внешний эффект. Ци, действия и предметы не расходуются.</p>
       ${number("amount", "Количество полученного лечения", 0)}
-      <label class="workspace-field">Источник (необязательно)
-        <input data-workspace-field="source" name="source" maxlength="160" value="${escapeHtml(draft.source ?? "")}">
-      </label>
       <section class="workspace-entry-result" aria-live="polite">
         <span class="workspace-attack-result__label">Предпросмотр ХП</span>
         <output data-healing-hp>—</output>
@@ -196,16 +193,29 @@ function renderCommandForm(session, state) {
       layout: "grid",
       columns: 2,
     });
-    const quickIdFields = renderChoice({
+    const quickAbilityFields = renderChoice({
       name: "id",
-      label: kind === "saving-throw" ? "Характеристика спасброска" : "Характеристика или навык",
-      options: choices,
-      value: draft.id ?? "strength",
-      layout: kind === "saving-throw" ? "grid" : "list",
+      label: kind === "saving-throw" ? "Характеристика спасброска" : "Характеристика",
+      options: ABILITY_KEYS.map((ability) => [ability, ABILITY_LABELS_RU[ability]]),
+      value: draft.id && ABILITY_KEYS.includes(draft.id) ? draft.id : kind === "saving-throw" ? "strength" : "",
+      layout: "grid",
+      columns: 3,
     });
+    const quickSkillFields = kind === "ability-check"
+      ? `<details class="workspace-roll-skills"><summary>Навыки</summary>
+          ${renderChoice({
+            name: "id",
+            label: "Навык",
+            options: Object.entries(SKILL_ID_META).map(([skill, meta]) => [skill, meta.label]),
+            value: draft.id && SKILL_ID_META[draft.id] ? draft.id : "",
+            layout: "grid",
+            columns: 2,
+          })}
+        </details>`
+      : "";
     return `${presetLocked ? `<strong>${escapeHtml(presetTitle)}</strong>
       <details class="workspace-roll-change"><summary>Изменить</summary>${changeFields}</details>`
-      : battleQuickEntry ? `${quickKindFields}${quickIdFields}`
+      : battleQuickEntry ? `${quickKindFields}${quickAbilityFields}${quickSkillFields}`
       : `<label class="workspace-field">Тип броска
       <select data-workspace-field="kind" name="kind">
         <option value="ability-check" ${kind === "ability-check" ? "selected" : ""}>Проверка характеристики или навыка</option>
@@ -546,24 +556,15 @@ export function renderWorkspaceExternalHealingPreview(session, state) {
   const raw = draft.amount ?? "";
   if (raw === "" || !/^\d+$/.test(String(raw).trim()) ||
       !Number.isSafeInteger(Number(raw))) {
-    session.healingPreviewValid = false;
     if (hpOutput) hpOutput.textContent = "ХП —";
     if (usefulOutput) usefulOutput.textContent = "Введите неотрицательное целое число ХП.";
     return;
   }
-  if (typeof draft.source === "string" && draft.source.length > 160) {
-    session.healingPreviewValid = false;
-    if (hpOutput) hpOutput.textContent = "ХП —";
-    if (usefulOutput) usefulOutput.textContent = "Источник лечения: не более 160 символов.";
-    return;
-  }
   try {
     const preview = previewExternalHealing(state, draft.amount ?? "", getDerivedStats);
-    session.healingPreviewValid = true;
     if (hpOutput) hpOutput.textContent = `ХП ${preview.hpBefore} → ${preview.hpAfter} из ${preview.maxHp}`;
     if (usefulOutput) usefulOutput.textContent = `Полезное лечение: ${preview.usefulHealing} ХП.`;
   } catch (error) {
-    session.healingPreviewValid = false;
     if (hpOutput) hpOutput.textContent = "ХП —";
     if (usefulOutput) usefulOutput.textContent = "Введите корректное количество лечения.";
   }
@@ -786,8 +787,6 @@ export function renderCommandWorkspace(session, state) {
     : session.currentStep === "command-input"
     ? `<button type="button" class="btn btn--primary" data-workspace-action="apply-command"
         ${session.submitting || session.appliedUnsaved || unavailableReason ||
-          (session.scenarioId === "external-healing" &&
-            session.healingPreviewValid !== true) ||
           (session.scenarioId === "currency-editor" &&
             session.currencyPreviewValid !== true) ? "disabled" : ""}>${session.scenarioId?.startsWith("potion-use:")
           ? "Применить зелье · записать итог" : "Подтвердить и записать"}</button>`

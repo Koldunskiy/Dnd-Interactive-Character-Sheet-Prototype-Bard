@@ -283,7 +283,8 @@ test("home action cards keep distinct phase routes and valid button-only interac
   assert.match(outsideMarkup, /<strong>Бросок<\/strong>[\s\S]*?спасбросок · проверка · навык/);
   assert.doesNotMatch(outsideMarkup, /data-roll-preset=/);
   assert.doesNotMatch(outsideMarkup, /<strong>Спасбросок<\/strong>|<strong>Проверка<\/strong>/);
-  assert.match(outsideMarkup, /data-battle-navigate="inventory"/);
+  assert.doesNotMatch(outsideMarkup, /data-battle-navigate="inventory"/);
+  assert.doesNotMatch(outsideMarkup, /data-battle-navigate="techniques"/);
   assert.match(outsideMarkup, /data-battle-command-open="completed-rest"/);
 
   const waiting = cloneSara();

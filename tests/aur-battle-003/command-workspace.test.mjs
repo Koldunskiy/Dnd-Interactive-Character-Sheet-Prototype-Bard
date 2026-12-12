@@ -24,17 +24,17 @@ test("external healing and currency apply buttons follow preview inputs", () => 
 
   assert.equal(openSaraBattleCommand("external-healing").ok, true);
   let apply = dialog.footer.querySelector('[data-workspace-action="apply-command"]');
-  assert.equal(apply.disabled, true);
+  assert.equal(apply.disabled, false);
 
   fireWorkspaceInput(dialog, "amount", "12");
   apply = dialog.footer.querySelector('[data-workspace-action="apply-command"]');
   assert.equal(getWorkspaceSessionForTests().rawInputsByStep[getWorkspaceSessionForTests().currentStepKey].amount, "12");
   assert.equal(apply.disabled, false);
-  assert.equal(getWorkspaceSessionForTests().healingPreviewValid, true);
+  assert.doesNotMatch(dialog.innerHTML, /data-workspace-field="source"|Источник \(необязательно\)/);
 
   fireWorkspaceInput(dialog, "amount", "");
   apply = dialog.footer.querySelector('[data-workspace-action="apply-command"]');
-  assert.equal(apply.disabled, true);
+  assert.equal(apply.disabled, false);
   fireWorkspaceInput(dialog, "amount", "12");
   apply = dialog.footer.querySelector('[data-workspace-action="apply-command"]');
   assert.equal(apply.disabled, false);
@@ -90,7 +90,10 @@ test("P5 battle quick Roll uses choices while profile preset keeps select contro
   }).ok, true);
   assert.equal(getWorkspaceSessionForTests().battleQuickRollEntry, true);
   assert.match(dialog.body.innerHTML, /data-choice-group="kind"/);
-  assert.match(dialog.body.innerHTML, /data-choice-group="id"/);
+  assert.match(dialog.body.innerHTML, /data-choice-group="id"[\s\S]*class="workspace-roll-skills"/);
+  assert.match(dialog.body.innerHTML, /<summary>Навыки<\/summary>[\s\S]*data-choice-group="id"/);
+  assert.match(dialog.body.innerHTML, /choice-group--grid[\s\S]*--choice-columns:3/);
+  assert.match(dialog.body.innerHTML, /choice-group--grid[\s\S]*--choice-columns:2/);
   assert.doesNotMatch(dialog.body.innerHTML, /<select[^>]*name="kind"|<select[^>]*name="id"/);
 
   disposeWorkspaceOwner(getSessionContext(), "test-profile-preset");
@@ -114,16 +117,15 @@ test("external healing route opens, previews, commits, and reports without Ki", 
   });
   const hpBefore = getState().combat.hp.current;
   assert.equal(openSaraBattleCommand("external-healing").ok, true);
-  dialog.forms.command = new FixtureForm("command", { amount: "", source: "" });
+  dialog.forms.command = new FixtureForm("command", { amount: "" });
   fireWorkspaceInput(dialog, "amount", "12");
-  fireWorkspaceInput(dialog, "source", "Целитель", "text");
   fireWorkspaceActionStrict(dialog, "apply-command", { apply: true });
   const session = getWorkspaceSessionForTests();
   assert.equal(getState().combat.hp.current, hpBefore + 12);
   assert.match(session.resultMessage, /Получено лечения: 12/);
   assert.match(session.resultMessage, /Восстановлено: 12 ХП/);
   assert.doesNotMatch(session.resultMessage, /ци|undefined|NaN/);
-  assert.match(session.resultMessage, /Источник: Целитель/);
+  assert.doesNotMatch(session.resultMessage, /Источник:/);
   unsubscribe();
 });
 

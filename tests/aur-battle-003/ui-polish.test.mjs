@@ -128,6 +128,7 @@ test("battle cards use compact reference composition and keep full spell details
   const toolsMarkup = renderBattleConsole(structuredClone(sara), tools);
   assert.equal((toolsMarkup.match(/data-battle-menu="home">Назад/g) ?? []).length, 1);
   assert.match(toolsMarkup, /data-battle-command-open="external-healing"/);
+  assert.doesNotMatch(toolsMarkup, /data-battle-command-open="completed-rest"/);
 });
 
 test("Sara exploration home keeps initiative closed until explicitly opened", () => {
@@ -352,6 +353,7 @@ test("combat entry templates keep physical inputs beside totals and preserve cri
 
 test("P10 attack summary shows recorded hit damage, miss zero and damage total", () => {
   const state = structuredClone(sara);
+  state.monk.combatAssistant ??= { activeSequences: [] };
   state.monk.combatAssistant.activeSequences = [{
     id: "summary-test",
     status: "open",

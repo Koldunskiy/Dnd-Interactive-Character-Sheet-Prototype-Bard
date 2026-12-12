@@ -69,9 +69,11 @@ test("S2 waiting and outside screens use Sara headers", () => {
   outside.battleConsole = { ...(outside.battleConsole ?? {}), current: null };
   const exploration = markupFor(outside, owner);
   assert.match(exploration, /<h2>Вне боя<\/h2>/);
-  for (const title of ["Бросок", "Отдых", "Вещи", "Техники", "Способности"]) {
+  for (const title of ["Бросок", "Отдых", "Способности"]) {
     assert.match(exploration, new RegExp(`<strong>${title}</strong>`));
   }
+  assert.doesNotMatch(exploration, /<strong>Вещи<\/strong>/);
+  assert.doesNotMatch(exploration, /<strong>Техники<\/strong>/);
 });
 
 test("S2 quick actions, end button and combat markup use Sara classes", () => {

@@ -10,6 +10,15 @@ const ABILITY_META = {
   charisma: { key: "cha", short: "CHA", label: "Харизма" },
 };
 
+const SAVE_PROFICIENCY_LABELS = {
+  strength: "Силы",
+  dexterity: "Ловкости",
+  constitution: "Телосложения",
+  intelligence: "Интеллекта",
+  wisdom: "Мудрости",
+  charisma: "Харизмы",
+};
+
 const SKILL_LABELS = {
   athletics: "Атлетика",
   acrobatics: "Акробатика",
@@ -189,21 +198,23 @@ function getAbilityCardsData(character, derived) {
   });
 }
 
-function renderSaraAbilityRollButton(card, kind, value, extraClass = "", badge = "") {
+function renderSaraAbilityRollButton(card, kind, value, extraClass = "", badge = "", proficiencyTitle = "") {
   const isSave = kind === "saving-throw";
+  const proficiencySuffix = proficiencyTitle ? `, ${proficiencyTitle.toLocaleLowerCase("ru-RU")}` : "";
   return `<button type="button" class="${extraClass ? `${extraClass} ` : ""}profile-ability-roll"
     data-open-character-roll data-roll-kind="${kind}" data-roll-id="${escapeHtml(card.id)}"
-    aria-label="Бросить ${isSave ? "спасбросок" : "проверку"}: ${escapeHtml(card.label)}, ${escapeHtml(formatSigned(value))}"><b>${escapeHtml(formatSigned(value))}</b>${badge}</button>`;
+    ${proficiencyTitle ? `title="${escapeHtml(proficiencyTitle)}" ` : ""}aria-label="Бросить ${isSave ? "спасбросок" : "проверку"}: ${escapeHtml(card.label)}, ${escapeHtml(formatSigned(value))}${escapeHtml(proficiencySuffix)}"><b>${escapeHtml(formatSigned(value))}</b>${badge}</button>`;
 }
 
 function renderSaraAbilityRow(card) {
   const isConstitution = card.id === "constitution";
   const canEdit = card.profileEditing && card.editable && isConstitution;
-  const saveProficiency = card.saveProficient
-    ? isConstitution && card.level >= 13 ? "владение (13 ур.)" : "владение"
+  const saveProficient = card.saveProficient;
+  const proficiencyTitle = saveProficient
+    ? isConstitution && card.level >= 13 ? "Владение (13 ур.)" : "Владение"
     : "";
-  const badge = saveProficiency
-    ? `<small class="ability-card-stat-badge" title="Владение спасброском Телосложения" aria-label="Владение спасброском Телосложения">${escapeHtml(saveProficiency)}</small>` : "";
+  const badge = saveProficient
+    ? `<small class="ability-card-stat-badge">владение</small>` : "";
   return `
     <tr class="profile-ability-row" data-sara-ability="${escapeHtml(card.id)}">
       <th scope="row" class="profile-ability-name">
@@ -220,7 +231,7 @@ function renderSaraAbilityRow(card) {
         </details>` : ""}
       </th>
       <td>${renderSaraAbilityRollButton(card, "ability-check", card.checkValue)}</td>
-      <td>${renderSaraAbilityRollButton(card, "saving-throw", card.saveValue, card.saveProficient ? "prof" : "", badge)}</td>
+      <td>${renderSaraAbilityRollButton(card, "saving-throw", card.saveValue, card.saveProficient ? "prof" : "", badge, proficiencyTitle)}</td>
     </tr>`;
 }
 
@@ -316,7 +327,7 @@ function renderAbilityCard(card) {
 
         <div class="ability-card-stat-inline ability-card-stat-inline--save">
           <span class="ability-card-stat-label">Спасбросок
-            ${card.saveProficient ? `<small class="ability-card-stat-badge">Владение</small>` : ""}
+            ${card.saveProficient ? `<small class="ability-card-stat-badge" title="${escapeHtml(`Владение спасброском ${SAVE_PROFICIENCY_LABELS[card.id] ?? card.label}`)}" aria-label="${escapeHtml(`Владение спасброском ${SAVE_PROFICIENCY_LABELS[card.id] ?? card.label}`)}">владение</small>` : ""}
           </span>
           <strong class="ability-card-stat-value">${escapeHtml(formatSigned(card.saveValue))}</strong>
           ${
