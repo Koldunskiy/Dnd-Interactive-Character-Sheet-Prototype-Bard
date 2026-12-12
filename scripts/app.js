@@ -125,6 +125,11 @@ function setCurrentValue(path, value) {
   });
 }
 
+function syncSaraUxClass() {
+  const page = document.querySelector(".page");
+  document.body.classList.toggle("sara-ux", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
+}
+
 function showPersistenceWarning(message = "") {
   let node = document.getElementById("saveWarning");
   if (!node) {
@@ -1151,6 +1156,7 @@ function showPicker(message = "", isError = false) {
   presentationOwner = null;
   configureSaraPresentation(null);
   page.dataset.screen = "characters";
+  syncSaraUxClass();
   picker.hidden = false;
   status.textContent = message;
   status.classList.toggle("character-picker__error", isError);
@@ -1288,6 +1294,7 @@ function configureSaraPresentation(characterId) {
   if (page) {
     if (characterId) page.dataset.characterId = characterId;
     else delete page.dataset.characterId;
+    syncSaraUxClass();
     if (isSara) {
       const preferences = readAppPreferences();
       const selectedTheme = getSelectedCharacterTheme(
@@ -1368,6 +1375,7 @@ function completeCharacterOpen(characterId, warning = "") {
   const picker = document.getElementById("characterPicker");
   if (picker) picker.hidden = true;
   if (page) page.dataset.screen = "sheet";
+  syncSaraUxClass();
   isSheetVisible = true;
   configureSaraPresentation(characterId);
   const preferences = readAppPreferences();

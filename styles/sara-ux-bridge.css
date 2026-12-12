@@ -1,0 +1,15 @@
+/* Sara UX v10 · мост оболочки (этап S1). Действует только под .sara-ux. Копировать как есть. */
+.sara-ux{background:#000}
+.sara-ux .page{max-width:430px;width:100%;margin:0 auto;padding:0 0 calc(160px + env(safe-area-inset-bottom));background:var(--bg);min-height:100vh;overflow-x:clip}
+.sara-ux .app-layout,.sara-ux .content{display:block;gap:0}
+.sara-ux .app-layout > aside.sidebar,.sara-ux .sidebar-section--quick-stats,.sara-ux #saraHeaderResources{display:none!important}
+.sara-ux .topbar{display:flex;justify-content:flex-end;margin:0;padding:6px 12px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
+.sara-ux .topbar .brand{display:none}
+.sara-ux .tab-panels{display:block}
+.sara-ux .tab-panel.card.section{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.sara-ux .content > nav.tabs{position:fixed;z-index:100;left:50%;right:auto;top:auto;bottom:0;transform:translateX(-50%);width:100%;max-width:430px;margin:0;display:grid;grid-template-columns:repeat(var(--tab-count,5),minmax(0,1fr));gap:0;max-height:none;padding:0 0 env(safe-area-inset-bottom);overflow:hidden;border:0;border-top:1px solid var(--line);border-radius:0;background:#120b0d;box-shadow:none;backdrop-filter:none}
+.sara-ux .content > nav.tabs .tab-btn{display:flex;align-items:center;justify-content:center;width:100%;height:auto;min-width:0;min-height:60px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;transform:none;color:var(--muted);font-size:12px}
+.sara-ux .content > nav.tabs .tab-btn::before,.sara-ux .content > nav.tabs .tab-btn::after{display:none}
+.sara-ux .content > nav.tabs .tab-btn__icon{display:none}
+.sara-ux .content > nav.tabs .tab-btn__label{display:block;font-size:12px;line-height:1.1;white-space:nowrap}
+.sara-ux .content > nav.tabs .tab-btn.is-active{color:var(--gold2);border-top:2px solid var(--gold);background:transparent;transform:none}
