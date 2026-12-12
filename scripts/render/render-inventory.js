@@ -196,31 +196,33 @@ function renderItemMainEffect(item) {
   if (item.id === "amulet-of-health") {
     return `<p class="inventory-item-effect">Эффективное Телосложение равно 19, если базовое значение ниже 19.</p>`;
   }
-  if (item.id === "insignia-of-claws" && typeof item.description === "string") {
-    const additionalLimits = item.description.indexOf(" Не повышает");
-    const effect = additionalLimits > 0
-      ? item.description.slice(0, additionalLimits)
-      : item.description;
-    return effect
-      ? `<p class="inventory-item-effect">${escapeHtml(effect)}</p>`
-      : "";
+  if (typeof item.description === "string") {
+    const effect = item.description.replace(/\s+/g, " ").trim();
+    return effect ? `<p class="inventory-item-effect">${escapeHtml(effect)}</p>` : "";
   }
   return "";
 }
 
-function renderItemIcon(item) {
-  const type = item?.type ?? (item?.weapon ? "weapon" : item?.armor ? "armor" :
-    item?.focus ? "focus" : item?.consumable ? "consumable" : "misc");
-  const paths = {
-    weapon: '<path d="m6 18 12-12M14 5l5 5M4 20l5-1-4-4-1 5Z"/>',
-    armor: '<path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3Z"/><path d="M9 10h6"/>',
-    focus: '<path d="M12 3v18M5 8h14M7 8l-3 6h6L7 8Zm10 0-3 6h6l-3-6Z"/>',
-    consumable: '<path d="M9 3h6M10 3v5l-4 5v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6l-4-5V3M7 14h10"/>',
-    misc: '<path d="M5 5h14v14H5zM8 9h8M8 12h8M8 15h5"/>',
-  };
-  const icon = paths[type] ?? paths.misc;
-  return `<svg class="inventory-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>`;
+function firstSentence(text, limit = 110) {
+  const clean = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  const match = clean.match(/^.*?[.!?](?=\s|$)/);
+  const sentence = (match ? match[0] : clean).trim();
+  return sentence.length > limit ? `${sentence.slice(0, limit - 1)}…` : sentence;
+}
+
+export function renderSaraItemEffectLine(item) {
+  let effect = firstSentence(item?.description) || firstSentence(item?.notes);
+  if (!effect && item?.weapon) {
+    const properties = Array.isArray(item.weapon.properties) ? item.weapon.properties.join(", ") : "";
+    effect = [item.weapon.damageDice, properties].filter(Boolean).join(" · ");
+  }
+  if (!effect && item?.consumable) {
+    effect = [item.consumable.effect, item.consumable.formula].filter(Boolean).join(" · ");
+  }
+  const resources = [formatItemResource(item?.uses), formatItemResource(item?.charges)].filter(Boolean);
+  const line = [effect, ...resources].filter(Boolean).join(" · ");
+  return line || itemTypeLabel(item?.type) || "Предмет";
 }
 
 function renderSaraInventoryItemCard(item, isExpanded) {
@@ -236,39 +238,38 @@ function renderSaraInventoryItemCard(item, isExpanded) {
   const typeLabel = itemTypeLabel(item.type);
   const rarityLabel = itemRarityLabel(item.rarity);
   const tags = (Array.isArray(item.tags) ? item.tags : []).filter(isRussianTag);
-  const quantityButton = (delta, label, symbol) => `<button type="button" class="btn btn--utility inventory-stepper__btn"
+  const quantityButton = (delta, label, symbol) => `<button type="button"
       data-action="inventory-quantity-adjust" data-item-id="${safeId}" data-quantity-delta="${delta}"
       aria-label="${label}: ${escapeHtml(item.name)}"${delta === -1 && quantity <= 0 ? " disabled" : ""}>${symbol}</button>`;
   let mainControl = "";
   if (isHealingPotion) {
     mainControl = `<div class="inventory-main-control">${quantity > 0
-      ? `<button type="button" class="btn btn--primary inventory-main-button" data-action="open-potion-use"
+      ? `<button type="button" class="primary inventory-main-button" data-action="open-potion-use"
           data-command-id="potion-use:${escapeHtml(item.consumable.potionId)}:${encodeURIComponent(itemId)}">Выпить</button>`
-      : ""}<span class="inventory-quantity-badge">×${escapeHtml(quantity)}</span></div>`;
+      : ""}</div>`;
   } else if (hasCounter) {
-    mainControl = `<div class="inventory-main-control inventory-stepper" role="group" aria-label="Количество: ${escapeHtml(item.name)}">
+    mainControl = `<div class="inventory-main-control inventory-stepper step" role="group" aria-label="Количество: ${escapeHtml(item.name)}">
       ${quantityButton(-1, "Уменьшить количество", "−")}
       <output class="inventory-stepper__value">${escapeHtml(quantity)}</output>
       ${quantityButton(1, "Увеличить количество", "+")}</div>`;
   } else if (equippable) {
-    mainControl = `<div class="inventory-main-control"><button type="button" class="btn btn--utility inventory-main-button inventory-equip-toggle"
+    mainControl = `<div class="inventory-main-control"><button type="button" class="eq inventory-main-button inventory-equip-toggle${item.equipped ? " on" : ""}"
       data-action="inventory-toggle-equipped" data-desired="${item.equipped ? "unequip" : "equip"}"
       data-item-id="${safeId}" aria-pressed="${item.equipped ? "true" : "false"}">${item.equipped ? "Надето" : "Надеть"}</button></div>`;
   }
   return `
-    <article class="inventory-item-card ${isExpanded ? "inventory-item-card--expanded" : "inventory-item-card--collapsed"}"
+    <article class="inventory-item-card item ${isExpanded ? "inventory-item-card--expanded" : "inventory-item-card--collapsed"}"
       data-item-id="${safeId}" data-inventory-category="${getInventoryItemCategory(item)}"
       data-inventory-equipped="${item.equipped === true ? "true" : "false"}">
-      <div class="inventory-item-main">
-        <button type="button" class="inventory-item-toggle" data-action="inventory-toggle-expand"
+      <div class="inventory-item-main r">
+        <button type="button" class="t inventory-item-toggle" data-action="inventory-toggle-expand"
           data-item-id="${safeId}" aria-expanded="${isExpanded ? "true" : "false"}" aria-controls="${contentId}">
-          <span class="inventory-item-heading"><span class="inventory-item-icon-well">${renderItemIcon(item)}</span>
-            <span class="inventory-item-title">${escapeHtml(item.name)}</span></span>
-          <span class="inventory-item-summary">${renderItemSummary(item)}</span>
+          <span class="inventory-item-title">${escapeHtml(item.name)}${isHealingPotion ? ` ×${escapeHtml(quantity)}` : ""}</span>
+          <span class="inventory-item-summary">${escapeHtml(renderSaraItemEffectLine(item))}</span>
         </button>
         ${mainControl}
       </div>
-      <div id="${contentId}" class="inventory-item-expandable" ${isExpanded ? "" : "hidden"}>
+      <div id="${contentId}" class="inventory-item-expandable det" ${isExpanded ? "" : "hidden"}>
         ${renderItemMainEffect(item)}
         <div class="inventory-item-badges">
           ${typeLabel ? `<span>Тип: ${escapeHtml(typeLabel)}</span>` : ""}
@@ -284,13 +285,13 @@ function renderSaraInventoryItemCard(item, isExpanded) {
             ${renderItemDetails(item)}
           </section>
         </details>
-        <div class="resource-controls inventory-item-actions">
+        <div class="row inventory-item-actions">
           ${item.requiresAttunement || item.id === "amulet-of-health"
-            ? `<button type="button" class="btn btn--utility" data-action="inventory-toggle-attuned"
+            ? `<button type="button" data-action="inventory-toggle-attuned"
                 data-desired="${item.attuned ? "unattune" : "attune"}" data-item-id="${safeId}"
                 aria-pressed="${item.attuned ? "true" : "false"}">${item.attuned ? "Снять настройку" : "Настроить"}</button>` : ""}
           ${isHealingPotion ? `${quantityButton(-1, "Уменьшить количество", "−1")}${quantityButton(1, "Увеличить количество", "+1")}` : ""}
-          <button type="button" class="btn btn--utility" data-action="inventory-remove-item" data-item-id="${safeId}">Удалить</button>
+          <button type="button" class="danger" data-action="inventory-remove-item" data-item-id="${safeId}">Удалить</button>
         </div>
         <details class="sara-details inventory-item-edit">
           <summary>Редактировать</summary>
@@ -399,56 +400,38 @@ export function renderInventoryMarkup(state) {
 
   const items = itemsList.map((item) =>
     renderInventoryItemCard(item, expandedItemIds, isSara));
-  const equippedItems = itemsList
-    .map((item, index) => ({ item, markup: items[index] }))
-    .filter(({ item }) => item?.equipped === true);
-  const otherItems = itemsList
-    .map((item, index) => ({ item, markup: items[index] }))
-    .filter(({ item }) => item?.equipped !== true);
-  const itemGroups = isSara
-    ? `<section class="inventory-item-group" data-sara-key="inventory-equipped">
-        <h3>Используется</h3>${equippedItems.length
-          ? equippedItems.map(({ markup: card }) => card).join("")
-          : `<p class="sara-empty-state">Пока ничего не используется.</p>`}
-      </section>
-      <section class="inventory-item-group" data-sara-key="inventory-other">
-        <h3>Остальное</h3>${otherItems.length
-          ? otherItems.map(({ markup: card }) => card).join("")
-          : `<p class="sara-empty-state">Других предметов пока нет.</p>`}
-      </section>`
-    : items.join("");
   const currencySummary = inventory.currencyStatus === "Не заполнено"
     ? "Не заполнено"
     : `${currency.gp ?? 0} зм · ${currency.sp ?? 0} см`;
   const inventoryItemsMarkup = itemsList.length
-    ? itemGroups
-    : isSara
-      ? `<p class="sara-empty-state">Пока ничего не добавлено.</p>`
-      : `<div class="info-card"><div class="info-card-text">Пока ничего не добавлено.</div></div>`;
+    ? items.join("")
+    : `<div class="info-card"><div class="info-card-text">Пока ничего не добавлено.</div></div>`;
 
   if (isSara) {
     const hasBelt = itemsList.some((entry) => entry?.id === "dragonhide-belt-plus-2");
     const filter = getInventoryFilter();
-    const chips = INVENTORY_FILTERS.map((value) => `<button type="button" class="btn btn--utility sara-chip"
+    const chips = INVENTORY_FILTERS.map((value) => `<button type="button" class="sara-chip${filter === value ? " sel" : ""}"
       data-inventory-filter="${value}" aria-pressed="${filter === value ? "true" : "false"}">${INVENTORY_FILTER_LABELS[value]}</button>`).join("");
+    const listMarkup = itemsList.length ? items.join("") : `<p class="note sara-empty-state">Пока ничего не добавлено.</p>`;
     return `
-      <header class="sara-tab-heading"><h2>Вещи</h2>
-        <button type="button" class="btn" data-action="inventory-add-item">Добавить</button></header>
-      <div class="sara-inventory-summary-row">
-        <section class="sara-inventory-stat">
-          <p class="sara-inventory-wallet">Кошелёк: <strong>${escapeHtml(currencySummary)}</strong></p>
-          <button type="button" class="btn btn--utility" data-action="open-currency-editor">± Изменить</button>
-        </section>
-        <section class="sara-inventory-stat">
-          <p class="sara-inventory-summary">Настроено: ${attunedCount} / ${ATTUNEMENT_SLOTS}</p>
-        </section>
-      </div>
-      <label class="sara-inventory-search">Поиск предмета<input type="search" data-sara-inventory-search placeholder="Название или свойство"></label>
-      <div class="sara-inventory-filters" role="group" aria-label="Фильтр предметов">${chips}</div>
-      <div class="inventory-list${filter === "all" ? "" : " inventory-list--flat"}">${inventoryItemsMarkup}</div>
-      <p class="sara-empty-state" data-inventory-search-empty hidden>По этому запросу предметы не найдены.</p>
+      <header class="head sara-tab-heading"><h2>Вещи</h2>
+        <button type="button" data-action="inventory-add-item">Добавить</button></header>
+      <div class="main sara-inventory-main">
+        <div class="summary sara-inventory-summary-row">
+          <section class="stat sara-inventory-stat">
+            <span class="sara-inventory-wallet">Кошелёк<br><b>${escapeHtml(currencySummary)}</b></span>
+            <button type="button" data-action="open-currency-editor">± Изменить</button>
+          </section>
+          <section class="stat sara-inventory-stat">
+            <span class="sara-inventory-summary">Настроено<br><b>${attunedCount} / ${ATTUNEMENT_SLOTS}</b></span>
+          </section>
+        </div>
+        <input type="search" data-sara-inventory-search placeholder="Поиск предмета" aria-label="Поиск предмета">
+        <div class="chips sara-inventory-filters" role="group" aria-label="Фильтр предметов">${chips}</div>
+        <div class="inventory-list${filter === "all" ? "" : " inventory-list--flat"}">${listMarkup}</div>
+        <p class="note sara-empty-state" data-inventory-search-empty hidden>По этому запросу предметы не найдены.</p>
       <div class="sara-inventory-footer">
-        ${hasBelt ? "" : `<button type="button" class="btn btn--utility" data-action="add-sara-canonical-belt">Добавить Пояс из драконьей кожи +2</button>`}
+        ${hasBelt ? "" : `<button type="button" data-action="add-sara-canonical-belt">Добавить Пояс из драконьей кожи +2</button>`}
         <details class="sara-details sara-inventory-editors">
           <summary>Заметки о снаряжении</summary>
           <section class="info-card"><h3>Заметки</h3>
@@ -456,6 +439,7 @@ export function renderInventoryMarkup(state) {
               data-bind="inventory.notes" placeholder="Записи о снаряжении, добыче, долгах, квестовых предметах...">${escapeHtml(inventory.notes || "")}</textarea>
           </section>
         </details>
+      </div>
       </div>`;
   }
 
@@ -525,7 +509,9 @@ export function updateInventorySearchVisibility(panel) {
   const empty = panel.querySelector("[data-inventory-search-empty]");
   if (empty) empty.hidden = !narrowed || cards.some((card) => !card.hidden);
   for (const chip of panel.querySelectorAll("[data-inventory-filter]")) {
-    chip.setAttribute?.("aria-pressed", String(read(chip, "inventoryFilter", "data-inventory-filter") === filter));
+    const active = read(chip, "inventoryFilter", "data-inventory-filter") === filter;
+    chip.setAttribute?.("aria-pressed", String(active));
+    chip.classList?.toggle("sel", active);
   }
   panel.querySelector(".inventory-list")?.classList?.toggle("inventory-list--flat", filter !== "all");
 }

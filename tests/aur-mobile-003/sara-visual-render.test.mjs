@@ -36,19 +36,16 @@ test("Sara inventory projection groups equipped items without conflating attunem
   const before = structuredClone(state);
   const markup = renderInventoryMarkup(state);
 
-  const equippedStart = markup.indexOf('data-sara-key="inventory-equipped"');
-  const otherStart = markup.indexOf('data-sara-key="inventory-other"');
-  assert.ok(equippedStart >= 0 && otherStart > equippedStart);
-  assert.ok(markup.indexOf('data-item-id="equipped-first"', equippedStart) <
-    markup.indexOf('data-item-id="equipped-last"', equippedStart));
-  assert.ok(markup.indexOf('data-item-id="attuned-only"', otherStart) >= otherStart);
-  assert.ok(markup.indexOf('data-item-id="healing-potion"', otherStart) >= otherStart);
-  assert.match(markup, /Настроено: 1/);
-  assert.match(markup, /Кошелёк: <strong>Не заполнено<\/strong>/);
+  assert.doesNotMatch(markup, /inventory-item-group|data-sara-key=/);
+  assert.ok(markup.indexOf('data-item-id="equipped-first"') <
+    markup.indexOf('data-item-id="attuned-only"'));
+  assert.ok(markup.indexOf('data-item-id="attuned-only"') <
+    markup.indexOf('data-item-id="equipped-last"'));
+  assert.match(markup, /Настроено<br><b>1 \/ 3<\/b>/);
+  assert.match(markup, /<span class="sara-inventory-wallet">Кошелёк<br><b>Не заполнено<\/b><\/span>/);
   assert.doesNotMatch(markup, /Кошелёк: <strong>0 зм · 0 см/);
-  assert.match(markup, /Количество: 0/);
   assert.match(markup, /Имя предмета с достаточно длинным описательным названием/);
-  assert.match(markup, /class="inventory-item-icon"[^>]*aria-hidden="true"/);
+  assert.doesNotMatch(markup, /class="inventory-item-icon"/);
   assert.doesNotMatch(markup, /<img\b/);
 
   const potionIndex = markup.indexOf('data-item-id="healing-potion"');
@@ -64,7 +61,7 @@ test("Sara inventory projection groups equipped items without conflating attunem
   const movedMarkup = renderInventoryMarkup(moved);
   assert.equal((movedMarkup.match(/<article\b[^>]*data-item-id="attuned-only"/g) ?? []).length, 1);
   assert.ok(movedMarkup.indexOf('data-item-id="attuned-only"') <
-    movedMarkup.indexOf('data-sara-key="inventory-other"'));
+    movedMarkup.indexOf('data-item-id="equipped-last"'));
 
   state.inventory.items[3].quantity = 0;
   const zeroPotionMarkup = renderInventoryMarkup(state);
