@@ -551,6 +551,7 @@ export function fireWorkspacePick(dialog, name, value) {
   }
   for (const control of controls) control.checked = control === selected;
   selected.parentElement = dialog.body;
+  if (globalThis.document) globalThis.document.activeElement = selected;
   dialog.fire("change", { target: selected });
   dialog.fire("input", { target: selected });
   return selected;

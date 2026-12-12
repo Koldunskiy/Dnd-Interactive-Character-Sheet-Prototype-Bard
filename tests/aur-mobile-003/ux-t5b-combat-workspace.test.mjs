@@ -125,6 +125,44 @@ test("T5B outcome hit is labeled as Попал", () => {
   assert.match(markup, /incoming-miss"/);
 });
 
+test("P3 mobile combat workspaces render die pickers for hit dice and deflection", () => {
+  const state = structuredClone(sara);
+  const hitDieSession = {
+    scenarioId: "rest-hit-die:test",
+    workspaceType: "command",
+    currentStep: "command-input",
+    currentStepKey: "command-input:rest-hit-die:test",
+    command: { restStage: "hit-die" },
+    rawInputsByStep: { "command-input:rest-hit-die:test": { roll: "6" } },
+  };
+  const hitDieView = renderCommandWorkspace(hitDieSession, state);
+  assert.match(hitDieView.body, /data-die-picker="roll"/);
+  assert.doesNotMatch(hitDieView.body, /name="roll"[^>]*type="text"/);
+
+  for (const scenarioId of ["deflect-strike", "deflect-missile"]) {
+    const session = {
+      scenarioId,
+      workspaceType: "command",
+      currentStep: "command-input",
+      currentStepKey: `command-input:${scenarioId}`,
+      rawInputsByStep: { [`command-input:${scenarioId}`]: { deflectRoll: "4" } },
+    };
+    const view = renderCommandWorkspace(session, state);
+    assert.match(view.body, /data-die-picker="deflectRoll"/);
+  }
+
+  const missileSession = {
+    scenarioId: "deflect-missile",
+    workspaceType: "command",
+    currentStep: "missile-return",
+    currentStepKey: "missile-return:test",
+    rawInputsByStep: { "missile-return:test": { attackRoll: "14" } },
+  };
+  const missileView = renderCommandWorkspace(missileSession, state);
+  assert.match(missileView.body, /data-die-picker="attackRoll"/);
+  assert.doesNotMatch(missileView.body, /<input[^>]*name="attackRoll"[^>]*data-number="true"/);
+});
+
 test("T5B ability-check preset keeps change fields collapsed", () => {
   const state = structuredClone(sara);
   const session = {
@@ -140,6 +178,27 @@ test("T5B ability-check preset keeps change fields collapsed", () => {
   const view = renderCommandWorkspace(session, state);
   assert.match(view.body, /Проверка:/);
   assert.match(view.body, /<details class="workspace-roll-change"[^>]*><summary>Изменить<\/summary>/);
+  assert.match(view.body, /data-die-picker="firstD20"/);
+  assert.doesNotMatch(view.body, /<input[^>]*name="firstD20"[^>]*data-number="true"/);
+});
+
+test("P3 character-roll advantage renders two d20 pickers", () => {
+  const state = structuredClone(sara);
+  const session = {
+    scenarioId: "character-roll",
+    workspaceType: "command",
+    currentStep: "command-input",
+    currentStepKey: "command-input:character-roll",
+    rawInputsByStep: { "command-input:character-roll": {
+      kind: "ability-check", id: "athletics", rollMode: "advantage",
+      firstD20: "12", secondD20: "18",
+    } },
+  };
+  const view = renderCommandWorkspace(session, state);
+  assert.match(view.body, /data-die-picker="firstD20"/);
+  assert.match(view.body, /data-die-picker="secondD20"/);
+  assert.doesNotMatch(view.body, /<input[^>]*name="firstD20"[^>]*data-number="true"/);
+  assert.doesNotMatch(view.body, /<input[^>]*name="secondD20"[^>]*data-number="true"/);
 });
 
 test("T5B racial spell summaries include DC and poison damage rule", () => {

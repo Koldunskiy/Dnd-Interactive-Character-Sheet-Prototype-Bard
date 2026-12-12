@@ -1658,6 +1658,7 @@ function switchGenericToSavingThrow(commandSession, genericDraft) {
 
 function updateInput(field) {
   if (!session || session.submitting) return;
+  if (field.type === "radio" && !field.checked) return;
   if (session.workspaceType === "incoming") {
     const draft = session.incomingDraft;
     const replyAttackFields = {

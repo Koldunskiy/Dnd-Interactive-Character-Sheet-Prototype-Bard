@@ -10,6 +10,7 @@ import {
   updateBattleConsole,
 } from "../../scripts/render/render-battle-console.js";
 import { executeBattleCommand } from "../../scripts/battle/commands.js";
+import { getSceneUiState } from "../../scripts/battle/scene-ui-state.js";
 import { getDerivedStats } from "../../scripts/calculations.js";
 import { getSaraInitiativeSnapshot } from "../../scripts/battle/providers/sara.js";
 import {
@@ -300,6 +301,27 @@ test("invalid initiative draft remains editable and a corrected die previews and
   root.fire("submit", { target: correctedForm, preventDefault() {} });
   assert.equal(getState().battleConsole.current.initiative.total,
     16 + Number(correctedInput.dataset.modifier));
+});
+
+test("P4 initiative radio selection updates draft and total in one input event", () => {
+  openSara();
+  const root = createConsole();
+  const phase = root.shell.querySelector("[data-sara-phase-content]");
+  openInitiativeForm(root, phase, "");
+  const radio = new FixtureElement(phase);
+  radio.dataset.initiativeEntry = "true";
+  radio.dataset.modifier = "5";
+  radio.value = "7";
+  radio.checked = true;
+  radio.ownerRegion = phase;
+
+  const before = radio;
+  root.fire("input", { target: radio });
+  assert.equal(root.querySelector("[data-initiative-total]").textContent, "12");
+  const uiState = getSceneUiState(root, getSessionContext(), battleContextKey(getState()));
+  assert.equal(uiState.initiativeDraft.rawD20, "7");
+  assert.equal(radio, before);
+  assert.equal(radio.checked, true);
 });
 
 test("stale initiative forms cannot start a battle after owner or scene changes", () => {

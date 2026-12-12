@@ -84,7 +84,7 @@ function renderCommandForm(session, state) {
     const hp = Number(state.combat.hp.current);
     const healing = validRoll ? Math.max(0, roll + constitution) : null;
     return `<p>Текущий запас: ${state.combat.hitDice.remaining} кость хитов к${state.combat.hitDie}. Следующая кость вводится отдельно.</p>
-      ${number("roll", `Физический результат к${state.combat.hitDie}`, 1, state.combat.hitDie)}
+      ${renderDiePicker({ name:"roll", label:`Физический результат к${state.combat.hitDie}`, sides:Number(state.combat.hitDie), value:draft.roll ?? "" })}
       <section class="workspace-entry-result workspace-damage-result" aria-live="polite">
         <span>Телосложение ${constitution >= 0 ? "+" : ""}${constitution}</span>
         <span>Лечение <output data-hit-die-healing>${healing ?? "—"}</output></span>
@@ -196,7 +196,7 @@ function renderCommandForm(session, state) {
     ${selectedD20
       ? `<p>При преимуществе введите больший результат двух костей, при помехе - меньший. Приложение добавит модификатор.</p>
         <div class="workspace-entry-core">
-          ${number("firstD20", "Выбранный физический к20", 1, 20)}
+          ${renderDiePicker({ name:"firstD20", label:"Выбранный физический к20", sides:20, value:draft.firstD20 ?? "" })}
           <input type="hidden" data-workspace-field="d20InputMode" name="d20InputMode" value="selected">
           <input type="hidden" data-workspace-field="rollMode" name="rollMode" value="preselected">
           <input type="hidden" data-workspace-field="secondD20" name="secondD20" value="">
@@ -218,9 +218,9 @@ function renderCommandForm(session, state) {
         </fieldset>
         <div class="workspace-entry-core">
           <div class="workspace-entry-fields ${rollMode === "normal" ? "" : "workspace-entry-fields--pair"}">
-            ${number("firstD20", "Физический к20", 1, 20)}
+            ${renderDiePicker({ name:"firstD20", label:"Физический к20", sides:20, value:draft.firstD20 ?? "" })}
             <div data-workspace-second-d20 ${rollMode === "normal" ? "hidden" : ""}>
-              ${number("secondD20", "Второй к20", 1, 20)}
+              ${renderDiePicker({ name:"secondD20", label:"Второй к20", sides:20, value:draft.secondD20 ?? "" })}
             </div>
           </div>
           <section class="workspace-entry-result workspace-attack-result workspace-roll-result" aria-live="polite">
@@ -356,20 +356,20 @@ function renderCommandForm(session, state) {
       ["other-melee", "Иное рукопашное попадание"],
     ])}
       ${number("incomingDamage", "Входящий урон", 0)}
-      ${number("deflectRoll", `Физический результат к${die}`, 1, die)}
+      ${renderDiePicker({ name:"deflectRoll", label:`Физический результат к${die}`, sides:die, value:draft.rawDeflectRoll ?? draft.deflectRoll ?? "" })}
       ${number("finalAdjustedDamage", "Остаток после других поправок (необязательно)", 0)}
       ${select("applyDamageToSara", "Применить рассчитанный остаток к ХП?", [
         ["true", "Да, применить с учётом временных ХП"],
         ["false", "Нет, ХП учитываются отдельно"],
       ])}`;
   }
-  if (id === "deflect-missile") {
+  if (id === "deflect-missile" && session.currentStep !== "missile-return") {
     return `${select("mode", "Вид входящей атаки", [
       ["weapon", "Дальнобойная атака оружием"],
       ["other-ranged", "Иная дальнобойная атака"],
     ])}
       ${number("incomingDamage", "Входящий урон", 0)}
-      ${number("deflectRoll", `Физический результат к${die}`, 1, die)}
+      ${renderDiePicker({ name:"deflectRoll", label:`Физический результат к${die}`, sides:die, value:draft.rawDeflectRoll ?? draft.deflectRoll ?? "" })}
       ${check("freeHand", "Есть свободная рука")}
       ${check("physicalProjectile", "Это физический снаряд")}
       ${check("caught", "Подтверждаю попытку поймать снаряд")}
@@ -381,7 +381,7 @@ function renderCommandForm(session, state) {
   }
   if (session.currentStep === "missile-return") {
     return `<p>Вернуть снаряд — отдельное продолжение той же реакции, стоимость 1 ци. Профиль возвращённого снаряда не включает бонус Амулета.</p>
-      ${number("attackRoll", "Физический результат к20", 1, 20)}
+      ${renderDiePicker({ name:"attackRoll", label:"Физический результат к20", sides:20, value:draft.attackRoll ?? "" })}
       ${number("targetArmorClass", "КД цели (если известна)", 1, 99)}
       <label class="workspace-field">Если КД неизвестна
         <select data-workspace-field="dmHitResult" name="dmHitResult">

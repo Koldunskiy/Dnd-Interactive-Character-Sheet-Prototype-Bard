@@ -1,32 +1,31 @@
 /* Профиль (волна 3) -> styles/sara-ux-profile.css */
-.sara-ux .profile-ability-table{display:block;width:100%;border-collapse:separate}
-.sara-ux .profile-ability-table thead,.sara-ux .profile-ability-table tbody{display:block}
-.sara-ux .profile-ability-table thead tr.colh{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-bottom:4px;color:var(--muted);font-size:12px;text-align:center}
-.sara-ux .profile-ability-table thead th:first-child{visibility:hidden}
-.sara-ux .profile-ability-table th,.sara-ux .profile-ability-table td{display:block;padding:0;border:0;font-weight:inherit;text-align:inherit}
-.sara-ux .profile-ability-row{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px}
-.sara-ux .profile-ability-name{padding:6px 4px;text-align:left}
-.sara-ux .profile-ability-name > span{display:block;font-weight:700}
-.sara-ux .profile-ability-name .ability-card-score{display:block;color:var(--muted);font-size:13px;font-weight:400}
-.sara-ux .profile-ability-roll{width:100%;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
-.sara-ux .profile-ability-roll b{font-size:18px}
-.sara-ux .profile-ability-roll small{color:var(--muted);font-size:11px}
-.sara-ux .profile-ability-roll.prof{border-color:var(--gold)}
-.sara-ux .sara-hint{text-transform:none;letter-spacing:0;font-size:12px;font-weight:400}
-.sara-ux .profile-skill-groups,.sara-ux .profile-skill-grid{display:block}
-.sara-ux .profile-skill-group{margin:0}
-.sara-ux .profile-skill-group > h3{margin:10px 2px 4px;color:var(--muted);font-size:12px;font-weight:400}
-.sara-ux .profile-skill-card--button{width:100%;display:flex;align-items:center;margin-bottom:5px;text-align:left}
-.sara-ux .profile-skill-card--button .profile-skill-name{margin-right:6px}
-.sara-ux .profile-skill-card--button .profile-skill-status{margin-right:auto;font-size:11px;color:var(--gold)}
-.sara-ux .profile-skill-card--button .profile-skill-value{margin-left:auto;font-size:18px}
-.sara-ux .profile-passives{margin:12px 2px}
-.sara-ux .profile-tags{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
-.sara-ux details.fold[data-sara-key]{margin-bottom:6px}
-.sara-ux .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.sara-ux .hero-stat-card.stat{display:flex;flex-direction:column;min-height:64px}
-.sara-ux .hero-stat-card.stat small{color:var(--muted)}
-.sara-ux .hero-stat-card.stat b{font-size:18px}
-.sara-ux .head.sara-tab-heading{display:flex;align-items:center;justify-content:space-between}
-.sara-ux .level-stat-row__controls{display:flex;gap:4px}
-@media (max-width:699px){.sara-ux .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.sara-ux.sara-ux.sara-ux .profile-ability-table{display:block;width:100%;border-collapse:separate}
+body.sara-ux.sara-ux.sara-ux .profile-ability-table thead,body.sara-ux.sara-ux.sara-ux .profile-ability-table tbody{display:block}
+body.sara-ux.sara-ux.sara-ux .profile-ability-table thead tr.colh{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-bottom:4px;color:var(--sx-muted);font-size:12px;text-align:center}
+body.sara-ux.sara-ux.sara-ux .profile-ability-table thead th:first-child{visibility:hidden}
+body.sara-ux.sara-ux.sara-ux .profile-ability-table th,body.sara-ux.sara-ux.sara-ux .profile-ability-table td{display:block;padding:0;border:0;font-weight:inherit;text-align:inherit}
+body.sara-ux.sara-ux.sara-ux .profile-ability-row{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px}
+body.sara-ux.sara-ux.sara-ux .profile-ability-name{padding:6px 4px;text-align:left}
+body.sara-ux.sara-ux.sara-ux .profile-ability-name > span{display:block;font-weight:700}
+body.sara-ux.sara-ux.sara-ux .profile-ability-name .ability-card-score{display:block;color:var(--sx-muted);font-size:13px;font-weight:400}
+body.sara-ux.sara-ux.sara-ux .profile-ability-roll{width:100%;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+body.sara-ux.sara-ux.sara-ux .profile-ability-roll b{font-size:18px}
+body.sara-ux.sara-ux.sara-ux .profile-ability-roll small{color:var(--sx-muted);font-size:11px}
+body.sara-ux.sara-ux.sara-ux .profile-ability-roll.prof{border-color:var(--sx-accent)}
+body.sara-ux.sara-ux.sara-ux .sara-hint{text-transform:none;letter-spacing:0;font-size:12px;font-weight:400}
+body.sara-ux.sara-ux.sara-ux .profile-skill-groups,body.sara-ux.sara-ux.sara-ux .profile-skill-grid{display:block}
+body.sara-ux.sara-ux.sara-ux .profile-skill-group{margin:0}
+body.sara-ux.sara-ux.sara-ux .profile-skill-group > h3{margin:10px 2px 4px;color:var(--sx-muted);font-size:12px;font-weight:400}
+body.sara-ux.sara-ux.sara-ux .profile-skill-card--button{width:100%;display:flex;align-items:center;margin-bottom:5px;text-align:left}
+body.sara-ux.sara-ux.sara-ux .profile-skill-card--button .profile-skill-name{margin-right:6px}
+body.sara-ux.sara-ux.sara-ux .profile-skill-card--button .profile-skill-status{margin-right:auto;font-size:11px;color:var(--sx-accent)}
+body.sara-ux.sara-ux.sara-ux .profile-skill-card--button .profile-skill-value{margin-left:auto;font-size:18px}
+body.sara-ux.sara-ux.sara-ux .profile-passives{margin:12px 2px}
+body.sara-ux.sara-ux.sara-ux .profile-tags{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
+body.sara-ux.sara-ux.sara-ux details.fold[data-sara-key]{margin-bottom:6px}
+body.sara-ux.sara-ux.sara-ux .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body.sara-ux.sara-ux.sara-ux .hero-stat-card.stat{display:flex;flex-direction:column;min-height:64px}
+body.sara-ux.sara-ux.sara-ux .hero-stat-card.stat small{color:var(--sx-muted)}
+body.sara-ux.sara-ux.sara-ux .hero-stat-card.stat b{font-size:18px}
+body.sara-ux.sara-ux.sara-ux .head.sara-tab-heading{display:flex;align-items:center;justify-content:space-between}
+body.sara-ux.sara-ux.sara-ux .level-stat-row__controls{display:flex;gap:4px}
