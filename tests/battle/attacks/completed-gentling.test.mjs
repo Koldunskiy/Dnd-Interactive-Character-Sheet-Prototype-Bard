@@ -15,8 +15,8 @@ import {
   previewCompletedGentlingTouch,
   readCompletedGentlingTouchReceipt,
   startAttackSequence,
-} from "../../../scripts/actions/sara-combat.js";
-import { getDerivedStats } from "../../../scripts/calculations.js";
+} from "../../../scripts/actions/combat-actions.js";
+import { getDerivedStats } from "../../../scripts/derived-stats.js";
 
 function prepare({ level = 6, wisdom = 14, ki = 20 } = {}) {
   const values = new Map();

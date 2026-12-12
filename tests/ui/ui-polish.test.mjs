@@ -17,18 +17,18 @@ import {
   resolveCharacterTheme,
   setRuntimeCharacterThemeOverride,
 } from "../../scripts/themes.js";
-import { calculateCharacterRoll } from "../../scripts/rolls/calculations.js";
+import { calculateCharacterRoll } from "../../scripts/rolls/character-roll.js";
 import {
   correctCharacterRollOutcome,
   recordAndAmendCharacterRoll,
   recordCharacterRoll,
   resolveCharacterRollConsequence,
-} from "../../scripts/rolls/commands.js";
-import { getSaraRollBreakdown } from "../../scripts/rolls/providers/sara.js";
+} from "../../scripts/rolls/roll-commands.js";
+import { getSaraRollBreakdown } from "../../scripts/rolls/providers/sara-roll-breakdown.js";
 import { renderBattleConsole } from "../../scripts/render/render-battle-console.js";
 import { renderCommandWorkspace } from "../../scripts/render/render-command-workspace.js";
 import { renderAttackWorkspace } from "../../scripts/render/render-attack-workspace.js";
-import { getSaraInitiativeSnapshot } from "../../scripts/battle/providers/sara.js";
+import { getSaraInitiativeSnapshot } from "../../scripts/battle/providers/sara-initiative.js";
 
 test("end-battle controls are visible on exactly the active initiative surface", async () => {
   const css = await readFile(

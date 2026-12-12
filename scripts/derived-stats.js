@@ -4,7 +4,7 @@ import {
   PROFICIENCY_BY_LEVEL,
   BARD_PROGRESSION,
   TURN_TRACKER_META,
-} from "./rules.js";
+} from "./rules/core.js";
 import {
   ALTERNATE_MONK_RULESET_ID,
   getAlternateMonkDerived

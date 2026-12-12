@@ -4,7 +4,7 @@ import { getSessionContext, getState } from "../../scripts/state.js";
 import {
   applyTechniqueToHit,
   recordAttackOutcome,
-} from "../../scripts/actions/sara-combat.js";
+} from "../../scripts/actions/combat-actions.js";
 import {
   getWorkspaceSessionForTests,
   openNormalAttack,

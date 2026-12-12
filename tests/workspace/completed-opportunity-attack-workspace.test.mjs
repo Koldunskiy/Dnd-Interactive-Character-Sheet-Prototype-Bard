@@ -7,9 +7,9 @@ import {
   subscribe,
   updateState,
 } from "../../scripts/state.js";
-import { getDerivedStats } from "../../scripts/calculations.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
 import { getWorkspaceAttackFingerprint } from "../../scripts/workspace/attack-adapter.js";
-import { executeBattleCommand } from "../../scripts/battle/commands.js";
+import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
 import {
   getWorkspaceRecoverySessions,
   getWorkspaceSessions,

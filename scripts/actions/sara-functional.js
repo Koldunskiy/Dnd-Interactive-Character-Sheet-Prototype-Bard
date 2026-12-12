@@ -1,4 +1,4 @@
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import {
   addSaraCanonicalItem,
   changeCurrency,
@@ -12,8 +12,8 @@ import {
   spendHitDie,
   usePotion,
   useDragonhideBelt,
-} from "../sara-functional.js";
-import { executeBattleBoundaryInDraft } from "../battle/commands.js";
+} from "../functional-mutations.js";
+import { executeBattleBoundaryInDraft } from "../battle/battle-commands.js";
 import { commitFunctionalSessionOperation } from "../state.js";
 import {
   createTechniqueDraft,

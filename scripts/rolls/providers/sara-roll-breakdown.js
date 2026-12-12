@@ -1,5 +1,5 @@
-import { ABILITY_LABELS_RU, ABILITY_KEYS, SKILL_ID_META } from "../../rules.js";
-import { getDerivedStats } from "../../calculations.js";
+import { ABILITY_LABELS_RU, ABILITY_KEYS, SKILL_ID_META } from "../../rules/core.js";
+import { getDerivedStats } from "../../derived-stats.js";
 import {
   getEffectiveTechniqueIds,
   isTechniqueEffectivelySelected,

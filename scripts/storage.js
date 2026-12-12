@@ -3,7 +3,7 @@ import { getCharacterDescriptor } from "./characters.js";
 import {
   validateFunctionalRuntime,
   validateStarterManifest,
-} from "./sara-functional.js";
+} from "./functional-mutations.js";
 
 const STORAGE_KEY = "aurelia-character-sheet:v2";
 

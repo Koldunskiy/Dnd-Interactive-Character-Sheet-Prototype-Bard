@@ -1,7 +1,7 @@
 import { getActiveBattle, getActionBudget } from "./model.js";
 import { getSaraBattleCommandRegistry } from "./command-registry.js";
-import { isRollConsequencePending } from "../rolls/commands.js";
-import { getUsedAttackSlots } from "../actions/sara-combat.js";
+import { isRollConsequencePending } from "../rolls/roll-commands.js";
+import { getUsedAttackSlots } from "../actions/combat-actions.js";
 import { readSeekingHistory } from "../combat/seeking-history.js";
 
 const ATTACK_SEQUENCE_KINDS = new Set([

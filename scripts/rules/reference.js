@@ -1,4 +1,4 @@
-import { buildCharacterSpellCollections } from "./selectors/spellcasting.js";
+import { buildCharacterSpellCollections } from "../selectors/spellcasting.js";
 
 export function getSongOfRestDie(level) {
   const numericLevel = Number(level);

@@ -15,9 +15,9 @@ import {
   formatSpellSave,
   formatSpellDamage,
   formatHealing,
-} from "../calculations.js";
+} from "../derived-stats.js";
 import { renderSpellSlotPips } from "./shared/resource-pips.js";
-import { getSpellPersonalHint } from "../rule-reference.js";
+import { getSpellPersonalHint } from "../rules/reference.js";
 import { spellTitle } from "../presentation/ru.js";
 
 const slotChoiceByCharacter = new Map();

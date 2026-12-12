@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getSessionContext, getState, updateSessionState } from "../../../scripts/state.js";
-import { executeBattleCommand } from "../../../scripts/battle/commands.js";
+import { executeBattleCommand } from "../../../scripts/battle/battle-commands.js";
 import { commitIncomingEvent } from "../../../scripts/actions/incoming-event.js";
 import {
   commitIncomingReply,
   previewIncomingReply,
   readIncomingReplyReceipt,
   startAttackSequence,
-} from "../../../scripts/actions/sara-combat.js";
+} from "../../../scripts/actions/combat-actions.js";
 import { installWorkspaceFixture } from "../../helpers/workspace-fixture.mjs";
 
 function identity(eventId) {

@@ -34,7 +34,7 @@ test("F.1/F.5 inventory filter click narrows the list", () => {
 });
 
 test("F.5 no native confirm calls outside the confirmation module", () => {
-  for (const file of ["scripts/app.js", "scripts/actions.js", "scripts/workspace/controller.js"]) {
+  for (const file of ["scripts/app.js", "scripts/action-handlers.js", "scripts/workspace/controller.js"]) {
     const source = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
     assert.doesNotMatch(source, /window\??\.confirm|globalThis\.window\?\.confirm/, file);
   }

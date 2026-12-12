@@ -1,16 +1,16 @@
-import { getDerivedStats } from "../calculations.js";
-import { ABILITY_KEYS, ABILITY_LABELS_RU, SKILL_ID_META } from "../rules.js";
+import { getDerivedStats } from "../derived-stats.js";
+import { ABILITY_KEYS, ABILITY_LABELS_RU, SKILL_ID_META } from "../rules/core.js";
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
 import { calculateRollConsequencePreview } from "../rolls/consequences.js";
-import { calculateCharacterRoll } from "../rolls/calculations.js";
-import { getSaraRollBreakdown } from "../rolls/providers/sara.js";
+import { calculateCharacterRoll } from "../rolls/character-roll.js";
+import { getSaraRollBreakdown } from "../rolls/providers/sara-roll-breakdown.js";
 import { getWorkspaceHost } from "../workspace/host.js";
 import { renderTechniqueApplicationFields } from "./technique-application-form.js";
 import { spellTitle } from "../presentation/ru.js";
-import { POTIONS } from "../sara-functional.js";
+import { POTIONS } from "../functional-mutations.js";
 import { previewSaraPotion } from "../actions/sara-functional.js";
-import { previewExternalHealing } from "../sara-functional.js";
-import { changeCurrency } from "../sara-functional.js";
+import { previewExternalHealing } from "../functional-mutations.js";
+import { changeCurrency } from "../functional-mutations.js";
 import { renderDiePicker, renderNumericField, renderChoice } from "./workspace-inputs.js";
 import { asFlag } from "../workspace/flags.js";
 import {

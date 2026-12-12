@@ -6,7 +6,7 @@ import {
   subscribe,
   updateSessionState,
 } from "../../../scripts/state.js";
-import { executeBattleCommand } from "../../../scripts/battle/commands.js";
+import { executeBattleCommand } from "../../../scripts/battle/battle-commands.js";
 import {
   commitIncomingEvent,
   incomingEventRequestsMatch,
@@ -16,8 +16,8 @@ import {
 } from "../../../scripts/actions/incoming-event.js";
 import { getEffectiveTechniqueIds } from "../../../scripts/selectors/techniques.js";
 import { previewIncomingSaveAmendment } from "../../../scripts/rolls/incoming-save-amendment.js";
-import { calculateCharacterRoll } from "../../../scripts/rolls/calculations.js";
-import { getSaraRollBreakdown } from "../../../scripts/rolls/providers/sara.js";
+import { calculateCharacterRoll } from "../../../scripts/rolls/character-roll.js";
+import { getSaraRollBreakdown } from "../../../scripts/rolls/providers/sara-roll-breakdown.js";
 import { installWorkspaceFixture } from "../../helpers/workspace-fixture.mjs";
 
 function incomingIdentity(eventId) {

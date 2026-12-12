@@ -16,7 +16,7 @@ import {
   readCompletedSeekingStrikeReceipt,
   recordAttackOutcome,
   startAttackSequence,
-} from "../../../scripts/actions/sara-combat.js";
+} from "../../../scripts/actions/combat-actions.js";
 import { readSeekingHistory } from "../../../scripts/combat/seeking-history.js";
 
 function prepareParent({ level = 6, sequenceKind = "attack-action", battle = false } = {}) {

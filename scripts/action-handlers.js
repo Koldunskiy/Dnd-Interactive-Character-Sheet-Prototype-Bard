@@ -1,4 +1,4 @@
-import { getDerivedStats } from "./calculations.js";
+import { getDerivedStats } from "./derived-stats.js";
 import { requestConfirmation as requestConfirmSheet } from "./ui/confirm-sheet.js";
 import {
   clamp,
@@ -18,9 +18,9 @@ import {
   resolveSpellById,
   buildCharacterSpellCollections,
 } from "./selectors/spellcasting.js";
-import { SKILL_ID_META } from "./rules.js";
+import { SKILL_ID_META } from "./rules/core.js";
 import { applyDamagePools } from "./combat/damage-pools.js";
-import { executeBattleBoundaryInDraft } from "./battle/commands.js";
+import { executeBattleBoundaryInDraft } from "./battle/battle-commands.js";
 import { endOwnTurn } from "./battle/transitions.js";
 
 

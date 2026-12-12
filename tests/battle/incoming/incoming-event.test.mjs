@@ -1,14 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getSessionContext, getState, updateSessionState } from "../../../scripts/state.js";
-import { executeBattleCommand } from "../../../scripts/battle/commands.js";
+import { executeBattleCommand } from "../../../scripts/battle/battle-commands.js";
 import {
   commitIncomingEvent,
   previewIncomingEvent,
   readIncomingEventReceipt,
 } from "../../../scripts/actions/incoming-event.js";
 import { installWorkspaceFixture } from "../../helpers/workspace-fixture.mjs";
-import { resolveCharacterRollConsequence } from "../../../scripts/rolls/commands.js";
+import { resolveCharacterRollConsequence } from "../../../scripts/rolls/roll-commands.js";
 import { beginOwnTurn } from "../../../scripts/battle/transitions.js";
 
 function incomingIdentity(eventId) {

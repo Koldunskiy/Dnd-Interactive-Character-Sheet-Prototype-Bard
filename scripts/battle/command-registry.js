@@ -1,10 +1,10 @@
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import { MONK_RACIAL_SPELLS } from "../../data/monk-support-spells.js";
 import { MONK_TECHNIQUE_BY_ID } from "../../data/monk-techniques.js";
-import { getSaraAttackCount } from "../actions/sara-combat.js";
+import { getSaraAttackCount } from "../actions/combat-actions.js";
 import { getActiveBattle, getActionBudget } from "./model.js";
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
-import { ABILITY_LABELS_RU } from "../rules.js";
+import { ABILITY_LABELS_RU } from "../rules/core.js";
 
 export const BATTLE_CATEGORIES = Object.freeze([
   Object.freeze({ id: "action", label: "Действие" }),

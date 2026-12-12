@@ -1,4 +1,4 @@
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import { asFlag } from "../workspace/flags.js";
 
 function escapeHtml(value) {

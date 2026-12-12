@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getSessionContext, getState, openCharacterSession, subscribe, updateState } from "../../scripts/state.js";
-import { executeBattleCommand } from "../../scripts/battle/commands.js";
-import { getDerivedStats } from "../../scripts/calculations.js";
+import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
 import {
   disposeWorkspaceOwner,
   getWorkspaceSessions,

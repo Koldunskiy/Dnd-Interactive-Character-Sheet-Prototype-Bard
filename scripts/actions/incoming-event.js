@@ -1,12 +1,12 @@
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import { applyDamagePools } from "../combat/damage-pools.js";
-import { calculateDeflectionPreview, parsePhysicalInteger } from "../combat/sara-combat.js";
+import { calculateDeflectionPreview, parsePhysicalInteger } from "../combat/combat-math.js";
 import { applyMonkTechnique } from "./monk.js";
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
-import { closeRestWindow } from "../sara-functional.js";
+import { closeRestWindow } from "../functional-mutations.js";
 import { getSessionContext, getState, isCurrentSession, updateSessionState } from "../state.js";
-import { getSaraRollBreakdown } from "../rolls/providers/sara.js";
-import { calculateCharacterRoll } from "../rolls/calculations.js";
+import { getSaraRollBreakdown } from "../rolls/providers/sara-roll-breakdown.js";
+import { calculateCharacterRoll } from "../rolls/character-roll.js";
 import { calculateRollConsequencePreview } from "../rolls/consequences.js";
 import { previewIncomingSaveAmendment } from "../rolls/incoming-save-amendment.js";
 import { projectSavingThrow } from "../rolls/saving-throw-flow.js";

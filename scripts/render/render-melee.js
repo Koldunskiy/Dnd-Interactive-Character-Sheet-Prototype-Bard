@@ -1,7 +1,7 @@
 import {
   escapeHtml,
 } from "./shared/spell-card.js";
-import { getBladeFlourishReference } from "../rule-reference.js";
+import { getBladeFlourishReference } from "../rules/reference.js";
 import { updateBattleConsole } from "./render-battle-console.js";
 
 const EMPTY_COMBAT_CARDS = Object.freeze({

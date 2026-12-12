@@ -1,11 +1,11 @@
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import {
   askConfirmation,
   isConfirmationSheetMode,
   requestConfirmation as requestConfirmSheet,
 } from "../ui/confirm-sheet.js";
 import { asFlag } from "./flags.js";
-import { SKILL_ID_META } from "../rules.js";
+import { SKILL_ID_META } from "../rules/core.js";
 import { getSaraHudModel, updateSaraHudRegion, renderSaraEndBattleButton } from "../render/sara-hud.js";
 import {
   buildRestReplacementCommandId,
@@ -70,10 +70,10 @@ import {
   previewIncomingReplyAttack,
   previewIncomingReply,
   readIncomingReplyReceipt,
-} from "../actions/sara-combat.js";
+} from "../actions/combat-actions.js";
 import { getSaraBattleCommandRegistry } from "../battle/command-registry.js";
 import { getActiveBattle } from "../battle/model.js";
-import { executeBattleCommand } from "../battle/commands.js";
+import { executeBattleCommand } from "../battle/battle-commands.js";
 import {
   createIncomingEventDraft,
   incomingContextIsCurrent,
@@ -100,8 +100,8 @@ import {
   recordAndAmendCharacterRoll,
   recordCharacterRoll,
   resolveCharacterRollConsequence,
-} from "../rolls/commands.js";
-import { getSaraRollBreakdown } from "../rolls/providers/sara.js";
+} from "../rolls/roll-commands.js";
+import { getSaraRollBreakdown } from "../rolls/providers/sara-roll-breakdown.js";
 import {
   buildCompletedSaveRequest,
   createSavingThrowDraft,
@@ -142,7 +142,7 @@ import {
   updateSessionState,
 } from "../state.js";
 import { MONK_TECHNIQUE_BY_ID } from "../../data/monk-techniques.js";
-import { POTIONS } from "../sara-functional.js";
+import { POTIONS } from "../functional-mutations.js";
 
 const CONCENTRATION_CLEAR_ERRORS = {
   "stale-session": "Сеанс персонажа изменился. Концентрация не снята.",

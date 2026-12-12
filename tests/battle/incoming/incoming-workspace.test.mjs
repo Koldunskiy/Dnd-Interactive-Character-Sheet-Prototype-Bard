@@ -21,7 +21,7 @@ import {
   subscribe,
   updateState,
 } from "../../../scripts/state.js";
-import { executeBattleCommand } from "../../../scripts/battle/commands.js";
+import { executeBattleCommand } from "../../../scripts/battle/battle-commands.js";
 import { fireWorkspaceAction, installWorkspaceFixture } from "../../helpers/workspace-fixture.mjs";
 
 function typeIncoming(dialog, name, value) {

@@ -7,7 +7,7 @@ import {
   updateState,
   subscribe,
 } from "../../scripts/state.js";
-import { executeBattleCommand } from "../../scripts/battle/commands.js";
+import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
 import {
   disposeWorkspaceOwner,
   discardWorkspaceDraft,
@@ -17,12 +17,12 @@ import {
   openNormalAttack,
   requestEndBattle,
 } from "../../scripts/workspace/controller.js";
-import { getDerivedStats } from "../../scripts/calculations.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
 import {
   commitCompletedGentlingTouch,
   applyGentlingTouchToAttackSlot,
   startAttackSequence,
-} from "../../scripts/actions/sara-combat.js";
+} from "../../scripts/actions/combat-actions.js";
 import {
   fireWorkspaceAction,
   fireWorkspaceActionStrict,

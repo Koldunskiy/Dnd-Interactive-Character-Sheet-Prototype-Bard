@@ -20,9 +20,9 @@ import {
   readCompletedOpportunityAttackReceipt,
   recordAttackOutcome,
   startAttackSequence,
-} from "../../../scripts/actions/sara-combat.js";
+} from "../../../scripts/actions/combat-actions.js";
 import { commitIncomingEvent } from "../../../scripts/actions/incoming-event.js";
-import { getDerivedStats } from "../../../scripts/calculations.js";
+import { getDerivedStats } from "../../../scripts/derived-stats.js";
 import { readSeekingHistory } from "../../../scripts/combat/seeking-history.js";
 
 const request = (overrides = {}) => ({

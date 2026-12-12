@@ -39,6 +39,7 @@
 ## Структура переносов UX
 
 - Рабочие файлы приложения остаются в `scripts/`, `styles/`, `data/` и `index.html`.
+- Правила находятся в `scripts/rules/`: `core.js` и `reference.js`.
 - Сборщики данных находятся в `tools/data-build/`.
 - Печатные листы находятся в `tools/print-sheets/`.
 - Telegram-интеграция находится в `integrations/telegram/`.

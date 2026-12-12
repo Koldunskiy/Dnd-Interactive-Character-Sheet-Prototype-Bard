@@ -25,7 +25,7 @@ test("T0.1 confirmation grant has a try/finally scope", async () => {
 });
 
 test("T0.2 PRECONFIRM resolves concentration spell by canonical id", async () => {
-  const { PRECONFIRM } = await import("../../scripts/actions.js");
+  const { PRECONFIRM } = await import("../../scripts/action-handlers.js");
   const draft = structuredClone(sara);
   draft.combat.concentration = "Гипнотический узор";
 
@@ -39,7 +39,7 @@ test("T0.2 PRECONFIRM resolves concentration spell by canonical id", async () =>
 });
 
 test("T0.3 PRECONFIRM spell-cast follows concentration state", async () => {
-  const { PRECONFIRM } = await import("../../scripts/actions.js");
+  const { PRECONFIRM } = await import("../../scripts/action-handlers.js");
   const draft = structuredClone(aurelia);
   draft.combat ??= {};
   draft.combat.concentration = "Гипнотический узор";
@@ -54,7 +54,7 @@ test("T0.4 incoming-hit ignores source stage and accepts melee outcome", async (
   const fixture = await import("../helpers/workspace-fixture.mjs");
   const controller = await import("../../scripts/workspace/controller.js");
   const stateModule = await import("../../scripts/state.js");
-  const battle = await import("../../scripts/battle/commands.js");
+  const battle = await import("../../scripts/battle/battle-commands.js");
   const { dialog, unsubscribe } = fixture.installWorkspaceFixture({ embeddedHost: true });
   try {
     assert.equal(battle.executeBattleCommand("start-battle", { rawD20: "12" }).status, "applied");
@@ -79,7 +79,7 @@ test("T0.5a requestEndBattle sheet confirms and cancels synchronously through on
   const confirm = await import("../../scripts/ui/confirm-sheet.js");
   const controller = await import("../../scripts/workspace/controller.js");
   const stateModule = await import("../../scripts/state.js");
-  const commands = await import("../../scripts/battle/commands.js");
+  const commands = await import("../../scripts/battle/battle-commands.js");
 
   installSheetDocument();
   confirm.setConfirmationMode("sheet");
@@ -184,7 +184,7 @@ function installSheetDocument() {
 test("T0.5b requestEndBattle native and DI stay synchronous", async () => {
   const controller = await import("../../scripts/workspace/controller.js");
   const stateModule = await import("../../scripts/state.js");
-  const commands = await import("../../scripts/battle/commands.js");
+  const commands = await import("../../scripts/battle/battle-commands.js");
   const confirm = await import("../../scripts/ui/confirm-sheet.js");
 
   for (const mode of ["native", "di"]) {
@@ -216,7 +216,7 @@ test("T0.5c askConfirmation defaults are Russian", async () => {
 });
 
 test("T0.5d PRECONFIRM spell-cast concentration variants", async () => {
-  const { PRECONFIRM } = await import("../../scripts/actions.js");
+  const { PRECONFIRM } = await import("../../scripts/action-handlers.js");
   const draft = structuredClone(aurelia);
   draft.combat ??= {};
   draft.combat.concentration = "Чужое заклинание";
@@ -234,7 +234,7 @@ test("T0.5d PRECONFIRM spell-cast concentration variants", async () => {
 });
 
 test("F.10 PRECONFIRM spell-cast names the new spell in Russian", async () => {
-  const { PRECONFIRM } = await import("../../scripts/actions.js");
+  const { PRECONFIRM } = await import("../../scripts/action-handlers.js");
   const draft = structuredClone(sara);
   draft.combat.concentration = "Чужое заклинание";
   const preconfirm = PRECONFIRM["spell-cast"](draft, { dataset: { spellId: "hypnotic-pattern-2014" } });

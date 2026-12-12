@@ -1,11 +1,11 @@
-import { getDerivedStats } from "../calculations.js";
+import { getDerivedStats } from "../derived-stats.js";
 import { applyDamagePools } from "../combat/damage-pools.js";
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
 import { getSessionContext, getState, isCurrentSession, updateSessionState } from "../state.js";
-import { calculateCharacterRoll } from "./calculations.js";
+import { calculateCharacterRoll } from "./character-roll.js";
 import { calculateRollConsequencePreview } from "./consequences.js";
-import { getSaraRollBreakdown } from "./providers/sara.js";
-import { closeRestWindow } from "../sara-functional.js";
+import { getSaraRollBreakdown } from "./providers/sara-roll-breakdown.js";
+import { closeRestWindow } from "../functional-mutations.js";
 
 const HISTORY_LIMIT = 50;
 const PENDING_CONSEQUENCE_LIMIT = 20;

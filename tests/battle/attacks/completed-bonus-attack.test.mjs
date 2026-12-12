@@ -14,7 +14,7 @@ import {
   previewCompletedBonusAttack,
   readCompletedBonusAttackReceipt,
   startAttackSequence,
-} from "../../../scripts/actions/sara-combat.js";
+} from "../../../scripts/actions/combat-actions.js";
 
 function request(kind = "flurry", overrides = {}) {
   return {

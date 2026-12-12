@@ -1,4 +1,4 @@
-import { getDerivedStats } from "../../calculations.js";
+import { getDerivedStats } from "../../derived-stats.js";
 
 export function getSaraInitiativeSnapshot(character) {
   if (character?.profile?.id !== "sara-velaris") {

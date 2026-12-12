@@ -7,7 +7,7 @@ import { SARA_LORE } from "../../data/sara-lore.js";
 import { MONK_TECHNIQUES } from "../../data/monk-techniques.js";
 import { MONK_RACIAL_SPELLS } from "../../data/monk-support-spells.js";
 import { CHARACTER_DESCRIPTORS } from "../../scripts/characters.js";
-import { getDerivedStats } from "../../scripts/calculations.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
 import {
   loadCharacterState,
   saveCharacterState
@@ -27,7 +27,7 @@ import {
   endAwakenThirdEye,
   executeMonkTechnique
 } from "../../scripts/actions/monk.js";
-import { createActionHandlers } from "../../scripts/actions.js";
+import { createActionHandlers } from "../../scripts/action-handlers.js";
 
 const persisted = new Map();
 let confirmAnswers = [];

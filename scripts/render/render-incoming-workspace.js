@@ -1,5 +1,5 @@
-import { getDerivedStats } from "../calculations.js";
-import { calculateDeflectionPreview } from "../combat/sara-combat.js";
+import { getDerivedStats } from "../derived-stats.js";
+import { calculateDeflectionPreview } from "../combat/combat-math.js";
 import {
   buildDeflectionParameters,
 } from "../actions/incoming-event.js";
@@ -7,10 +7,10 @@ import { parsePhysicalInteger } from "../combat/physical-input.js";
 import { renderSaraEndBattleButton } from "./sara-hud.js";
 import { incomingContextIsCurrent } from "../battle/incoming-event-draft.js";
 import { getEffectiveTechniqueIds } from "../selectors/techniques.js";
-import { previewIncomingReplyAttack } from "../actions/sara-combat.js";
+import { previewIncomingReplyAttack } from "../actions/combat-actions.js";
 import { projectSavingThrow } from "../rolls/saving-throw-flow.js";
 import { renderDiePicker, renderNumericField, renderChoice } from "./workspace-inputs.js";
-import { getSaraRollBreakdown } from "../rolls/providers/sara.js";
+import { getSaraRollBreakdown } from "../rolls/providers/sara-roll-breakdown.js";
 import { spellTitle } from "../presentation/ru.js";
 
 const ABILITIES = [
