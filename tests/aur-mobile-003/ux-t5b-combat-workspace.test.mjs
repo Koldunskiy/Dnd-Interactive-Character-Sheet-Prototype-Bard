@@ -125,6 +125,31 @@ test("T5B outcome hit is labeled as Попал", () => {
   assert.match(markup, /incoming-miss"/);
 });
 
+test("P6/P7 incoming workspace has title-only header and stage-local footer matrix", () => {
+  const state = structuredClone(sara);
+  const draft = createIncomingEventDraft(state, owner(), { source: "melee" });
+  draft.stage = "outcome";
+  const view = renderIncomingWorkspace({
+    owner: owner(),
+    workspaceType: "incoming",
+    workspaceSessionId: "p6-p7-test",
+    incomingDraft: draft,
+  }, state);
+  assert.doesNotMatch(view.header, /data-workspace-action=/);
+  assert.match(view.header, /Входящее событие/);
+  assert.match(view.footer, /incoming-workspace__actions/);
+  assert.match(view.footer, /incoming-hit"[^>]*>Попал/);
+  assert.match(view.footer, /incoming-miss"/);
+  assert.match(view.footer, /incoming-cancel"/);
+  assert.doesNotMatch(view.body, /Урон по КД\./);
+});
+
+test("P6/P7 incoming workspace CSS uses a compact two-column footer matrix", () => {
+  const css = readFileSync(new URL("../../styles/sara-ux-workspace.css", import.meta.url), "utf8");
+  assert.match(css, /\.incoming-workspace__actions\{[^}]*display:grid[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(css, /incoming-workspace__heading\{[^}]*justify-content:flex-start/);
+});
+
 test("P3 mobile combat workspaces render die pickers for hit dice and deflection", () => {
   const state = structuredClone(sara);
   const hitDieSession = {

@@ -163,6 +163,7 @@ function renderCommandForm(session, state) {
   if (id === "character-roll") {
     const kind = draft.kind === "saving-throw" ? "saving-throw" : "ability-check";
     const presetLocked = session.rollPresetLocked === true;
+    const battleQuickEntry = session.battleQuickRollEntry === true;
     const selectedD20 = draft.d20InputMode === "selected";
     const rollMode = ["normal", "advantage", "disadvantage"].includes(draft.rollMode)
       ? draft.rollMode : "normal";
@@ -184,8 +185,27 @@ function renderCommandForm(session, state) {
     ])}
     ${select("id", kind === "saving-throw" ? "Характеристика спасброска" : "Характеристика или навык", choices)}
     `;
+    const quickKindFields = renderChoice({
+      name: "kind",
+      label: "Тип броска",
+      options: [
+        ["ability-check", "Проверка"],
+        ["saving-throw", "Спасбросок"],
+      ],
+      value: kind,
+      layout: "grid",
+      columns: 2,
+    });
+    const quickIdFields = renderChoice({
+      name: "id",
+      label: kind === "saving-throw" ? "Характеристика спасброска" : "Характеристика или навык",
+      options: choices,
+      value: draft.id ?? "strength",
+      layout: kind === "saving-throw" ? "grid" : "list",
+    });
     return `${presetLocked ? `<strong>${escapeHtml(presetTitle)}</strong>
       <details class="workspace-roll-change"><summary>Изменить</summary>${changeFields}</details>`
+      : battleQuickEntry ? `${quickKindFields}${quickIdFields}`
       : `<label class="workspace-field">Тип броска
       <select data-workspace-field="kind" name="kind">
         <option value="ability-check" ${kind === "ability-check" ? "selected" : ""}>Проверка характеристики или навыка</option>

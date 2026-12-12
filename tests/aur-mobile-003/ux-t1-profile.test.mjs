@@ -74,10 +74,11 @@ test("U1.1: Sara ability table has six rows and exactly two roll buttons per row
 test("U1.2/U6.1: Constitution saving throw shows proficiency only at level 13", () => {
   withProfileDom(() => {
     const level13 = renderSara({ profile: { level: 13 } });
-    assert.match(level13.root.innerHTML, /Владение \(13 ур\.\)/);
+    assert.match(level13.root.innerHTML, /<small class="ability-card-stat-badge" title="Владение спасброском Телосложения" aria-label="Владение спасброском Телосложения">владение \(13 ур\.\)<\/small>/);
 
     const level12 = renderSara({ profile: { level: 12 } });
-    assert.doesNotMatch(level12.root.innerHTML, /Владение \(13 ур\.\)/);
+    assert.doesNotMatch(level12.root.innerHTML, /владение \(13 ур\.\)/);
+    assert.match(level12.root.innerHTML, /<small class="ability-card-stat-badge" title="Владение спасброском Телосложения" aria-label="Владение спасброском Телосложения">владение<\/small>/);
   });
 });
 

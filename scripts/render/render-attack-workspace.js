@@ -187,13 +187,14 @@ function renderDamageForm(session, state) {
       <span>${escapeHtml(snapshot.damageDice)} ${formatSigned(snapshot.damageModifier)}${attack.critical ? " · критическое попадание: две отдельные кости" : ""}</span>
     </section>
     <div class="workspace-entry-core">
-      <div class="workspace-entry-fields ${diceCount > 1 ? "workspace-entry-fields--pair" : ""}">
-    ${Array.from({ length: diceCount }, (_, index) => field(
-      `damage${index + 1}`,
-      `Физический результат к${dieSides} урона ${index + 1}`,
-      values[`damage${index + 1}`] ?? "",
-      { type: "number", min: 1, max: dieSides, required: true },
-    )).join("")}
+      <div class="workspace-entry-fields">
+    ${Array.from({ length: diceCount }, (_, index) => renderDiePicker({
+      name:`damage${index + 1}`,
+      label:`Физический к${dieSides} урона ${index + 1}`,
+      sides:dieSides,
+      value:values[`damage${index + 1}`] ?? "",
+      columns:5,
+    })).join("")}
       </div>
       <section class="workspace-entry-result workspace-damage-result" aria-label="Итог физического урона">
       <span class="workspace-attack-result__label">Урон · итог</span>
@@ -421,29 +422,46 @@ function renderStrikeForm(session, state) {
     : "";
   return `<form data-workspace-form="strike" novalidate>
     <p>После записанного урона · необязательная техника · без нового действия.</p>
-    <label class="workspace-field">Выберите технику
-      <select data-workspace-field="techniqueId" name="techniqueId" required>
-        <option value="">Без выбора</option>
-        ${choices.map((entry) => `<option value="${escapeHtml(entry.id)}" ${values.techniqueId === entry.id ? "selected" : ""}>${escapeHtml(entry.nameRu)} · ${STRIKE_SAVE_ABILITIES[entry.id]} · СЛ ${dc} · ${escapeHtml(entry.payment.replaceAll("Ki", "ци"))}</option>`).join("")}
-      </select>
-    </label>
+    ${renderChoice({
+      name: "techniqueId",
+      label: "Выберите технику",
+      options: choices.map((entry) => [
+        entry.id,
+        `${entry.nameRu} · ${STRIKE_SAVE_ABILITIES[entry.id]} · СЛ ${dc} · ${entry.payment.replaceAll("Ki", "ци")}`,
+      ]),
+      value: values.techniqueId ?? "",
+      layout: "list",
+    })}
     ${selected ? `<p>${escapeHtml(selected.nameRu)} · ${escapeHtml(payment)}${ability ? ` · спасбросок ${ability}, СЛ ${dc}` : ""}</p>
       ${selected.description ? `<p>${escapeHtml(selected.description)}</p>` : ""}
       ${unavailable ? `<p class="workspace-warning">${escapeHtml(unavailable)}</p>` : ""}
-      <label class="workspace-field">Оплата
-        <select data-workspace-field="paymentMode" name="paymentMode">
-          <option value="ki" ${values.paymentMode !== "practiced" ? "selected" : ""}>Ци · ${escapeHtml(payment)}</option>
-          ${selected.practicedStrikesEligible ? `<option value="practiced" ${values.paymentMode === "practiced" ? "selected" : ""} ${!practicedAllowed || practicedUnavailable ? "disabled" : ""}>Отработанный удар · 0 ци${practicedUnavailable ? ` · ${escapeHtml(practicedUnavailable)}` : ""}</option>` : ""}
-        </select>
-      </label>
-      ${selected.id === "ll-monk:crippling-strike" ? `<label class="workspace-field">Эффект «Калечащего удара»
-        <select data-workspace-field="effect" name="effect" required>
-          <option value="">Выберите эффект</option>
-          <option value="blinded" ${values.effect === "blinded" ? "selected" : ""}>Ослепление</option>
-          <option value="deafened" ${values.effect === "deafened" ? "selected" : ""}>Глухота</option>
-          <option value="unable-to-speak" ${values.effect === "unable-to-speak" ? "selected" : ""}>Невозможность говорить</option>
-        </select>
-      </label>` : ""}
+      ${renderChoice({
+        name: "paymentMode",
+        label: "Оплата",
+        options: [
+          ["ki", `Ци · ${payment}`],
+          ...(selected.practicedStrikesEligible ? [[
+            "practiced",
+            `Отработанный удар · 0 ци${practicedUnavailable ? ` · ${practicedUnavailable}` : ""}`,
+            { disabled: !practicedAllowed || Boolean(practicedUnavailable) },
+          ]] : []),
+        ],
+        value: values.paymentMode !== "practiced" ? "ki" : "practiced",
+        layout: "grid",
+        columns: 2,
+      })}
+      ${selected.id === "ll-monk:crippling-strike" ? renderChoice({
+        name: "effect",
+        label: "Эффект «Калечащего удара»",
+        options: [
+          ["blinded", "Ослепление"],
+          ["deafened", "Глухота"],
+          ["unable-to-speak", "Невозможность говорить"],
+        ],
+        value: values.effect ?? "",
+        layout: "grid",
+        columns: 3,
+      }) : ""}
       ${values.paymentMode === "practiced" ? renderChoice({name:"practicedConditions", label:"Условия отработанного удара", options:[["true","Да"],["false","Нет"]], value:values.practicedConditions ? "true" : ""}) : ""}` : ""}
     ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}
   </form>`;
@@ -468,14 +486,16 @@ function canApplyStrike(session, state) {
 function renderAttackRecord(attack, state, attackIndex, maximumAttacks) {
   const application = (state.monk?.combatAssistant?.pendingApplications ?? [])
     .find((entry) => entry.id === attack.techniqueApplicationId);
+  const recordedDamage = attack.recordedDamage ?? attack.damageTotalBeforeTargetModifiers ?? null;
   return `<article class="workspace-record">
     <h3>Удар ${attack.slotNumber ?? attackIndex + 1}/${maximumAttacks} · ${attack.hitResult === "hit" ? "попадание" : attack.hitResult === "miss" ? "промах" : "исход неизвестен"}${attack.critical && attack.hitResult === "hit" ? " · критическое" : ""}</h3>
     ${attack.optionalTargetLabel ? `<p>${escapeHtml(attack.optionalTargetLabel)}</p>` : ""}
     <p>${recordedAttackFormula(attack)}</p>
+    ${attack.hitResult === "miss" ? "<p>Промах · урон 0</p>" : ""}
     ${attack.damageStatus === "awaiting-damage" ? "<p>Ожидает записи урона.</p>" : ""}
     ${attack.damageStatus === "recorded-outside-app" ? "<p>Урон учтён вне приложения.</p>" : ""}
-    ${attack.damageTotalBeforeTargetModifiers != null
-      ? `<p>Урон записан: ${escapeHtml(String(attack.damageTotalBeforeTargetModifiers))} до поправок цели.</p>` : ""}
+    ${attack.hitResult === "hit" && recordedDamage != null
+      ? `<p>Урон: ${escapeHtml(String(recordedDamage))}</p>` : ""}
     ${application ? `<p>Техника применена · ${application.paymentAmount} ${application.paymentKind === "practiced" ? "заряд отработанного удара" : "ци потрачено"} · ${application.targetOutcome === "unknown" ? "результат мастера ожидается" : "результат записан"}.</p>` : ""}
   </article>`;
 }
@@ -691,6 +711,18 @@ export function renderAttackWorkspace(session, state) {
             }
             return [...slotRecords.entries()].sort((a, b) => a[0] - b[0])
               .map(([, markup]) => markup).join("");
+          })()}
+          ${(() => {
+            const recordedHits = attacks.filter((attack) =>
+              attack.hitResult === "hit" &&
+              Number.isFinite(Number(attack.damageTotalBeforeTargetModifiers)));
+            const total = recordedHits.reduce((sum, attack) =>
+              sum + Number(attack.damageTotalBeforeTargetModifiers), 0);
+            const hasAwaiting = attacks.some((attack) =>
+              attack.hitResult === "hit" &&
+              (attack.damageStatus === "awaiting-damage" ||
+               attack.damageStatus == null && attack.damageTotalBeforeTargetModifiers == null));
+            return `<p class="workspace-record-total">Итого урон: ${escapeHtml(String(total))} до поправок цели${hasAwaiting ? " (есть удары без записи урона)" : ""}</p>`;
           })()}
         </section>`
       : currentAttack

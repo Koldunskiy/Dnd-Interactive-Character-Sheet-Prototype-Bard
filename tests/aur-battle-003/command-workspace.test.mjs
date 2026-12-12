@@ -81,6 +81,31 @@ test("P3 die pickers keep character-roll DOM identity and radio drafts", () => {
   unsubscribe();
 });
 
+test("P5 battle quick Roll uses choices while profile preset keeps select controls", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture();
+
+  assert.equal(openSaraBattleCommand("character-roll", null, {
+    rollPreset: {},
+    battleQuickEntry: true,
+  }).ok, true);
+  assert.equal(getWorkspaceSessionForTests().battleQuickRollEntry, true);
+  assert.match(dialog.body.innerHTML, /data-choice-group="kind"/);
+  assert.match(dialog.body.innerHTML, /data-choice-group="id"/);
+  assert.doesNotMatch(dialog.body.innerHTML, /<select[^>]*name="kind"|<select[^>]*name="id"/);
+
+  disposeWorkspaceOwner(getSessionContext(), "test-profile-preset");
+  assert.equal(openSaraBattleCommand("character-roll", null, {
+    rollPreset: { kind: "ability-check", id: "persuasion" },
+  }).ok, true);
+  assert.match(dialog.body.innerHTML, /class="workspace-roll-change"/);
+  assert.match(dialog.body.innerHTML, /<select[^>]*name="kind"/);
+  assert.match(dialog.body.innerHTML, /<select[^>]*name="id"/);
+  assert.doesNotMatch(dialog.body.innerHTML, /data-choice-group="kind"|data-choice-group="id"/);
+
+  disposeWorkspaceOwner(getSessionContext(), "test-complete");
+  unsubscribe();
+});
+
 test("external healing route opens, previews, commits, and reports without Ki", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture();
   updateState((draft) => {

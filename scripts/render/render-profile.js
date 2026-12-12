@@ -200,10 +200,10 @@ function renderSaraAbilityRow(card) {
   const isConstitution = card.id === "constitution";
   const canEdit = card.profileEditing && card.editable && isConstitution;
   const saveProficiency = card.saveProficient
-    ? isConstitution && card.level >= 13 ? "Владение (13 ур.)" : "Владение"
+    ? isConstitution && card.level >= 13 ? "владение (13 ур.)" : "владение"
     : "";
   const badge = saveProficiency
-    ? `<small class="ability-card-stat-badge">${escapeHtml(saveProficiency)}</small>` : "";
+    ? `<small class="ability-card-stat-badge" title="Владение спасброском Телосложения" aria-label="Владение спасброском Телосложения">${escapeHtml(saveProficiency)}</small>` : "";
   return `
     <tr class="profile-ability-row" data-sara-ability="${escapeHtml(card.id)}">
       <th scope="row" class="profile-ability-name">

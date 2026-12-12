@@ -27,6 +27,11 @@ body.sara-ux.sara-ux.sara-ux .choice-group__row{display:flex;flex-wrap:wrap;gap:
 body.sara-ux.sara-ux.sara-ux .choice-group__option{flex:1}
 body.sara-ux.sara-ux.sara-ux .choice-group__face{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;font-size:14px;text-align:center;background:var(--sx-card2);border:1px solid var(--sx-line);border-radius:12px}
 body.sara-ux.sara-ux.sara-ux .choice-group__input:checked + .choice-group__face{border-color:var(--sx-accent);background:var(--sx-sel)}
+body.sara-ux.sara-ux.sara-ux .choice-group--list .choice-group__row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+body.sara-ux.sara-ux.sara-ux .choice-group--grid .choice-group__row{display:grid;grid-template-columns:repeat(var(--choice-columns,3),minmax(0,1fr));gap:6px}
+body.sara-ux.sara-ux.sara-ux .choice-group--list .choice-group__face,body.sara-ux.sara-ux.sara-ux .choice-group--grid .choice-group__face{width:100%;min-height:48px;white-space:normal;text-align:center}
+body.sara-ux.sara-ux.sara-ux .choice-group--list .choice-group__face{text-align:left;padding:8px 12px}
+body.sara-ux.sara-ux.sara-ux .choice-group__input:disabled + .choice-group__face{opacity:.45}
 body.sara-ux.sara-ux.sara-ux .workspace-roll-mode{margin:8px 0;padding:0;border:0}
 body.sara-ux.sara-ux.sara-ux .workspace-roll-mode legend{margin-bottom:4px;padding:0;color:var(--sx-muted);font-size:13px}
 body.sara-ux.sara-ux.sara-ux .workspace-roll-mode > div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -55,3 +60,15 @@ body.sara-ux.sara-ux.sara-ux .confirm-sheet[data-confirm-tone="danger"] [data-co
 /* Dialog action workspace is present and used as a bottom sheet in the Sara lane. */
 body.sara-ux.sara-ux.sara-ux dialog#actionWorkspaceRoot{inset:auto 0 0;margin:0 auto;width:min(430px,100%);max-width:430px;max-height:92vh;padding:0;overflow:auto;border:1px solid var(--sx-line);border-radius:20px 20px 0 0;background:var(--sx-card)}
 body.sara-ux.sara-ux.sara-ux dialog#actionWorkspaceRoot::backdrop{background:rgba(0,0,0,.7)}
+
+/* Incoming stage P6/P7 matrix: title-only header, one footer action grid per stage. */
+body.sara-ux.sara-ux.sara-ux .incoming-workspace__heading{display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap}
+body.sara-ux.sara-ux.sara-ux .incoming-workspace__heading button,
+body.sara-ux.sara-ux.sara-ux .incoming-workspace__heading [data-workspace-action]{display:none}
+body.sara-ux.sara-ux.sara-ux .incoming-workspace__actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.sara-ux.sara-ux.sara-ux .incoming-workspace__actions > *{width:100%;min-width:0}
+body.sara-ux.sara-ux.sara-ux .incoming-workspace__actions > :last-child:nth-child(odd){grid-column:1/-1}
+body.sara-ux.sara-ux.sara-ux .incoming-workspace[data-incoming-stage="outcome"]{gap:6px}
+body.sara-ux.sara-ux.sara-ux .incoming-workspace[data-incoming-stage="outcome"] .incoming-event__armor-class{margin:0;font-size:18px}
+body.sara-ux.sara-ux.sara-ux .incoming-workspace__actions .incoming-hit,
+body.sara-ux.sara-ux.sara-ux .incoming-workspace__actions .incoming-miss{min-height:52px}

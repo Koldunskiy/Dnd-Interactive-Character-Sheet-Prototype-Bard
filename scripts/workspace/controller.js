@@ -1796,10 +1796,15 @@ function updateInput(field) {
   }
   if (session.currentStep === "strike-input" &&
       ((field.name === "techniqueId" && previousValue !== field.value) ||
-       (field.name === "paymentMode" && previousValue !== field.value))) {
-    draft.paymentMode = field.name === "techniqueId" ? "ki" : field.value;
-    draft.effect = "";
-    draft.practicedConditions = false;
+       (field.name === "paymentMode" && previousValue !== field.value) ||
+       (field.name === "effect" && previousValue !== field.value))) {
+    if (field.name === "effect") {
+      draft.effect = field.value;
+    } else {
+      draft.paymentMode = field.name === "techniqueId" ? "ki" : field.value;
+      draft.effect = "";
+      draft.practicedConditions = false;
+    }
   }
   if (session.currentStep === "attack-input" &&
       ["firstD20", "secondD20", "rollMode", "profileId"].includes(field.name)) {
@@ -1865,7 +1870,7 @@ function updateInput(field) {
   } else if (session.workspaceType === "command" && session.currentStep === "roll-result") {
     renderWorkspaceConsequencePreview(session, getState());
   } else if (session.currentStep === "strike-input" &&
-      ["techniqueId", "paymentMode"].includes(field.name)) {
+      ["techniqueId", "paymentMode", "effect"].includes(field.name)) {
     render();
   } else if (session.workspaceType === "command" &&
       ["kind", "spellSaveSource"].includes(field.name)) {
@@ -2344,7 +2349,12 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
   };
   if (commandId === "character-roll") {
     const preset = options.rollPreset ?? {};
-    session.rollPresetLocked = options.rollPreset != null;
+    session.battleQuickRollEntry = options.battleQuickEntry === true ||
+      invoker?.dataset?.battleRollEntry === "quick" ||
+      invoker?.dataset?.battleRollShortcut === "all";
+    session.rollPresetLocked = options.rollPreset != null &&
+      Object.prototype.hasOwnProperty.call(preset, "kind") &&
+      Object.prototype.hasOwnProperty.call(preset, "id");
     session.rawInputsByStep[session.currentStepKey] = {
       kind: preset.kind ?? "ability-check",
       id: preset.id ?? "strength",
