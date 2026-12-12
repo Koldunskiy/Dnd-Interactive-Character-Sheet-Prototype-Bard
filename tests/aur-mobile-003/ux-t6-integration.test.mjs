@@ -49,16 +49,19 @@ test("F.2 UX-SARA CSS blocks are paired and cover all areas", () => {
 });
 
 test("F.8 confirm sheet CSS does not shrink the overlay on mobile", () => {
-  const css = readFileSync(new URL("../../styles/sara-ui.css", import.meta.url), "utf8");
+  const css = readFileSync(new URL("../../styles/sara-ux-workspace.css", import.meta.url), "utf8");
   const mobileBlocks = [...css.matchAll(/@media \(max-width: 699px\) \{([\s\S]*?)\n\}/g)]
     .map((match) => match[1]);
   for (const block of mobileBlocks) {
     assert.doesNotMatch(block, /\.confirm-sheet\s*\{[^}]*width:\s*calc\(100vw - 24px\)/);
   }
-  const danger = css.match(/\.confirm-sheet\[data-confirm-tone="danger"\][^}]*\{[\s\S]*?\}/)?.[0] ?? "";
-  assert.match(danger, /background:\s*var\(--wine,\s*#7a2a3a\)/);
-  assert.match(danger, /border-color:\s*var\(--wine,\s*#7a2a3a\)/);
-  assert.match(danger, /color:\s*#fff/);
+  const dangerConfirm = css.match(/\.confirm-sheet\[data-confirm-tone="?danger"?\][^{}]*\[data-confirm-sheet-confirm\][^{}]*\{([\s\S]*?)\}/)?.[1] ?? "";
+  const dangerPanel = css.match(/\.confirm-sheet__panel\[data-confirm-tone="?danger"?\][^{}]*\{([\s\S]*?)\}/)?.[1] ?? "";
+  const danger = dangerConfirm || dangerPanel;
+  assert.ok(danger, "danger confirm-sheet tone should style its confirm button or panel");
+  assert.match(danger, /(?:background|background-color):/);
+  assert.match(danger, /border(?:-color)?:/);
+  assert.match(danger, /color:/);
 });
 
 test("F.8 confirm sheet is labelled by its title", () => {

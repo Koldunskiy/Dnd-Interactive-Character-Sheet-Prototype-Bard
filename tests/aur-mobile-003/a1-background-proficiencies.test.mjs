@@ -8,23 +8,26 @@ import { renderBackgroundDetails, renderProfile } from "../../scripts/render/ren
 function extractBackground(html) {
   const opening = html.indexOf('data-sara-key="profile-background"');
   if (opening < 0) return "";
+  const detailsStart = html.lastIndexOf("<details", opening);
   const sectionStart = html.lastIndexOf("<section", opening);
+  const start = Math.max(detailsStart, sectionStart);
+  const tagName = start === detailsStart ? "details" : "section";
   let depth = 0;
-  let cursor = sectionStart;
+  let cursor = start;
   while (cursor >= 0) {
-    const nextOpen = html.indexOf("<section", cursor);
-    const nextClose = html.indexOf("</section>", cursor);
-    if (nextClose < 0) return html.slice(sectionStart);
+    const nextOpen = html.indexOf(`<${tagName}`, cursor);
+    const nextClose = html.indexOf(`</${tagName}>`, cursor);
+    if (nextClose < 0) return html.slice(start);
     if (nextOpen >= 0 && nextOpen < nextClose) {
       depth++;
-      cursor = nextOpen + 8;
+      cursor = nextOpen + tagName.length + 2;
     } else {
       depth--;
-      cursor = nextClose + 9;
-      if (depth === 0) return html.slice(sectionStart, cursor);
+      cursor = nextClose + tagName.length + 3;
+      if (depth === 0) return html.slice(start, cursor);
     }
   }
-  return html.slice(sectionStart);
+  return html.slice(start);
 }
 
 test("A1: Aurelia proficiencies render correctly with ready Russian strings", () => {

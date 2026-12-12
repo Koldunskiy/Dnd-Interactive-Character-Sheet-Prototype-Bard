@@ -312,7 +312,7 @@ test("profile shows effective Sara ability values without changing base stats an
     assert.doesNotMatch(root.innerHTML, /Амулет здоровья/);
     assert.doesNotMatch(root.innerHTML, /Исходное значение: 14/);
     assert.equal(state.abilities.constitution, 14);
-    assert.match(root.innerHTML, new RegExp(`class="hero-stat-value">${getDerivedStats(state).monk.speedFeet} фт`));
+    assert.match(root.innerHTML, new RegExp(`<small>Скорость</small><b>${getDerivedStats(state).monk.speedFeet} фт</b>`));
     assert.doesNotMatch(root.innerHTML, />\s*(STR|DEX|CON|INT|WIS|CHA)\s*</);
 
     assert.equal(toggleProfileEditing("sara-velaris"), true);

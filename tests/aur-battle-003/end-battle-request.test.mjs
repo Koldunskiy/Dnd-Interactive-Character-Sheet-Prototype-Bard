@@ -101,7 +101,7 @@ test("interactive rendering requires an explicit matching owner and presents a n
     panel: "initiative-correct",
     ownerKey: JSON.stringify([owner.characterId, owner.sessionGeneration]),
   });
-  assert.match(markup, /<button type="button" data-sara-end-battle/);
+  assert.match(markup, /<button\b[^>]*\btype="button"[^>]*\bdata-sara-end-battle\b/);
   assert.match(markup, /data-battle-id=/);
   assert.match(markup, /data-battle-owner=/);
 });
