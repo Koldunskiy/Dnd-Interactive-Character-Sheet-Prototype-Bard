@@ -31,3 +31,10 @@ body.sara-ux.sara-ux.sara-ux .head.sara-tab-heading{display:flex;align-items:cen
 body.sara-ux.sara-ux.sara-ux .level-stat-row__controls{display:flex;gap:4px}
 body.sara-ux.sara-ux.sara-ux .profile-ability-roll .ability-card-stat-badge{display:block;margin-top:2px;max-width:100%;color:var(--sx-accent);font-size:10px;line-height:1.2;text-transform:none;white-space:nowrap}
 body.sara-ux.sara-ux.sara-ux .profile-ability-name .ability-card-score{overflow-wrap:anywhere}
+body.sara-ux.sara-ux.sara-ux .profile-ability-table{table-layout:auto;border-spacing:0}
+body.sara-ux.sara-ux.sara-ux .profile-ability-row th,body.sara-ux.sara-ux.sara-ux .profile-ability-row td{width:auto;min-height:0;padding:0;background:transparent;border-radius:0;grid-column:auto}
+body.sara-ux.sara-ux.sara-ux .profile-ability-row td:last-child{border-radius:0}
+body.sara-ux.sara-ux.sara-ux .profile-ability-table thead tr.colh th{width:auto;padding:0;background:transparent;border-radius:0}
+body.sara-ux.sara-ux.sara-ux .profile-ability-name{display:block}
+body.sara-ux.sara-ux.sara-ux .profile-ability-name .ability-card-score{display:block;min-height:0;padding:0;border:0;border-radius:0;background:transparent;justify-content:flex-start;font-size:13px;font-weight:400;color:var(--sx-muted)}
+body.sara-ux.sara-ux.sara-ux .profile-ability-roll{min-height:52px;padding:6px 4px}

@@ -71,14 +71,16 @@ test("U1.1: Sara ability table has six rows and exactly two roll buttons per row
   });
 });
 
-test("U1.2/U6.1: Constitution saving throw shows proficiency only at level 13", () => {
+test("U1.2/U6.1: Constitution saving throw shows proficiency at level 13 without 13 ур suffix", () => {
   withProfileDom(() => {
     const level13 = renderSara({ profile: { level: 13 } });
-    assert.match(level13.root.innerHTML, /<small class="ability-card-stat-badge" title="Владение спасброском Телосложения" aria-label="Владение спасброском Телосложения">владение \(13 ур\.\)<\/small>/);
+    assert.match(level13.root.innerHTML, /<small class="ability-card-stat-badge">владение<\/small>/);
+    assert.match(level13.root.innerHTML, /title="Владение \(13 ур\.\)"[^>]*aria-label="Бросить спасбросок: Телосложение,[^"]*владение \(13 ур\.\)"/);
+    assert.doesNotMatch(level13.root.innerHTML, /владение \d+ ур\./);
 
     const level12 = renderSara({ profile: { level: 12 } });
-    assert.doesNotMatch(level12.root.innerHTML, /владение \(13 ур\.\)/);
-    assert.match(level12.root.innerHTML, /<small class="ability-card-stat-badge" title="Владение спасброском Телосложения" aria-label="Владение спасброском Телосложения">владение<\/small>/);
+    const constitutionRow = [...level12.root.innerHTML.matchAll(/<tr class="profile-ability-row" data-sara-ability="constitution"[\s\S]*?<\/tr>/g)][0]?.[0] ?? "";
+    assert.doesNotMatch(constitutionRow, /ability-card-stat-badge|Владение спасброском Телосложения/);
   });
 });
 

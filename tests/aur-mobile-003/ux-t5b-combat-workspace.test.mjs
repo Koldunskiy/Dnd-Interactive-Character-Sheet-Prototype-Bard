@@ -47,8 +47,14 @@ test("T5B save input presents compact save summary and optional DC", () => {
   const markup = incomingView(state, draft);
   assert.match(markup, /Спасбросок:\s*Ловкость\s*\(\+10\)/);
   assert.match(markup, /<summary>Изменить<\/summary>/);
-  assert.match(markup, /<details class="incoming-save-change">[\s\S]*<select[^>]*name="saveSource"/);
-  assert.match(markup, /<details class="incoming-save-change">[\s\S]*<select[^>]*name="saveAbility"/);
+  assert.match(markup, /<details class="incoming-save-change" open>[\s\S]*data-choice-group="saveSource"[^>]*--choice-columns:3/);
+  assert.match(markup, /<details class="incoming-save-change" open>[\s\S]*data-choice-group="saveAbility"[^>]*--choice-columns:3/);
+  assert.match(markup, /data-choice-group="saveSource"[\s\S]*name="saveSource"\s+value="unknown"/);
+  assert.doesNotMatch(markup, /<select[^>]*name="saveSource"|<select[^>]*name="saveAbility"/);
+  assert.match(markup, /data-choice-group="rollMode"[^>]*--choice-columns:3/);
+  assert.match(markup, /value="normal"[^>]*checked[^>]*>[\s\S]*Обычный/);
+  assert.match(markup, /value="advantage"[^>]*>[\s\S]*Преимущество/);
+  assert.match(markup, /value="disadvantage"[^>]*>[\s\S]*Помеха/);
   assert.match(markup, /<details class="incoming-save-dc"[^\n]*>[\s\S]*Сложность \(необязательно\)/);
   assert.match(markup, /Успех/);
   assert.match(markup, /Провал/);

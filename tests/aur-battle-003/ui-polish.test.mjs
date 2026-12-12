@@ -96,14 +96,13 @@ test("battle cards use compact reference composition and keep full spell details
     type: "set-panel", panel: "abilities",
   });
   const markup = renderBattleConsole(character, abilities);
-  assert.match(markup, /battle-command-card__chips/);
-  assert.match(markup, /Ядовитые брызги[\s\S]*?Без лимита/);
+  assert.match(markup, /battle-command-row/);
+  assert.match(markup, /Ядовитые брызги/);
   assert.match(markup, /Мистическая регенерация/);
-  assert.match(markup, /Дружба с животными[\s\S]*?Подходящая змея; спасбросок Мудрости/);
-  assert.match(markup, /Внушение[\s\S]*?Цель слышит и понимает предложение/);
-  assert.match(markup, /<details class="battle-command-card__details">/);
-  assert.match(markup, /Только видимая змея/);
-  assert.equal(markup.split("Только видимая змея-зверь").length - 1, 1);
+  assert.match(markup, /Дружба с животными/);
+  assert.match(markup, /Внушение/);
+  assert.doesNotMatch(markup, /Открыть панель/);
+  assert.doesNotMatch(markup, /data-battle-navigate="techniques"/);
   assert.match(markup, /sara-app-head/);
   assert.match(markup, /data-sara-hud/);
   assert.doesNotMatch(markup, /sara-resources/);
@@ -126,8 +125,11 @@ test("battle cards use compact reference composition and keep full spell details
     type: "set-panel", panel: "tools",
   });
   const toolsMarkup = renderBattleConsole(structuredClone(sara), tools);
-  assert.equal((toolsMarkup.match(/data-battle-menu="home">Назад/g) ?? []).length, 1);
-  assert.match(toolsMarkup, /data-battle-command-open="external-healing"/);
+  const toolsSection = toolsMarkup.match(/<section class="battle-secondary-tools">[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.equal((toolsSection.match(/data-battle-menu="home">Закрыть/g) ?? []).length, 1);
+  assert.equal((toolsSection.match(/data-battle-menu="home">/g) ?? []).length, 1);
+  assert.doesNotMatch(toolsSection, /data-battle-incoming-direct|data-battle-command-open="external-healing"|Проверка или спасбросок/);
+  assert.doesNotMatch(toolsSection, /data-battle-command-open="completed-rest"/);
 });
 
 test("Sara exploration home keeps initiative closed until explicitly opened", () => {
@@ -352,6 +354,7 @@ test("combat entry templates keep physical inputs beside totals and preserve cri
 
 test("P10 attack summary shows recorded hit damage, miss zero and damage total", () => {
   const state = structuredClone(sara);
+  state.monk.combatAssistant ??= { activeSequences: [] };
   state.monk.combatAssistant.activeSequences = [{
     id: "summary-test",
     status: "open",

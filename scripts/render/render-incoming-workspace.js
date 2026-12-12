@@ -313,16 +313,37 @@ export function renderIncomingWorkspace(session, state) {
       {
       const save = draft.saveDraft;
       const selectedD20 = save.d20InputMode === "selected";
-      const modes = save.source === "spell" ? ["advantage"] : ["normal", "advantage", "disadvantage"];
       const abilityLabel = ABILITIES.find(([key]) => key === save.ability)?.[1] ?? save.ability;
       const breakdown = getSaraRollBreakdown(state, "saving-throw", save.ability);
       const modifierText = breakdown.ok ? ` (${signed(breakdown.totalModifier)})` : "";
-      const sourceFields = `<label>Источник<select data-workspace-field name="saveSource">${["unknown", "other", "spell"].map((source) =>
-        `<option value="${source}" ${save.source === source ? "selected" : ""}>${source === "unknown" ? "Не указан" : source === "other" ? "Другое" : "Заклинание"}</option>`).join("")}</select></label>
-        <label>Спасбросок<select data-workspace-field name="saveAbility">${ABILITIES.map(([key, label]) =>
-        `<option value="${key}" ${save.ability === key ? "selected" : ""}>${label}</option>`).join("")}</select></label>`;
+      const modeFields = save.source === "spell"
+        ? `<input type="hidden" data-workspace-field name="rollMode" value="advantage">`
+        : renderChoice({
+            name: "rollMode",
+            label: "Режим броска",
+            options: [["normal", "Обычный"], ["advantage", "Преимущество"], ["disadvantage", "Помеха"]],
+            value: ["normal", "advantage", "disadvantage"].includes(save.rollMode) ? save.rollMode : "normal",
+            layout: "grid",
+            columns: 3,
+          });
+      const sourceFields = `${renderChoice({
+        name: "saveSource",
+        label: "Источник",
+        options: [["unknown", "Не указан"], ["other", "Другое"], ["spell", "Заклинание"]],
+        value: ["unknown", "other", "spell"].includes(save.source) ? save.source : "unknown",
+        layout: "grid",
+        columns: 3,
+      })}
+      ${renderChoice({
+        name: "saveAbility",
+        label: "Характеристика спасброска",
+        options: ABILITIES,
+        value: save.ability ?? "strength",
+        layout: "grid",
+        columns: 3,
+      })}`;
       body = `<header class="incoming-save-head"><strong>Спасбросок: ${abilityLabel}${modifierText}</strong>
-        <details class="incoming-save-change"><summary>Изменить</summary>${sourceFields}</details></header>
+        <details class="incoming-save-change" open><summary>Изменить</summary>${sourceFields}</details></header>
         ${selectedD20
           ? `${renderDiePicker({ name:"firstD20", label:"Выбранный физический к20", sides:20, value:save.firstD20 ?? "" })}
              <p>При преимуществе введите больший результат двух костей, при помехе - меньший. Приложение добавит модификатор.</p>
@@ -330,10 +351,7 @@ export function renderIncomingWorkspace(session, state) {
              <input type="hidden" data-workspace-field name="rollMode" value="preselected">
              <input type="hidden" data-workspace-field name="secondD20" value="">`
           : `${renderDiePicker({ name:"firstD20", label:"Первый физический к20", sides:20, value:save.firstD20 ?? "" })}
-             ${save.source === "spell"
-               ? `<input type="hidden" data-workspace-field name="rollMode" value="advantage">`
-               : `<label>Режим<select data-workspace-field name="rollMode">${modes.map((mode) =>
-             `<option value="${mode}" ${save.rollMode === mode ? "selected" : ""}>${mode}</option>`).join("")}</select></label>`}
+             ${modeFields}
              ${save.rollMode !== "normal" ? renderDiePicker({ name:"secondD20", label:"Второй физический к20", sides:20, value:save.secondD20 ?? "" }) : ""}`}
         ${save.source === "spell"
           ? `<p>Преимущество: Сопротивление магии. Спасбросок от заклинания использует текущее правило: преимущество «Сопротивления магии» Юань-ти.</p>`

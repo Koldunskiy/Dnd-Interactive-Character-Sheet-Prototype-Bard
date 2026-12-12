@@ -4012,7 +4012,7 @@ function submitCommand() {
     result = receiveSaraExternalHealing(session.owner, {
       id: operation,
       amount: values.amount,
-      source: values.source,
+      source: "",
       confirmed: true,
     });
   } else if (id === "currency-editor") {

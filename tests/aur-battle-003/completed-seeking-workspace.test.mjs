@@ -24,6 +24,7 @@ import {
   fireWorkspaceActionStrict,
   fireWorkspaceInput,
   fireWorkspaceAction,
+  fireWorkspacePick,
   FixtureForm,
   installWorkspaceFixture,
 } from "./workspace-fixture.mjs";
@@ -457,12 +458,9 @@ test("post-commit subscriber exception recovers a completed Seeking miss as appl
         const damageForm = renderedDamageForm(dialog);
         const dieSides = Number(transient.profileSnapshot.damageDice.match(/d(\d+)/)?.[1]);
         for (const name of ["damage1", "damage2"]) {
-          assert.match(damageForm, new RegExp(
-            `name="${name}"[^>]*type="text"[^>]*inputmode="numeric"`,
-          ));
-          assert.match(damageForm, new RegExp(
-            `name="${name}"[^>]*data-min="1"[^>]*data-max="${dieSides}"[^>]*required`,
-          ));
+          assert.match(damageForm, new RegExp(`data-die-picker="${name}"`));
+          assert.match(damageForm, new RegExp(`name="${name}"[^>]*value="1"[^>]*required`));
+          assert.match(damageForm, new RegExp(`name="${name}"[^>]*value="${dieSides}"[^>]*required`));
         }
         assert.match(damageForm,
           new RegExp(`Попадание: к20 20 / 3 \\+ ${transient.attackBonusSnapshot} = ${transient.attackTotal}`));
@@ -472,12 +470,12 @@ test("post-commit subscriber exception recovers a completed Seeking miss as appl
         assert.deepEqual(window.localStorage.values, parentStorage);
         assert.equal(getState().combat.ki.current, beforeKi);
         dialog.forms.seeking = null;
-        dialog.forms.damage = new FixtureForm("damage", { damage1: "", damage2: "" });
-        fireWorkspaceInput(dialog, "damage1", "2");
+        dialog.forms.damage = new FixtureForm("damage", { damage1: "2", damage2: "5" });
+        fireWorkspacePick(dialog, "damage1", "2");
         let submit = dialog.footer.querySelector('[data-workspace-action="submit-damage"]');
         assert.ok(submit?.isConnected);
         assert.equal(submit.disabled, true);
-        fireWorkspaceInput(dialog, "damage2", "5");
+        fireWorkspacePick(dialog, "damage2", "5");
         submit = dialog.footer.querySelector('[data-workspace-action="submit-damage"]');
         assert.ok(submit?.isConnected);
         assert.equal(submit.disabled, false);

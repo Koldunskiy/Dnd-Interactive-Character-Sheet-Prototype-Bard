@@ -340,7 +340,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       ? buildRestReplacementCommandId(savedRest.phase === "replacement-edit" ? "edit" : "offer", savedRest.id)
       : null;
   const sceneMenu = `<details class="battle-scene-menu">
-    <summary>Меню сцены</summary>
+    <summary aria-label="Меню сцены"></summary>
     <div class="battle-scene-menu__panel">
       ${view.phase !== "outside" ? `<button type="button" data-battle-scene-action="correct-initiative">Исправить инициативу</button>` : ""}
       ${view.phase === "outside" ? "" : `<button type="button" data-battle-scene-action="initiative-info">Инициатива</button>`}
@@ -369,14 +369,10 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     <button type="submit" class="primary">${mode === "start" ? "В бой" : "Сохранить"}</button>
     <button type="button" data-battle-menu="home">Отмена</button></div></form>`;
   const toolsPanel = uiState.panel === "tools" ? `<section class="battle-secondary-tools">
+    <header><strong>Дополнительные инструменты</strong><button type="button" data-battle-menu="home">Закрыть</button></header>
     ${renderInitiative(view.battle)}
-    <button type="button" data-battle-incoming-direct>Получить урон</button>
-    <button type="button" data-battle-command-open="external-healing">Получить лечение</button>
-    <button type="button" data-battle-command-open="completed-rest">Записать завершённый отдых</button>
     ${restResumeId ? `<button type="button" data-battle-command-open="${escapeHtml(restResumeId)}">Продолжить сохранённое восстановление</button>` : ""}
-    <button type="button" data-battle-roll-shortcut="all" data-battle-roll-entry="quick">Проверка или спасбросок</button>
     <button type="button" data-battle-scene-action="saved-records">Сохранённые записи</button>
-    <button type="button" data-battle-menu="home">Назад</button>
   </section>` : "";
   if (view.phase === "outside") {
     const outsideAbilities = commands.filter((entry) =>
@@ -385,22 +381,19 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     <div class="rows battle-quick-rolls">
       ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all" data-battle-roll-entry="quick"' })}
       ${renderHomeActionCard({ icon: "ability", title: "Способности", description: "Перейти к доступным способностям.", actionType: "Открыть меню", hook: 'data-battle-menu="abilities"' })}
-      ${renderHomeActionCard({ icon: "inventory", title: "Вещи", description: "", actionType: "перейти", hook: 'data-battle-navigate="inventory"' })}
-      ${renderHomeActionCard({ icon: "ability", title: "Техники", description: "", actionType: "перейти", hook: 'data-battle-navigate="techniques"' })}
       ${renderHomeActionCard({ icon: "rest", title: "Отдых", description: "записать завершённый отдых", actionType: "открыть", hook: 'data-battle-command-open="completed-rest"' })}
     </div>`;
-    const abilities = `<section><div class="battle-command-grid">${outsideAbilities.map(renderBattleCommandCard).join("")}</div>
-      <button type="button" data-battle-navigate="techniques">Все техники</button>
+    const abilities = `<section><div class="battle-command-grid">${outsideAbilities.map(renderBattleCommandRow).join("")}</div>
       <button type="button" data-battle-menu="home">Назад</button></section>`;
-    phaseBody = `${uiState.panel === "initiative-start" ? initiativeForm("start")
+    phaseBody = `${uiState.panel === "tools" ? toolsPanel : uiState.panel === "initiative-start" ? initiativeForm("start")
       : uiState.panel === "abilities" ? abilities : uiState.panel === "home" ? home : ""}
-      ${toolsPanel}${savedRecordsPanel}`;
+      ${savedRecordsPanel}`;
     primaryFooter = uiState.panel === "home" ? `<button type="button" class="primary"
       data-battle-scene-action="initiative">Начать бой</button>` : "";
   } else if (view.phase === "waiting") {
     const opportunityAttack = commands.find((entry) => entry.id === "opportunity-unarmed");
     const model = saraHudModel;
-    phaseBody = `${uiState.panel === "initiative-correct" ? initiativeForm("correct") : `<h2>Пока не мой ход <span class="s${model.reactionAvailable ? "" : " off"}">${model.reactionAvailable ? "реакция готова" : "реакция потрачена"}</span></h2>
+    phaseBody = `${uiState.panel === "tools" ? toolsPanel : uiState.panel === "initiative-correct" ? initiativeForm("correct") : `<h2>Пока не мой ход <span class="s${model.reactionAvailable ? "" : " off"}">${model.reactionAvailable ? "реакция готова" : "реакция потрачена"}</span></h2>
       <div class="rows battle-quick-rolls">
       ${renderHomeActionCard({ icon: "incoming", title: "По мне атакуют", description: "КД · отражение · спасбросок", actionType: "разбор", hook: 'data-battle-menu="incoming"' })}
       ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all" data-battle-roll-entry="quick"' })}
@@ -413,8 +406,8 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
         hook: 'data-battle-command-open="opportunity-unarmed"',
         disabled: !opportunityAttack?.availability.enabled,
         reason: opportunityAttack?.availability.reasonRu ?? "",
-      })}</div>
-      ${toolsPanel}${savedRecordsPanel}`}`;
+      })}      </div>
+      ${savedRecordsPanel}`}`;
     primaryFooter = uiState.panel === "initiative-correct" ? "" : `<button type="button" class="primary"
       data-battle-command="begin-own-turn">Мой ход</button>`;
   } else if (view.phase === "own-turn") {
@@ -423,9 +416,9 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
         "<p>Нет доступных команд в этой категории.</p>"}</div>
       <button type="button" data-battle-menu="home">Назад к ходу</button></section>` : "";
     const home = renderSaraOwnTurnHome({ commands, view, derived });
-    phaseBody = `${uiState.panel === "initiative-correct" ? initiativeForm("correct")
+    phaseBody = `${uiState.panel === "tools" ? toolsPanel : uiState.panel === "initiative-correct" ? initiativeForm("correct")
       : uiState.panel === "home" ? home : panel}
-      ${toolsPanel}${savedRecordsPanel}`;
+      ${savedRecordsPanel}`;
     primaryFooter = uiState.panel === "initiative-correct" ? "" : `<button type="button" class="primary"
       data-battle-command="end-own-turn">Завершить ход</button>`;
   } else {
