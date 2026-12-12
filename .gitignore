@@ -8,3 +8,5 @@ android/**/build/
 android/.idea/
 patch.txt
 .agent
+
+docs/ux-sara
