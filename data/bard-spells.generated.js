@@ -1,6 +1,6 @@
 // AUTO-GENERATED FILE.
-// Source: data/bard_spells_parsed.json
-// Builder: scripts/build_frontend_spell_library.py
+// Source: tools/data-build/bard_spells_parsed.json
+// Builder: tools/data-build/build_frontend_spell_library.py
 // Do not edit manually.
 
 export const BARD_SPELL_LIBRARY = [

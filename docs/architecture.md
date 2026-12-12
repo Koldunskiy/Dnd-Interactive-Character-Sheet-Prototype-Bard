@@ -1,0 +1,46 @@
+# Архитектура репозитория
+
+## Точка входа и модули
+
+- `index.html` подключает точку входа `scripts/app.js`.
+- `scripts/app.js` собирает приложение и импортирует рабочие модули.
+- `scripts/state.js` хранит состояние приложения.
+- `scripts/storage.js` сохраняет и восстанавливает состояние листа.
+- `scripts/calculations.js` содержит общие расчёты листа.
+- `scripts/actions/` содержит действия приложения и SARA-действия.
+- `scripts/battle/` содержит модель боя, сцены и реестр команд.
+- `scripts/rolls/` содержит броски, результаты и обработку бросков спасения.
+- `scripts/combat/` содержит логику атак и боевого помощника.
+- `scripts/workspace/` содержит контроллер рабочей области действий.
+- `scripts/render/` содержит рендер листа, боевой консоли и рабочих областей.
+- `scripts/presentation/ru.js` содержит русскую презентационную локализацию.
+
+## Данные
+
+- `data/` содержит 8 рабочих JS-модулей данных: `character.js`, `sara.js`, `sara-lore.js`, `monk-techniques.js`, `monk-support-spells.js`, `spell-library.js`, `bard-spells.generated.js` и `extra-spells.js`.
+- Исходный и сгенерированный файлы заклинаний барда находятся в `tools/data-build/bard_spells_parsed.json` и `data/bard-spells.generated.js`.
+
+## Стили
+
+- В каталоге `styles/` находится 28 CSS-файлов.
+- Порядок подключения этих файлов в `index.html`: `fonts.css`, `tokens.css`, `reset.css`, `layout.css`, `components.css`, `tabs.css`, `profile.css`, `melee.css`, `spells.css`, `spell-library.css`, `inventory.css`, `utilities.css`, `responsive.css`, `characters.css`, `techniques.css`, `battle-console.css`, `action-workspace.css`, `theme-surfaces.css`, `sara-ui.css`, `preview-03.css`, `sara-ux-v10.css`, `sara-ux-bridge.css`, `sara-ux-lore.css`, `sara-ux-inventory.css`, `sara-ux-profile.css`, `sara-ux-techniques.css`, `sara-ux-combat.css`, `sara-ux-workspace.css`.
+
+## Тесты
+
+- После разбиения тесты находятся в `tests/battle/`, `tests/workspace/`, `tests/ui/`, `tests/characters/`, `tests/regression/` и общих `tests/helpers/`.
+- Профили боевых атак находятся в `tests/battle/attacks/`.
+- Входящие боевые события находятся в `tests/battle/incoming/`.
+
+## Сборка и публикация
+
+- `tools/prepare-web.mjs` остаётся в `tools/`.
+- `tools/get-fonts.ps1` остаётся в `tools/`.
+- `tools/data-build/` содержит Python-сборщики карточек и библиотек заклинаний.
+- `tools/print-sheets/` содержит PDF-листы и печатные карточки.
+- `integrations/telegram/` содержит Telegram-интеграцию и её README.
+- Публикация web-копии выполняется без изменения рабочей структуры приложения в `scripts/`, `styles/`, `data/` и `index.html`.
+
+## Известные структурные проблемы
+
+1. Базовый gate остаётся RED: 584 теста, 582 пройдено, 2 упало.
+2. Красные тесты: `tests/battle/correction-wave.test.mjs` и `tests/battle/player-ux.test.mjs`.

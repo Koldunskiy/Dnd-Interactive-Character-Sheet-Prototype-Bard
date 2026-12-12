@@ -10,3 +10,6 @@ patch.txt
 .agent
 
 docs/ux-sara
+
+__pycache__/
+tools/**/*.pdf
