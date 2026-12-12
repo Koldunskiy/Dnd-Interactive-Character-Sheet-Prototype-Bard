@@ -12,4 +12,4 @@ patch.txt
 docs/ux-sara
 
 __pycache__/
-*.pdf
+tools/**/*.pdf
