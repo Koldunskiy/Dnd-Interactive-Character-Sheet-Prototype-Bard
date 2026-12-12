@@ -439,7 +439,7 @@ test("late save-half profile can use the Evasion feature snapshot", () => {
 
 test("spell-source selection preserves the chosen saving-throw ability", async () => {
   const controller = await readFile(
-    new URL("../../scripts/workspace/controller.js", import.meta.url), "utf8",
+    new URL("../../scripts/workspace/dispatch.js", import.meta.url), "utf8",
   );
   const inputBranch = controller.match(
     /field\.name === "spellSaveSource" && field\.value === "spell" && field\.checked\) \{([\s\S]*?)\n  \}/,

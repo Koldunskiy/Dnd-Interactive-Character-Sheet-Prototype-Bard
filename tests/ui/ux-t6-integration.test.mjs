@@ -84,7 +84,7 @@ test("F.11 dirty workspace transition is guarded and confirmed transitions skip 
   assert.match(appSource, /confirmLabel: "Закрыть без применения"/);
   assert.match(appSource, /cancelLabel: "Остаться"/);
   assert.match(appSource, /tone: "danger"/);
-  const controllerSource = readFileSync(new URL("../../scripts/workspace/controller.js", import.meta.url), "utf8");
+  const controllerSource = readFileSync(new URL("../../scripts/workspace/lifecycle.js", import.meta.url), "utf8");
   assert.match(controllerSource, /export function hasDirtyWorkspaceInput/);
   assert.match(controllerSource, /prepareWorkspaceCharacterTransition\(target, continuation = null, \{ confirmed = false \} = \{\}\)/);
   const controller = await import("../../scripts/workspace/controller.js");
@@ -112,14 +112,14 @@ test("H7 Sara ability grid CSS is not used for a nonexistent profile grid", () =
 });
 
 test("H5 end-battle handler reports settlement only through onSettled", () => {
-  const source = readFileSync(new URL("../../scripts/workspace/controller.js", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../../scripts/workspace/dispatch.js", import.meta.url), "utf8");
   const block = source.match(/if \(action === "end-battle"\) \{([\s\S]*?)\n  \}/)?.[1] ?? "";
   assert.doesNotMatch(block, /if \(result\.status === "rejected"/);
   assert.match(block, /onSettled:\s*reportSettled/);
 });
 
 test("H3 concentration handlers are guarded after submission verification", () => {
-  const source = readFileSync(new URL("../../scripts/workspace/controller.js", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../../scripts/workspace/dispatch.js", import.meta.url), "utf8");
   const guard = 'if (active.submitting || draft.stage === "verification"';
   const held = 'if (action === "incoming-concentration-held")';
   assert.ok(source.indexOf(guard) < source.indexOf(held));

@@ -288,7 +288,7 @@ test("T5B concentration result covers damage DC, zero HP and missing HP", () => 
 });
 
 test("H2 controller presents practice resources as Приёмы", () => {
-  const source = readFileSync(new URL("../../scripts/workspace/controller.js", import.meta.url), "utf8");
+  const source = readFileSync(new URL("../../scripts/workspace/attack-submit.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /Practiced требует|заряд Отработано/);
   assert.match(source, /Приёмы требуют подходящую технику/);
   assert.match(source, /заряд приёма потрачен/);
