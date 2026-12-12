@@ -193,7 +193,7 @@ function renderSaraOwnTurnHome({ commands, view, derived }) {
     <h2>События</h2>
     <div class="rows battle-quick-rolls">
       ${renderHomeActionCard({ icon: "incoming", title: "По мне атакуют", description: "КД · отражение · спасбросок", actionType: "разбор", hook: 'data-battle-menu="incoming"' })}
-      ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all"' })}
+      ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all" data-battle-roll-entry="quick"' })}
       ${renderHomeActionCard({
         icon: "opportunity",
         title: "Провоцированная атака",
@@ -341,9 +341,11 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       : null;
   const sceneMenu = `<details class="battle-scene-menu">
     <summary>Меню сцены</summary>
-    ${view.phase !== "outside" ? `<button type="button" data-battle-scene-action="correct-initiative">Исправить инициативу</button>` : ""}
-    ${view.phase === "outside" ? "" : `<button type="button" data-battle-scene-action="initiative-info">Инициатива</button>`}
-    <button type="button" data-battle-scene-action="tools">Дополнительные инструменты</button>
+    <div class="battle-scene-menu__panel">
+      ${view.phase !== "outside" ? `<button type="button" data-battle-scene-action="correct-initiative">Исправить инициативу</button>` : ""}
+      ${view.phase === "outside" ? "" : `<button type="button" data-battle-scene-action="initiative-info">Инициатива</button>`}
+      <button type="button" data-battle-scene-action="tools">Дополнительные инструменты</button>
+    </div>
   </details>`;
   const initiativeSources = uiState.panel === "initiative-correct"
     ? view.battle?.initiative?.sources ?? []
@@ -372,7 +374,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     <button type="button" data-battle-command-open="external-healing">Получить лечение</button>
     <button type="button" data-battle-command-open="completed-rest">Записать завершённый отдых</button>
     ${restResumeId ? `<button type="button" data-battle-command-open="${escapeHtml(restResumeId)}">Продолжить сохранённое восстановление</button>` : ""}
-    <button type="button" data-battle-roll-shortcut="all">Проверка или спасбросок</button>
+    <button type="button" data-battle-roll-shortcut="all" data-battle-roll-entry="quick">Проверка или спасбросок</button>
     <button type="button" data-battle-scene-action="saved-records">Сохранённые записи</button>
     <button type="button" data-battle-menu="home">Назад</button>
   </section>` : "";
@@ -381,7 +383,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       entry.id.startsWith("racial-spell:") || entry.id === "mystic-regeneration");
     const home = `<h2>Вне боя</h2>
     <div class="rows battle-quick-rolls">
-      ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all"' })}
+      ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all" data-battle-roll-entry="quick"' })}
       ${renderHomeActionCard({ icon: "ability", title: "Способности", description: "Перейти к доступным способностям.", actionType: "Открыть меню", hook: 'data-battle-menu="abilities"' })}
       ${renderHomeActionCard({ icon: "inventory", title: "Вещи", description: "", actionType: "перейти", hook: 'data-battle-navigate="inventory"' })}
       ${renderHomeActionCard({ icon: "ability", title: "Техники", description: "", actionType: "перейти", hook: 'data-battle-navigate="techniques"' })}
@@ -401,7 +403,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     phaseBody = `${uiState.panel === "initiative-correct" ? initiativeForm("correct") : `<h2>Пока не мой ход <span class="s${model.reactionAvailable ? "" : " off"}">${model.reactionAvailable ? "реакция готова" : "реакция потрачена"}</span></h2>
       <div class="rows battle-quick-rolls">
       ${renderHomeActionCard({ icon: "incoming", title: "По мне атакуют", description: "КД · отражение · спасбросок", actionType: "разбор", hook: 'data-battle-menu="incoming"' })}
-      ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all"' })}
+      ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all" data-battle-roll-entry="quick"' })}
       ${renderHomeActionCard({
         icon: "opportunity",
         title: "Провоцированная атака",
@@ -970,7 +972,10 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
       const presetType = rollShortcut.dataset.battleRollShortcut;
       const rollPreset = presetType === "all" ? {}
         : { kind: presetType, id: rollShortcut.dataset.rollId };
-      const result = openSaraBattleCommand("character-roll", rollShortcut, { rollPreset });
+      const result = openSaraBattleCommand("character-roll", rollShortcut, {
+        rollPreset,
+        battleQuickEntry: presetType === "all",
+      });
       if (!result.ok) reportFailure(result.reason);
       return;
     }

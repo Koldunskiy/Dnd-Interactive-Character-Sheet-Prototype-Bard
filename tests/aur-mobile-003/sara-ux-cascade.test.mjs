@@ -151,4 +151,6 @@ test("Sara UX cascade uses safe variables and PFX specificity", async () => {
   assert.match(css["sara-ux-bridge.css"], /--sx-card:var\(--surface-2\)/);
   assert.doesNotMatch(css["sara-ux-profile.css"], /@media\s*\(max-width:\s*699px\)/);
   assert.match(css["sara-ux-profile.css"], /repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(css["sara-ux-profile.css"], /body\.sara-ux\.sara-ux\.sara-ux \.profile-ability-roll \.ability-card-stat-badge\{[^}]*text-transform:none/);
+  assert.match(css["sara-ux-profile.css"], /body\.sara-ux\.sara-ux\.sara-ux \.profile-ability-name \.ability-card-score\{[^}]*overflow-wrap:anywhere/);
 });

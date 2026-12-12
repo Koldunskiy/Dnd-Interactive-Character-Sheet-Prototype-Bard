@@ -29,3 +29,5 @@ body.sara-ux.sara-ux.sara-ux .hero-stat-card.stat small{color:var(--sx-muted)}
 body.sara-ux.sara-ux.sara-ux .hero-stat-card.stat b{font-size:18px}
 body.sara-ux.sara-ux.sara-ux .head.sara-tab-heading{display:flex;align-items:center;justify-content:space-between}
 body.sara-ux.sara-ux.sara-ux .level-stat-row__controls{display:flex;gap:4px}
+body.sara-ux.sara-ux.sara-ux .profile-ability-roll .ability-card-stat-badge{display:block;margin-top:2px;max-width:100%;color:var(--sx-accent);font-size:10px;line-height:1.2;text-transform:none;white-space:nowrap}
+body.sara-ux.sara-ux.sara-ux .profile-ability-name .ability-card-score{overflow-wrap:anywhere}

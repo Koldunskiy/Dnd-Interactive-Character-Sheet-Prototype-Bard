@@ -20,7 +20,7 @@ import {
 } from "./workspace-fixture.mjs";
 
 function typeIncoming(dialog, name, value) {
-  if (["firstD20", "secondD20", "replyFirstD20", "replySecondD20", "deflectRoll", "attackRoll", "roll"].includes(name)) {
+  if (["firstD20", "secondD20", "replyFirstD20", "replySecondD20", "replyDamage1", "replyDamage2", "deflectRoll", "attackRoll", "roll"].includes(name)) {
     if (value === "") {
       const controls = dialog.body.childNodes.filter((node) => node.name === name);
       for (const control of controls) control.checked = false;

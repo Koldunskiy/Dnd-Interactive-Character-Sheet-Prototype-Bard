@@ -41,15 +41,22 @@ export function renderNumericField({ name, label, value = "", min = 0, max = nul
       ${optional ? "" : "required"}></label>`;
 }
 
-export function renderChoice({ name, label, options, value = "" }) {
+export function renderChoice({ name, label, options, value = "", layout = "row", columns = null }) {
   const field = cleanName(name);
-  return `<fieldset class="choice-group" data-choice-group="${field}">
+  const safeLayout = ["list", "grid"].includes(layout) ? layout : "row";
+  const layoutClass = safeLayout === "row" ? "" : ` choice-group--${safeLayout}`;
+  const gridStyle = safeLayout === "grid" && Number.isSafeInteger(columns)
+    ? ` style="--choice-columns:${columns}"` : "";
+  return `<fieldset class="choice-group${layoutClass}" data-choice-group="${field}"${gridStyle}>
     <legend class="choice-group__legend">${escapeAttribute(label)}</legend>
-    <div class="choice-group__row">${options.map(([optionValue, title]) =>
-      `<label class="choice-group__option">
+    <div class="choice-group__row">${options.map((option) => {
+      const [optionValue, title, metadata = null] = option;
+      const disabled = metadata?.disabled === true ? " disabled" : "";
+      return `<label class="choice-group__option">
         <input type="radio" class="choice-group__input" data-workspace-field name="${field}"
-          value="${escapeAttribute(optionValue)}" ${String(value) === String(optionValue) ? "checked" : ""} required>
+          value="${escapeAttribute(optionValue)}" ${String(value) === String(optionValue) ? "checked" : ""}${disabled} required>
         <span class="choice-group__face">${escapeAttribute(title)}</span>
-      </label>`).join("")}</div>
+      </label>`;
+    }).join("")}</div>
   </fieldset>`;
 }

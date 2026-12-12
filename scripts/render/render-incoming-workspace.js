@@ -142,10 +142,17 @@ export function renderIncomingReplyDamageControls(session, state) {
     state, buildIncomingReplyPreviewRequest(draft, reply),
   );
   if (!preview.ok || !preview.attack.hitResult) return "";
+  const dieSides = Number(String(preview.attack.profile?.damageDice ?? "").match(/d(\d+)/)?.[1]);
+  if (!Number.isSafeInteger(dieSides) || dieSides < 2 || dieSides > 20) {
+    return "Не удалось определить размер кости урона ответной атаки.";
+  }
   return Array.from({ length: preview.requiredDamageDice }, (_, index) =>
-    field(index ? "replyDamage2" : "replyDamage1",
-      index ? "Дополнительная кость критического урона" : "Физический урон",
-      reply.damageRolls?.[index] ?? "", 'type="number" min="1" step="1"')).join("");
+    renderDiePicker({
+      name: index ? "replyDamage2" : "replyDamage1",
+      label: index ? "Дополнительная кость критического урона" : "Физический урон",
+      sides: dieSides,
+      value: reply.damageRolls?.[index] ?? "",
+    })).join("");
 }
 
 export function renderIncomingReplyHitControls(session) {
@@ -253,8 +260,7 @@ export function renderIncomingWorkspace(session, state) {
   }
   switch (draft.stage) {
     case "outcome":
-      body = `${renderIncomingPreview(session, state)}
-        <p>Урон по КД.</p>`;
+      body = renderIncomingPreview(session, state);
       footer = `${button("incoming-hit", "Попал", 'class="btn btn--primary"')}
         ${button("incoming-miss", "Мимо")}
         ${button("incoming-cancel", "Отмена")}`;
@@ -271,7 +277,8 @@ export function renderIncomingWorkspace(session, state) {
       footer = `${button("incoming-finish-miss", "Завершить событие")}
         ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-save", "Ответить на промах вблизи · спасбросок цели") : ""}
         ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}
-        ${button("incoming-back", "Назад")}`;
+        ${button("incoming-back", "Назад")}
+        ${button("incoming-cancel", "Отмена")}`;
       break;
     case "damage":
       body = `<p>КД <strong>${derived.armorClass}</strong></p>
@@ -461,11 +468,13 @@ export function renderIncomingWorkspace(session, state) {
     }
     case "save-recovery":
       body = "<p>Результат применён в памяти; сохранение не подтверждено.</p>";
-      footer = `${button("incoming-retry-save", "Повторить сохранение")}`;
+      footer = `${button("incoming-retry-save", "Повторить сохранение")}
+        ${button("incoming-close", "Закрыть")}`;
       break;
     case "verification":
       body = `<p role="alert">Результат не подтверждён: ${escapeHtml(draft.error || "проверьте состояние.")} Повторное применение заблокировано.</p>`;
-      footer = `${button("incoming-verify", "Проверить receipt")}`;
+      footer = `${button("incoming-verify", "Проверить receipt")}
+        ${button("incoming-close", "Закрыть")}`;
       break;
     case "expired":
       body = "<p>Контекст события изменился. Просмотр доступен, применение заблокировано.</p>";
@@ -475,14 +484,8 @@ export function renderIncomingWorkspace(session, state) {
       body = "<p>Неизвестный этап входящего события.</p>";
       footer = `${button("incoming-cancel", "Отмена")}`;
   }
-  const headerControls = draft.stage === "result" || draft.stage === "save-recovery" ||
-    draft.stage === "verification" || draft.stage === "expired"
-    ? button("incoming-close", "Закрыть")
-    : `${draft.stage !== "outcome" && draft.stage !== "miss-response"
-      ? button("incoming-back", "Назад") : ""}
-      ${draft.appliedReceipt ? "" : button("incoming-cancel", "Отмена")}`;
   return {
-    header: `<div class="incoming-workspace__heading"><strong data-workspace-title>${title}</strong>${headerControls}</div>`,
+    header: `<div class="incoming-workspace__heading"><strong data-workspace-title>${title}</strong></div>`,
     body: `<section class="incoming-workspace" data-incoming-stage="${draft.stage}">${body}</section>`,
     footer: `<div class="incoming-workspace__actions">${footer}</div>`,
     viewKey: JSON.stringify([session.workspaceSessionId, draft.stage]),

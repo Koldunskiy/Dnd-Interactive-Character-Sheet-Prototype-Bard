@@ -342,12 +342,52 @@ test("combat entry templates keep physical inputs beside totals and preserve cri
     error: "Проверьте физические результаты костей.",
   };
   const damage = renderAttackWorkspace(damageSession, structuredClone(sara)).body;
-  assert.match(damage, /name="damage1"[^>]*type="text"[^>]*inputmode="numeric"[^>]*pattern="\[0-9\]\*"/);
-  assert.match(damage, /name="damage2"[^>]*type="text"[^>]*inputmode="numeric"[^>]*pattern="\[0-9\]\*"/);
-  assert.match(damage, /name="damage1"[^>]*data-min="1"[^>]*data-max="6"/);
-  assert.match(damage, /name="damage2"[^>]*data-min="1"[^>]*data-max="6"/);
+  assert.match(damage, /data-die-picker="damage1"/);
+  assert.match(damage, /data-die-picker="damage2"/);
+  assert.doesNotMatch(damage, /name="damage1"[^>]*data-number="true"/);
+  assert.doesNotMatch(damage, /name="damage2"[^>]*data-number="true"/);
   assert.match(damage, /data-workspace-damage-preview/);
   assert.match(damage, /Проверьте физические результаты костей/);
+});
+
+test("P10 attack summary shows recorded hit damage, miss zero and damage total", () => {
+  const state = structuredClone(sara);
+  state.monk.combatAssistant.activeSequences = [{
+    id: "summary-test",
+    status: "open",
+    maximumAttacks: 2,
+    resolvedAttacks: [
+      {
+        id: "hit-one",
+        slotNumber: 1,
+        hitResult: "hit",
+        critical: false,
+        damageStatus: "recorded",
+        damageTotalBeforeTargetModifiers: 7,
+        damageRolls: ["4"],
+        damageModifierSnapshot: 3,
+        profileSnapshot: { damageDice: "1d6", damageModifier: 3 },
+      },
+      {
+        id: "miss-two",
+        slotNumber: 2,
+        hitResult: "miss",
+        critical: false,
+        damageStatus: "not-applicable",
+        damageTotalBeforeTargetModifiers: null,
+      },
+    ],
+  }];
+  const result = renderAttackWorkspace({
+    workspaceType: "attack",
+    currentStep: "summary",
+    sequenceId: "summary-test",
+    attackId: "hit-one",
+    capabilities: { canContinueSequence: false },
+  }, state);
+  assert.match(result.body, /Удар 1\/2[\s\S]*Урон: 7/);
+  assert.match(result.body, /Удар 2\/2[\s\S]*Промах · урон 0/);
+  assert.match(result.body, /Итого урон: 7 до поправок цели/);
 });
 
 test("battle console omits the empty unfinished/history panel", () => {
