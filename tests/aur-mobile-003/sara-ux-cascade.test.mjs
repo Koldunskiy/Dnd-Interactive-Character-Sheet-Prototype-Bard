@@ -159,7 +159,8 @@ test("Sara UX cascade uses safe variables and PFX specificity", async () => {
   assert.match(css["sara-ux-profile.css"], /body\.sara-ux\.sara-ux\.sara-ux \.profile-ability-row th,body\.sara-ux\.sara-ux\.sara-ux \.profile-ability-row td\{[^}]*width:auto[^}]*background:transparent[^}]*grid-column:auto/);
   assert.match(css["sara-ux-profile.css"], /body\.sara-ux\.sara-ux\.sara-ux \.profile-ability-row td:last-child\{border-radius:0\}/);
   assert.doesNotMatch(css["sara-ux-combat.css"], /\.battle-scene-menu\[open\]\{position:absolute/);
-  assert.match(css["sara-ux-combat.css"], /\.battle-scene-menu\{position:relative\}/);
+  assert.match(css["sara-ux-combat.css"], /\.battle-scene-menu > summary::after\{content:"⋯"/);
+  assert.match(css["sara-ux-combat.css"], /body\.sara-ux\.sara-ux\.sara-ux \.battle-scene-menu\{position:relative[^}]*width:auto/);
   assert.match(css["sara-ux-combat.css"], /\.battle-scene-menu__panel\{position:absolute[^}]*top:calc\(100% \+ 6px\)/);
   assert.doesNotMatch(css["sara-ux-combat.css"], /\.sara-hud__resource--ki \.sara-hud__track\{display:none\}/);
   assert.match(css["sara-ux-combat.css"], /grid-template-columns:repeat\(auto-fit,minmax\(72px,1fr\)\)/);

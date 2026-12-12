@@ -83,9 +83,23 @@ test("S2 quick actions, end button and combat markup use Sara classes", () => {
   assert.match(markup, /class="qbtn dmg sara-quick-actions__damage"/);
   assert.match(markup, /class="qbtn heal sara-quick-actions__heal"/);
   assert.match(markup, /class="endb"[^>]*data-sara-end-battle/);
-  assert.match(markup, /<details class="battle-scene-menu">\s*<summary>Меню сцены<\/summary>\s*<div class="battle-scene-menu__panel">/);
+  assert.match(markup, /<details class="battle-scene-menu">\s*<summary aria-label="Меню сцены"><\/summary>\s*<div class="battle-scene-menu__panel">/);
   assert.match(markup, /<div class="battle-scene-menu__panel">[\s\S]*<button type="button" data-battle-scene-action="tools">Дополнительные инструменты<\/button>\s*<\/div>/);
   assert.doesNotMatch(markup, /class="btn\b/);
+});
+
+test("outside abilities use command rows and hide duplicated techniques", () => {
+  const owner = setupBattle();
+  const outside = structuredClone(sara);
+  outside.battleConsole = { ...(outside.battleConsole ?? {}), current: null };
+  const markup = renderBattleConsole(outside, {
+    panel: "abilities",
+    ownerKey: JSON.stringify([owner.characterId, owner.sessionGeneration]),
+  });
+  assert.match(markup, /battle-command-row/);
+  assert.doesNotMatch(markup, /Открыть панель/);
+  assert.doesNotMatch(markup, /data-battle-navigate="techniques"/);
+  assert.match(markup, /data-battle-menu="home">Назад/);
 });
 
 test("S2 zero HP healing action is gold", () => {

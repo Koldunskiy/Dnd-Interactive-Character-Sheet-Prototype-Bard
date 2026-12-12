@@ -340,7 +340,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       ? buildRestReplacementCommandId(savedRest.phase === "replacement-edit" ? "edit" : "offer", savedRest.id)
       : null;
   const sceneMenu = `<details class="battle-scene-menu">
-    <summary>Меню сцены</summary>
+    <summary aria-label="Меню сцены"></summary>
     <div class="battle-scene-menu__panel">
       ${view.phase !== "outside" ? `<button type="button" data-battle-scene-action="correct-initiative">Исправить инициативу</button>` : ""}
       ${view.phase === "outside" ? "" : `<button type="button" data-battle-scene-action="initiative-info">Инициатива</button>`}
@@ -371,12 +371,8 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
   const toolsPanel = uiState.panel === "tools" ? `<section class="battle-secondary-tools">
     <header><strong>Дополнительные инструменты</strong><button type="button" data-battle-menu="home">Закрыть</button></header>
     ${renderInitiative(view.battle)}
-    <button type="button" data-battle-incoming-direct>Получить урон</button>
-    <button type="button" data-battle-command-open="external-healing">Получить лечение</button>
     ${restResumeId ? `<button type="button" data-battle-command-open="${escapeHtml(restResumeId)}">Продолжить сохранённое восстановление</button>` : ""}
-    <button type="button" data-battle-roll-shortcut="all" data-battle-roll-entry="quick">Проверка или спасбросок</button>
     <button type="button" data-battle-scene-action="saved-records">Сохранённые записи</button>
-    <button type="button" data-battle-menu="home">Назад</button>
   </section>` : "";
   if (view.phase === "outside") {
     const outsideAbilities = commands.filter((entry) =>
@@ -387,8 +383,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       ${renderHomeActionCard({ icon: "ability", title: "Способности", description: "Перейти к доступным способностям.", actionType: "Открыть меню", hook: 'data-battle-menu="abilities"' })}
       ${renderHomeActionCard({ icon: "rest", title: "Отдых", description: "записать завершённый отдых", actionType: "открыть", hook: 'data-battle-command-open="completed-rest"' })}
     </div>`;
-    const abilities = `<section><div class="battle-command-grid">${outsideAbilities.map(renderBattleCommandCard).join("")}</div>
-      <button type="button" data-battle-navigate="techniques">Все техники</button>
+    const abilities = `<section><div class="battle-command-grid">${outsideAbilities.map(renderBattleCommandRow).join("")}</div>
       <button type="button" data-battle-menu="home">Назад</button></section>`;
     phaseBody = `${uiState.panel === "tools" ? toolsPanel : uiState.panel === "initiative-start" ? initiativeForm("start")
       : uiState.panel === "abilities" ? abilities : uiState.panel === "home" ? home : ""}
