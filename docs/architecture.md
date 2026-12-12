@@ -12,7 +12,9 @@
 - `scripts/rolls/` содержит броски, результаты и обработку бросков спасения.
 - `scripts/combat/` содержит логику атак и боевого помощника.
 - `scripts/rules/` содержит основные правила и справочные данные правил.
-- `scripts/workspace/` содержит контроллер рабочей области действий.
+- `scripts/workspace/` содержит фасад контроллера и слоистые модули рабочей области действий.
+- `scripts/workspace/controller.js` является только фасадом 25 публичных экспортов; реализация вынесена в store, helpers, descriptors, queries, battle, incoming, rehydrate, view, input, submit, seeking, damage, gentling, commit, dispatch и lifecycle-модули.
+- Локальные импорты слоёв идут только к более ранним модулям: `session-store` не импортирует workspace-модули.
 - `scripts/render/` содержит рендер листа, боевой консоли и рабочих областей.
 - `scripts/presentation/ru.js` содержит русскую презентационную локализацию.
 
@@ -43,5 +45,5 @@
 
 ## Известные структурные проблемы
 
-1. Базовый gate остаётся RED: 584 теста, 582 пройдено, 2 упало.
-2. Красные тесты: `tests/battle/correction-wave.test.mjs` и `tests/battle/player-ux.test.mjs`.
+1. Базовый gate до UX-REPO-03a сохранялся: RED, 586 тестов, 584 пройдено, 2 упало.
+2. Красные suites: `tests/battle/correction-wave.test.mjs` и `tests/battle/player-ux.test.mjs`.

@@ -39,6 +39,8 @@
 ## Структура переносов UX
 
 - Рабочие файлы приложения остаются в `scripts/`, `styles/`, `data/` и `index.html`.
+- Контроллер `scripts/workspace/controller.js` должен оставаться фасадом реэкспортов; состояние хранит `scripts/workspace/session-store.js`.
+- Модули `scripts/workspace/*.js` не должны создавать циклические локальные импорты; импорты идут только к более ранним workspace-слоям.
 - Правила находятся в `scripts/rules/`: `core.js` и `reference.js`.
 - Сборщики данных находятся в `tools/data-build/`.
 - Печатные листы находятся в `tools/print-sheets/`.
