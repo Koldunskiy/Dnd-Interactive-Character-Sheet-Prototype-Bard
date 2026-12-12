@@ -62,6 +62,7 @@ import {
 import {
   clearLoreNoteStatus,
   setLoreNoteExpanded,
+  setNoteToggleState,
   updateLoreNoteEditView,
   activateLoreCharacter,
   renderLorePanel,
@@ -714,8 +715,7 @@ function bindLoreNoteControls() {
       if (entry) {
         const editor = card.querySelector(".lore-note-editor");
         editor.hidden = !opening;
-        target.textContent = opening ? "Свернуть" : "Открыть";
-        target.setAttribute("aria-expanded", String(opening));
+        setNoteToggleState(target, opening, getState().profile?.id === "sara-velaris");
       }
       return;
     }
@@ -724,8 +724,7 @@ function bindLoreNoteControls() {
       setLoreNoteExpanded(noteId, false);
       card.querySelector(".lore-note-editor").hidden = true;
       const toggle = card.querySelector("[data-note-toggle]");
-      toggle.textContent = "Открыть";
-      toggle.setAttribute("aria-expanded", "false");
+      setNoteToggleState(toggle, false, getState().profile?.id === "sara-velaris");
       return;
     }
     if (target.matches("[data-note-delete]")) {

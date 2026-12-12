@@ -109,6 +109,13 @@ export function renderLoreText(text, query = "") {
       flushList();
       continue;
     }
+    const heading = line.match(/^\s*###\s+(.*)$/);
+    if (heading) {
+      flushParagraph();
+      flushList();
+      blocks.push(`<h4>${highlightText(heading[1].trim(), query)}</h4>`);
+      continue;
+    }
     const bullet = line.match(/^\s*-\s+(.*)$/);
     if (bullet) {
       flushParagraph();
@@ -144,18 +151,12 @@ export function renderSaraLoreMarkup(biography, query = "", noteMatches = 0) {
     if (!matchesSection(section)) return "";
     matches += 1;
     const key = section.number ?? `x${index}`;
-    return `<details class="info-card sara-lore-section profile-responsive-disclosure" data-sara-key="lore-section-${key}"
-      data-profile-disclosure="sara-lore-section-${key}" data-lore-match="${matchFlag}">
-      <summary class="info-card-title">${highlightText(section.name, needle)}</summary>
-      <div class="info-card-text sara-lore-text">${renderLoreText(section.text, needle)}</div></details>`;
+    return `<details class="card sara-lore-section profile-responsive-disclosure" data-sara-key="lore-section-${key}" data-profile-disclosure="sara-lore-section-${key}" data-lore-match="${matchFlag}"><summary>${highlightText(section.name, needle)}</summary><div class="txt sara-lore-text">${renderLoreText(section.text, needle)}</div></details>`;
   };
   let briefMarkup = "";
   if (brief && matchesSection(brief)) {
     matches += 1;
-    briefMarkup = `<details class="info-card sara-lore-brief profile-responsive-disclosure" data-sara-key="lore-brief"
-      data-profile-disclosure="sara-lore-brief" data-default-open="true" data-lore-match="${matchFlag}"${needle ? "" : " open"}>
-      <summary class="info-card-title">Кратко</summary>
-      <div class="info-card-text sara-lore-text">${renderLoreText(brief.text, needle)}</div></details>`;
+    briefMarkup = `<h2 data-sara-key="lore-brief-heading">Кратко</h2><details class="card key sara-lore-brief profile-responsive-disclosure" data-sara-key="lore-brief" data-profile-disclosure="sara-lore-brief" data-default-open="true" data-lore-match="${matchFlag}"${needle ? "" : " open"}><summary>Кратко для листа персонажа</summary><div class="txt sara-lore-text">${renderLoreText(brief.text, needle)}</div></details>`;
   }
   const groupMarkup = groups.map((group) => {
     const inner = group.sections.map((section, index) => sectionMarkup(section, index)).join("");
@@ -163,17 +164,11 @@ export function renderSaraLoreMarkup(biography, query = "", noteMatches = 0) {
     const matchingCount = needle
       ? group.sections.filter((section) => matchesSection(section)).length
       : group.sections.length;
-    return `<details class="info-card sara-lore-group profile-responsive-disclosure" data-sara-key="lore-group-${group.id}"
-      data-profile-disclosure="sara-lore-group-${group.id}" data-lore-match="${matchFlag}">
-      <summary class="info-card-title">${escapeHtml(group.label)} · ${matchingCount}</summary>
-      <div class="sara-lore-group__body">${inner}</div></details>`;
+    return `<details class="card grp sara-lore-group profile-responsive-disclosure" data-sara-key="lore-group-${group.id}" data-profile-disclosure="sara-lore-group-${group.id}" data-lore-match="${matchFlag}"><summary>${escapeHtml(group.label)}<span class="cnt">${matchingCount}</span></summary><div class="inner sara-lore-group__body">${inner}</div></details>`;
   }).join("");
-  const about = needle ? "" : `<details class="info-card sara-lore-about profile-responsive-disclosure" data-sara-key="lore-about"
-    data-profile-disclosure="sara-lore-about"><summary class="info-card-title">О биографии</summary>
-    <div class="info-card-text"><p>${escapeHtml(biography.title)} · ${escapeHtml(biography.subtitle)}</p>
-    <p>${escapeHtml(biography.disclaimer)}</p></div></details>`;
+  const about = needle ? "" : `<details class="card sara-lore-about profile-responsive-disclosure" data-sara-key="lore-about" data-profile-disclosure="sara-lore-about"><summary>О биографии</summary><div class="txt"><p>${escapeHtml(biography.title)} · ${escapeHtml(biography.subtitle)}</p><p>${escapeHtml(biography.disclaimer)}</p></div></details>`;
   const empty = needle && matches === 0 && noteMatches === 0
-    ? `<p class="sara-empty-state" role="status">Ничего не найдено</p>` : "";
+    ? `<p class="note sara-empty-state" role="status">Ничего не найдено</p>` : "";
   return { markup: `<section class="sara-biography">${briefMarkup}${groupMarkup}${empty}${about}</section>`, matches };
 }
 
@@ -181,11 +176,10 @@ function createLoreSearchBox() {
   const wrap = document.createElement("label");
   wrap.className = "sara-lore-search";
   wrap.setAttribute("data-lore-search-wrap", "");
-  wrap.append(document.createTextNode("Поиск по лору"));
   const input = document.createElement("input");
   input.type = "search";
-  input.className = "input";
-  input.placeholder = "Имя, место, событие";
+  input.placeholder = "Поиск по биографии и заметкам";
+  input.setAttribute("aria-label", "Поиск по лору");
   input.setAttribute("data-lore-search", "");
   const apply = () => {
     loreSearchQueries.set("sara-velaris", input.value);
@@ -200,12 +194,23 @@ function createLoreSearchBox() {
 }
 
 function applyNoteSearch(notesRoot, lore, query) {
-  const needle = String(query ?? "").trim().toLocaleLowerCase("ru");
+  const needleRaw = String(query ?? "").trim();
+  const needle = needleRaw.toLocaleLowerCase("ru");
   const entries = Array.isArray(lore?.noteEntries) ? lore.noteEntries : [];
   for (const card of notesRoot.querySelectorAll(".lore-note-card")) {
     const note = entries.find((entry) => entry.id === card.dataset.noteId);
-    card.hidden = Boolean(needle) &&
-      !(note && `${note.title}\n${note.text}`.toLocaleLowerCase("ru").includes(needle));
+    const visible = !needle || Boolean(note && `${note.title}\n${note.text}`.toLocaleLowerCase("ru").includes(needle));
+    card.hidden = !visible;
+    const title = card.querySelector(".lore-note-title");
+    const preview = card.querySelector(".lore-note-preview");
+    if (!note) continue;
+    if (needleRaw) {
+      if (title) title.innerHTML = highlightText(note.title.trim() || "Без названия", needleRaw);
+      if (preview) preview.innerHTML = highlightText(loreNotePreview(note.text, "sara-velaris"), needleRaw);
+    } else {
+      if (title) title.textContent = note.title.trim() || "Без названия";
+      if (preview) preview.textContent = loreNotePreview(note.text, "sara-velaris");
+    }
   }
 }
 
@@ -218,10 +223,73 @@ function renderInfoCard(key, title, text, fallback = "—") {
   `;
 }
 
-function createNoteCard(note) {
+export function setNoteToggleState(toggle, expanded, isSara) {
+  toggle.setAttribute("aria-expanded", String(expanded));
+  if (isSara) {
+    const arrow = toggle.querySelector(".ntop__arrow");
+    if (arrow) arrow.textContent = expanded ? "▴" : "▾";
+  } else {
+    toggle.textContent = expanded ? "Свернуть" : "Открыть";
+  }
+}
+
+function createNoteCard(note, characterId) {
   const card = document.createElement("article");
-  card.className = "lore-note-card";
+  card.className = characterId === "sara-velaris" ? "card lore-note-card" : "lore-note-card";
   card.dataset.noteId = note.id;
+
+  if (characterId === "sara-velaris") {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "ntop";
+    toggle.dataset.noteToggle = "";
+    toggle.setAttribute("aria-expanded", "false");
+    const text = document.createElement("span");
+    text.className = "ntop__text";
+    const title = document.createElement("b");
+    title.className = "lore-note-title";
+    const preview = document.createElement("small");
+    preview.className = "lore-note-preview";
+    text.append(title, preview);
+    const arrow = document.createElement("span");
+    arrow.className = "ntop__arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "▾";
+    toggle.append(text, arrow);
+
+    const editor = document.createElement("div");
+    editor.className = "ned lore-note-editor";
+    editor.hidden = true;
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.dataset.noteField = "title";
+    titleInput.dataset.noteId = note.id;
+    titleInput.placeholder = "Название";
+    titleInput.setAttribute("aria-label", "Название");
+    const textInput = document.createElement("textarea");
+    textInput.dataset.noteField = "text";
+    textInput.dataset.noteId = note.id;
+    textInput.placeholder = "Текст";
+    textInput.setAttribute("aria-label", "Текст");
+    const status = document.createElement("p");
+    status.className = "st lore-note-status";
+    status.setAttribute("aria-live", "polite");
+    const actions = document.createElement("div");
+    actions.className = "row lore-note-actions";
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "danger";
+    deleteButton.dataset.noteDelete = "";
+    deleteButton.textContent = "Удалить";
+    const collapse = document.createElement("button");
+    collapse.type = "button";
+    collapse.dataset.noteCollapse = "";
+    collapse.textContent = "Свернуть";
+    actions.append(deleteButton, collapse);
+    editor.append(titleInput, textInput, status, actions);
+    card.append(toggle, editor);
+    return card;
+  }
 
   const heading = document.createElement("div");
   heading.className = "lore-note-heading";
@@ -296,8 +364,7 @@ function updateNoteCard(card, note, transient, characterId) {
   card.querySelector(".lore-note-title").textContent = note.title.trim() || "Без названия";
   card.querySelector(".lore-note-preview").textContent = loreNotePreview(note.text, characterId);
   const toggle = card.querySelector("[data-note-toggle]");
-  toggle.textContent = isExpanded ? "Свернуть" : "Открыть";
-  toggle.setAttribute("aria-expanded", String(isExpanded));
+  setNoteToggleState(toggle, isExpanded, characterId === "sara-velaris");
   card.querySelector(".lore-note-editor").hidden = !isExpanded;
 
   for (const [field, value] of [["title", note.title], ["text", note.text]]) {
@@ -350,7 +417,7 @@ function renderNoteCards(root, lore, characterId) {
   entries.forEach((note, index) => {
     let card = [...cardsRoot.children].find((entry) => entry.dataset.noteId === note.id);
     if (!card) {
-      card = createNoteCard(note);
+      card = createNoteCard(note, characterId);
       cardsRoot.insertBefore(card, cardsRoot.children[index] ?? null);
     } else if (cardsRoot.children[index] !== card) {
       cardsRoot.insertBefore(card, cardsRoot.children[index] ?? null);
@@ -396,7 +463,12 @@ function renderLoreNotes(lore, characterId, root = null) {
     root = document.createElement("section");
     root.id = "loreNotesRoot";
     root.className = "lore-notes";
-    root.innerHTML = `
+    root.innerHTML = characterId === "sara-velaris" ? `
+      <h2>Заметки <button type="button" class="gold" data-note-add>+ Добавить</button></h2>
+      <p class="lore-notes-issue" role="status" hidden></p>
+      <p class="lore-notes-empty" role="status">Заметок пока нет</p>
+      <div class="lore-note-cards"></div>
+    ` : `
       <div class="section-heading-row">
         <h2 class="section-title">Заметки</h2>
         <button type="button" class="btn btn--utility" data-note-add>+ Добавить</button>
@@ -445,9 +517,11 @@ export function renderLorePanel(state) {
   let cardsRoot = lorePanel.querySelector("#loreCardsRoot");
   let notesRoot = lorePanel.querySelector("#loreNotesRoot");
   let mount = lorePanel.querySelector("#loreNotesMount");
-  let heading = [...lorePanel.children].find(
-    (child) => child.tagName === "H2" && child.textContent.trim() === "Лор",
-  );
+  let heading = isSaraLore
+    ? lorePanel.querySelector(".sara-tab-heading")
+    : [...lorePanel.children].find(
+      (child) => child.tagName === "H2" && child.textContent.trim() === "Лор",
+    );
 
   if (!heading) {
     heading = document.createElement("h2");
@@ -456,33 +530,70 @@ export function renderLorePanel(state) {
   if (characterId === "sara-velaris") {
     heading.removeAttribute("id");
     heading.className = "sara-tab-heading";
+  } else {
+    heading.className = "";
   }
   if (!cardsRoot) {
     cardsRoot = document.createElement("div");
     cardsRoot.id = "loreCardsRoot";
     cardsRoot.className = "cards-grid";
   }
+  cardsRoot.className = isSaraLore ? "sara-lore-cards" : "cards-grid";
   if (!mount) {
     mount = document.createElement("div");
     mount.id = "loreNotesMount";
   }
 
-  if (heading.parentElement !== lorePanel || lorePanel.firstChild !== heading) {
-    lorePanel.insertBefore(heading, lorePanel.firstChild);
-  }
-  if (cardsRoot.parentElement !== lorePanel) lorePanel.append(cardsRoot);
-  if (mount.parentElement !== lorePanel) lorePanel.append(mount);
   let searchBox = lorePanel.querySelector("[data-lore-search-wrap]");
   if (isSaraLore) {
     if (!searchBox) searchBox = createLoreSearchBox();
-    lorePanel.insertBefore(searchBox, cardsRoot);
-    lorePanel.append(mount);
+    let hud = lorePanel.querySelector("[data-sara-lore-hud]");
+    if (!hud) {
+      hud = document.createElement("div");
+      hud.setAttribute("data-sara-lore-hud", "");
+      hud.className = "hud";
+    }
+    if (heading.parentElement !== hud) hud.append(heading);
+    if (searchBox.parentElement !== hud) hud.append(searchBox);
+    if (hud.parentElement !== lorePanel) lorePanel.insertBefore(hud, lorePanel.firstChild);
+
+    let main = lorePanel.querySelector("[data-sara-lore-main]");
+    if (!main) {
+      main = document.createElement("div");
+      main.setAttribute("data-sara-lore-main", "");
+      main.className = "main";
+    }
+    if (cardsRoot.parentElement !== main) main.append(cardsRoot);
+    if (mount.parentElement !== main) main.append(mount);
+    if (main.parentElement !== lorePanel) lorePanel.append(main);
     const input = searchBox.querySelector("[data-lore-search]");
     const stored = loreSearchQueries.get(characterId) ?? "";
     if (input && input.value !== stored && document.activeElement !== input) input.value = stored;
   } else {
     searchBox?.remove();
-    lorePanel.insertBefore(mount, cardsRoot);
+    const hud = lorePanel.querySelector("[data-sara-lore-hud]");
+    const main = lorePanel.querySelector("[data-sara-lore-main]");
+    if (hud) {
+      if (heading.parentElement === hud) lorePanel.insertBefore(heading, lorePanel.firstChild);
+      hud.remove();
+    } else if (heading.parentElement !== lorePanel || lorePanel.firstChild !== heading) {
+      lorePanel.insertBefore(heading, lorePanel.firstChild);
+    }
+    if (main) {
+      if (cardsRoot.parentElement === main) lorePanel.append(cardsRoot);
+      if (mount.parentElement === main) lorePanel.append(mount);
+      main.remove();
+    }
+    if (cardsRoot.parentElement !== lorePanel) lorePanel.append(cardsRoot);
+    if (mount.parentElement !== lorePanel) lorePanel.append(mount);
+    if (mount.parentElement !== lorePanel) {
+      lorePanel.insertBefore(mount, cardsRoot);
+    } else {
+      const loreChildren = [...lorePanel.children];
+      if (loreChildren.indexOf(mount) > loreChildren.indexOf(cardsRoot)) {
+        lorePanel.insertBefore(mount, cardsRoot);
+      }
+    }
   }
   const noteMatches = countMatchingNotes(lore, query);
   const biographyMarkup = isSaraLore
@@ -544,6 +655,8 @@ export function activateLoreCharacter(characterId) {
     }
     document.getElementById("loreNotesRoot")?.remove();
     document.getElementById("loreNotesMount")?.remove();
+    document.querySelector("[data-sara-lore-hud]")?.remove();
+    document.querySelector("[data-sara-lore-main]")?.remove();
   }
   activeLoreCharacterId = characterId;
 }
