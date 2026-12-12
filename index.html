@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090607" />
   <title>Аурелия — лист персонажа</title>
 
   <link rel="icon" type="image/png" href="./bardfav.png" />
   <script type="module" src="./scripts/app.js"></script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/fonts.css">
 
   <link rel="stylesheet" href="./styles/tokens.css">
   <link rel="stylesheet" href="./styles/reset.css">
@@ -24,9 +23,30 @@
   <link rel="stylesheet" href="./styles/inventory.css">
   <link rel="stylesheet" href="./styles/utilities.css">
   <link rel="stylesheet" href="./styles/responsive.css">
+  <link rel="stylesheet" href="./styles/characters.css">
+  <link rel="stylesheet" href="./styles/techniques.css">
+  <link rel="stylesheet" href="./styles/battle-console.css">
+  <link rel="stylesheet" href="./styles/action-workspace.css">
+  <link rel="stylesheet" href="./styles/theme-surfaces.css">
+  <link rel="stylesheet" href="./styles/sara-ui.css">
+  <link rel="stylesheet" href="./styles/preview-03.css">
+  <link rel="stylesheet" href="./styles/sara-ux-v10.css">
+  <link rel="stylesheet" href="./styles/sara-ux-bridge.css">
+  <link rel="stylesheet" href="./styles/sara-ux-lore.css">
+  <link rel="stylesheet" href="./styles/sara-ux-inventory.css">
+  <link rel="stylesheet" href="./styles/sara-ux-profile.css">
+  <link rel="stylesheet" href="./styles/sara-ux-techniques.css">
+  <link rel="stylesheet" href="./styles/sara-ux-combat.css">
+  <link rel="stylesheet" href="./styles/sara-ux-workspace.css">
 </head>
 <body>
   <div class="page">
+    <section id="characterPicker" class="character-picker" hidden aria-labelledby="characterPickerTitle">
+      <h2 id="characterPickerTitle">Персонажи</h2>
+      <p id="characterPickerStatus" role="status"></p>
+      <div id="characterChoices" class="character-picker__choices"></div>
+    </section>
+
     <header class="topbar card">
       <div class="brand">
         <div class="sigil" aria-hidden="true">
@@ -41,19 +61,40 @@
           <div class="eyebrow">Интерактивный лист персонажа</div>
           <h1 id="heroName">Аурелия</h1>
           <div class="subtitle" id="heroSubtitle">Тифлинг · Бард · Коллегия Мечей</div>
+          <div class="sara-header-resources" id="saraHeaderResources" hidden></div>
         </div>
       </div>
 
-      <div class="topbar-actions">
-        <button class="btn" type="button" data-action="short-rest">Short Rest</button>
-        <button class="btn" type="button" data-action="long-rest">Long Rest</button>
-      </div>
+      <details class="service-menu">
+        <summary class="btn service-menu__summary">Сервис</summary>
+        <div class="topbar-actions service-menu__content">
+          <label class="theme-control" for="themePreference">Оформление
+            <select id="themePreference" data-theme-preference>
+              <option value="character">По персонажу</option>
+              <option value="teal-slate">Сине-зелёная</option>
+              <option value="wine-gold">Бордово-золотая</option>
+            </select>
+          </label>
+          <button class="btn" type="button" data-app-action="choose-characters">Персонажи</button>
+          <button class="btn" type="button" data-action="short-rest">Короткий отдых</button>
+          <button class="btn" type="button" data-action="long-rest">Долгий отдых</button>
+          <button class="btn" type="button" data-action="reset-runtime">Сбросить лист</button>
+        </div>
+      </details>
+      <p class="theme-preference-status" id="themePreferenceStatus" role="status" aria-live="polite" hidden></p>
     </header>
+    <div class="sara-save-status" id="saraSaveStatus" aria-live="polite"></div>
 
     <main class="app-layout">
       <aside class="sidebar">
-        <section class="card section">
-          <h2>Портрет</h2>
+        <details
+          class="card section sidebar-section--portrait profile-responsive-disclosure"
+          data-profile-disclosure="sidebar-portrait"
+          open
+        >
+          <summary class="profile-disclosure-summary sidebar-disclosure-summary">
+            <span class="sidebar-disclosure-title" role="heading" aria-level="2">Портрет</span>
+          </summary>
 
           <div class="portrait-stage" id="portraitStage">
             <button class="portrait-toggle-btn" id="togglePortraitMotionBtn" type="button" aria-label="Пауза или запуск анимации">
@@ -75,20 +116,26 @@
           <!-- <div class="hint">
             Можно выбрать локальный PNG, JPG, GIF, MP4 или WebM. После обновления страницы выбранный локальный файл не сохраняется, его нужно будет выбрать заново.
           </div> -->
-        </section>
+        </details>
 
-        <section class="card section">
+        <details
+          class="card section sidebar-section--summary profile-responsive-disclosure"
+          data-profile-disclosure="sidebar-summary"
+          open
+        >
+          <summary class="profile-disclosure-summary sidebar-disclosure-summary">
+            <span class="sidebar-disclosure-title" role="heading" aria-level="2">Кратко</span>
+          </summary>
+          <p class="panel-text" id="sidebarSummary"></p>
+        </details>
+      </aside>
+
+      <section class="content">
+        <section class="card section sidebar-section--quick-stats" aria-label="Быстрые параметры">
           <h2>Быстрые параметры</h2>
           <div class="quick-stats" id="quickStats"></div>
         </section>
 
-        <section class="card section">
-          <h2>Кратко</h2>
-          <p class="panel-text" id="sidebarSummary"></p>
-        </section>
-      </aside>
-
-      <section class="content">
         <nav class="tabs card" aria-label="Разделы листа персонажа">
           <button
             class="tab-btn is-active"
@@ -104,6 +151,7 @@
                 <path d="M8.7 16.2c.7-1.8 2-2.7 3.3-2.7s2.6.9 3.3 2.7"></path>
               </svg>
             </span>
+            <span class="tab-btn__label">Профиль</span>
           </button>
 
           <button
@@ -122,6 +170,18 @@
                 <path d="M5 15l4 4"></path>
               </svg>
             </span>
+            <span class="tab-btn__label">Бой</span>
+          </button>
+
+          <button
+            class="tab-btn"
+            data-tab="techniques"
+            type="button"
+            aria-label="Техники"
+            data-tooltip="Техники"
+          >
+            <span class="tab-btn__icon" aria-hidden="true">✦</span>
+            <span class="tab-btn__label">Техники</span>
           </button>
 
           <button
@@ -137,6 +197,7 @@
                 <path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9L18 15Z"></path>
               </svg>
             </span>
+            <span class="tab-btn__label">Магия</span>
           </button>
 
           <button
@@ -153,6 +214,7 @@
                 <path d="M10 12h4"></path>
               </svg>
             </span>
+            <span class="tab-btn__label">Вещи</span>
           </button>
 
           <button
@@ -170,6 +232,7 @@
                 <path d="M9 12h4"></path>
               </svg>
             </span>
+            <span class="tab-btn__label">Лор</span>
           </button>
 
           <button
@@ -188,16 +251,22 @@
                 <path d="M9 15.5h3"></path>
               </svg>
             </span>
+            <span class="tab-btn__label">Книга</span>
           </button>
         </nav>
 
         <section class="tab-panels">
           <article class="tab-panel is-active card section" data-panel="profile">
             <div id="profilePanel"></div>
+            <div class="sara-profile-media-slot" id="saraProfileMediaSlot" hidden></div>
           </article>
 
           <article class="tab-panel card section" data-panel="melee">
             <div id="meleePanel"></div>
+          </article>
+
+          <article class="tab-panel card section" data-panel="techniques">
+            <div id="techniquesPanel"></div>
           </article>
 
           <article class="tab-panel card section" data-panel="spells">
@@ -218,6 +287,31 @@
         </section>
       </section>
     </main>
+  <div class="sara-task-dock combat-workspace-host" data-sara-task-dock
+    data-combat-workspace-root role="region" aria-label="Активная рабочая задача" hidden>
+    <div data-sara-task-scene-controls></div>
+    <div data-sara-task-hud></div>
+    <header class="action-workspace__header">
+      <div data-workspace-header></div>
+    </header>
+    <p class="workspace-live-error" data-workspace-error role="alert" hidden></p>
+    <section class="action-workspace__body" data-workspace-body aria-label="Текущий этап"></section>
+    <footer class="action-workspace__footer">
+      <div data-workspace-footer></div>
+      <p data-workspace-status role="status" aria-live="polite"></p>
+    </footer>
   </div>
+  </div>
+  <dialog id="actionWorkspaceRoot" class="action-workspace" aria-labelledby="workspaceDialogTitle">
+    <header class="action-workspace__header">
+      <div data-workspace-header></div>
+    </header>
+    <p class="workspace-live-error" data-workspace-error role="alert" hidden></p>
+    <section class="action-workspace__body" data-workspace-body aria-label="Текущий этап атаки"></section>
+    <footer class="action-workspace__footer">
+      <div data-workspace-footer></div>
+      <p data-workspace-status role="status" aria-live="polite"></p>
+    </footer>
+  </dialog>
 </body>
 </html>

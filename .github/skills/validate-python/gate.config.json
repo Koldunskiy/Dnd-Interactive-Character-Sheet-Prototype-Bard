@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "name": "test",
+      "probe": [
+        "node",
+        "--version"
+      ],
+      "cmd": [
+        "node",
+        "--test",
+        "tests/**/*.test.mjs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,646 @@
+
+    <h2>Инвентарь</h2>
+    <p class="panel-text">
+    
+      Инвентарь хранит снаряжение, валюту и служит источником правды для оружия, брони, фокусов и расходников.
+    </p>
+
+    
+
+    
+    <div class="inventory-section-gap" aria-hidden="true"></div>
+      <div class="cards-grid">
+        <div class="info-card"><div class="info-card-title">Деньги</div><div class="currency-grid">
+        
+          <label class="currency-field">
+            <span>CP</span>
+            <input class="inventory-input" type="text" inputmode="numeric" pattern="[0-9]*" min="0" step="1"
+              data-number="true"
+              value="0" data-bind="inventory.currency.cp">
+          </label>
+          <label class="currency-field">
+            <span>SP</span>
+            <input class="inventory-input" type="text" inputmode="numeric" pattern="[0-9]*" min="0" step="1"
+              data-number="true"
+              value="12" data-bind="inventory.currency.sp">
+          </label>
+          <label class="currency-field">
+            <span>EP</span>
+            <input class="inventory-input" type="text" inputmode="numeric" pattern="[0-9]*" min="0" step="1"
+              data-number="true"
+              value="0" data-bind="inventory.currency.ep">
+          </label>
+          <label class="currency-field">
+            <span>GP</span>
+            <input class="inventory-input" type="text" inputmode="numeric" pattern="[0-9]*" min="0" step="1"
+              data-number="true"
+              value="140" data-bind="inventory.currency.gp">
+          </label>
+          <label class="currency-field">
+            <span>PP</span>
+            <input class="inventory-input" type="text" inputmode="numeric" pattern="[0-9]*" min="0" step="1"
+              data-number="true"
+              value="0" data-bind="inventory.currency.pp">
+          </label>
+      </div></div>
+        <div class="info-card"><div class="info-card-title">Заметки</div>
+          <textarea class="inventory-textarea inventory-textarea--large" rows="8" data-bind="inventory.notes"
+            placeholder="Записи о снаряжении, добыче, долгах, квестовых предметах...">К 10 уровню Аурелия получила Солнечный клинок и доспех из змеиной чешуи, усилив свою выживаемость и урон в ближнем бою, сохранив при этом мобильность и сценический стиль. Настроены Солнечный клинок, Амулет здоровья и Живые перчатки. Эффективное Телосложение 19 уже отражено в характеристиках листа.</textarea></div>
+      </div>
+      <div class="inventory-section-gap" aria-hidden="true"></div>
+
+    <div class="inventory-header-row"><h3>Снаряжение · </h3>
+      <button type="button" class="btn" data-action="inventory-add-item">Добавить предмет</button></div>
+
+    <div class="inventory-list">
+      <article class="inventory-item-card inventory-item-card--collapsed" data-item-id="sun-blade">
+        <div class="inventory-item-main">
+          <div class="inventory-item-main__title-wrap">
+            <div class="inventory-item-title">Солнечный клинок</div>
+            <div class="inventory-item-summary">Количество: 1 · Используется</div>
+          </div>
+          <div class="inventory-item-main__controls">
+            <button type="button" class="btn btn--utility inventory-equip-toggle"
+              data-action="inventory-toggle-equipped" data-desired="unequip"
+              data-item-id="sun-blade" aria-pressed="true">Снять</button>
+            <button type="button" class="btn btn--utility inventory-toggle-btn" data-action="inventory-toggle-expand"
+              data-item-id="sun-blade" aria-expanded="false" aria-controls="inventory-item-content-sun-blade">Подробнее</button>
+          </div>
+        </div>
+        <div id="inventory-item-content-sun-blade" class="inventory-item-expandable" hidden>
+          <section class="inventory-item-details" aria-label="Подробности предмета">
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Тип</span>
+      <span class="resource-row-meta">weapon</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Стакуемый</span>
+      <span class="resource-row-meta">Нет</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Теги</span>
+      <span class="resource-row-meta">боевое, фокус, магическое</span>
+    </div>
+  
+            
+            
+            
+    <div class="info-card-text">
+      Атака: <strong>dexterity</strong><br>
+      Урон: <strong>1d8</strong><br>
+      Тип урона: излучение<br>
+      Свойства: Фехтовальное, Одноручное, Магическое
+    </div>
+  
+    <div class="info-card-text">
+      Фокусировка для: <strong>bard</strong><br>
+      <br>Может использоваться как фокусировка заклинаний барда. Свет клинка подчёркивает сценический перформанс Аурелии.
+    </div>
+  <section class="inventory-rule-reference"><h4>Справка предмета</h4><p class="info-card-text">Требует настройки. Бонусным действием включите или выключите клинок. Даёт +2 к броскам атаки и урона; наносит излучением вместо рубящего; против нежити наносит дополнительный 1к8 излучением. Яркий свет 15 футов и тусклый ещё 15 футов; действием меняйте каждый радиус на 5 футов в пределах 10–30 футов. Фехтовальное. +2 уже отражено в расчёте оружия и повторно не применяется; дополнительный урон нежити условный.</p></section><section class="inventory-item-notes"><h4>Заметки предмета</h4><p class="info-card-text">Рукоять длинного меча, из которой по воле Аурелии появляется клинок чистого света. Основное оружие дуэлянтки, служит и как фокусировка Коллегии Мечей.</p></section>
+          </section>
+          <section class="inventory-item-edit" aria-label="Редактирование предмета">
+            <h4 class="inventory-item-edit__title">Редактирование</h4>
+            <p class="inventory-item-edit__note">Изменения сохраняются сразу.</p>
+            <div class="inventory-item-edit__fields">
+              <label class="inventory-edit-field inventory-edit-field--name"><span>Название</span>
+                <input class="inventory-input inventory-input--name" type="text" value="Солнечный клинок"
+                  data-bind-item-field="name" data-item-id="sun-blade" placeholder="Название предмета"></label>
+              <label class="inventory-edit-field inventory-edit-field--quantity"><span>Количество</span>
+                <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true" min="0" step="1"
+                  value="1" data-bind-item-field="quantity"
+                  data-item-id="sun-blade" placeholder="Кол-во"></label>
+              
+              <label class="inventory-edit-field inventory-edit-field--notes"><span>Заметки</span>
+                <textarea class="inventory-textarea" rows="9"
+                  data-bind-item-field="notes" data-item-id="sun-blade"
+                  placeholder="Заметка по предмету">Рукоять длинного меча, из которой по воле Аурелии появляется клинок чистого света. Основное оружие дуэлянтки, служит и как фокусировка Коллегии Мечей.</textarea></label>
+            </div>
+          </section>
+          <div class="resource-controls inventory-item-actions">
+            <button type="button" class="btn btn--utility" data-action="inventory-remove-item"
+              data-item-id="sun-blade">Удалить</button>
+          </div>
+        </div>
+      </article>
+      <article class="inventory-item-card inventory-item-card--collapsed" data-item-id="serpent-scale-armor">
+        <div class="inventory-item-main">
+          <div class="inventory-item-main__title-wrap">
+            <div class="inventory-item-title">Доспех из змеиной чешуи</div>
+            <div class="inventory-item-summary">Количество: 1 · Используется</div>
+          </div>
+          <div class="inventory-item-main__controls">
+            <button type="button" class="btn btn--utility inventory-equip-toggle"
+              data-action="inventory-toggle-equipped" data-desired="unequip"
+              data-item-id="serpent-scale-armor" aria-pressed="true">Снять</button>
+            <button type="button" class="btn btn--utility inventory-toggle-btn" data-action="inventory-toggle-expand"
+              data-item-id="serpent-scale-armor" aria-expanded="false" aria-controls="inventory-item-content-serpent-scale-armor">Подробнее</button>
+          </div>
+        </div>
+        <div id="inventory-item-content-serpent-scale-armor" class="inventory-item-expandable" hidden>
+          <section class="inventory-item-details" aria-label="Подробности предмета">
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Тип</span>
+      <span class="resource-row-meta">armor</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Стакуемый</span>
+      <span class="resource-row-meta">Нет</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Теги</span>
+      <span class="resource-row-meta">боевое, магическое</span>
+    </div>
+  
+            
+            
+            
+    <div class="info-card-text">
+      Категория: <strong>medium</strong><br>
+      Базовый КД: <strong>14</strong><br>
+      Лимит ЛОВ: без ограничений
+    </div>
+  <section class="inventory-rule-reference"><h4>Справка предмета</h4><p class="info-card-text">Средний доспех: КД 14 + полный модификатор Ловкости, без обычного ограничения +2. Не накладывает помеху на Скрытность. Настройка не требуется.</p></section><section class="inventory-item-notes"><h4>Заметки предмета</h4><p class="info-card-text">Средний доспех из переливающейся чешуи. Позволяет использовать полный модификатор Ловкости при расчёте КД и не даёт помехи к Скрытности.</p></section>
+          </section>
+          <section class="inventory-item-edit" aria-label="Редактирование предмета">
+            <h4 class="inventory-item-edit__title">Редактирование</h4>
+            <p class="inventory-item-edit__note">Изменения сохраняются сразу.</p>
+            <div class="inventory-item-edit__fields">
+              <label class="inventory-edit-field inventory-edit-field--name"><span>Название</span>
+                <input class="inventory-input inventory-input--name" type="text" value="Доспех из змеиной чешуи"
+                  data-bind-item-field="name" data-item-id="serpent-scale-armor" placeholder="Название предмета"></label>
+              <label class="inventory-edit-field inventory-edit-field--quantity"><span>Количество</span>
+                <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true" min="0" step="1"
+                  value="1" data-bind-item-field="quantity"
+                  data-item-id="serpent-scale-armor" placeholder="Кол-во"></label>
+              
+              <label class="inventory-edit-field inventory-edit-field--notes"><span>Заметки</span>
+                <textarea class="inventory-textarea" rows="8"
+                  data-bind-item-field="notes" data-item-id="serpent-scale-armor"
+                  placeholder="Заметка по предмету">Средний доспех из переливающейся чешуи. Позволяет использовать полный модификатор Ловкости при расчёте КД и не даёт помехи к Скрытности.</textarea></label>
+            </div>
+          </section>
+          <div class="resource-controls inventory-item-actions">
+            <button type="button" class="btn btn--utility" data-action="inventory-remove-item"
+              data-item-id="serpent-scale-armor">Удалить</button>
+          </div>
+        </div>
+      </article>
+      <article class="inventory-item-card inventory-item-card--collapsed" data-item-id="living-gloves">
+        <div class="inventory-item-main">
+          <div class="inventory-item-main__title-wrap">
+            <div class="inventory-item-title">Живые перчатки</div>
+            <div class="inventory-item-summary">Количество: 1 · Используется</div>
+          </div>
+          <div class="inventory-item-main__controls">
+            <button type="button" class="btn btn--utility inventory-equip-toggle"
+              data-action="inventory-toggle-equipped" data-desired="unequip"
+              data-item-id="living-gloves" aria-pressed="true">Снять</button>
+            <button type="button" class="btn btn--utility inventory-toggle-btn" data-action="inventory-toggle-expand"
+              data-item-id="living-gloves" aria-expanded="false" aria-controls="inventory-item-content-living-gloves">Подробнее</button>
+          </div>
+        </div>
+        <div id="inventory-item-content-living-gloves" class="inventory-item-expandable" hidden>
+          <section class="inventory-item-details" aria-label="Подробности предмета">
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Тип</span>
+      <span class="resource-row-meta">misc</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Стакуемый</span>
+      <span class="resource-row-meta">Нет</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Теги</span>
+      <span class="resource-row-meta">магическое, требует настройки, воровские инструменты +12 (условно)</span>
+    </div>
+  
+            
+            
+            <section class="inventory-rule-reference"><h4>Справка предмета</h4><p class="info-card-text">Требуют настройки. Выберите один навык Ловкость рук, воровские инструменты, один ремесленный инструмент или музыкальный инструмент. Даёт владение и удвоенный бонус мастерства к соответствующим проверкам. Текущая конфигурация листа: воровские инструменты; при проверке Ловкости +4 и удвоенном мастерстве +8 получается +12. Не даёт автоматически экспертность Ловкости рук. Нельзя снять или добровольно прекратить настройку; заклинание, прекращающее проклятие, завершает настройку и позволяет снять.</p></section><section class="inventory-item-notes"><h4>Заметки предмета</h4><p class="info-card-text">Симбиотические перчатки, вросшие в кожу через настройку. Условный бонус к проверкам воровскими инструментами +12 действует только при условиях референса и не даёт владения или экспертизы навыком «Ловкость рук». Перчатки нельзя снять и нельзя добровольно закончить настройку на них, пока действует симбиоз; настройка прерывается только заклинанием, снимающим проклятия.</p></section>
+          </section>
+          <section class="inventory-item-edit" aria-label="Редактирование предмета">
+            <h4 class="inventory-item-edit__title">Редактирование</h4>
+            <p class="inventory-item-edit__note">Изменения сохраняются сразу.</p>
+            <div class="inventory-item-edit__fields">
+              <label class="inventory-edit-field inventory-edit-field--name"><span>Название</span>
+                <input class="inventory-input inventory-input--name" type="text" value="Живые перчатки"
+                  data-bind-item-field="name" data-item-id="living-gloves" placeholder="Название предмета"></label>
+              <label class="inventory-edit-field inventory-edit-field--quantity"><span>Количество</span>
+                <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true" min="0" step="1"
+                  value="1" data-bind-item-field="quantity"
+                  data-item-id="living-gloves" placeholder="Кол-во"></label>
+              
+              <label class="inventory-edit-field inventory-edit-field--notes"><span>Заметки</span>
+                <textarea class="inventory-textarea" rows="21"
+                  data-bind-item-field="notes" data-item-id="living-gloves"
+                  placeholder="Заметка по предмету">Симбиотические перчатки, вросшие в кожу через настройку. Условный бонус к проверкам воровскими инструментами +12 действует только при условиях референса и не даёт владения или экспертизы навыком «Ловкость рук». Перчатки нельзя снять и нельзя добровольно закончить настройку на них, пока действует симбиоз; настройка прерывается только заклинанием, снимающим проклятия.</textarea></label>
+            </div>
+          </section>
+          <div class="resource-controls inventory-item-actions">
+            <button type="button" class="btn btn--utility" data-action="inventory-remove-item"
+              data-item-id="living-gloves">Удалить</button>
+          </div>
+        </div>
+      </article>
+      <article class="inventory-item-card inventory-item-card--collapsed" data-item-id="amulet-of-health">
+        <div class="inventory-item-main">
+          <div class="inventory-item-main__title-wrap">
+            <div class="inventory-item-title">Амулет здоровья</div>
+            <div class="inventory-item-summary">Количество: 1 · Используется</div>
+          </div>
+          <div class="inventory-item-main__controls">
+            <button type="button" class="btn btn--utility inventory-equip-toggle"
+              data-action="inventory-toggle-equipped" data-desired="unequip"
+              data-item-id="amulet-of-health" aria-pressed="true">Снять</button>
+            <button type="button" class="btn btn--utility inventory-toggle-btn" data-action="inventory-toggle-expand"
+              data-item-id="amulet-of-health" aria-expanded="false" aria-controls="inventory-item-content-amulet-of-health">Подробнее</button>
+          </div>
+        </div>
+        <div id="inventory-item-content-amulet-of-health" class="inventory-item-expandable" hidden>
+          <section class="inventory-item-details" aria-label="Подробности предмета">
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Тип</span>
+      <span class="resource-row-meta">misc</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Стакуемый</span>
+      <span class="resource-row-meta">Нет</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Теги</span>
+      <span class="resource-row-meta">магическое, требует настройки</span>
+    </div>
+  
+            
+            
+            <section class="inventory-rule-reference"><h4>Справка предмета</h4><p class="info-card-text">Требует настройки. Телосложение становится 19, если без амулета оно ниже; естественное значение 19 или выше не уменьшается. Текущее Телосложение 19 и максимум хитов 111 уже записаны в листе. Снятие предмета не пересчитывает их автоматически.</p></section><section class="inventory-item-notes"><h4>Заметки предмета</h4><p class="info-card-text">Настроенный Амулет здоровья; эффективное Телосложение Аурелии равно 19. Это значение уже задано в характеристиках листа, отдельный модификатор предмета не применяется.</p></section>
+          </section>
+          <section class="inventory-item-edit" aria-label="Редактирование предмета">
+            <h4 class="inventory-item-edit__title">Редактирование</h4>
+            <p class="inventory-item-edit__note">Изменения сохраняются сразу.</p>
+            <div class="inventory-item-edit__fields">
+              <label class="inventory-edit-field inventory-edit-field--name"><span>Название</span>
+                <input class="inventory-input inventory-input--name" type="text" value="Амулет здоровья"
+                  data-bind-item-field="name" data-item-id="amulet-of-health" placeholder="Название предмета"></label>
+              <label class="inventory-edit-field inventory-edit-field--quantity"><span>Количество</span>
+                <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true" min="0" step="1"
+                  value="1" data-bind-item-field="quantity"
+                  data-item-id="amulet-of-health" placeholder="Кол-во"></label>
+              <button type="button" class="btn btn--utility" data-action="inventory-toggle-attuned"
+                    data-desired="attune"
+                    data-item-id="amulet-of-health" aria-pressed="false">Настроить</button>
+              <label class="inventory-edit-field inventory-edit-field--notes"><span>Заметки</span>
+                <textarea class="inventory-textarea" rows="10"
+                  data-bind-item-field="notes" data-item-id="amulet-of-health"
+                  placeholder="Заметка по предмету">Настроенный Амулет здоровья; эффективное Телосложение Аурелии равно 19. Это значение уже задано в характеристиках листа, отдельный модификатор предмета не применяется.</textarea></label>
+            </div>
+          </section>
+          <div class="resource-controls inventory-item-actions">
+            <button type="button" class="btn btn--utility" data-action="inventory-remove-item"
+              data-item-id="amulet-of-health">Удалить</button>
+          </div>
+        </div>
+      </article>
+      <article class="inventory-item-card inventory-item-card--collapsed" data-item-id="costume">
+        <div class="inventory-item-main">
+          <div class="inventory-item-main__title-wrap">
+            <div class="inventory-item-title">Костюм артиста</div>
+            <div class="inventory-item-summary">Количество: 1 · Не используется</div>
+          </div>
+          <div class="inventory-item-main__controls">
+            <button type="button" class="btn btn--utility inventory-equip-toggle"
+              data-action="inventory-toggle-equipped" data-desired="equip"
+              data-item-id="costume" aria-pressed="false">Надеть</button>
+            <button type="button" class="btn btn--utility inventory-toggle-btn" data-action="inventory-toggle-expand"
+              data-item-id="costume" aria-expanded="false" aria-controls="inventory-item-content-costume">Подробнее</button>
+          </div>
+        </div>
+        <div id="inventory-item-content-costume" class="inventory-item-expandable" hidden>
+          <section class="inventory-item-details" aria-label="Подробности предмета">
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Тип</span>
+      <span class="resource-row-meta">misc</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Стакуемый</span>
+      <span class="resource-row-meta">Нет</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Теги</span>
+      <span class="resource-row-meta">социальное</span>
+    </div>
+  
+            
+            
+            <section class="inventory-item-notes"><h4>Заметки предмета</h4><p class="info-card-text">Сценический образ.</p></section>
+          </section>
+          <section class="inventory-item-edit" aria-label="Редактирование предмета">
+            <h4 class="inventory-item-edit__title">Редактирование</h4>
+            <p class="inventory-item-edit__note">Изменения сохраняются сразу.</p>
+            <div class="inventory-item-edit__fields">
+              <label class="inventory-edit-field inventory-edit-field--name"><span>Название</span>
+                <input class="inventory-input inventory-input--name" type="text" value="Костюм артиста"
+                  data-bind-item-field="name" data-item-id="costume" placeholder="Название предмета"></label>
+              <label class="inventory-edit-field inventory-edit-field--quantity"><span>Количество</span>
+                <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true" min="0" step="1"
+                  value="1" data-bind-item-field="quantity"
+                  data-item-id="costume" placeholder="Кол-во"></label>
+              
+              <label class="inventory-edit-field inventory-edit-field--notes"><span>Заметки</span>
+                <textarea class="inventory-textarea" rows="3"
+                  data-bind-item-field="notes" data-item-id="costume"
+                  placeholder="Заметка по предмету">Сценический образ.</textarea></label>
+            </div>
+          </section>
+          <div class="resource-controls inventory-item-actions">
+            <button type="button" class="btn btn--utility" data-action="inventory-remove-item"
+              data-item-id="costume">Удалить</button>
+          </div>
+        </div>
+      </article>
+      <article class="inventory-item-card inventory-item-card--collapsed" data-item-id="makeup-kit">
+        <div class="inventory-item-main">
+          <div class="inventory-item-main__title-wrap">
+            <div class="inventory-item-title">Набор для грима</div>
+            <div class="inventory-item-summary">Количество: 1 · Не используется</div>
+          </div>
+          <div class="inventory-item-main__controls">
+            <button type="button" class="btn btn--utility inventory-equip-toggle"
+              data-action="inventory-toggle-equipped" data-desired="equip"
+              data-item-id="makeup-kit" aria-pressed="false">Надеть</button>
+            <button type="button" class="btn btn--utility inventory-toggle-btn" data-action="inventory-toggle-expand"
+              data-item-id="makeup-kit" aria-expanded="false" aria-controls="inventory-item-content-makeup-kit">Подробнее</button>
+          </div>
+        </div>
+        <div id="inventory-item-content-makeup-kit" class="inventory-item-expandable" hidden>
+          <section class="inventory-item-details" aria-label="Подробности предмета">
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Тип</span>
+      <span class="resource-row-meta">tool</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Стакуемый</span>
+      <span class="resource-row-meta">Нет</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Теги</span>
+      <span class="resource-row-meta">инструмент</span>
+    </div>
+  
+            
+            
+            <section class="inventory-item-notes"><h4>Заметки предмета</h4><p class="info-card-text">Инструмент предыстории.</p></section>
+          </section>
+          <section class="inventory-item-edit" aria-label="Редактирование предмета">
+            <h4 class="inventory-item-edit__title">Редактирование</h4>
+            <p class="inventory-item-edit__note">Изменения сохраняются сразу.</p>
+            <div class="inventory-item-edit__fields">
+              <label class="inventory-edit-field inventory-edit-field--name"><span>Название</span>
+                <input class="inventory-input inventory-input--name" type="text" value="Набор для грима"
+                  data-bind-item-field="name" data-item-id="makeup-kit" placeholder="Название предмета"></label>
+              <label class="inventory-edit-field inventory-edit-field--quantity"><span>Количество</span>
+                <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true" min="0" step="1"
+                  value="1" data-bind-item-field="quantity"
+                  data-item-id="makeup-kit" placeholder="Кол-во"></label>
+              
+              <label class="inventory-edit-field inventory-edit-field--notes"><span>Заметки</span>
+                <textarea class="inventory-textarea" rows="3"
+                  data-bind-item-field="notes" data-item-id="makeup-kit"
+                  placeholder="Заметка по предмету">Инструмент предыстории.</textarea></label>
+            </div>
+          </section>
+          <div class="resource-controls inventory-item-actions">
+            <button type="button" class="btn btn--utility" data-action="inventory-remove-item"
+              data-item-id="makeup-kit">Удалить</button>
+          </div>
+        </div>
+      </article>
+      <article class="inventory-item-card inventory-item-card--collapsed" data-item-id="instrument">
+        <div class="inventory-item-main">
+          <div class="inventory-item-main__title-wrap">
+            <div class="inventory-item-title">Музыкальный инструмент: Виола</div>
+            <div class="inventory-item-summary">Количество: 1 · Не используется</div>
+          </div>
+          <div class="inventory-item-main__controls">
+            <button type="button" class="btn btn--utility inventory-equip-toggle"
+              data-action="inventory-toggle-equipped" data-desired="equip"
+              data-item-id="instrument" aria-pressed="false">Надеть</button>
+            <button type="button" class="btn btn--utility inventory-toggle-btn" data-action="inventory-toggle-expand"
+              data-item-id="instrument" aria-expanded="false" aria-controls="inventory-item-content-instrument">Подробнее</button>
+          </div>
+        </div>
+        <div id="inventory-item-content-instrument" class="inventory-item-expandable" hidden>
+          <section class="inventory-item-details" aria-label="Подробности предмета">
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Тип</span>
+      <span class="resource-row-meta">focus</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Стакуемый</span>
+      <span class="resource-row-meta">Нет</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Теги</span>
+      <span class="resource-row-meta">фокус, инструмент</span>
+    </div>
+  
+            
+            
+            
+    <div class="info-card-text">
+      Фокусировка для: <strong>bard</strong><br>
+      <br>Стандартная фокусировка для заклинаний барда.
+    </div>
+  <section class="inventory-item-notes"><h4>Заметки предмета</h4><p class="info-card-text">Фокусировка заклинаний и часть образа.</p></section>
+          </section>
+          <section class="inventory-item-edit" aria-label="Редактирование предмета">
+            <h4 class="inventory-item-edit__title">Редактирование</h4>
+            <p class="inventory-item-edit__note">Изменения сохраняются сразу.</p>
+            <div class="inventory-item-edit__fields">
+              <label class="inventory-edit-field inventory-edit-field--name"><span>Название</span>
+                <input class="inventory-input inventory-input--name" type="text" value="Музыкальный инструмент: Виола"
+                  data-bind-item-field="name" data-item-id="instrument" placeholder="Название предмета"></label>
+              <label class="inventory-edit-field inventory-edit-field--quantity"><span>Количество</span>
+                <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true" min="0" step="1"
+                  value="1" data-bind-item-field="quantity"
+                  data-item-id="instrument" placeholder="Кол-во"></label>
+              
+              <label class="inventory-edit-field inventory-edit-field--notes"><span>Заметки</span>
+                <textarea class="inventory-textarea" rows="3"
+                  data-bind-item-field="notes" data-item-id="instrument"
+                  placeholder="Заметка по предмету">Фокусировка заклинаний и часть образа.</textarea></label>
+            </div>
+          </section>
+          <div class="resource-controls inventory-item-actions">
+            <button type="button" class="btn btn--utility" data-action="inventory-remove-item"
+              data-item-id="instrument">Удалить</button>
+          </div>
+        </div>
+      </article>
+      <article class="inventory-item-card inventory-item-card--collapsed" data-item-id="fan-gift">
+        <div class="inventory-item-main">
+          <div class="inventory-item-main__title-wrap">
+            <div class="inventory-item-title">Подарок от поклонницы</div>
+            <div class="inventory-item-summary">Количество: 1 · Не используется</div>
+          </div>
+          <div class="inventory-item-main__controls">
+            <button type="button" class="btn btn--utility inventory-equip-toggle"
+              data-action="inventory-toggle-equipped" data-desired="equip"
+              data-item-id="fan-gift" aria-pressed="false">Надеть</button>
+            <button type="button" class="btn btn--utility inventory-toggle-btn" data-action="inventory-toggle-expand"
+              data-item-id="fan-gift" aria-expanded="false" aria-controls="inventory-item-content-fan-gift">Подробнее</button>
+          </div>
+        </div>
+        <div id="inventory-item-content-fan-gift" class="inventory-item-expandable" hidden>
+          <section class="inventory-item-details" aria-label="Подробности предмета">
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Тип</span>
+      <span class="resource-row-meta">misc</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Стакуемый</span>
+      <span class="resource-row-meta">Нет</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Теги</span>
+      <span class="resource-row-meta">личное</span>
+    </div>
+  
+            
+            
+            <section class="inventory-item-notes"><h4>Заметки предмета</h4><p class="info-card-text">Личная безделушка из прошлого.</p></section>
+          </section>
+          <section class="inventory-item-edit" aria-label="Редактирование предмета">
+            <h4 class="inventory-item-edit__title">Редактирование</h4>
+            <p class="inventory-item-edit__note">Изменения сохраняются сразу.</p>
+            <div class="inventory-item-edit__fields">
+              <label class="inventory-edit-field inventory-edit-field--name"><span>Название</span>
+                <input class="inventory-input inventory-input--name" type="text" value="Подарок от поклонницы"
+                  data-bind-item-field="name" data-item-id="fan-gift" placeholder="Название предмета"></label>
+              <label class="inventory-edit-field inventory-edit-field--quantity"><span>Количество</span>
+                <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true" min="0" step="1"
+                  value="1" data-bind-item-field="quantity"
+                  data-item-id="fan-gift" placeholder="Кол-во"></label>
+              
+              <label class="inventory-edit-field inventory-edit-field--notes"><span>Заметки</span>
+                <textarea class="inventory-textarea" rows="3"
+                  data-bind-item-field="notes" data-item-id="fan-gift"
+                  placeholder="Заметка по предмету">Личная безделушка из прошлого.</textarea></label>
+            </div>
+          </section>
+          <div class="resource-controls inventory-item-actions">
+            <button type="button" class="btn btn--utility" data-action="inventory-remove-item"
+              data-item-id="fan-gift">Удалить</button>
+          </div>
+        </div>
+      </article>
+      <article class="inventory-item-card inventory-item-card--collapsed" data-item-id="healing-potion">
+        <div class="inventory-item-main">
+          <div class="inventory-item-main__title-wrap">
+            <div class="inventory-item-title">Зелье лечения</div>
+            <div class="inventory-item-summary">Количество: 2 · Не используется</div>
+          </div>
+          <div class="inventory-item-main__controls">
+            <button type="button" class="btn btn--utility inventory-equip-toggle"
+              data-action="inventory-toggle-equipped" data-desired="equip"
+              data-item-id="healing-potion" aria-pressed="false">Надеть</button>
+            <button type="button" class="btn btn--utility inventory-toggle-btn" data-action="inventory-toggle-expand"
+              data-item-id="healing-potion" aria-expanded="false" aria-controls="inventory-item-content-healing-potion">Подробнее</button>
+          </div>
+        </div>
+        <div id="inventory-item-content-healing-potion" class="inventory-item-expandable" hidden>
+          <section class="inventory-item-details" aria-label="Подробности предмета">
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Тип</span>
+      <span class="resource-row-meta">consumable</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Стакуемый</span>
+      <span class="resource-row-meta">Да</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Теги</span>
+      <span class="resource-row-meta">расходник</span>
+    </div>
+  
+            
+            
+            
+    <div class="info-card-text">
+      Эффект: <strong>heal</strong><br>
+      Формула: <strong>2d4 + 2</strong>
+    </div>
+  <section class="inventory-rule-reference"><h4>Справка предмета</h4><p class="info-card-text">Одна доза восстанавливает 2к4 + 2 хита, не выше максимума. Применение, восстановление хитов и расход количества предметов выполняются вручную.</p></section><section class="inventory-item-notes"><h4>Заметки предмета</h4><p class="info-card-text">Стандартное лечебное зелье.</p></section>
+          </section>
+          <section class="inventory-item-edit" aria-label="Редактирование предмета">
+            <h4 class="inventory-item-edit__title">Редактирование</h4>
+            <p class="inventory-item-edit__note">Изменения сохраняются сразу.</p>
+            <div class="inventory-item-edit__fields">
+              <label class="inventory-edit-field inventory-edit-field--name"><span>Название</span>
+                <input class="inventory-input inventory-input--name" type="text" value="Зелье лечения"
+                  data-bind-item-field="name" data-item-id="healing-potion" placeholder="Название предмета"></label>
+              <label class="inventory-edit-field inventory-edit-field--quantity"><span>Количество</span>
+                <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true" min="0" step="1"
+                  value="2" data-bind-item-field="quantity"
+                  data-item-id="healing-potion" placeholder="Кол-во"></label>
+              
+              <label class="inventory-edit-field inventory-edit-field--notes"><span>Заметки</span>
+                <textarea class="inventory-textarea" rows="3"
+                  data-bind-item-field="notes" data-item-id="healing-potion"
+                  placeholder="Заметка по предмету">Стандартное лечебное зелье.</textarea></label>
+            </div>
+          </section>
+          <div class="resource-controls inventory-item-actions">
+            <button type="button" class="btn btn--utility" data-action="inventory-remove-item"
+              data-item-id="healing-potion">Удалить</button>
+          </div>
+        </div>
+      </article></div>
+    
+    
+  

@@ -1,0 +1,2041 @@
+body:has(.page[data-character-id="sara-velaris"]) {
+  color-scheme: dark;
+  background: #0b1119;
+  color: #edf2f6;
+  font: 16px/1.45 system-ui, sans-serif;
+}
+
+body:has(.page[data-sara-theme="teal-slate"]),
+body:has(.page[data-sara-theme="wine-gold"]) {
+  background: var(--bg-deep);
+}
+
+.page[data-character-id="sara-velaris"] .sara-task-dock {
+  --sara-background: #121d29;
+  --sara-card: #192737;
+  --sara-control: #121d29;
+  --sara-border: #304152;
+  --sara-text: #edf2f6;
+  --sara-muted: #a6b6c6;
+  --sara-accent: #b8d9be;
+  --sara-selected: #263a38;
+  --sara-hp: #d77989;
+  --sara-ki: #73c9cb;
+  --sara-error: #efada5;
+  --sara-error-surface: #382b30;
+  font: 16px/1.45 system-ui, sans-serif;
+}
+
+body:has(.page[data-character-id="sara-velaris"][data-sara-theme="teal-slate"]) .sara-task-dock,
+body:has(.page[data-character-id="sara-velaris"][data-sara-theme="wine-gold"]) .sara-task-dock {
+  --sara-background: var(--bg);
+  --sara-card: var(--surface);
+  --sara-control: var(--bg-deep);
+  --sara-border: var(--line);
+  --sara-text: var(--text);
+  --sara-muted: var(--muted);
+  --sara-accent: var(--accent);
+  --sara-selected: var(--selected-surface);
+  --sara-warm: var(--accent-secondary);
+  --sara-error: var(--error);
+  --sara-error-surface: var(--error-surface);
+}
+
+.page[data-character-id="sara-velaris"] {
+  --sara-surrounding: #0b1119;
+  --sara-background: #121d29;
+  --sara-card: #192737;
+  --sara-control: #121d29;
+  --sara-border: #304152;
+  --sara-text: #edf2f6;
+  --sara-muted: #a6b6c6;
+  --sara-accent: #b8d9be;
+  --sara-selected: #263a38;
+  --sara-warm: #dbbd83;
+  --sara-hp: #d77989;
+  --sara-ki: #73c9cb;
+  --sara-error: #efada5;
+  --sara-error-surface: #382b30;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1280px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 10px max(12px, env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  color: var(--sara-text);
+  background: var(--sara-background);
+  font: 16px/1.45 system-ui, sans-serif;
+}
+
+.page[data-character-id="sara-velaris"][data-sara-theme="teal-slate"] {
+  --sara-surrounding: var(--bg-deep);
+  --sara-background: var(--bg);
+  --sara-card: var(--surface);
+  --sara-control: var(--bg-deep);
+  --sara-border: var(--line);
+  --sara-text: var(--text);
+  --sara-muted: var(--muted);
+  --sara-accent: var(--accent);
+  --sara-selected: var(--selected-surface);
+  --sara-warm: var(--accent-secondary);
+  --sara-error: var(--error);
+  --sara-error-surface: var(--error-surface);
+}
+
+.page[data-character-id="sara-velaris"][data-sara-theme="wine-gold"] {
+  --sara-surrounding: var(--bg-deep);
+  --sara-background: var(--bg);
+  --sara-card: var(--surface);
+  --sara-control: var(--bg-deep);
+  --sara-border: var(--line);
+  --sara-text: var(--text);
+  --sara-muted: var(--muted);
+  --sara-accent: var(--accent);
+  --sara-selected: var(--selected-surface);
+  --sara-warm: var(--accent-secondary);
+  --sara-error: var(--error);
+  --sara-error-surface: var(--error-surface);
+}
+
+.page[data-character-id="sara-velaris"] *,
+.page[data-character-id="sara-velaris"] .sara-task-dock * {
+  box-sizing: border-box;
+}
+
+.page[data-character-id="sara-velaris"] .topbar {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0 auto 8px;
+  padding: 8px 2px;
+  align-items: center;
+  border: 0;
+  border-bottom: 1px solid var(--sara-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.page[data-character-id="sara-velaris"] .brand {
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.page[data-character-id="sara-velaris"] .brand > div:last-child {
+  min-width: 0;
+  width: 100%;
+}
+
+.page[data-character-id="sara-velaris"] #heroName,
+.page[data-character-id="sara-velaris"] .sara-header-resources {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .sigil,
+.page[data-character-id="sara-velaris"] .eyebrow,
+.page[data-character-id="sara-velaris"] .subtitle {
+  display: none;
+}
+
+.page[data-character-id="sara-velaris"] #heroName {
+  color: var(--sara-text);
+  font: 600 18px/1.2 system-ui, sans-serif;
+}
+
+.page[data-character-id="sara-velaris"] .sara-header-resources {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+  margin-top: 3px;
+  color: var(--sara-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-character-id="sara-velaris"] .sara-header-resources[hidden] {
+  display: none;
+}
+
+.page[data-character-id="sara-velaris"] .sara-header-resources strong {
+  color: var(--sara-text);
+  font-weight: 600;
+}
+
+.page[data-character-id="sara-velaris"] .service-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.page[data-character-id="sara-velaris"] .service-menu__summary {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px;
+  list-style: none;
+  font-size: 13px;
+}
+
+.page[data-character-id="sara-velaris"] .service-menu__summary::-webkit-details-marker {
+  display: none;
+}
+
+.page[data-character-id="sara-velaris"] .service-menu[open] .service-menu__content {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(260px, calc(100vw - 24px));
+  padding: 10px;
+  border: 1px solid var(--sara-border);
+  border-radius: 12px;
+  background: var(--sara-card);
+  box-shadow: 0 12px 30px #0005;
+}
+
+.page[data-character-id="sara-velaris"] .service-menu__content[hidden] {
+  display: none;
+}
+
+.page[data-character-id="sara-velaris"] .service-menu__content .theme-control {
+  grid-column: 1 / -1;
+  min-width: 0;
+  width: 100%;
+}
+
+.page[data-character-id="sara-velaris"] .service-menu__content .theme-control select {
+  min-width: 0;
+  width: 100%;
+}
+
+.page[data-character-id="sara-velaris"] .theme-preference-status {
+  position: absolute;
+  z-index: 25;
+  top: 60px;
+  right: 12px;
+  max-width: 320px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-save-status:empty {
+  display: none;
+}
+
+.page[data-character-id="sara-velaris"] .sara-save-status #saveWarning:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: min(440px, calc(100vw - 24px));
+  margin: 0 auto 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--sara-error);
+  border-radius: 10px;
+  color: var(--sara-error);
+  background: var(--sara-error-surface);
+  font-size: 13px;
+}
+
+.page[data-character-id="sara-velaris"] .app-layout {
+  display: block;
+}
+
+.page[data-character-id="sara-velaris"] .sidebar {
+  display: none;
+}
+
+.page[data-character-id="sara-velaris"] .content {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+}
+
+.page[data-character-id="sara-velaris"] .tabs {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: max(6px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  width: min(440px, calc(100vw - 20px));
+  max-height: none;
+  padding: 5px;
+  overflow: visible;
+  transform: translateX(-50%);
+  border: 1px solid var(--sara-border);
+  border-radius: 12px;
+  background: var(--sara-card);
+  box-shadow: 0 8px 24px #0005;
+}
+
+.page[data-character-id="sara-velaris"] .tab-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  padding: 4px 2px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--sara-muted);
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.page[data-character-id="sara-velaris"] .tab-btn__icon {
+  display: none;
+}
+
+.page[data-character-id="sara-velaris"] .tab-btn__label {
+  font: 500 12px/1.2 system-ui, sans-serif;
+}
+
+.page[data-character-id="sara-velaris"] .tab-btn.is-active {
+  border-color: var(--sara-accent);
+  color: var(--sara-text);
+  background: var(--sara-selected);
+}
+
+.page[data-character-id="sara-velaris"] .tab-btn::before,
+.page[data-character-id="sara-velaris"] .tab-btn::after {
+  display: none;
+}
+
+.page[data-character-id="sara-velaris"] .tab-panels {
+  display: block;
+}
+
+.page[data-character-id="sara-velaris"] .tab-panel,
+.page[data-character-id="sara-velaris"] .tab-panel.is-active {
+  display: block;
+}
+
+.page[data-character-id="sara-velaris"] .tab-panel[hidden] {
+  display: none;
+}
+
+.page[data-character-id="sara-velaris"] .tab-panel.card.section {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.page[data-character-id="sara-velaris"] #profilePanel,
+.page[data-character-id="sara-velaris"] #techniquesPanel,
+.page[data-character-id="sara-velaris"] #inventoryPanel,
+.page[data-character-id="sara-velaris"] #lorePanel {
+  display: grid;
+  gap: 12px;
+}
+
+.page[data-character-id="sara-velaris"] h1,
+.page[data-character-id="sara-velaris"] h2,
+.page[data-character-id="sara-velaris"] h3,
+.page[data-character-id="sara-velaris"] h4 {
+  margin: 0;
+  color: var(--sara-text);
+  font-family: system-ui, sans-serif;
+  letter-spacing: normal;
+}
+
+.page[data-character-id="sara-velaris"] h1 {
+  font-size: 19px;
+}
+
+.page[data-character-id="sara-velaris"] h2 {
+  font-size: 18px;
+}
+
+.page[data-character-id="sara-velaris"] h3 {
+  font-size: 16px;
+}
+
+.page[data-character-id="sara-velaris"] h4 {
+  font-size: 14px;
+}
+
+.page[data-character-id="sara-velaris"] p,
+.page[data-character-id="sara-velaris"] .sara-task-dock p {
+  line-height: 1.45;
+}
+
+.page[data-character-id="sara-velaris"] .panel-section {
+  margin: 0;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell {
+  --sara-bg: #121d29;
+  --sara-surround: #0b1119;
+  --sara-panel: #192737;
+  --sara-field: #121d29;
+  --sara-line: #304152;
+  --sara-ink: #edf2f6;
+  --sara-muted: #a6b6c6;
+  --sara-accent: #b8d9be;
+  --sara-active: #263a38;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.page[data-character-id="sara-velaris"][data-sara-theme="teal-slate"] .sara-combat-shell,
+.page[data-character-id="sara-velaris"][data-sara-theme="wine-gold"] .sara-combat-shell {
+  --sara-bg: var(--bg);
+  --sara-surround: var(--bg-deep);
+  --sara-panel: var(--surface);
+  --sara-field: var(--bg-deep);
+  --sara-line: var(--line);
+  --sara-ink: var(--text);
+  --sara-muted: var(--muted);
+  --sara-accent: var(--accent);
+  --sara-active: var(--selected-surface);
+}
+
+.page[data-character-id="sara-velaris"] .battle-command-card,
+.page[data-character-id="sara-velaris"] .battle-category-panel,
+.page[data-character-id="sara-velaris"] .battle-console-hud > span,
+.page[data-character-id="sara-velaris"] .workspace-resource,
+.page[data-character-id="sara-velaris"] .workspace-record {
+  border-color: var(--sara-border);
+  border-radius: 12px;
+  color: var(--sara-text);
+  background: var(--sara-card);
+  box-shadow: none;
+}
+
+.page[data-character-id="sara-velaris"] .battle-command-card__open,
+.page[data-character-id="sara-velaris"] .battle-category-tabs [role="tab"] {
+  border-radius: 9px;
+}
+
+.page[data-character-id="sara-velaris"] .battle-console-status,
+.page[data-character-id="sara-velaris"] .workspace-resource__label {
+  color: var(--sara-muted);
+}
+
+.page[data-character-id="sara-velaris"] .profile-hero {
+  display: block;
+}
+
+.page[data-character-id="sara-velaris"] .profile-hero-main {
+  display: grid;
+  gap: 8px;
+}
+
+.page[data-character-id="sara-velaris"] .profile-name-row,
+.page[data-character-id="sara-velaris"] .profile-tag-row {
+  display: none;
+}
+
+
+.page[data-character-id="sara-velaris"] .sara-tab-heading,
+.page[data-character-id="sara-velaris"] .inventory-header-row,
+.page[data-character-id="sara-velaris"] .section-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+}
+
+.page[data-character-id="sara-velaris"] .sara-tab-heading {
+  min-height: 32px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-tab-heading button {
+  flex: 0 0 auto;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-grid,
+.page[data-character-id="sara-velaris"] .profile-skill-grid,
+.page[data-character-id="sara-velaris"] .profile-passive-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-card,
+.page[data-character-id="sara-velaris"] .profile-skill-card,
+.page[data-character-id="sara-velaris"] .hero-stat-card,
+.page[data-character-id="sara-velaris"] .inventory-item-card,
+.page[data-character-id="sara-velaris"] .technique-card,
+.page[data-character-id="sara-velaris"] .info-card,
+.page[data-character-id="sara-velaris"] .sara-biography details,
+.page[data-character-id="sara-velaris"] .sara-details,
+.page[data-character-id="sara-velaris"] .profile-passive-grid > div {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--sara-border);
+  border-radius: 12px;
+  color: var(--sara-text);
+  background: var(--sara-card);
+  box-shadow: none;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-card {
+  padding: 10px;
+}
+
+.page[data-character-id="sara-velaris"] .ability-card-top,
+.page[data-character-id="sara-velaris"] .profile-skill-card {
+  display: grid;
+  gap: 6px;
+}
+
+.page[data-character-id="sara-velaris"] .ability-card-title-block,
+.page[data-character-id="sara-velaris"] .ability-card-mod-block,
+.page[data-character-id="sara-velaris"] .ability-card-stat-inline,
+.page[data-character-id="sara-velaris"] .profile-skill-card-main,
+.page[data-character-id="sara-velaris"] .profile-skill-value {
+  color: var(--sara-muted);
+}
+
+.page[data-character-id="sara-velaris"] .ability-card-score,
+.page[data-character-id="sara-velaris"] .ability-card-mod,
+.page[data-character-id="sara-velaris"] .profile-skill-value,
+.page[data-character-id="sara-velaris"] .hero-stat-value {
+  color: var(--sara-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-character-id="sara-velaris"] .profile-roll-button {
+  min-height: 34px;
+  padding: 4px 8px;
+}
+
+.page[data-character-id="sara-velaris"] .profile-skill-name,
+.page[data-character-id="sara-velaris"] .profile-roll-link {
+  color: var(--sara-text);
+}
+
+.page[data-character-id="sara-velaris"] .profile-skill-groups {
+  display: grid;
+  gap: 10px;
+}
+
+.page[data-character-id="sara-velaris"] .profile-skill-group h3 {
+  margin: 6px 0;
+  color: var(--sara-muted);
+  font-size: 13px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-skill-search,
+.page[data-character-id="sara-velaris"] .sara-inventory-search,
+.page[data-character-id="sara-velaris"] .field-label,
+.page[data-character-id="sara-velaris"] .sara-task-dock label {
+  display: grid;
+  gap: 5px;
+  color: var(--sara-muted);
+  font-size: 14px;
+}
+
+.page[data-character-id="sara-velaris"] button,
+.page[data-character-id="sara-velaris"] .sara-task-dock button,
+.page[data-character-id="sara-velaris"] select,
+.page[data-character-id="sara-velaris"] .sara-task-dock select {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--sara-border);
+  border-radius: 9px;
+  color: var(--sara-text);
+  background: var(--sara-control);
+  box-shadow: none;
+  font: 500 14px/1.3 system-ui, sans-serif;
+  text-shadow: none;
+  transform: none;
+}
+
+.page[data-character-id="sara-velaris"] button:hover:not(:disabled),
+.page[data-character-id="sara-velaris"] .sara-task-dock button:hover:not(:disabled) {
+  border-color: var(--sara-accent);
+  color: var(--sara-text);
+  background: var(--sara-control);
+}
+
+.page[data-character-id="sara-velaris"] button:disabled,
+.page[data-character-id="sara-velaris"] .sara-task-dock button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page[data-character-id="sara-velaris"] button.btn--primary,
+.page[data-character-id="sara-velaris"] button.primary,
+.page[data-character-id="sara-velaris"] .battle-command-card__open,
+.page[data-character-id="sara-velaris"] .sara-task-dock button.btn--primary,
+.page[data-character-id="sara-velaris"] .sara-task-dock button.primary {
+  border-color: var(--sara-accent);
+  color: var(--sara-text);
+  background: var(--sara-selected);
+}
+
+.page[data-character-id="sara-velaris"] button.btn--danger {
+  border-color: var(--sara-error);
+  color: var(--sara-error);
+}
+
+.page[data-character-id="sara-velaris"] [data-action="reset-runtime"] {
+  border-color: var(--sara-error);
+  color: var(--sara-error);
+}
+
+.page[data-character-id="sara-velaris"] input:not([type="radio"]):not([type="file"]),
+.page[data-character-id="sara-velaris"] textarea,
+.page[data-character-id="sara-velaris"] .sara-task-dock input:not([type="radio"]):not([type="file"]),
+.page[data-character-id="sara-velaris"] .sara-task-dock textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--sara-border);
+  border-radius: 9px;
+  color: var(--sara-text);
+  background: var(--sara-control);
+  font: 20px/1.35 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-character-id="sara-velaris"] textarea,
+.page[data-character-id="sara-velaris"] .sara-task-dock textarea {
+  font-size: 16px;
+}
+
+
+.page[data-character-id="sara-velaris"] :focus-visible,
+.page[data-character-id="sara-velaris"] .sara-task-dock :focus-visible {
+  outline: 2px solid var(--sara-accent);
+  outline-offset: 2px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-details,
+.page[data-character-id="sara-velaris"] .sara-biography details,
+.page[data-character-id="sara-velaris"] .profile-text-disclosure,
+.page[data-character-id="sara-velaris"] .profile-responsive-disclosure,
+.page[data-character-id="sara-velaris"] .technique-card details {
+  display: block;
+  font-size: 14px;
+}
+
+.page[data-character-id="sara-velaris"] summary,
+.page[data-character-id="sara-velaris"] .sara-task-dock summary {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--sara-muted);
+  cursor: pointer;
+}
+
+.page[data-character-id="sara-velaris"] .sara-profile-media-slot:not([hidden]) {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.page[data-character-id="sara-velaris"] .sidebar-section--portrait,
+.page[data-character-id="sara-velaris"] .sidebar-section--summary {
+  padding: 12px;
+  border: 1px solid var(--sara-border);
+  border-radius: 12px;
+  background: var(--sara-card);
+}
+
+.page[data-character-id="sara-velaris"] .portrait-stage {
+  min-height: 180px;
+  max-height: 280px;
+  overflow: hidden;
+  border-radius: 9px;
+}
+
+.page[data-character-id="sara-velaris"] .portrait-stage img,
+.page[data-character-id="sara-velaris"] .portrait-stage video {
+  max-width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+}
+
+.page[data-character-id="sara-velaris"] .sara-inventory-editors,
+.page[data-character-id="sara-velaris"] .sara-technique-catalog,
+.page[data-character-id="sara-velaris"] .sara-technique-preparation {
+  display: grid;
+  gap: 10px;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-list,
+.page[data-character-id="sara-velaris"] .technique-list {
+  display: grid;
+  gap: 9px;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-card,
+.page[data-character-id="sara-velaris"] .technique-card {
+  display: grid;
+  gap: 8px;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-main,
+.page[data-character-id="sara-velaris"] .inventory-item-main__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-summary,
+.page[data-character-id="sara-velaris"] .technique-card__meta,
+.page[data-character-id="sara-velaris"] .technique-card__status,
+.page[data-character-id="sara-velaris"] .panel-text,
+.page[data-character-id="sara-velaris"] .section-subtitle {
+  color: var(--sara-muted);
+  font-size: 13px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-subtabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-subtabs button[aria-selected="true"] {
+  border-color: var(--sara-accent);
+  background: var(--sara-selected);
+}
+
+.page[data-character-id="sara-velaris"] .technique-card[data-selected="true"] {
+  border-left: 3px solid var(--sara-accent);
+}
+
+.page[data-character-id="sara-velaris"] .sara-biography {
+  display: grid;
+  gap: 8px;
+}
+
+.page[data-character-id="sara-velaris"] .lore-notes {
+  display: grid;
+  gap: 8px;
+}
+
+.page[data-character-id="sara-velaris"] .lore-note-card {
+  border: 1px solid var(--sara-border);
+  border-radius: 12px;
+  background: var(--sara-card);
+}
+
+.page[data-character-id="sara-velaris"] .sara-status,
+.page[data-character-id="sara-velaris"] .sara-field-conflict,
+.page[data-character-id="sara-velaris"] .sara-task-dock .workspace-live-error {
+  padding: 10px 12px;
+  border: 1px solid var(--sara-error);
+  border-radius: 10px;
+  color: var(--sara-error);
+  background: var(--sara-error-surface);
+}
+
+.page[data-character-id="sara-velaris"] .sara-field-conflict {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-task-dock {
+  position: fixed;
+  z-index: 100;
+  top: var(--workspace-visible-top, 0px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100vw;
+  height: var(--workspace-available-height, var(--workspace-visible-height, 100dvh));
+  margin: 0;
+  overflow: hidden;
+  transform: translateX(-50%);
+  border: 1px solid var(--sara-border);
+  border-radius: 0;
+  color: var(--sara-text);
+  background: var(--sara-background);
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 12px 40px #0007;
+}
+
+.page[data-character-id="sara-velaris"] .sara-task-dock[hidden] {
+  display: none !important;
+}
+
+.page[data-character-id="sara-velaris"] .sara-task-dock[data-entry-active="true"] {
+  top: var(--workspace-entry-top, 0px);
+  height: var(--workspace-entry-height, 100dvh);
+}
+
+.page[data-character-id="sara-velaris"] .sara-task-dock .action-workspace__header {
+  flex: 0 0 auto;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--sara-border);
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .sara-task-dock .action-workspace__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.page[data-character-id="sara-velaris"] .sara-task-dock .action-workspace__footer {
+  flex: 0 0 auto;
+  padding: 10px 14px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--sara-border);
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .sara-task-dock [data-workspace-footer] {
+  display: grid;
+  gap: 8px;
+}
+
+.page[data-character-id="sara-velaris"][data-task-open] .topbar,
+.page[data-character-id="sara-velaris"][data-task-open] .app-layout {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.page[data-character-id="sara-velaris"][data-task-open] {
+  padding: 0;
+}
+
+.page[data-character-id="sara-velaris"][data-task-open] .sara-save-status {
+  position: fixed;
+  z-index: 120;
+  top: max(4px, env(safe-area-inset-top));
+  left: 50%;
+  width: min(960px, calc(100vw - 24px));
+  transform: translateX(-50%);
+}
+
+.page[data-character-id="sara-velaris"][data-task-open] .tabs {
+  display: none;
+}
+
+.page[data-character-id="sara-velaris"][data-sara-text-entry] .tabs {
+  display: none;
+}
+
+.page[data-character-id="sara-velaris"][data-sara-text-entry] {
+  padding-bottom: 16px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-task-dock .workspace-attack-result__total,
+.page[data-character-id="sara-velaris"] .sara-task-dock [data-attack-total],
+.page[data-character-id="sara-velaris"] .sara-task-dock [data-damage-total] {
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-character-id="sara-velaris"] [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 360px) {
+  .page[data-character-id="sara-velaris"] {
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-left: max(12px, env(safe-area-inset-left));
+  }
+
+  .page[data-character-id="sara-velaris"] .tab-btn__label {
+    font-size: 11px;
+  }
+
+  .page[data-character-id="sara-velaris"] .sara-task-dock .action-workspace__body {
+    padding: 10px;
+  }
+}
+
+@media (min-width: 700px) {
+  .page[data-character-id="sara-velaris"] {
+    max-width: 1280px;
+    margin-right: auto;
+    margin-left: auto;
+    padding-right: 24px;
+    padding-left: 24px;
+    padding-top: 18px;
+  }
+
+  .page[data-character-id="sara-velaris"] .sara-task-dock {
+    width: min(100%, 960px);
+    max-width: 960px;
+    border-radius: 16px;
+  }
+
+  .page[data-character-id="sara-velaris"] .sara-task-dock .action-workspace__body > [data-workspace-form] {
+    max-width: 720px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  .page[data-character-id="sara-velaris"] .tabs {
+    position: static;
+    margin: 12px auto 0;
+    transform: none;
+  }
+}
+.page[data-character-id="sara-velaris"][data-active-tab="melee"] #saraHeaderResources {
+  display: none;
+}
+
+.page[data-character-id="sara-velaris"] #saraHeaderResources .sara-hud {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud {
+  --sara-resource-color: var(--sara-hp);
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--sara-border);
+  border-radius: 17px;
+  color: var(--sara-text);
+  background: var(--sara-card);
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud__primary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 8px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud__resource {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--sara-border);
+  border-radius: 12px;
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud__resource--ki {
+  --sara-resource-color: var(--sara-ki);
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud__resource-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud__resource-heading strong {
+  min-width: 0;
+  color: var(--sara-text);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud__track {
+  height: 7px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--sara-border);
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud__fill {
+  display: block;
+  width: var(--sara-resource-fill);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sara-resource-color);
+  transition: width 180ms ease, background-color 180ms ease;
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud__secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: var(--sara-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud--compact:not(.sara-hud--header) .sara-hud__secondary {
+  display: none;
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud__temp,
+.page[data-character-id="sara-velaris"] .sara-hud__invalid {
+  color: var(--sara-warm);
+  font-size: 12px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud__effects {
+  min-width: 0;
+  color: var(--sara-muted);
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud__effects ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud--header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud--header .sara-hud__resource {
+  padding: 6px 8px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-hud--header .sara-hud__resource-heading {
+  display: grid;
+}
+
+@media (max-width: 699px) {
+  .page[data-character-id="sara-velaris"] .sara-task-dock {
+    left: max(0px, env(safe-area-inset-left));
+    width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page[data-character-id="sara-velaris"] .sara-hud__fill {
+    transition: none;
+  }
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "heading"
+    "resources"
+    "status"
+    "budget"
+    "navigation"
+    "turn"
+    "phase"
+    "pending";
+  gap: 12px;
+  width: 100%;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell > [data-sara-hud] {
+  display: contents;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell [data-sara-hud-heading] {
+  grid-area: heading;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell [data-sara-home-hud] {
+  grid-area: resources;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell [data-sara-budget] {
+  grid-area: budget;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell [data-sara-navigation] {
+  grid-area: navigation;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell [data-sara-task-region] {
+  grid-area: phase;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell [data-sara-combat-status] {
+  grid-area: status;
+  min-width: 0;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell [data-sara-combat-status] .sara-hud {
+  height: 100%;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell [data-sara-pending-work] {
+  grid-area: pending;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell [data-sara-turn-controls] {
+  grid-area: turn;
+  min-width: 0;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell [hidden] {
+  display: none !important;
+}
+
+.page[data-character-id="sara-velaris"] .battle-quick-rolls,
+.page[data-character-id="sara-velaris"] .battle-command-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+}
+
+.page[data-character-id="sara-velaris"] .battle-quick-rolls > .battle-home-action {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  grid-template-areas: "icon content" "meta meta";
+  align-items: start;
+  gap: 10px 12px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  border: 1px solid var(--sara-border);
+  border-radius: 14px;
+  color: var(--sara-text);
+  text-align: left;
+  white-space: normal;
+  background: var(--sara-card);
+  box-shadow: 0 5px 14px #0002;
+}
+
+.page[data-character-id="sara-velaris"] .battle-quick-rolls > .battle-home-action:hover:not(:disabled) {
+  border-color: var(--sara-accent);
+  background: var(--sara-selected);
+}
+
+.page[data-character-id="sara-velaris"] .battle-quick-rolls > .battle-home-action:disabled {
+  opacity: 1;
+  border-style: dashed;
+  color: var(--sara-muted);
+  background: var(--sara-background);
+  cursor: not-allowed;
+}
+
+.page[data-character-id="sara-velaris"] .battle-quick-rolls > .battle-home-action.battle-home-action--primary {
+  grid-column: 1 / -1;
+  min-height: 92px;
+  border-color: var(--sara-accent);
+  background: linear-gradient(110deg, var(--sara-selected), var(--sara-card));
+}
+
+.page[data-character-id="sara-velaris"] .battle-quick-rolls > .battle-home-action.battle-home-action--primary:hover:not(:disabled) {
+  border-color: var(--sara-accent);
+  background: linear-gradient(110deg, var(--sara-selected), var(--sara-card));
+}
+
+.page[data-character-id="sara-velaris"] .battle-quick-rolls > .battle-home-action.battle-home-action--primary:disabled,
+.page[data-character-id="sara-velaris"] .battle-quick-rolls > .battle-home-action.battle-home-action--primary:disabled:hover {
+  border-color: var(--sara-border);
+  border-style: dashed;
+  color: var(--sara-muted);
+  background: var(--sara-background);
+  cursor: not-allowed;
+}
+
+.page[data-character-id="sara-velaris"] .battle-home-action__icon {
+  grid-area: icon;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--sara-border);
+  border-radius: 11px;
+  color: var(--sara-accent);
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .battle-home-action__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.page[data-character-id="sara-velaris"] .battle-home-action__content {
+  grid-area: content;
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.page[data-character-id="sara-velaris"] .battle-home-action__content strong {
+  font-size: 15px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .battle-home-action__content > span,
+.page[data-character-id="sara-velaris"] .battle-home-action__reason {
+  color: var(--sara-muted);
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .battle-home-action__meta {
+  grid-area: meta;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sara-border);
+  color: var(--sara-accent);
+  font-size: 11px;
+  text-align: left;
+  white-space: normal;
+}
+
+.page[data-character-id="sara-velaris"] .battle-home-action__meta small {
+  color: var(--sara-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-character-id="sara-velaris"] .battle-command-card,
+.page[data-character-id="sara-velaris"] .saved-record,
+.page[data-character-id="sara-velaris"] .battle-incoming-events,
+.page[data-character-id="sara-velaris"] .battle-turn-review,
+.page[data-character-id="sara-velaris"] .battle-outside-abilities {
+  padding: 14px;
+  border: 1px solid var(--sara-border);
+  border-radius: 14px;
+  background: var(--sara-card);
+  box-shadow: 0 6px 16px #0002;
+}
+
+.page[data-character-id="sara-velaris"] .battle-command-card__heading,
+.page[data-character-id="sara-velaris"] .technique-card__heading {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.page[data-character-id="sara-velaris"] .battle-command-card__heading svg,
+.page[data-character-id="sara-velaris"] .technique-card__icon {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  color: var(--sara-accent);
+}
+
+.page[data-character-id="sara-velaris"] .battle-command-card__heading h3,
+.page[data-character-id="sara-velaris"] .technique-card__heading h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .battle-command-card.is-unavailable {
+  border-style: dashed;
+}
+
+.page[data-character-id="sara-velaris"] .battle-command-card__reason,
+.page[data-character-id="sara-velaris"] [data-sara-workspace-recovery],
+.page[data-character-id="sara-velaris"] .combat-save-recovery__item,
+.page[data-character-id="sara-velaris"] .workspace-save-recovery,
+.page[data-character-id="sara-velaris"] .workspace-warning,
+.page[data-character-id="sara-velaris"] .workspace-live-error:not(:empty) {
+  border: 1px solid var(--sara-error);
+  border-radius: 12px;
+  color: var(--sara-error);
+  background: var(--sara-error-surface);
+}
+
+.page[data-character-id="sara-velaris"] .battle-command-card__reason {
+  padding: 8px;
+}
+
+.page[data-character-id="sara-velaris"] .combat-budget {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+}
+
+.page[data-character-id="sara-velaris"] .combat-budget__item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.page[data-character-id="sara-velaris"] .combat-primary-footer {
+  display: grid;
+  gap: 8px;
+}
+
+.page[data-character-id="sara-velaris"] .battle-saved-records {
+  border: 1px solid var(--sara-border);
+  border-radius: 14px;
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .saved-record strong {
+  color: var(--sara-text);
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell .combat-workspace-host:not([hidden]) {
+  max-height: min(72vh, var(--workspace-available-height, 72vh));
+  border: 1px solid var(--sara-border);
+  border-radius: 16px;
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell .combat-workspace-host .action-workspace__header,
+.page[data-character-id="sara-velaris"] .sara-combat-shell .combat-workspace-host .action-workspace__footer {
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell .combat-workspace-host .action-workspace__body > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell .combat-workspace-host [data-workspace-form],
+.page[data-character-id="sara-velaris"] .sara-combat-shell .combat-workspace-host .workspace-current-result,
+.page[data-character-id="sara-velaris"] .sara-combat-shell .combat-workspace-host .workspace-record,
+.page[data-character-id="sara-velaris"] .sara-combat-shell .combat-workspace-host .workspace-post-hit {
+  border: 1px solid var(--sara-border);
+  border-radius: 14px;
+  background: var(--sara-card);
+}
+
+.page[data-character-id="sara-velaris"] .sara-combat-shell .combat-workspace-host .workspace-error,
+.page[data-character-id="sara-velaris"] .sara-combat-shell .combat-workspace-host .workspace-live-error,
+.page[data-character-id="sara-velaris"] .sara-combat-shell .combat-workspace-host [role="alert"] {
+  color: var(--sara-error);
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] #profilePanel > .panel-section--hero,
+.page[data-character-id="sara-velaris"] #profilePanel > .panel-section[data-sara-key="profile-abilities"],
+.page[data-character-id="sara-velaris"] #profilePanel > .profile-skills-panel,
+.page[data-character-id="sara-velaris"] #profilePanel > .panel-section[data-sara-key="profile-race"],
+.page[data-character-id="sara-velaris"] #profilePanel > .panel-section[data-sara-key="profile-background"],
+.page[data-character-id="sara-velaris"] #profilePanel > .panel-section[data-sara-key="profile-class-features"] {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--sara-border);
+  border-radius: 17px;
+  background: var(--sara-card);
+}
+
+.page[data-character-id="sara-velaris"] #profilePanel > .panel-section--hero {
+  background: linear-gradient(135deg, var(--sara-card), var(--sara-background));
+}
+
+.page[data-character-id="sara-velaris"] .profile-hero-stats {
+  margin-top: 12px;
+}
+
+.page[data-character-id="sara-velaris"] .hero-stat-card {
+  min-width: 0;
+  border: 1px solid var(--sara-border);
+  border-radius: 12px;
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .hero-stat-label,
+.page[data-character-id="sara-velaris"] .ability-card-label,
+.page[data-character-id="sara-velaris"] .ability-card-mod-label {
+  color: var(--sara-muted);
+}
+
+.page[data-character-id="sara-velaris"] .ability-card-head,
+.page[data-character-id="sara-velaris"] .ability-card-summary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.page[data-character-id="sara-velaris"] .ability-card-score-inline {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.page[data-character-id="sara-velaris"] .ability-card-score {
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-character-id="sara-velaris"] .ability-card-mod {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-character-id="sara-velaris"] .ability-card-stat-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sara-border);
+}
+
+.page[data-character-id="sara-velaris"] .profile-roll-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.page[data-character-id="sara-velaris"] .profile-skill-group,
+.page[data-character-id="sara-velaris"] .profile-passives {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--sara-border);
+  border-radius: 14px;
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .profile-skill-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+}
+
+.page[data-character-id="sara-velaris"] .profile-skill-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 10px;
+  border: 1px solid var(--sara-border);
+  border-radius: 12px;
+  background: var(--sara-card);
+}
+
+.page[data-character-id="sara-velaris"] .profile-skill-controls {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-skill-search {
+  min-width: min(100%, 220px);
+}
+
+
+.page[data-character-id="sara-velaris"] .sara-inventory-editors {
+  min-width: 0;
+  padding: 14px;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-list {
+  min-width: 0;
+  gap: 16px;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  min-width: 0;
+  gap: 10px;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-group > h3 {
+  grid-column: 1 / -1;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--sara-border);
+  color: var(--sara-muted);
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-card {
+  gap: 12px;
+  padding: 14px;
+  border-radius: 15px;
+  background: var(--sara-card);
+  box-shadow: 0 6px 16px #0002;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-main {
+  align-items: flex-start;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-icon-well {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--sara-border);
+  border-radius: 12px;
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-icon {
+  width: 23px;
+  height: 23px;
+  color: var(--sara-warm);
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-title {
+  min-width: 0;
+  color: var(--sara-text);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-badges > span {
+  padding: 3px 8px;
+  border: 1px solid var(--sara-border);
+  border-radius: 999px;
+  color: var(--sara-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-summary {
+  color: var(--sara-muted);
+  opacity: 1;
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-effect {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--sara-warm);
+  border-radius: 0 9px 9px 0;
+  color: var(--sara-text);
+  background: var(--sara-background);
+  overflow-wrap: anywhere;
+}
+
+
+.page[data-character-id="sara-velaris"] .sara-inventory-sidebar .sara-inventory-summary,
+.page[data-character-id="sara-velaris"] .sara-inventory-wallet {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--sara-border);
+  border-radius: 11px;
+  color: var(--sara-muted);
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .sara-inventory-wallet strong {
+  color: var(--sara-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-character-id="sara-velaris"] .sara-inventory-editors {
+  padding: 10px;
+  border: 1px solid var(--sara-border);
+  border-radius: 12px;
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-main__controls {
+  flex: 1 1 260px;
+  justify-content: flex-start;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-expandable {
+  border-color: var(--sara-border);
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-details,
+.page[data-character-id="sara-velaris"] .inventory-item-edit {
+  padding: 12px;
+  border: 1px solid var(--sara-border);
+  border-radius: 12px;
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-details > details,
+.page[data-character-id="sara-velaris"] .inventory-item-edit > details {
+  border: 0;
+}
+
+.page[data-character-id="sara-velaris"] .inventory-item-edit__fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.page[data-character-id="sara-velaris"] .inventory-edit-field--notes {
+  grid-column: auto;
+}
+
+.page[data-character-id="sara-velaris"] .sara-inventory-search {
+  max-width: 620px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-technique-summary {
+  padding: 10px 12px;
+  border-left: 3px solid var(--sara-accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--sara-card);
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-character-id="sara-velaris"] .sara-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--sara-border);
+  border-radius: 12px;
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .sara-subtabs button {
+  flex: 1 1 140px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.page[data-character-id="sara-velaris"] .sara-subtabs button[aria-selected="true"] {
+  border-color: var(--sara-accent);
+  color: var(--sara-text);
+  background: var(--sara-selected);
+  box-shadow: inset 0 -3px 0 var(--sara-accent);
+}
+
+.page[data-character-id="sara-velaris"] .sara-technique-catalog,
+.page[data-character-id="sara-velaris"] .sara-technique-preparation {
+  padding: 14px;
+  border: 1px solid var(--sara-border);
+  border-radius: 15px;
+  background: var(--sara-card);
+}
+
+.page[data-character-id="sara-velaris"] .technique-controls {
+  margin: 8px 0;
+}
+
+.page[data-character-id="sara-velaris"] .technique-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.page[data-character-id="sara-velaris"] .technique-card {
+  min-width: 0;
+  gap: 10px;
+  border-color: var(--sara-border);
+  border-radius: 15px;
+  background: var(--sara-card);
+}
+
+.page[data-character-id="sara-velaris"] .technique-card[data-available="false"] {
+  opacity: 1;
+  border-style: dashed;
+}
+
+.page[data-character-id="sara-velaris"] .technique-card[data-selected="true"] {
+  border-color: var(--sara-accent);
+  box-shadow: inset 3px 0 0 var(--sara-accent);
+}
+
+.page[data-character-id="sara-velaris"] .technique-card__meta,
+.page[data-character-id="sara-velaris"] .technique-card__status {
+  color: var(--sara-muted);
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .technique-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.page[data-character-id="sara-velaris"] .technique-card__badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 3px 8px;
+  border: 1px solid var(--sara-border);
+  border-radius: 999px;
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] .technique-card__description {
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .technique-card__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.page[data-character-id="sara-velaris"] .technique-card details,
+.page[data-character-id="sara-velaris"] .technique-card__status,
+.page[data-character-id="sara-velaris"] .sara-status {
+  min-width: 0;
+}
+
+.page[data-character-id="sara-velaris"] .sara-status {
+  padding: 14px;
+  border: 1px solid var(--sara-border);
+  border-radius: 14px;
+  background: var(--sara-card);
+}
+
+.page[data-character-id="sara-velaris"] .sara-biography {
+  gap: 12px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-biography > h2 {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--sara-border);
+  font-size: 22px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-biography > h3,
+.page[data-character-id="sara-velaris"] .sara-biography__subtitle {
+  color: var(--sara-muted);
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .lore-note-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+}
+
+.page[data-character-id="sara-velaris"] .sara-biography details,
+.page[data-character-id="sara-velaris"] .lore-note-card,
+.page[data-character-id="sara-velaris"] #loreNotesRoot {
+  min-width: 0;
+}
+
+.page[data-character-id="sara-velaris"] .sara-biography details[open] {
+  grid-row: span 2;
+}
+
+.page[data-character-id="sara-velaris"] .sara-biography .info-card-text,
+.page[data-character-id="sara-velaris"] .lore-note-preview,
+.page[data-character-id="sara-velaris"] .lore-note-editor {
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .lore-note-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--sara-border);
+  border-radius: 14px;
+  background: var(--sara-card);
+}
+
+.page[data-character-id="sara-velaris"] .lore-note-heading {
+  align-items: center;
+}
+
+.page[data-character-id="sara-velaris"] .lore-note-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] .lore-note-editor {
+  padding-top: 10px;
+  border-top: 1px solid var(--sara-border);
+}
+
+.page[data-character-id="sara-velaris"] .lore-note-status,
+.page[data-character-id="sara-velaris"] .lore-notes-issue {
+  color: var(--sara-muted);
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: min(100%, 960px);
+  height: var(--workspace-available-height, var(--workspace-visible-height, 100dvh));
+  max-height: var(--workspace-available-height, var(--workspace-visible-height, 100dvh));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--sara-border);
+  border-radius: 16px;
+  color: var(--sara-text);
+  background: var(--sara-background);
+  box-shadow: 0 16px 48px #0005;
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock][data-entry-active="true"] {
+  height: var(--workspace-entry-height, var(--workspace-available-height, 100dvh));
+  max-height: var(--workspace-entry-height, var(--workspace-available-height, 100dvh));
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] > [data-sara-task-scene-controls],
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] > [data-sara-task-hud],
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] > .action-workspace__header,
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] > [data-workspace-error],
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] > .action-workspace__footer {
+  flex: 0 0 auto;
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] > [data-workspace-body] {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] [data-workspace-header] {
+  min-width: 0;
+  color: var(--sara-text);
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] [data-workspace-body] {
+  min-width: 0;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] .workspace-entry-result,
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] .workspace-current-result,
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] .workspace-post-hit,
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] .workspace-record {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--sara-border);
+  border-radius: 14px;
+  background: var(--sara-card);
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] [data-workspace-body] > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] [data-workspace-form] {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] .workspace-entry-result {
+  border-inline-start: 4px solid var(--sara-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] .workspace-error,
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] .workspace-warning,
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] [data-workspace-error]:not([hidden]) {
+  padding: 10px 12px;
+  border: 1px solid var(--sara-error);
+  border-radius: 12px;
+  color: var(--sara-error);
+  background: var(--sara-error-surface);
+  overflow-wrap: anywhere;
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] .workspace-save-recovery,
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] .workspace-verification,
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] .workspace-applied-unsaved {
+  padding: 12px;
+  border: 2px solid var(--sara-warm);
+  border-radius: 14px;
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] .action-workspace__footer {
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--sara-border);
+  background: var(--sara-background);
+}
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] [data-workspace-footer] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+
+
+.page[data-character-id="sara-velaris"] [data-sara-task-dock] :focus-visible,
+.page[data-character-id="sara-velaris"] [data-active-tab="melee"] :focus-visible {
+  outline: 3px solid var(--sara-warm);
+  outline-offset: 3px;
+}
+
+.page[data-character-id="sara-velaris"] .tab-btn.is-active {
+  border-bottom: 3px solid var(--sara-accent);
+  font-weight: 700;
+}
+
+
+@media (min-width: 700px) and (max-width: 1099px) {
+  .page[data-character-id="sara-velaris"] .sara-combat-shell {
+    grid-template-columns: minmax(185px, .34fr) minmax(0, 1fr);
+    grid-template-areas:
+      "heading heading"
+      "resources resources"
+      "budget phase"
+      "navigation phase"
+      "turn phase"
+      "status status"
+      "pending pending";
+    align-items: start;
+  }
+}
+
+@media (min-width: 1100px) {
+  .page[data-character-id="sara-velaris"] .content {
+    padding-inline: 12px;
+  }
+
+  .page[data-character-id="sara-velaris"] .tabs {
+    position: static;
+    left: auto;
+    bottom: auto;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 0 auto 16px;
+    transform: none;
+  }
+
+  .page[data-character-id="sara-velaris"] .tab-btn {
+    flex-direction: row;
+    flex: 0 1 190px;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .page[data-character-id="sara-velaris"] .sara-combat-shell {
+    grid-template-columns: minmax(200px, 220px) minmax(0, 1fr) minmax(230px, 260px);
+    grid-template-areas:
+      "heading heading heading"
+      "resources resources resources"
+      "budget phase status"
+      "navigation phase status"
+      "turn phase status"
+      "pending pending pending";
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .page[data-character-id="sara-velaris"] #profilePanel,
+  .page[data-character-id="sara-velaris"] #techniquesPanel,
+  .page[data-character-id="sara-velaris"] #inventoryPanel,
+  .page[data-character-id="sara-velaris"] #lorePanel {
+    gap: 16px;
+  }
+
+  .page[data-character-id="sara-velaris"] .profile-ability-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+}
+
+@media (max-width: 699px) {
+  .page[data-character-id="sara-velaris"] [data-sara-task-dock] {
+    width: calc(100% - 12px);
+    border-radius: 16px;
+  }
+
+  .page[data-character-id="sara-velaris"] .technique-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+}
+
+/* UX-SARA inventory begin */
+.page[data-character-id="sara-velaris"] .sara-inventory-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+.page[data-character-id="sara-velaris"] .sara-inventory-sidebar {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--sara-border);
+  border-radius: 16px;
+  background: var(--sara-card);
+}
+.page[data-character-id="sara-velaris"] .sara-inventory-summary-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.page[data-character-id="sara-velaris"] .sara-inventory-stat { display: grid; gap: 8px; align-content: space-between; padding: 12px; border: 1px solid var(--line, #304152); border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
+.page[data-character-id="sara-velaris"] .sara-inventory-stat p { margin: 0; }
+.page[data-character-id="sara-velaris"] .sara-inventory-filters { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; }
+.page[data-character-id="sara-velaris"] .sara-inventory-filters [data-inventory-filter] { min-height: 44px; white-space: nowrap; border-radius: 999px; }
+.page[data-character-id="sara-velaris"] .sara-inventory-filters [data-inventory-filter][aria-pressed="true"] { border-color: var(--sara-warm, #d2a85d); color: var(--sara-warm, #d2a85d); }
+.page[data-character-id="sara-velaris"] .inventory-item-main { display: flex; align-items: center; gap: 8px; }
+.page[data-character-id="sara-velaris"] .inventory-item-toggle { flex: 1 1 auto; min-width: 0; min-height: 48px; display: grid; gap: 2px; text-align: left; background: transparent; border: 0; color: inherit; padding: 4px; }
+.page[data-character-id="sara-velaris"] .inventory-main-control { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.page[data-character-id="sara-velaris"] .inventory-main-button { min-height: 48px; min-width: 96px; }
+.page[data-character-id="sara-velaris"] .inventory-stepper__btn { min-width: 48px; min-height: 48px; }
+.page[data-character-id="sara-velaris"] .inventory-stepper__value { min-width: 32px; text-align: center; font-weight: 700; }
+.page[data-character-id="sara-velaris"] .inventory-list--flat .inventory-item-group > h3 { display: none; }
+@media (min-width: 700px) {
+  .page[data-character-id="sara-velaris"] .sara-inventory-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 290px);
+    align-items: start;
+  }
+  .page[data-character-id="sara-velaris"] .sara-inventory-sidebar { grid-column: 2; grid-row: 1; }
+  .page[data-character-id="sara-velaris"] .sara-inventory-layout > .inventory-list { grid-column: 1; grid-row: 1; }
+}
+/* UX-SARA inventory end */
+
+/* UX-SARA combat-hud begin */
+.sara-quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.sara-quick-actions .btn { min-height: 48px; }
+.sara-hud__zero { border: 2px solid var(--wine2, #b4505a); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+.battle-home-action__warning { color: var(--wine2, #b4505a); font-weight: 700; }
+/* UX-SARA combat-hud end */
+
+/* UX-SARA combat-workspace begin */
+.incoming-big-button { min-height: 48px; width: 100%; }
+.incoming-concentration { border: 1px solid var(--line, #304152); border-radius: 12px; padding: 12px; margin-top: 12px; }
+.incoming-concentration__actions { display: grid; gap: 8px; }
+.incoming-save-head { display: grid; gap: 8px; }
+/* UX-SARA combat-workspace end */
+
+/* UX-SARA lore begin */
+.page[data-character-id="sara-velaris"] .sara-lore-search { display: grid; gap: 4px; margin: 8px 0 12px; }
+.page[data-character-id="sara-velaris"] .sara-lore-group__body { display: grid; gap: 8px; }
+.page[data-character-id="sara-velaris"] .sara-lore-text p { margin: 0 0 8px; }
+.page[data-character-id="sara-velaris"] .sara-lore-text ul { padding-left: 20px; }
+.page[data-character-id="sara-velaris"] .sara-lore-text mark,
+.page[data-character-id="sara-velaris"] .sara-lore-section mark { background: var(--sara-warm, #d2a85d); color: #1b1711; }
+.page[data-character-id="sara-velaris"] [data-note-add] { min-height: 44px; }
+/* UX-SARA lore end */
+
+/* UX-SARA techniques begin */
+.technique-dc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; }
+.technique-row__toggle { display: grid; width: 100%; min-height: 48px; text-align: left; background: transparent; border: 0; color: inherit; }
+.sara-chip { min-height: 44px; border-radius: 999px; }
+.technique-card__badge--save,
+.technique-card__badge--new { color: var(--sara-warm, #d2a85d); }
+/* UX-SARA techniques end */

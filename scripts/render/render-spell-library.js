@@ -9,7 +9,7 @@ import {
   renderSpellCombatStats,
   getSpellGeometryFactItem,
 } from "./shared/spell-card.js";
-import { BARD_SPELL_LIBRARY } from "../../data/bard-spells.js";
+import { SPELL_LIBRARY } from "../../data/spell-library.js";
 import {
   isCantripSelected,
   isPreparedSpellSelected,
@@ -55,57 +55,28 @@ function getSpellFactItems(spell) {
 }
 
 
-function renderLibraryBadges(spell, state) {
-  const badges = [
-    `<span class="spell-badge spell-badge--level">${escapeHtml(
-      Number(spell.level) === 0 ? "Заговор" : `${spell.level} круг`,
-    )}</span>`,
-  ];
-
-
-  if (state.isGranted) {
-    badges.push(`<span class="spell-badge spell-badge--granted">Даровано</span>`);
-  } else if (state.isSelected) {
-    badges.push(`<span class="spell-badge spell-badge--selected">Выбрано</span>`);
-  }
-
-
-  if (spell.ritual) {
-    badges.push(`<span class="spell-badge">Ритуал</span>`);
-  }
-
-
-  if (spell.concentration) {
-    badges.push(`<span class="spell-badge">Концентрация</span>`);
-  }
-
-
-  if (!state.isAvailable) {
-    badges.push(
-      `<span class="spell-badge spell-badge--locked">С ${escapeHtml(
-        `${spell.availableFromLevel} уровня`,
-      )}</span>`,
-    );
-  }
-
-
-  return badges;
-}
-
-
 function getSpellSelectionState(character, spell) {
   const level = character?.profile?.level ?? 1;
   const granted = isGrantedSpell(character, spell.id);
+  const collections = buildCharacterSpellCollections(character);
   const cantripSelected = Number(spell.level) === 0 && isCantripSelected(character, spell.id);
   const preparedSelected =
     Number(spell.level) > 0 && isPreparedSpellSelected(character, spell.id);
-
+  const isSelected = granted || cantripSelected || preparedSelected;
+  const currentCount = Number(spell.level) === 0
+    ? collections.counts.classCantrips
+    : collections.counts.knownSpells;
+  const limit = Number(spell.level) === 0
+    ? collections.limits.classCantrips
+    : collections.limits.knownSpells;
 
   return {
     isGranted: granted,
-    isSelected: granted || cantripSelected || preparedSelected,
+    isSelected,
     isCantrip: Number(spell.level) === 0,
     isPrepared: Number(spell.level) > 0,
+    cannotAdd: !isSelected && currentCount >= limit,
+    overLimit: Math.max(0, currentCount - limit),
     isAvailable:
       !spell.availableFromLevel || Number(spell.availableFromLevel) <= Number(level),
   };
@@ -113,55 +84,38 @@ function getSpellSelectionState(character, spell) {
 
 
 function renderSelectionStatus(spell, state) {
-  if (!state.isAvailable) {
-    return `<span class="spell-library-status spell-library-status--locked">Недоступно до ${escapeHtml(
-      `${spell.availableFromLevel} уровня`,
-    )}</span>`;
-  }
+  const statuses = [];
 
+  if (!state.isAvailable) {
+    statuses.push(
+      `<span class="spell-library-status spell-library-status--locked">Недоступно до ${escapeHtml(
+        `${spell.availableFromLevel} уровня`,
+      )}</span>`,
+    );
+  }
 
   if (state.isGranted) {
-    return `<span class="spell-library-status spell-library-status--granted">Получено от происхождения, наследия или особенности</span>`;
+    statuses.push(
+      `<span class="spell-library-status spell-library-status--granted">Получено от происхождения, наследия или особенности</span>`,
+    );
   }
 
-
-  if (state.isCantrip && state.isSelected) {
-    return `<span class="spell-library-status spell-library-status--selected">Выбран как заговор</span>`;
-  }
-
-
-  if (state.isPrepared && state.isSelected) {
-    return `<span class="spell-library-status spell-library-status--selected">Подготовлено</span>`;
-  }
-
-
-  if (state.isCantrip) {
-    return `<span class="spell-library-status">Доступен для выбора как заговор</span>`;
-  }
-
-
-  return `<span class="spell-library-status">Доступно для подготовки</span>`;
+  return statuses.join("");
 }
 
 
 function renderSelectionAction(spell, state) {
-  if (!state.isAvailable) {
-    return "";
-  }
-
-
   if (state.isGranted) {
     return "";
   }
 
+  if (!state.isSelected && !state.isAvailable) {
+    return "";
+  }
 
-  const buttonLabel = state.isCantrip
-    ? state.isSelected
-      ? "Убрать заговор"
-      : "Выбрать заговор"
-    : state.isSelected
-      ? "Убрать из подготовленных"
-      : "Подготовить";
+  const buttonLabel = state.isSelected
+    ? state.isCantrip ? "Убрать заговор" : "Убрать из известных"
+    : state.isCantrip ? "Выбрать заговор" : "Выбрать заклинание";
 
 
   const mode = state.isCantrip ? "cantrip" : "prepared";
@@ -174,9 +128,50 @@ function renderSelectionAction(spell, state) {
       data-spell-library-select="${escapeHtml(spell.id)}"
       data-spell-library-mode="${escapeHtml(mode)}"
       aria-pressed="${state.isSelected ? "true" : "false"}"
+      ${!state.isSelected && state.cannotAdd ? "disabled" : ""}
     >
-      ${escapeHtml(buttonLabel)}
+      ${escapeHtml(state.cannotAdd ? state.overLimit ? "Превышен лимит" : "Лимит заполнен" : buttonLabel)}
     </button>
+  `;
+}
+
+function renderLibraryCompactMeta(spell, state) {
+  const facts = [
+    {
+      label: "Время",
+      value: spell.castTime ?? spell.castingTime,
+    },
+    {
+      label: "Дистанция",
+      value: getSpellGeometryFactItem(spell)?.value ?? spell.range,
+    },
+  ].filter((fact) => fact.value);
+
+  const items = [
+    `<span class="spell-library-compact-meta__item">${escapeHtml(
+      Number(spell.level) === 0 ? "Заговор" : `${spell.level} круг`,
+    )}</span>`,
+    ...facts.map(
+      (fact) => `
+        <span class="spell-library-compact-meta__item">
+          <strong>${escapeHtml(fact.label)}:</strong>
+          ${escapeHtml(fact.value)}
+        </span>
+      `,
+    ),
+    spell.concentration
+      ? `<span class="spell-library-compact-meta__item">Концентрация</span>`
+      : "",
+    spell.ritual
+      ? `<span class="spell-library-compact-meta__item">Ритуал</span>`
+      : "",
+    renderSelectionStatus(spell, state),
+  ].filter(Boolean);
+
+  return `
+    <div class="spell-library-compact-meta">
+      ${items.join("")}
+    </div>
   `;
 }
 
@@ -185,27 +180,28 @@ function renderSpellCard(spell, character, expandedSpellIds, spellStats) {
   const isExpanded = expandedSpellIds.includes(spell.id);
   const contentId = `spell-library-content-${String(spell.id)}`;
   const toggleLabel = isExpanded ? "Свернуть" : "Подробнее";
-  const badges = renderLibraryBadges(spell, state);
+  const summary = String(spell.summary ?? "").trim();
+  const description = String(spell.description ?? "").trim();
+  const distinctSummary =
+    summary && description && summary !== description
+      ? `
+        <section class="spell-library-summary-details">
+          <h4>Кратко</h4>
+          ${renderTextParagraph("spell-library-summary-details__text", summary)}
+        </section>
+      `
+      : "";
 
   return `
     <article class="spell-card spell-card--library ${isExpanded ? "spell-card--expanded" : "spell-card--collapsed"} ${state.isSelected ? "spell-card--selected" : ""} ${state.isGranted ? "spell-card--granted" : ""}">
       ${renderSpellCardHeader({
         name: spell.name,
         originalName: spell.originalName,
-        badges,
       })}
 
-      ${renderSpellSummaryLine(spell)}
-
-      ${renderSpellBody(
-        renderTextParagraph("spell-description", spell.summary),
-      )}
+      ${renderLibraryCompactMeta(spell, state)}
 
       <div class="spell-card-footer">
-        <div class="spell-card-footer-meta">
-          ${renderSelectionStatus(spell, state)}
-        </div>
-
         <div class="spell-card-footer-actions">
           ${renderSelectionAction(spell, state)}
 
@@ -229,12 +225,27 @@ function renderSpellCard(spell, character, expandedSpellIds, spellStats) {
         ${
           isExpanded
             ? `
+              <div class="spell-library-card-meta">
+                <span>${escapeHtml(spell.school ?? "Школа не указана")}</span>
+                <span>${escapeHtml(spell.sourceBook ?? "Источник не указан")}</span>
+              </div>
+              ${distinctSummary}
               ${renderSpellFacts(getSpellFactItems(spell))}
               ${renderSpellCombatStats(spell, spellStats)}
 
               ${renderSpellBody(
-                renderTextParagraph("spell-description", spell.description ?? spell.summary),
-                renderTextParagraph("spell-notes", spell.upcast),
+                renderTextParagraph(
+                  "spell-description",
+                  spell.description ?? spell.summary,
+                ),
+                spell.upcast
+                  ? `
+                    <section class="spell-upcast">
+                      <h4 class="spell-upcast__title">Ячейка выше</h4>
+                      ${renderTextParagraph("spell-upcast__body", spell.upcast)}
+                    </section>
+                  `
+                  : "",
                 renderTextParagraph("spell-notes", spell.notes),
               )}
 
@@ -271,11 +282,10 @@ function renderToolbar(character) {
       <div>
         <h2 class="section-title">Библиотека заклинаний</h2>
         <p class="section-subtitle">
-          Заговоры: ${escapeHtml(collections.counts.cantrips)}/${escapeHtml(
-            collections.limits.cantrips,
-          )}, подготовленные: ${escapeHtml(collections.counts.preparedSpells)}/${escapeHtml(
-            collections.limits.preparedSpells,
-          )}, дарованные: ${escapeHtml(collections.counts.grantedSpells)}.
+          Заговоры: ${escapeHtml(collections.counts.cantrips)} всего, ${escapeHtml(collections.counts.classCantrips)}/${escapeHtml(collections.limits.classCantrips)} классовых; известных заклинаний: ${escapeHtml(collections.counts.knownSpells)}/${escapeHtml(collections.limits.knownSpells)}.
+          ${collections.counts.classCantrips > collections.limits.classCantrips || collections.counts.knownSpells > collections.limits.knownSpells
+            ? `<strong class="spell-limit-warning">Превышен лимит: заговоры +${Math.max(0, collections.counts.classCantrips - collections.limits.classCantrips)}, заклинания +${Math.max(0, collections.counts.knownSpells - collections.limits.knownSpells)}.</strong>`
+            : ""}
         </p>
       </div>
     </div>
@@ -283,51 +293,169 @@ function renderToolbar(character) {
 }
 
 
-function renderLevelFilter(levels, selectedLevel, selectionFilter) {
-  const options = [
-    {
-      value: "all",
-      label: "Все",
-    },
-    ...levels.map((level) => ({
-      value: String(level),
-      label: Number(level) === 0 ? "Заговоры" : `${level} круг`,
-    })),
+function renderSpellLibraryFilters(
+  allSpells,
+  character,
+  state,
+) {
+  const {
+    selectedLevel,
+    selectionFilter,
+    schoolFilter,
+    searchQuery,
+    concentrationOnly,
+    ritualOnly,
+    availableOnly,
+  } = state;
+
+  const levels = [
+    "all",
+    ...new Set(
+      allSpells.map((spell) => String(spell.level)),
+    ),
   ];
 
+  const schools = [
+    "all",
+    ...new Set(
+      allSpells
+        .map((spell) => spell.school)
+        .filter(Boolean)
+        .sort((left, right) => left.localeCompare(right, "ru")),
+    ),
+  ];
 
   return `
     <div class="spell-library-toolbar">
-      <div class="spell-library-filters">
-        ${options
-          .map(
-            (option) => `
-              <button
-                type="button"
-                class="spell-filter-chip ${String(selectedLevel) === String(option.value) ? "is-active" : ""}"
-                data-spell-library-level="${escapeHtml(option.value)}"
-                aria-pressed="${String(selectedLevel) === String(option.value) ? "true" : "false"}"
-              >
-                ${escapeHtml(option.label)}
-              </button>
-            `,
-          )
-          .join("")}
+      <label class="spell-library-search">
+        <span class="sr-only">Поиск заклинаний</span>
+        <input
+          type="search"
+          value="${escapeHtml(searchQuery)}"
+          placeholder="Поиск: имя, школа, эффект…"
+          data-spell-library-search
+          autocomplete="off"
+        />
+      </label>
+
+      <div class="spell-library-filters" aria-label="Уровень заклинания">
+        ${levels.map((level) => {
+          const active = String(selectedLevel) === String(level);
+
+          const label = level === "all"
+            ? "Все"
+            : Number(level) === 0
+              ? "Заговоры"
+              : `${level}`;
+
+          return `
+            <button
+              type="button"
+              class="spell-filter-chip ${active ? "is-active" : ""}"
+              data-spell-library-level="${escapeHtml(level)}"
+              aria-pressed="${active ? "true" : "false"}"
+            >
+              ${escapeHtml(label)}
+            </button>
+          `;
+        }).join("")}
       </div>
 
+      <div class="spell-library-filters" aria-label="Школа магии">
+        ${schools.map((school) => {
+          const active = schoolFilter === school;
+
+          return `
+            <button
+              type="button"
+              class="spell-filter-chip ${active ? "is-active" : ""}"
+              data-spell-library-school="${escapeHtml(school)}"
+              aria-pressed="${active ? "true" : "false"}"
+            >
+              ${escapeHtml(
+                school === "all" ? "Все школы" : school,
+              )}
+            </button>
+          `;
+        }).join("")}
+      </div>
 
       <div class="spell-library-selection-filters">
         <button
           type="button"
-          class="spell-filter-chip ${selectionFilter === "selected" ? "is-active" : ""}"
+          class="spell-filter-chip ${
+            selectionFilter === "selected" ? "is-active" : ""
+          }"
           data-spell-library-selection="selected"
-          aria-pressed="${selectionFilter === "selected" ? "true" : "false"}"
+          aria-pressed="${
+            selectionFilter === "selected" ? "true" : "false"
+          }"
         >
           Выбранные
+        </button>
+
+        <button
+          type="button"
+          class="spell-filter-chip ${
+            concentrationOnly ? "is-active" : ""
+          }"
+          data-spell-library-flag="concentrationOnly"
+          aria-pressed="${concentrationOnly ? "true" : "false"}"
+        >
+          Концентрация
+        </button>
+
+        <button
+          type="button"
+          class="spell-filter-chip ${
+            ritualOnly ? "is-active" : ""
+          }"
+          data-spell-library-flag="ritualOnly"
+          aria-pressed="${ritualOnly ? "true" : "false"}"
+        >
+          Ритуал
+        </button>
+
+        <button
+          type="button"
+          class="spell-filter-chip ${
+            availableOnly ? "is-active" : ""
+          }"
+          data-spell-library-flag="availableOnly"
+          aria-pressed="${availableOnly ? "true" : "false"}"
+        >
+          Доступные
         </button>
       </div>
     </div>
   `;
+}
+
+function normalizeSearchValue(value) {
+  return String(value ?? "")
+    .toLocaleLowerCase("ru-RU")
+    .replace(/ё/g, "е")
+    .trim();
+}
+
+function spellMatchesSearch(spell, searchQuery) {
+  const query = normalizeSearchValue(searchQuery);
+
+  if (!query) {
+    return true;
+  }
+
+  const haystack = [
+    spell.name,
+    spell.originalName,
+    spell.school,
+    spell.summary,
+    spell.description,
+  ]
+    .map(normalizeSearchValue)
+    .join(" ");
+
+  return haystack.includes(query);
 }
 
 
@@ -352,33 +480,68 @@ export function renderSpellLibrary(root, character, derived = null) {
 
   const selectedLevel = character?.ui?.spellLibrary?.selectedLevel ?? "all";
   const selectionFilter = character.ui?.spellLibrary?.selectionFilter ?? "all";
+  const schoolFilter = character?.ui?.spellLibrary?.schoolFilter ?? "all";
+  const searchQuery = character?.ui?.spellLibrary?.searchQuery ?? "";
+  const concentrationOnly = Boolean(
+    character?.ui?.spellLibrary?.concentrationOnly,
+  );
+  const ritualOnly = Boolean(
+    character?.ui?.spellLibrary?.ritualOnly,
+  );
+  const availableOnly = Boolean(
+    character?.ui?.spellLibrary?.availableOnly,
+  );
+  const characterLevel = Number(character?.profile?.level ?? 1);
   const expandedSpellIds = Array.isArray(character?.ui?.spellLibrary?.expandedSpellIds)
     ? character.ui.spellLibrary.expandedSpellIds
     : [];
 
 
-  const allSpells = sortSpells(BARD_SPELL_LIBRARY);
-  const levels = [...new Set(allSpells.map((spell) => spell.level))].sort((a, b) => a - b);
-
+  const allSpells = sortSpells(SPELL_LIBRARY);
 
   const filteredSpells = allSpells.filter((spell) => {
-    const matchesLevel =
-      selectedLevel === "all" ||
-      String(spell.level) === String(selectedLevel);
-
+    const matchesLevel = (
+      selectedLevel === "all"
+      || String(spell.level) === String(selectedLevel)
+    );
 
     if (!matchesLevel) {
       return false;
     }
 
+    if (
+      schoolFilter !== "all"
+      && spell.school !== schoolFilter
+    ) {
+      return false;
+    }
+
+    if (concentrationOnly && !spell.concentration) {
+      return false;
+    }
+
+    if (ritualOnly && !spell.ritual) {
+      return false;
+    }
+
+    if (
+      availableOnly
+      && Number(spell.availableFromLevel ?? 1) > characterLevel
+    ) {
+      return false;
+    }
+
+    if (!spellMatchesSearch(spell, searchQuery)) {
+      return false;
+    }
 
     if (selectionFilter === "selected") {
       return (
-        isCantripSelected(character, spell.id) ||
-        isPreparedSpellSelected(character, spell.id)
+        isCantripSelected(character, spell.id)
+        || isPreparedSpellSelected(character, spell.id)
+        || isGrantedSpell(character, spell.id)
       );
     }
-
 
     return true;
   });
@@ -387,7 +550,19 @@ export function renderSpellLibrary(root, character, derived = null) {
   root.innerHTML = `
     <section class="panel-section">
       ${renderToolbar(character)}
-      ${renderLevelFilter(levels, selectedLevel, selectionFilter)}
+      ${renderSpellLibraryFilters(
+        allSpells,
+        character,
+        {
+          selectedLevel,
+          selectionFilter,
+          schoolFilter,
+          searchQuery,
+          concentrationOnly,
+          ritualOnly,
+          availableOnly,
+        },
+      )}
 
 
       <div class="spell-grid spell-grid--library">

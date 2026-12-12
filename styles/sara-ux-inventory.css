@@ -1,0 +1,21 @@
+/* Вещи (волна 2). Добавляется в styles/sara-ux-bridge.css при финальной сборке. */
+body.sara-ux.sara-ux.sara-ux .head > h2{display:block;margin:0;font-size:19px;font-weight:700;color:var(--sx-text);text-transform:none;letter-spacing:0}
+body.sara-ux.sara-ux.sara-ux .sara-inventory-wallet,body.sara-ux.sara-ux.sara-ux .sara-inventory-summary{display:block;color:var(--sx-muted);font-size:13px}
+body.sara-ux.sara-ux.sara-ux .sara-inventory-wallet b,body.sara-ux.sara-ux.sara-ux .sara-inventory-summary b{font-size:20px;color:var(--sx-text)}
+body.sara-ux.sara-ux.sara-ux .inventory-list{display:block}
+body.sara-ux.sara-ux.sara-ux .item.inventory-item-card{padding:0}
+body.sara-ux.sara-ux.sara-ux .item .inventory-item-main{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:56px}
+body.sara-ux.sara-ux.sara-ux .item button.inventory-item-toggle{flex:1;min-width:0;min-height:0;padding:0;text-align:left;background:transparent;border:0;border-radius:0;color:inherit}
+body.sara-ux.sara-ux.sara-ux .item .inventory-item-title{display:block;font-weight:700}
+body.sara-ux.sara-ux.sara-ux .item .inventory-item-summary{display:block;color:var(--sx-muted);font-size:12px}
+body.sara-ux.sara-ux.sara-ux .item .inventory-main-control{display:flex;align-items:center;gap:6px}
+body.sara-ux.sara-ux.sara-ux .step output{min-width:28px;text-align:center;font-weight:700}
+body.sara-ux.sara-ux.sara-ux .inventory-item-expandable[hidden]{display:none}
+body.sara-ux.sara-ux.sara-ux .inventory-item-effect{margin:0 0 8px;color:var(--sx-text)}
+body.sara-ux.sara-ux.sara-ux .inventory-item-badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+body.sara-ux.sara-ux.sara-ux .inventory-item-badges span{font-size:12px;color:var(--sx-muted)}
+body.sara-ux.sara-ux.sara-ux .sara-details{border:1px solid var(--sx-line);border-radius:12px;background:var(--sx-card);margin:8px 0;padding:0 12px}
+body.sara-ux.sara-ux.sara-ux .sara-details > summary{min-height:46px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+body.sara-ux.sara-ux.sara-ux .sara-inventory-footer{margin-top:14px}
+body.sara-ux.sara-ux.sara-ux .sara-inventory-footer > button{width:100%}
+body.sara-ux.sara-ux.sara-ux .inventory-input,body.sara-ux.sara-ux.sara-ux .inventory-textarea{width:100%}

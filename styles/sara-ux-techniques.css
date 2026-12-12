@@ -1,0 +1,26 @@
+/* Техники (волна 4) -> styles/sara-ux-techniques.css */
+body.sara-ux.sara-ux.sara-ux .sara-technique-hud .sara-tab-heading{display:block}
+body.sara-ux.sara-ux.sara-ux .sara-technique-hud h2{margin:0 0 6px;font-size:19px;font-weight:700;color:var(--sx-text);text-transform:none;letter-spacing:0}
+body.sara-ux.sara-ux.sara-ux .modes button.sel{border-color:var(--sx-accent);color:var(--sx-text)}
+body.sara-ux.sara-ux.sara-ux .modes .dot{color:var(--sx-accent2)}
+body.sara-ux.sara-ux.sara-ux .technique-card__badge{display:inline-block;padding:5px 10px;border-radius:99px;border:1px solid var(--sx-line);font-size:13px;color:var(--sx-muted);background:var(--sx-card);white-space:nowrap}
+body.sara-ux.sara-ux.sara-ux .technique-card__badge--save{color:var(--sx-warn);border-color:var(--sx-warn)}
+body.sara-ux.sara-ux.sara-ux .technique-card__badge--new{color:var(--sx-ok);border-color:var(--sx-ok)}
+body.sara-ux.sara-ux.sara-ux .tcard.technique-card{padding:0}
+body.sara-ux.sara-ux.sara-ux .tcard .technique-card__icon{display:none}
+body.sara-ux.sara-ux.sara-ux .tcard .technique-card__heading{padding:10px 10px 0}
+body.sara-ux.sara-ux.sara-ux .tcard .technique-card__heading h3{margin:0;font-size:16px}
+body.sara-ux.sara-ux.sara-ux .tcard .technique-card__meta{display:flex;gap:6px;flex-wrap:wrap;padding:4px 10px 0}
+body.sara-ux.sara-ux.sara-ux .tcard .technique-card__description{margin:4px 10px;color:var(--sx-muted);font-size:13px}
+body.sara-ux.sara-ux.sara-ux .tcard .technique-card__state{padding:0 10px 10px}
+body.sara-ux.sara-ux.sara-ux .technique-row__toggle{display:block;width:100%;min-height:0;padding:10px;text-align:left;background:transparent;border:0;border-radius:12px;color:inherit}
+body.sara-ux.sara-ux.sara-ux .technique-row__toggle .sub{padding:0}
+body.sara-ux.sara-ux.sara-ux .technique-row__toggle .sum{display:block}
+body.sara-ux.sara-ux.sara-ux .tcard .tt .technique-row__title{font-size:16px;font-weight:700}
+body.sara-ux.sara-ux.sara-ux .technique-row__details[hidden]{display:none}
+body.sara-ux.sara-ux.sara-ux .technique-row__details .technique-card__description{margin:4px 0;color:var(--sx-text);font-size:14px}
+body.sara-ux.sara-ux.sara-ux .technique-card__status{margin:6px 0;color:var(--sx-muted);font-size:12px}
+body.sara-ux.sara-ux.sara-ux .sara-technique-summary{margin:2px 2px 0}
+body.sara-ux.sara-ux.sara-ux .technique-controls{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
+body.sara-ux.sara-ux.sara-ux .technique-controls .sara-chip{min-height:38px;white-space:nowrap;font-size:14px}
+body.sara-ux.sara-ux.sara-ux .sara-technique-catalog > input[type=search],body.sara-ux.sara-ux.sara-ux .technique-list > input[type=search]{width:100%}

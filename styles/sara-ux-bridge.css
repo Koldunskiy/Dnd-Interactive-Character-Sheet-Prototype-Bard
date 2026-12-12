@@ -1,0 +1,57 @@
+/* Sara UX v10 · мост оболочки (этап S1). Действует только под body.sara-ux.sara-ux.sara-ux. Копировать как есть. */
+body.sara-ux.sara-ux.sara-ux{--sx-bg:var(--bg);--sx-card:var(--surface-2);--sx-card2:var(--surface-3);--sx-line:var(--line);--sx-text:var(--text);--sx-muted:var(--muted);--sx-accent:var(--accent);--sx-accent2:var(--accent-strong);--sx-primary:var(--selected-surface);--sx-primary2:var(--accent-border);--sx-ok:var(--success);--sx-bad:var(--error);--sx-field:var(--bg-deep);--sx-nav:var(--bg-elevated);--sx-sel:var(--selected-surface);--sx-bar:var(--bg-deep);--sx-danger-text:var(--error);--sx-danger-line:var(--status-error-border);--sx-danger-bg:var(--error-surface);--sx-wash:var(--accent-wash);--sx-warn:var(--warning);--sx-on-accent:#241505}
+:root[data-theme="teal-slate"] body.sara-ux.sara-ux.sara-ux{--sx-on-accent:#14251c}
+/* Sara UX v10 · мост оболочки (этап S1). Действует только под body.sara-ux.sara-ux.sara-ux. Копировать как есть. */
+body.sara-ux.sara-ux.sara-ux{background:var(--bg-deep)}
+body.sara-ux.sara-ux.sara-ux .page{max-width:430px;width:100%;margin:0 auto;padding:0 0 calc(160px + env(safe-area-inset-bottom));background:var(--sx-bg);min-height:100vh;overflow-x:clip}
+body.sara-ux.sara-ux.sara-ux .app-layout,body.sara-ux.sara-ux.sara-ux .content{display:block;gap:0}
+body.sara-ux.sara-ux.sara-ux .app-layout > aside.sidebar,body.sara-ux.sara-ux.sara-ux .sidebar-section--quick-stats,body.sara-ux.sara-ux.sara-ux #saraHeaderResources{display:none!important}
+body.sara-ux.sara-ux.sara-ux .topbar{display:flex;justify-content:flex-end;margin:0;padding:6px 12px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
+body.sara-ux.sara-ux.sara-ux .topbar .brand{display:none}
+body.sara-ux.sara-ux.sara-ux .tab-panels{display:block}
+body.sara-ux.sara-ux.sara-ux .tab-panel.card.section{padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+body.sara-ux.sara-ux.sara-ux .content > nav.tabs{position:fixed;z-index:100;left:50%;right:auto;top:auto;bottom:0;transform:translateX(-50%);width:100%;max-width:430px;margin:0;display:grid;grid-template-columns:repeat(var(--tab-count,5),minmax(0,1fr));gap:0;max-height:none;padding:0 0 env(safe-area-inset-bottom);overflow:hidden;border:0;border-top:1px solid var(--sx-line);border-radius:0;background:var(--sx-nav);box-shadow:none;backdrop-filter:none}
+body.sara-ux.sara-ux.sara-ux .content > nav.tabs .tab-btn{display:flex;align-items:center;justify-content:center;width:100%;height:auto;min-width:0;min-height:60px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;transform:none;color:var(--sx-muted);font-size:12px}
+body.sara-ux.sara-ux.sara-ux .content > nav.tabs .tab-btn::before,body.sara-ux.sara-ux.sara-ux .content > nav.tabs .tab-btn::after{display:none}
+body.sara-ux.sara-ux.sara-ux .content > nav.tabs .tab-btn__icon{display:none}
+body.sara-ux.sara-ux.sara-ux .content > nav.tabs .tab-btn__label{display:block;font-size:12px;line-height:1.1;white-space:nowrap}
+body.sara-ux.sara-ux.sara-ux .content > nav.tabs .tab-btn.is-active{color:var(--sx-accent2);border-top:2px solid var(--sx-accent);background:transparent;transform:none}
+
+
+/* P2 bridge layout */
+body.sara-ux.sara-ux.sara-ux{background:var(--bg-deep)}
+body.sara-ux.sara-ux.sara-ux .sara-combat-shell{overflow:visible;width:100%;max-width:none;margin:0}
+body.sara-ux.sara-ux.sara-ux .tab-panels,body.sara-ux.sara-ux.sara-ux .tab-panel.card.section{display:block;min-width:0;max-width:none}
+body.sara-ux.sara-ux.sara-ux [data-sara-hud]{position:relative;overflow:visible}
+body.sara-ux.sara-ux.sara-ux [data-sara-hud-heading]{overflow:visible}
+body.sara-ux.sara-ux.sara-ux .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.sara-ux.sara-ux.sara-ux .profile-skill-groups,body.sara-ux.sara-ux.sara-ux .profile-skill-grid{display:block}
+body.sara-ux.sara-ux.sara-ux .profile-skill-group{display:block}
+body.sara-ux.sara-ux.sara-ux .profile-skill-card{display:block}
+body.sara-ux.sara-ux.sara-ux .lore-notes,body.sara-ux.sara-ux.sara-ux .lore-note-card{display:block;min-width:0}
+body.sara-ux.sara-ux.sara-ux .combat-workspace-host,body.sara-ux.sara-ux.sara-ux .sara-task-dock{width:100%;max-width:none;margin:0;overflow:visible}
+body.sara-ux.sara-ux.sara-ux [data-sara-task-dock]{display:flex;flex-direction:column;min-height:0}
+body.sara-ux.sara-ux.sara-ux [data-sara-task-dock]>[data-workspace-body]{flex:1 1 auto;min-height:0;overflow:auto}
+
+body.sara-ux.sara-ux.sara-ux #profilePanel,body.sara-ux.sara-ux.sara-ux #techniquesPanel,body.sara-ux.sara-ux.sara-ux #inventoryPanel,body.sara-ux.sara-ux.sara-ux #lorePanel{display:block;min-width:0;max-width:100%}
+body.sara-ux.sara-ux.sara-ux .sara-hud{padding:0;border:0;border-radius:0;background:transparent;gap:6px 8px}
+body.sara-ux.sara-ux.sara-ux .sara-hud__primary{display:contents}
+body.sara-ux.sara-ux.sara-ux .sara-hud__resource{padding:0;border:0;border-radius:0;background:transparent}
+body.sara-ux.sara-ux.sara-ux .sara-hud__track{height:8px;margin-top:4px;background:var(--sx-bar)}
+body.sara-ux.sara-ux.sara-ux .sara-hud__fill{background:linear-gradient(90deg,var(--sx-primary2),var(--sx-accent))}
+body.sara-ux.sara-ux.sara-ux .hero-stat-card.stat{padding:8px;gap:0;border-radius:12px;box-shadow:none;background:var(--sx-card);border:1px solid var(--sx-line)}
+body.sara-ux.sara-ux.sara-ux .profile-skill-card--button{padding:8px 12px;min-height:48px;gap:0;border-radius:12px;background:var(--sx-card2);border:1px solid var(--sx-line)}
+body.sara-ux.sara-ux.sara-ux [data-sara-lore-hud],body.sara-ux.sara-ux.sara-ux [data-sara-lore-main]{min-width:0;max-width:100%}
+body.sara-ux.sara-ux.sara-ux .sara-biography{display:block}
+body.sara-ux.sara-ux.sara-ux .sara-biography details{padding:0;font-size:inherit}
+body.sara-ux.sara-ux.sara-ux .sara-biography .txt,body.sara-ux.sara-ux.sara-ux .sara-lore-text{min-width:0;overflow-wrap:anywhere}
+body.sara-ux.sara-ux.sara-ux .lore-note-card{padding:0;border:0;border-radius:0;background:transparent}
+body.sara-ux.sara-ux.sara-ux .sara-details{padding:0 12px}
+body.sara-ux.sara-ux.sara-ux .sara-combat-shell .combat-workspace-host:not([hidden]){background:var(--sx-card);border:1px solid var(--sx-line);border-radius:14px;padding:12px;margin-top:10px;max-height:none;overflow:visible}
+body.sara-ux.sara-ux.sara-ux .sara-combat-shell .combat-workspace-host .action-workspace__body{padding:0;overflow:visible}
+body.sara-ux.sara-ux.sara-ux .sara-combat-shell .combat-workspace-host .action-workspace__footer{padding:0;border-top:0;background:transparent}
+body.sara-ux.sara-ux.sara-ux .sara-combat-shell .combat-workspace-host[data-entry-active="true"]:not([hidden]){margin:0 auto;padding:0;border:0;border-radius:0;background:var(--sx-bg);max-height:none;overflow:hidden}
+body.sara-ux.sara-ux.sara-ux .sara-combat-shell .combat-workspace-host[data-entry-active="true"] .action-workspace__body{padding:12px;overflow:auto}
+body.sara-ux.sara-ux.sara-ux .sara-combat-shell .combat-workspace-host[data-entry-active="true"] .action-workspace__footer{padding:8px 12px;border-top:1px solid var(--sx-line)}
+body.sara-ux.sara-ux.sara-ux .workspace-entry-core{grid-template-columns:minmax(0,1fr)}
+body.sara-ux.sara-ux.sara-ux .workspace-entry-fields--pair{grid-template-columns:minmax(0,1fr)}

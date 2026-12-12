@@ -3,6 +3,7 @@ import {
   formatSpellDamage,
   formatHealing
 } from '../../calculations.js';
+import { spellTitle } from '../../presentation/ru.js';
 
 export function escapeHtml(value) {
   return String(value ?? "")
@@ -81,10 +82,10 @@ export function renderSpellCardHeader({ name, originalName, badges }) {
   return `
     <div class="spell-card-header">
       <div class="spell-card-heading">
-        <h3 class="spell-card-title">${escapeHtml(name)}</h3>
+        <h3 class="spell-card-title">${escapeHtml(spellTitle(name))}</h3>
         ${
           originalName
-            ? `<div class="spell-card-subtitle">${escapeHtml(originalName)}</div>`
+            ? `<details class="spell-card-original"><summary>Оригинал и источник</summary><span>${escapeHtml(originalName)}</span></details>`
             : ""
         }
       </div>
@@ -101,6 +102,60 @@ export function renderSpellSummaryLine(spell) {
     <p class="spell-card-summary">
       ${escapeHtml(formatSpellSchoolLine(spell.level, spell.school))}
     </p>
+  `;
+}
+
+export function renderSpellQuickFacts(spell) {
+  const components = String(spell.components ?? "")
+    .split(" (", 1)[0]
+    .trim();
+
+  const durationParts = [];
+
+  if (spell.concentration) {
+    durationParts.push("Конц.");
+  }
+
+  if (spell.ritual) {
+    durationParts.push("Ритуал");
+  }
+
+  if (spell.duration) {
+    durationParts.push(spell.duration);
+  }
+
+  const facts = [
+    {
+      label: "Время",
+      value: spell.castTime ?? spell.castingTime,
+    },
+    {
+      label: "Дистанция",
+      value: spell.range,
+    },
+    {
+      label: "Компоненты",
+      value: components,
+    },
+    {
+      label: "Длительность",
+      value: durationParts.join(" · "),
+    },
+  ].filter((fact) => fact.value);
+
+  return `
+    <dl class="spell-quick-facts">
+      ${facts
+        .map(
+          (fact) => `
+            <div class="spell-quick-fact">
+              <dt>${escapeHtml(fact.label)}</dt>
+              <dd>${escapeHtml(fact.value)}</dd>
+            </div>
+          `,
+        )
+        .join("")}
+    </dl>
   `;
 }
 

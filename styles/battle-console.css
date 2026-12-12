@@ -1,0 +1,826 @@
+.sara-combat-shell {
+  --sara-bg: #121d29;
+  --sara-surround: #0b1119;
+  --sara-panel: #192737;
+  --sara-field: #121d29;
+  --sara-line: #304152;
+  --sara-ink: #edf2f6;
+  --sara-muted: #a6b6c6;
+  --sara-accent: #b8d9be;
+  --sara-active: #263a38;
+  --sara-error: #efada5;
+  box-sizing: border-box;
+  display: grid;
+  width: min(100%, 1280px);
+  min-width: 0;
+  gap: 0;
+  margin: 0 auto 24px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--sara-line);
+  border-radius: 16px;
+  color: var(--sara-ink);
+  background: var(--sara-bg);
+  color-scheme: dark;
+  font: 16px/1.45 system-ui, sans-serif;
+}
+
+.sara-combat-shell *,
+.sara-combat-shell *::before,
+.sara-combat-shell *::after {
+  box-sizing: border-box;
+}
+
+.sara-combat-shell h1,
+.sara-combat-shell h2,
+.sara-combat-shell h3,
+.sara-combat-shell h4,
+.sara-combat-shell p {
+  margin: 0;
+}
+
+.sara-combat-shell button,
+.sara-combat-shell input,
+.sara-combat-shell select {
+  min-height: 44px;
+  border: 1px solid var(--sara-line);
+  border-radius: 9px;
+  color: var(--sara-ink);
+  background: var(--sara-field);
+  font: inherit;
+}
+
+.sara-combat-shell button {
+  padding: 9px 12px;
+  cursor: pointer;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sara-combat-shell button:hover:not(:disabled) {
+  border-color: var(--sara-accent);
+}
+
+.sara-combat-shell button:focus-visible,
+.sara-combat-shell select:focus-visible,
+.sara-combat-shell input:focus-visible,
+.sara-combat-shell summary:focus-visible {
+  outline: 2px solid var(--sara-accent);
+  outline-offset: 3px;
+}
+
+.sara-combat-shell button.primary {
+  border-color: var(--sara-accent);
+  background: var(--sara-active);
+}
+
+.sara-combat-shell button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.sara-combat-shell input,
+.sara-combat-shell select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+}
+
+.sara-combat-shell input {
+  font-size: 20px;
+}
+
+.sara-combat-shell label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: var(--sara-muted);
+  font-size: 14px;
+}
+
+.sara-combat-shell small,
+.sara-combat-shell .muted,
+.sara-combat-shell .battle-console-guidance {
+  color: var(--sara-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.sara-app-head {
+  display: grid;
+  gap: 9px;
+  padding: 14px;
+  border-bottom: 1px solid var(--sara-line);
+}
+
+.sara-app-head__title,
+.battle-console-init-form > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sara-app-head__title [data-sara-end-battle],
+.battle-console-init-form > header [data-sara-end-battle],
+[data-sara-task-scene-controls] [data-sara-end-battle] {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--sara-accent, #87c9b3);
+  border-radius: 8px;
+  color: var(--sara-ink, #e5edf2);
+  background: var(--sara-active, #294c48);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sara-combat-shell[data-initiative-presenting="true"] .sara-app-head__title [data-sara-end-battle] {
+  display: none;
+  pointer-events: none;
+}
+
+.battle-console-init-form > header [data-sara-end-battle] {
+  display: none;
+}
+
+.battle-console-init-form[data-initiative-presentation="true"] > header [data-sara-end-battle] {
+  display: inline-flex;
+}
+
+.incoming-workspace {
+  display: grid;
+  gap: 12px;
+}
+
+.incoming-workspace__heading,
+.incoming-workspace__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.incoming-workspace__heading {
+  justify-content: space-between;
+}
+
+.incoming-workspace .incoming-event__armor-class {
+  font-size: 1.35rem;
+}
+
+.incoming-workspace .incoming-event__armor-class strong {
+  font-size: 2rem;
+}
+
+.sara-app-head__title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sara-app-head h2 {
+  min-width: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.sara-resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--sara-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sara-resources b {
+  color: var(--sara-ink);
+  font-weight: 500;
+}
+
+.combat-budget {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 12px 14px 0;
+}
+
+.combat-budget__item {
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid var(--sara-line);
+  border-radius: 8px;
+  color: var(--sara-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.combat-budget__item b {
+  display: block;
+  color: var(--sara-accent);
+  font-weight: 500;
+}
+
+.combat-budget__item.is-spent b {
+  color: var(--sara-muted);
+}
+
+.battle-command-card--reference {
+  overflow-wrap: anywhere;
+}
+
+.battle-category-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 12px 14px 0;
+}
+
+.battle-category-tabs button {
+  min-width: 0;
+  padding: 7px 3px;
+  font-size: 13px;
+}
+
+.battle-category-tabs button[aria-pressed="true"] {
+  border-color: var(--sara-accent);
+  background: var(--sara-active);
+}
+
+.combat-home-task {
+  min-width: 0;
+  padding: 14px;
+}
+
+.battle-player-home,
+.battle-menu-panel,
+.battle-outside-abilities,
+.battle-secondary-tools,
+.battle-incoming-events,
+.battle-turn-review {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.battle-player-home > h3,
+.battle-menu-panel > h3 {
+  color: var(--sara-muted);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+
+.battle-quick-rolls,
+.battle-console-actions,
+.workspace-task-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.battle-console-init-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.battle-console-init-form > header,
+.battle-console-init-fields,
+.battle-console-init-actions { grid-column: 1; }
+
+.battle-console-init-form > button {
+  grid-column: 1 / -1;
+}
+
+.battle-console-init-total {
+  color: var(--sara-accent);
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.battle-console-initiative {
+  color: var(--sara-muted);
+}
+
+.battle-console-initiative summary,
+.sara-combat-shell details summary {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  cursor: pointer;
+  color: var(--sara-muted);
+}
+
+.battle-command-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.battle-command-card,
+.workspace-record,
+.workspace-post-hit {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--sara-line);
+  border-radius: 12px;
+  background: var(--sara-panel);
+}
+
+.workspace-current-result {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.battle-command-card__title {
+  min-width: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.battle-command-card p,
+.battle-command-card small {
+  color: var(--sara-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.battle-command-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.battle-command-card__chip {
+  padding: 4px 8px;
+  border: 1px solid var(--sara-line);
+  border-radius: 9px;
+  color: var(--sara-accent);
+  font-size: 13px;
+}
+
+.battle-command-card__open {
+  width: 100%;
+  background: var(--sara-active) !important;
+}
+
+.battle-command-card__reason {
+  color: var(--sara-muted) !important;
+}
+
+.battle-command-card__details {
+  color: var(--sara-muted);
+  font-size: 14px;
+}
+
+.battle-menu-panel {
+  margin-top: 0;
+}
+
+.battle-quick-rolls > :only-child {
+  grid-column: 1 / -1;
+}
+
+.battle-secondary-tools {
+  gap: 6px;
+}
+
+.battle-secondary-tools > summary {
+  padding: 3px 0;
+}
+
+.battle-incoming-events,
+.battle-turn-review,
+.battle-outside-abilities {
+  padding: 12px;
+  border: 1px solid var(--sara-line);
+  border-radius: 12px;
+  background: var(--sara-panel);
+}
+
+.battle-saved-records {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-top: 1px solid var(--sara-line);
+}
+
+.saved-record {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--sara-line);
+  border-radius: 12px;
+  background: var(--sara-panel);
+}
+
+.saved-record p {
+  margin: 0;
+  color: var(--sara-muted);
+  overflow-wrap: anywhere;
+}
+
+.combat-save-recovery,
+.combat-save-recovery__item,
+.workspace-save-recovery,
+.workspace-warning {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #8a554e;
+  border-radius: 10px;
+  color: var(--sara-error);
+  background: #382b30;
+  overflow-wrap: anywhere;
+}
+
+.combat-save-recovery {
+  padding: 10px 14px;
+}
+
+.combat-primary-footer {
+  padding: 10px 14px;
+  border-top: 1px solid var(--sara-line);
+}
+
+.combat-primary-footer > button {
+  width: 100%;
+}
+
+.battle-console-status {
+  min-height: 22px;
+  padding: 0 14px 8px;
+  color: var(--sara-accent);
+  font-size: 13px;
+}
+
+.combat-active-task,
+.combat-home-task,
+[data-sara-task-region] {
+  min-width: 0;
+}
+
+.combat-workspace-host[hidden],
+[data-sara-idle-content][hidden] {
+  display: none !important;
+}
+
+.sara-combat-shell .combat-workspace-host:not([hidden]) {
+  position: relative;
+  inset: auto;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  min-width: 0;
+  min-height: 0;
+  max-height: min(72vh, var(--workspace-available-height, 72vh));
+  overflow: hidden;
+  color: var(--sara-ink);
+  background: var(--sara-bg);
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-task-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-task-heading h2 {
+  min-width: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-nav button {
+  flex: none;
+  padding: 6px 8px;
+  border-color: transparent;
+  color: var(--sara-accent);
+  background: transparent;
+}
+
+.sara-combat-shell .combat-workspace-host .action-workspace__body {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.sara-combat-shell .combat-workspace-host .action-workspace__body > * {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.sara-combat-shell .combat-workspace-host [data-workspace-form] {
+  display: grid;
+  gap: 12px;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-entry-core {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-entry-fields {
+  display: grid;
+  grid-template-columns: repeat(var(--entry-field-count, 1), minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-entry-fields--pair {
+  --entry-field-count: 2;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-attack-result__label,
+.sara-combat-shell .combat-workspace-host .workspace-attack-result__formula,
+.sara-combat-shell .combat-workspace-host .workspace-entry-result .workspace-attack-result__formula {
+  color: var(--sara-muted);
+  font-size: 13px;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-attack-result__status,
+.sara-combat-shell .combat-workspace-host .workspace-input-message,
+.sara-combat-shell .combat-workspace-host .workspace-entry-validation,
+.sara-combat-shell .combat-workspace-host .workspace-damage-origin,
+.sara-combat-shell .combat-workspace-host .workspace-entry-options {
+  color: var(--sara-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-entry-details {
+  font-size: 14px;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-entry-details summary {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  color: var(--sara-muted);
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-entry-details p {
+  margin-top: 8px;
+}
+
+.sara-combat-shell .combat-workspace-host .action-workspace__footer {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--sara-line);
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-task-actions {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-task-actions--split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sara-combat-shell .combat-workspace-host .action-workspace__footer [role="status"]:empty {
+  display: none;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-error {
+  color: var(--sara-error);
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-record {
+  margin: 0;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-record h3 {
+  font-size: 16px;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-record p {
+  color: var(--sara-muted);
+  font-size: 13px;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-history {
+  font-size: 14px;
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-history > summary {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  color: var(--sara-muted);
+}
+
+.sara-combat-shell .combat-workspace-host .workspace-resources {
+  display: none;
+}
+
+.battle-console-init-form input {
+  width: 100%;
+}
+
+.battle-console-status:empty {
+  min-height: 0;
+}
+
+.sara-combat-shell .combat-workspace-host[data-entry-active="true"] {
+  position: fixed;
+  z-index: 1000;
+  top: var(--workspace-entry-top, 0px);
+  right: 0;
+  left: 0;
+  width: min(100%, 440px);
+  height: var(--workspace-entry-height, 100dvh);
+  max-height: none;
+  margin: 0 auto;
+  border-radius: 0;
+}
+
+html[data-combat-entry-active="true"] .sara-combat-shell > [data-sara-hud],
+html[data-combat-entry-active="true"] .sara-combat-shell > [data-sara-budget],
+html[data-combat-entry-active="true"] .sara-combat-shell > [data-sara-navigation],
+html[data-combat-entry-active="true"] .sara-combat-shell > [data-sara-turn-controls] {
+  display: none;
+}
+
+html[data-combat-entry-active="true"] .sara-combat-shell .combat-workspace-host .action-workspace__header {
+  padding: 5px 10px;
+}
+
+html[data-combat-entry-active="true"] .sara-combat-shell .combat-workspace-host .action-workspace__body {
+  flex: 1;
+  padding: 10px 12px;
+  gap: 9px;
+}
+
+html[data-combat-entry-active="true"] .sara-combat-shell .combat-workspace-host [data-workspace-form] {
+  gap: 9px;
+}
+
+html[data-combat-entry-active="true"] .sara-combat-shell .combat-workspace-host .action-workspace__footer {
+  padding: 8px 12px;
+}
+
+html[data-combat-entry-active="true"] .sara-combat-shell .combat-workspace-host .workspace-entry-result .workspace-attack-result__total,
+html[data-combat-entry-active="true"] .sara-combat-shell .combat-workspace-host .workspace-entry-result .workspace-damage-result__total {
+  font-size: 34px;
+}
+
+html[data-combat-entry-active="true"] .combat-workspace-host .workspace-entry-help {
+  display: none;
+}
+
+@media (max-width: 360px) {
+  .combat-home-task,
+  .sara-combat-shell .combat-workspace-host .action-workspace__body {
+    padding: 10px;
+  }
+
+  .battle-category-tabs button,
+  .sara-combat-shell .combat-workspace-host .workspace-roll-mode__option {
+    font-size: 12px;
+  }
+
+  .sara-resources {
+    gap: 4px 10px;
+  }
+
+  .sara-combat-shell .combat-workspace-host .workspace-entry-core {
+    grid-template-columns: minmax(0, 1fr) 78px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sara-combat-shell button {
+    transition: background .12s, border-color .12s;
+  }
+}
+
+@media (min-width: 700px) {
+  .sara-combat-shell {
+    box-shadow: 0 16px 55px #0004;
+  }
+}
+
+:root[data-theme] .sara-combat-shell :focus-visible {
+  outline: 2px solid var(--sara-accent);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+:root[data-theme] .sara-combat-shell .battle-command-card:not([class*="__"]),
+:root[data-theme] .sara-combat-shell .workspace-record:not([class*="__"]),
+:root[data-theme] .sara-combat-shell .workspace-post-hit:not([class*="__"]),
+:root[data-theme] .sara-combat-shell .battle-menu-panel:not([class*="__"]),
+:root[data-theme] .sara-combat-shell .battle-incoming-events,
+:root[data-theme] .sara-combat-shell .battle-turn-review,
+:root[data-theme] .sara-combat-shell .battle-outside-abilities {
+  background: var(--sara-panel);
+}
+
+:root[data-theme] .sara-combat-shell .battle-command-card__title,
+:root[data-theme] .sara-combat-shell .battle-command-card__chip,
+:root[data-theme] .sara-combat-shell .battle-command-card__details summary,
+:root[data-theme] .sara-combat-shell .workspace-attack-result__label {
+  color: var(--sara-accent);
+}
+
+:root[data-theme] .sara-combat-shell .workspace-warning,
+:root[data-theme] .sara-combat-shell .workspace-error {
+  color: var(--sara-error);
+}
+
+:root[data-theme] .sara-combat-shell .battle-console-status {
+  color: var(--sara-accent);
+}
+
+:root[data-theme] .sara-combat-shell .combat-workspace-host .action-workspace__header,
+:root[data-theme] .sara-combat-shell .combat-workspace-host .action-workspace__footer {
+  background: var(--sara-bg);
+}
+
+:root[data-theme] .sara-combat-shell .combat-workspace-host .workspace-entry-result .workspace-attack-result__total,
+:root[data-theme] .sara-combat-shell .combat-workspace-host .workspace-entry-result .workspace-damage-result__total {
+  color: var(--sara-accent);
+}
+.sara-hud {
+  display: grid;
+  gap: .35rem;
+  min-width: 0;
+  padding: .5rem;
+  border-radius: .65rem;
+  background: var(--surface-muted, rgba(0, 0, 0, .08));
+}
+.sara-hud__primary,
+.sara-hud__secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .8rem;
+  min-width: 0;
+}
+.sara-hud__effects li { display: grid; gap: .2rem; }
+.sara-hud--compact:not(.sara-hud--header) .sara-hud__secondary,
+.sara-hud--compact .sara-hud__effects { display: none; }
+[data-sara-task-dock] [data-sara-task-scene-controls] { flex: 0 0 auto; }
+[data-sara-task-dock] [data-sara-task-hud] { flex: 0 0 auto; }
+[data-sara-task-dock][data-entry-active="true"] .sara-hud__secondary,
+[data-sara-task-dock][data-entry-active="true"] .sara-hud__effects { display: none; }
+[data-sara-task-dock][data-entry-active="true"] .sara-hud__primary {
+  display: flex;
+}
+.battle-console-init-form[data-initiative-presentation="true"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: .75rem;
+  overflow: hidden;
+  padding: 1rem;
+  background: var(--sara-panel, var(--panel, #17232d));
+}
+.battle-console-init-fields { min-height: 0; overflow-y: auto; }
+
+@media (max-width: 767px) {
+  .sara-combat-shell .combat-workspace-host .workspace-entry-core,
+  .sara-combat-shell .combat-workspace-host .workspace-entry-core:has(.workspace-entry-fields--pair) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sara-combat-shell .combat-workspace-host .workspace-entry-result {
+    padding: 10px 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid var(--line, var(--sara-line));
+  }
+}
+.battle-console-init-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: .5rem;
+}
+.battle-console-init-actions output { grid-column: 1 / -1; }
+.battle-console-init-actions button[type="submit"] { grid-column: 1 / -1; }

@@ -5,3 +5,13 @@
 .dev.vars*
 !.dev.vars.example
 !.env.example
+node_modules/
+www/
+android/.gradle/
+android/local.properties
+android/**/build/
+android/.idea/
+patch.txt
+.agent
+
+docs/ux-sara

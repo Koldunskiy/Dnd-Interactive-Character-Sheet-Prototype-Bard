@@ -1,4 +1,5 @@
 import { getDerivedStats } from "./calculations.js";
+import { requestConfirmation as requestConfirmSheet } from "./ui/confirm-sheet.js";
 import {
   clamp,
   ensureCombatState,
@@ -13,19 +14,48 @@ import {
   ensureInventoryUiState,
 } from "./state-helpers.js";
 import {
-  isCantripSelected,
-  isPreparedSpellSelected,
   isGrantedSpell,
+  resolveSpellById,
+  buildCharacterSpellCollections,
 } from "./selectors/spellcasting.js";
-import {
-  getBardCantripLimit,
-  getBardPreparedSpellLimit,
-  SKILL_ID_META,
-} from "./rules.js";
-import { buildCharacterSpellCollections, BARD_SPELL_LIBRARY_BY_ID } from "./selectors/spellcasting.js";
+import { SKILL_ID_META } from "./rules.js";
+import { applyDamagePools } from "./combat/damage-pools.js";
+import { executeBattleBoundaryInDraft } from "./battle/commands.js";
+import { endOwnTurn } from "./battle/transitions.js";
 
 
 export const STATELESS_ACTIONS = new Set(["print-sheet", "reset-runtime"]);
+
+export const PRECONFIRM = {
+  "inventory-remove-item": (draft, target) => {
+    const itemId = String(target?.dataset?.itemId ?? "");
+    const item = draft.inventory?.items?.find((entry) => String(entry.id ?? "") === itemId);
+    if (!item) return null;
+    const name = String(item.name ?? "").trim() || "предмет";
+    return {
+      title: "Удалить предмет?",
+      message: `«${name}» будет удалён.`,
+      confirmLabel: "Удалить",
+      cancelLabel: "Отмена",
+      tone: "danger",
+    };
+  },
+  "spell-cast": (draft, target) => {
+    const spellId = String(target?.dataset?.spellId ?? "");
+    if (!spellId) return null;
+    const spell = resolveSpellById(spellId);
+    const concentration = String(draft.combat?.concentration ?? "");
+    if (!spell?.concentration || !concentration) return null;
+    const spellTitle = String(spell.nameRu ?? spell.name ?? "новое заклинание").trim();
+    return {
+      title: "Заменить концентрацию?",
+      message: `Заменить «${concentration}» заклинанием «${spellTitle}»?`,
+      confirmLabel: "Заменить",
+      cancelLabel: "Остаться",
+      tone: "danger",
+    };
+  },
+};
 
 function buildRuntimeId(prefix) {
   return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
@@ -44,8 +74,12 @@ function getMaxHp(derived) {
   return Number(derived.maxHitPoints ?? derived.maxHp ?? 0);
 }
 
-function findSpellByActionId(spells, spellId) {
-  return spells.find((entry) => String(entry.id) === String(spellId));
+function resolveLibrarySpellById(spellId) {
+  return resolveSpellById(String(spellId ?? ""));
+}
+
+function resolveSelectedSpell(collections, spellId) {
+  return collections.spells.find((entry) => entry.id === spellId);
 }
 
 function spendSpellSlotIfAvailable(draft, spellLevel) {
@@ -53,30 +87,48 @@ function spendSpellSlotIfAvailable(draft, spellLevel) {
     return true;
   }
 
-  const spellcasting = ensureSpellcastingState(draft);
   const derived = getDerivedStats(draft);
   const slotState = (derived.spellSlots || []).find(
-    (slot) => Number(slot.level) === Number(spellLevel)
+    (slot) => Number(slot.level) === spellLevel,
   );
 
-  if (!slotState || Number(slotState.available) <= 0) {
+  const available = Number(slotState?.available);
+  const rawUsed = draft.spellcasting?.slotsUsed?.[spellLevel] ?? 0;
+  const used = Number(rawUsed);
+  if (!slotState || !Number.isFinite(available) || !Number.isInteger(available) ||
+      available <= 0 || !Number.isFinite(used) || !Number.isInteger(used) || used < 0) {
     return false;
   }
 
-  const used = Number(spellcasting.slotsUsed[spellLevel] || 0);
+  const spellcasting = ensureSpellcastingState(draft);
   spellcasting.slotsUsed[spellLevel] = used + 1;
   return true;
 }
 
-function markTurnConsumption(draft, castTime) {
-  const turn = ensureTurnState(draft);
+function getTurnFlag(castTime) {
+  const normalized = String(castTime ?? "").trim().toLowerCase();
+  if (normalized === "1 бонусное действие") return "bonusActionUsed";
+  if (normalized === "1 действие") return "actionUsed";
+  if (normalized === "1 реакция") return "reactionUsed";
+  return null;
+}
 
-  if (String(castTime || "").toLowerCase().includes("бонусное действие")) {
-    turn.bonusActionUsed = true;
-    return;
+function rejectSpellApplication(reason) {
+  if (typeof globalThis.window?.alert === "function") {
+    globalThis.window.alert(reason);
   }
+}
 
-  turn.actionUsed = true;
+function spellHasMembershipForMode(spell, mode) {
+  const isClassLevelled = spell.memberships.includes("known") ||
+    (spell.memberships.includes("granted") && spell.source === "magical-secret");
+  if (mode === "cantrip") {
+    return spell.level === 0 &&
+      (spell.memberships.includes("cantrip") || spell.memberships.includes("granted"));
+  }
+  if (mode === "racial") return spell.source === "racial" && spell.memberships.includes("granted");
+  if (mode === "slot") return spell.level > 0 && isClassLevelled;
+  return false;
 }
 
 function handleHpChange(draft, target) {
@@ -122,14 +174,105 @@ function handleInventoryAddItem(draft) {
   });
 }
 
-function handleInventoryRemoveItem(draft, target) {
-  const itemId = target.dataset.itemId;
-  const inventory = ensureInventoryState(draft);
+function requestConfirmation(message) {
+  return requestConfirmSheet(message);
+}
 
-  inventory.items = inventory.items.filter((item) => item.id !== itemId);
+function handleInventoryRemoveItem(draft, target) {
+  const itemId = String(target.dataset.itemId ?? "");
+  const items = draft.inventory?.items;
+
+  if (!itemId || !Array.isArray(items)) {
+    return;
+  }
+
+  const itemIndex = items.findIndex((item) => String(item.id ?? "") === itemId);
+  if (itemIndex < 0) {
+    return;
+  }
+
+  const item = items[itemIndex];
+  const itemName = String(item.name ?? "").trim() || "без названия";
+  if (!requestConfirmation(`Удалить «${itemName}» из инвентаря?`)) {
+    return;
+  }
+
+  items.splice(itemIndex, 1);
 }
 
 function handleLongRest(draft) {
+  if (draft.profile?.id === "sara-velaris") {
+    if (!requestConfirmation("Долгий отдых восстановит ХП, временные ХП, отработанные приёмы, Внушение, кости хитов и отметки хода. Ци восстанавливается только после подтверждения 30 минут медитации. Снять концентрацию Внушения или другого эффекта? Продолжить?")) return false;
+    const meditate = requestConfirmation("Подтвердите, что Сара посвятила не менее 30 минут долгого отдыха медитации для восстановления ци.");
+    const practice = Number(draft.profile.level) >= 10 &&
+      requestConfirmation("Подтвердите 10 минут практики для одной замены обычной техники Open Hand.");
+    executeBattleBoundaryInDraft(draft, "long-rest");
+    const combat = ensureCombatState(draft);
+    const turn = ensureTurnState(draft);
+    const effects = ensureEffectsState(draft);
+    draft.monk.techniqueRuntime ??= {};
+    const thirdEye = draft.monk.techniqueRuntime["ll-monk:awaken-the-third-eye"];
+    if (thirdEye) {
+      thirdEye.awakenThirdEyeActive = false;
+      thirdEye.awakenThirdEyePending = false;
+    }
+    const derived = getDerivedStats(draft);
+    turn.actionUsed = false;
+    turn.bonusActionUsed = false;
+    turn.reactionUsed = false;
+    combat.hp.current = derived.maxHitPoints;
+    combat.hp.temp = 0;
+    combat.hitDice ??= { total: Number(draft.profile.level), remaining: Number(draft.profile.level) };
+    const diceTotal = Math.max(1, Number(draft.profile.level));
+    combat.hitDice.total = diceTotal;
+    combat.hitDice.remaining = clamp(
+      Number(combat.hitDice.remaining ?? diceTotal) + Math.max(1, Math.floor(Number(draft.profile.level) / 2)),
+      0,
+      diceTotal
+    );
+    combat.practiced ??= { current: 0 };
+    combat.practiced.current = derived.monk.practicedMaximum;
+    if (meditate) combat.ki.current = derived.monk.kiMaximum;
+    for (const item of ensureInventoryState(draft).items) {
+      if (item?.uses?.refresh === "Долгий отдых") {
+        item.uses.current = Number(item.uses.max ?? 0);
+      }
+    }
+    draft.spellcasting.racialSpells?.forEach((spell) => {
+      if (spell.id === "suggestion-2014" && spell.uses) spell.uses.current = spell.uses.max;
+    });
+    combat.concentration = "";
+    effects.splice(0, effects.length, ...effects.filter((effect) =>
+      !["until-short-rest", "until-long-rest"].includes(effect?.durationType)));
+    draft.monk.techniqueRuntime ??= {};
+    for (const runtime of Object.values(draft.monk.techniqueRuntime)) {
+      if (runtime && typeof runtime === "object") {
+        if (runtime.cooldown === "long-rest") runtime.used = false;
+        delete runtime.usedUntilRest;
+      }
+    }
+    delete draft.monk.techniqueRuntime.practicedUsedThisTurn;
+    draft.monk.ordinaryReplacementCredit = practice ? 1 : 0;
+    draft.monk.replacementEntitlements = (draft.monk.replacementEntitlements ?? [])
+      .filter((event) => event.type !== "rest");
+    if (practice) {
+      draft.monk.replacementEntitlements.push({
+        id: `rest:${globalThis.crypto?.randomUUID?.() ?? Date.now()}`,
+        type: "rest",
+        createdAtLevel: Number(draft.profile.level),
+        consumed: false
+      });
+    }
+    draft.monk.techniqueRuntime.deflectContinuation = null;
+    return;
+  }
+
+  if (!requestConfirmation(
+    "Долгий отдых восстановит хиты до максимума, сбросит временные хиты и концентрацию, отметки хода и номер хода (до 1), восстановит ячейки, вдохновение и собственные применения заклинаний, а также удалит эффекты до короткого или долгого отдыха. Продолжить?",
+  )) {
+    return false;
+  }
+
   const combat = ensureCombatState(draft);
   const turn = ensureTurnState(draft);
   const spellcasting = ensureSpellcastingState(draft);
@@ -163,7 +306,11 @@ function handleLongRest(draft) {
   }
   spellcasting.slotsUsed = nextSlotsUsed;
 
+  const retainedEffects = effects.filter(
+    (effect) => !["until-short-rest", "until-long-rest"].includes(effect?.durationType),
+  );
   effects.length = 0;
+  effects.push(...retainedEffects);
 }
 
 function handleResetRuntime(resetState) {
@@ -171,6 +318,47 @@ function handleResetRuntime(resetState) {
 }
 
 function handleShortRest(draft) {
+  if (draft.profile?.id === "sara-velaris") {
+    const level = Number(draft.profile.level);
+    const hasPuritySpirit = level >= 20;
+    if (!requestConfirmation(hasPuritySpirit
+      ? "Короткий отдых (обычно не менее 1 часа; Purity Spirit позволяет 1 минуту) сбросит отметки действий и эффекты до короткого отдыха. Подтвердить отдых?"
+      : "Короткий отдых (обычно не менее 1 часа) сбросит отметки действий и эффекты до короткого отдыха; хиты и временные хиты не меняются. Подтвердить отдых?")) return false;
+    const meditate = requestConfirmation(hasPuritySpirit
+      ? "Подтвердите восстановление ци через 1-минутный отдых Purity Spirit; это отдельный режим, не 30-минутная медитация."
+      : "Подтвердите 30 минут медитации внутри короткого отдыха для восстановления ци.");
+    executeBattleBoundaryInDraft(draft, "short-rest");
+    const combat = ensureCombatState(draft);
+    const turn = ensureTurnState(draft);
+    const effects = ensureEffectsState(draft);
+    const thirdEye = draft.monk?.techniqueRuntime?.["ll-monk:awaken-the-third-eye"];
+    if (thirdEye?.awakenThirdEyePending) thirdEye.awakenThirdEyePending = false;
+    turn.actionUsed = false;
+    turn.bonusActionUsed = false;
+    turn.reactionUsed = false;
+    if (meditate) {
+      const derived = getDerivedStats(draft);
+      combat.ki.current = derived.monk.kiMaximum;
+    }
+    effects.splice(0, effects.length, ...effects.filter((effect) => effect?.durationType !== "until-short-rest"));
+    draft.monk.techniqueRuntime ??= {};
+    for (const runtime of Object.values(draft.monk.techniqueRuntime)) {
+      if (runtime && typeof runtime === "object") {
+        if (runtime.cooldown === "short-rest") runtime.used = false;
+        delete runtime.usedUntilRest;
+      }
+    }
+    delete draft.monk.techniqueRuntime.practicedUsedThisTurn;
+    draft.monk.techniqueRuntime.deflectContinuation = null;
+    return;
+  }
+
+  if (!requestConfirmation(
+    "Короткий отдых (не менее 1 часа) вернёт действие, бонусное действие и реакцию, очистит концентрацию и удалит эффекты до короткого отдыха. Потраченные кости хитов и Песнь отдыха учитываются вручную; хиты этой кнопкой не восстанавливаются. При доступной Черте вдохновения восстановится Бардское вдохновение. Продолжить?",
+  )) {
+    return false;
+  }
+
   const combat = ensureCombatState(draft);
   const turn = ensureTurnState(draft);
   const effects = ensureEffectsState(draft);
@@ -179,12 +367,23 @@ function handleShortRest(draft) {
   turn.bonusActionUsed = false;
   turn.reactionUsed = false;
 
-  combat.hp.temp = 0;
   combat.concentration = "";
 
-  const retained = effects.filter((effect) => effect.durationType !== "until-short-rest");
+  const retained = effects.filter((effect) => effect?.durationType !== "until-short-rest");
   effects.length = 0;
   effects.push(...retained);
+
+  const level = Number(draft.profile?.level ?? 1);
+  const hasFontOfInspiration = level >= 5 &&
+    (Array.isArray(draft.classFeatures) ? draft.classFeatures : []).some((feature) =>
+      Number(feature?.level ?? 0) <= level &&
+      (feature?.id === "font-of-inspiration" ||
+        ["Font of Inspiration", "Источник вдохновения"].includes(feature?.name)),
+    );
+  if (hasFontOfInspiration && combat.bardicInspiration) {
+    const derived = getDerivedStats(draft);
+    combat.bardicInspiration.current = Number(derived.bardicInspiration?.max ?? 0);
+  }
 }
 
 function handleConcentrationClear(draft) {
@@ -216,17 +415,24 @@ function handleEffectRemove(draft, target) {
 }
 
 function handleAbilityAdjust(draft, target) {
+  if (!draft.ui?.abilitiesEditable) return;
   const abilityId = target.dataset.abilityId;
   const delta = Number(target.dataset.delta || 0);
 
+  if (draft.profile?.id === "sara-velaris" && abilityId !== "constitution") return;
   if (!abilityId || typeof draft.abilities?.[abilityId] !== "number") {
     return;
   }
 
-  draft.abilities[abilityId] = clamp((draft.abilities[abilityId] || 0) + delta, 8, 30);
+  draft.abilities[abilityId] = clamp(
+    (draft.abilities[abilityId] || 0) + delta,
+    draft.profile?.id === "sara-velaris" ? 1 : 8,
+    30
+  );
 }
 
 function handleSkillToggle(draft, target) {
+  if (!draft.ui?.abilitiesEditable) return;
   const skillId = String(target.dataset.skillId ?? "");
   const toggle = String(target.dataset.toggle ?? "");
 
@@ -278,6 +484,7 @@ function handleSkillToggle(draft, target) {
 }
 
 function handleSavingThrowToggle(draft, target) {
+  if (!draft.ui?.abilitiesEditable) return;
   const abilityId = String(target.dataset.abilityId ?? "");
 
   if (!abilityId) {
@@ -308,14 +515,14 @@ function handleHpApplyDamage(draft) {
   const maxHp = getMaxHp(derived);
   const amount = Math.max(0, Number(draft.ui?.hpAdjustAmount || 0));
 
-  const currentTemp = Number(combat.hp.temp || 0);
-  const currentHp = Number(combat.hp.current || 0);
-
-  const tempAbsorbed = Math.min(currentTemp, amount);
-  const remainingDamage = amount - tempAbsorbed;
-
-  combat.hp.temp = currentTemp - tempAbsorbed;
-  combat.hp.current = clamp(currentHp - remainingDamage, 0, maxHp);
+  const result = applyDamagePools(
+    Number(combat.hp.current || 0),
+    Number(combat.hp.temp || 0),
+    amount
+  );
+  if (!result.ok) throw new Error(result.reason);
+  combat.hp.temp = result.tempHpAfter;
+  combat.hp.current = clamp(result.hpAfter, 0, maxHp);
 }
 
 function handleHpApplyHeal(draft) {
@@ -386,11 +593,30 @@ function handleTurnToggleReaction(draft) {
 }
 
 function handleTurnEnd(draft) {
+  if (draft.profile?.id === "sara-velaris" &&
+      ["waiting", "own-turn", "paused"].includes(draft.battleConsole?.current?.phase)) {
+    const result = endOwnTurn(draft);
+    return result.ok ? undefined : false;
+  }
   const turn = ensureTurnState(draft);
   turn.actionUsed = false;
   turn.bonusActionUsed = false;
   turn.reactionUsed = false;
   turn.turnNumber = Number(turn.turnNumber || 1) + 1;
+  if (draft.profile?.id === "sara-velaris") {
+    for (const runtime of Object.values(draft.monk?.techniqueRuntime ?? {})) {
+      if (runtime && typeof runtime === "object") delete runtime.usedThisTurn;
+    }
+    if (draft.monk?.techniqueRuntime) {
+      delete draft.monk.techniqueRuntime.practicedUsedThisTurn;
+    }
+    if (draft.monk?.techniqueRuntime) draft.monk.techniqueRuntime.deflectContinuation = null;
+  }
+}
+
+function handleMonkAttack(draft) {
+  if (draft.profile?.id !== "sara-velaris") return;
+  ensureTurnState(draft).actionUsed = true;
 }
 
 function handleBardicUse(draft, target) {
@@ -424,59 +650,91 @@ function handleWeaponAttack(draft) {
 }
 
 function handleSpellCast(draft, target) {
-  const spellId = target.dataset.spellId;
-  const spellLevel = Number(target.dataset.spellLevel || 0);
-  const castTime = String(target.dataset.castTime || "").toLowerCase();
-  const setsConcentration = target.dataset.setsConcentration === "true";
-
+  if (target.isConnected === false || target.dataset.processing !== "true") return;
+  const spellId = String(target.dataset.spellId ?? "");
+  const mode = String(target.dataset.spellMode ?? "");
+  const requestedSlotLevel = target.dataset.slotLevel;
   if (!spellId) {
+    rejectSpellApplication("Некорректный выбор заклинания.");
     return;
   }
 
   const collections = buildCharacterSpellCollections(draft);
-  const allAvailableSpells = [
-    ...collections.cantrips,
-    ...collections.preparedSpells,
-    ...collections.grantedSpells,
-  ];
-
-  const spell = findSpellByActionId(allAvailableSpells, spellId);
-
-  if (!spell) {
+  const spell = resolveSelectedSpell(collections, spellId);
+  if (!spell || !spellHasMembershipForMode(spell, mode)) {
+    rejectSpellApplication("Заклинание недоступно для выбранного способа применения.");
+    return;
+  }
+  if (Number(spell.availableFromLevel ?? 1) > Number(draft.profile?.level ?? 1)) {
+    rejectSpellApplication("Заклинание пока недоступно по уровню.");
+    return;
+  }
+  if (spell.locked) {
+    rejectSpellApplication("Заклинание заблокировано.");
     return;
   }
 
-  if (spell.uses?.max != null) {
-    const currentUses = Number(spell.uses.current || 0);
-
-    if (currentUses > 0) {
-      const spellcasting = ensureSpellcastingState(draft);
-      if (!spellcasting.spellOverrides || typeof spellcasting.spellOverrides !== "object") {
-        spellcasting.spellOverrides = {};
-      }
-
-      const currentOverride = spellcasting.spellOverrides[spell.id] ?? {};
-      spellcasting.spellOverrides[spell.id] = {
-        ...currentOverride,
-        uses: {
-          ...(currentOverride.uses ?? spell.uses),
-          current: currentUses - 1,
-          max: Number(spell.uses.max || 0),
-          refresh: spell.uses.refresh,
-        },
-      };
-    } else if (!spendSpellSlotIfAvailable(draft, spellLevel)) {
+  let slotLevel = null;
+  if (mode === "slot") {
+    slotLevel = Number(requestedSlotLevel);
+    if (!Number.isFinite(slotLevel) || !Number.isInteger(slotLevel) || slotLevel < spell.level) {
+      rejectSpellApplication("Некорректно выбран круг ячейки.");
       return;
     }
-  } else if (!spendSpellSlotIfAvailable(draft, spellLevel)) {
+    const availableSlot = getDerivedStats(draft).spellSlots?.find(
+      (slot) => Number(slot.level) === slotLevel,
+    );
+    const available = Number(availableSlot?.available);
+    if (!availableSlot || !Number.isFinite(available) || !Number.isInteger(available) || available <= 0) {
+      rejectSpellApplication("Нет доступных ячеек выбранного круга.");
+      return;
+    }
+  }
+
+  const isConcentration = Boolean(spell.concentration);
+  const combatBefore = draft.combat ?? {};
+  const currentConcentration = String(combatBefore.concentration ?? "");
+  if (isConcentration && currentConcentration) {
+    if (!requestConfirmation(`Заменить концентрацию «${currentConcentration}» заклинанием «${spell.name}»?`)) {
+      return;
+    }
+  }
+
+  const currentSpell = resolveSelectedSpell(
+    buildCharacterSpellCollections(draft),
+    spellId,
+  );
+  if (!currentSpell || !spellHasMembershipForMode(currentSpell, mode) ||
+      currentSpell.locked ||
+      Number(currentSpell.availableFromLevel ?? 1) > Number(draft.profile?.level ?? 1)) {
+    rejectSpellApplication("Заклинание стало недоступно для выбранного способа применения.");
     return;
   }
 
-  markTurnConsumption(draft, castTime);
+  if (mode === "racial") {
+    const currentUses = Number(currentSpell.uses?.current);
+    if (!Number.isFinite(currentUses) || currentUses <= 0) {
+      rejectSpellApplication("Расовое применение этого заклинания израсходовано.");
+      return;
+    }
+    const spellcasting = ensureSpellcastingState(draft);
+    const previousOverride = spellcasting.spellOverrides?.[currentSpell.id] ?? {};
+    spellcasting.spellOverrides[currentSpell.id] = {
+      ...previousOverride,
+      uses: { ...(previousOverride.uses ?? currentSpell.uses), current: currentUses - 1 },
+    };
+  } else if (mode === "slot" && !spendSpellSlotIfAvailable(draft, slotLevel)) {
+    rejectSpellApplication("Нет доступных ячеек выбранного круга.");
+    return;
+  }
 
-  const combat = ensureCombatState(draft);
-  if (setsConcentration) {
-    combat.concentration = spell.name || "";
+  const castTime = String(currentSpell.castTime ?? currentSpell.castingTime ?? "");
+  const turnFlag = getTurnFlag(castTime);
+  if (turnFlag) {
+    ensureTurnState(draft)[turnFlag] = true;
+  }
+  if (Boolean(currentSpell.concentration)) {
+    ensureCombatState(draft).concentration = currentSpell.name ?? "";
   }
 }
 
@@ -525,6 +783,10 @@ function handleLevelAdjust(draft, target) {
     return;
   }
 
+  if (draft.profile?.id === "sara-velaris" && (!Number.isInteger(delta) || Math.abs(delta) !== 1)) {
+    return;
+  }
+
   if (!draft.profile || typeof draft.profile !== "object") {
     draft.profile = {};
   }
@@ -536,8 +798,25 @@ function handleLevelAdjust(draft, target) {
     return;
   }
 
+  if (draft.profile?.id === "sara-velaris" && nextLevel > currentLevel) {
+    const pending = (draft.monk.replacementEntitlements ?? []).some((event) =>
+      event.type === "level-up" && !event.consumed);
+    if (pending) return;
+  }
+
   draft.profile.level = nextLevel;
   normalizeLevelDependentState(draft);
+  if (draft.profile?.id === "sara-velaris" &&
+      nextLevel > Number(draft.monk.processedLevel ?? currentLevel) &&
+      nextLevel === Number(draft.monk.processedLevel ?? currentLevel) + 1) {
+    draft.monk.replacementEntitlements ??= [];
+    draft.monk.replacementEntitlements.push({
+      id: `level:${nextLevel}:${globalThis.crypto?.randomUUID?.() ?? Date.now()}`,
+      type: "level-up",
+      level: nextLevel,
+      consumed: false
+    });
+  }
 }
 
 function handleSpellLibrarySetLevel(draft, target) {
@@ -549,23 +828,13 @@ function handleSpellLibrarySetLevel(draft, target) {
 
 function handleSpellLibraryToggleExpand(draft, target) {
   const spellId = target.dataset.spellLibraryToggle;
-  const ui = ensureUiState(draft);
 
   if (!spellId) {
     return;
   }
 
-  if (!ui.spellLibrary || typeof ui.spellLibrary !== "object") {
-    ui.spellLibrary = {
-      selectedLevel: "all",
-      expandedSpellIds: [],
-    };
-  }
-
-  const expandedSpellIds = Array.isArray(ui.spellLibrary.expandedSpellIds)
-    ? ui.spellLibrary.expandedSpellIds
-    : [];
-
+  const ui = ensureUiState(draft);
+  const expandedSpellIds = ui.spellLibrary.expandedSpellIds;
   const alreadyExpanded = expandedSpellIds.includes(spellId);
 
   ui.spellLibrary.expandedSpellIds = alreadyExpanded
@@ -574,107 +843,107 @@ function handleSpellLibraryToggleExpand(draft, target) {
 }
 
 function handleSpellLibraryToggleSelect(draft, target) {
-  const spellId = target.dataset.spellLibrarySelect;
+  const rawSpellId = target.dataset.spellLibrarySelect;
   const mode = target.dataset.spellLibraryMode;
-  const level = Number(draft.profile?.level ?? 1);
-  const spellcasting = ensureSpellcastingState(draft);
-
-  if (!spellId || !mode) {
+  if (!rawSpellId || (mode !== "cantrip" && mode !== "prepared")) {
     return;
   }
 
-  const spell = BARD_SPELL_LIBRARY_BY_ID[spellId];
-  if (!spell) {
+  const resolvedSpell = resolveLibrarySpellById(rawSpellId);
+  if (!resolvedSpell) {
+    console.warn("[actions] Unknown library spell id:", rawSpellId);
     return;
   }
 
-  if (spell.availableFromLevel && Number(spell.availableFromLevel) > level) {
-    return;
-  }
-
+  const spellId = resolvedSpell.id;
   if (isGrantedSpell(draft, spellId)) {
     return;
   }
 
-  if (!Array.isArray(spellcasting.cantripIds)) {
-    spellcasting.cantripIds = [];
-  }
+  const spellLevel = Number(resolvedSpell.level);
+  if (
+    (mode === "cantrip" && spellLevel !== 0) ||
+    (mode === "prepared" && (!Number.isInteger(spellLevel) || spellLevel <= 0))
+  ) return;
 
-  if (!Array.isArray(spellcasting.preparedSpellIds)) {
-    spellcasting.preparedSpellIds = [];
-  }
+  const selectedIds = mode === "cantrip"
+    ? draft.spellcasting?.cantripIds
+    : draft.spellcasting?.preparedSpellIds;
+  if (!Array.isArray(selectedIds)) return;
 
-  const cantripIds = [...new Set(spellcasting.cantripIds.filter(Boolean))];
-  const preparedSpellIds = [...new Set(spellcasting.preparedSpellIds.filter(Boolean))];
+  const removeCanonical = (ids, canonicalId) =>
+    ids.filter((id) => resolveSpellById(id)?.id !== canonicalId);
+  const hasCanonical = (ids) =>
+    ids.some((id) => resolveSpellById(id)?.id === spellId);
 
-  if (mode === "cantrip") {
-    const grantedSpellIdSet = new Set(
-      Array.isArray(spellcasting.grantedSpellIds)
-        ? spellcasting.grantedSpellIds.filter(Boolean)
-        : [],
-    );
-
-    const selected = isCantripSelected(draft, spellId);
-
-    const cantripIds = [...new Set(spellcasting.cantripIds.filter(Boolean))];
-
-    const classCantripIds = cantripIds.filter(
-      (id) => !grantedSpellIdSet.has(id),
-    );
-
-    if (grantedSpellIdSet.has(spellId)) {
-      return;
-    }
-
-    if (selected) {
-      spellcasting.cantripIds = cantripIds.filter((id) => id !== spellId);
-      return;
-    }
-
-    const limit = getBardCantripLimit(level);
-
-    if (classCantripIds.length >= limit) {
-      return;
-    }
-
-    spellcasting.cantripIds = [...cantripIds, spellId];
+  if (hasCanonical(selectedIds)) {
+    draft.spellcasting[mode === "cantrip" ? "cantripIds" : "preparedSpellIds"] =
+      removeCanonical(selectedIds, spellId);
     return;
   }
 
-  if (mode === "prepared") {
-    const selected = isPreparedSpellSelected(draft, spellId);
-
-    if (selected) {
-      spellcasting.preparedSpellIds = preparedSpellIds.filter((id) => id !== spellId);
-      return;
-    }
-
-    const limit = getBardPreparedSpellLimit(level);
-    if (preparedSpellIds.length >= limit) {
-      return;
-    }
-
-    spellcasting.preparedSpellIds = [...preparedSpellIds, spellId];
+  const level = Number(draft.profile?.level ?? 1);
+  const availableFromLevel = Number(resolvedSpell.availableFromLevel ?? 1);
+  if (!Number.isFinite(level) || !Number.isFinite(availableFromLevel) || availableFromLevel > level) {
+    return;
   }
+
+  const collection = buildCharacterSpellCollections(draft);
+  if (mode === "cantrip") {
+    if (collection.counts.classCantrips >= collection.limits.classCantrips) return;
+    selectedIds.push(spellId);
+    return;
+  }
+
+  if (collection.counts.knownSpells >= collection.limits.knownSpells) return;
+  selectedIds.push(spellId);
 }
 
 function handleSpellLibrarySetSelectionFilter(draft, target) {
-  const selectionValue = target.dataset.spellLibrarySelection;
+  const selectionValue = String(
+    target.dataset.spellLibrarySelection ?? "all",
+  );
+
+  const ui = ensureUiState(draft);
+  const currentValue = ui.spellLibrary.selectionFilter;
+
+  ui.spellLibrary.selectionFilter = (
+    currentValue === selectionValue
+      ? "all"
+      : selectionValue
+  );
+}
+
+function handleSpellLibrarySearch(draft, target) {
   const ui = ensureUiState(draft);
 
-  if (!ui.spellLibrary || typeof ui.spellLibrary !== "object") {
-    ui.spellLibrary = {
-      selectedLevel: "all",
-      selectionFilter: "all",
-      expandedSpellIds: [],
-    };
+  ui.spellLibrary.searchQuery = String(target.value ?? "");
+}
+
+function handleSpellLibrarySetSchool(draft, target) {
+  const ui = ensureUiState(draft);
+
+  ui.spellLibrary.schoolFilter = String(
+    target.dataset.spellLibrarySchool ?? "all",
+  );
+}
+
+function handleSpellLibraryToggleFlag(draft, target) {
+  const flag = String(target.dataset.spellLibraryFlag ?? "");
+
+  const allowedFlags = new Set([
+    "concentrationOnly",
+    "ritualOnly",
+    "availableOnly",
+  ]);
+
+  if (!allowedFlags.has(flag)) {
+    return;
   }
 
-  const currentValue = ui.spellLibrary.selectionFilter ?? "all";
-  const nextValue = selectionValue ?? "all";
+  const ui = ensureUiState(draft);
 
-  ui.spellLibrary.selectionFilter =
-    currentValue === nextValue ? "all" : nextValue;
+  ui.spellLibrary[flag] = !ui.spellLibrary[flag];
 }
 
 function handleSpellsToggleExpand(draft, target) {
@@ -722,7 +991,9 @@ function handleInventoryToggleEquipped(draft, target) {
     return;
   }
 
-  const nextEquipped = !Boolean(item.equipped);
+  const nextEquipped = target.dataset.desired
+    ? target.dataset.desired === "equip"
+    : !Boolean(item.equipped);
 
   if (item.type === "armor" && nextEquipped) {
     for (const entry of inventory.items) {
@@ -733,6 +1004,28 @@ function handleInventoryToggleEquipped(draft, target) {
   }
 
   item.equipped = nextEquipped;
+}
+
+export class InventoryAttunementError extends Error {
+  constructor(message) {
+    super(message);
+    this.userFacing = true;
+  }
+}
+
+function handleInventoryToggleAttuned(draft, target) {
+  const itemId = String(target.dataset.itemId ?? "");
+  const inventory = ensureInventoryState(draft);
+  const item = inventory.items.find((entry) => entry.id === itemId);
+  if (!item) return;
+  const nextAttuned = target.dataset.desired === "attune";
+  if (nextAttuned && !item.attuned) {
+    const count = inventory.items.filter((entry) => entry.attuned === true).length;
+    if (count >= 3) {
+      throw new InventoryAttunementError("Нельзя настроить четвертый предмет: лимит настройки — 3.");
+    }
+  }
+  item.attuned = nextAttuned;
 }
 
 function handleInventoryToggleExpand(draft, target) {
@@ -778,6 +1071,7 @@ export function createActionHandlers({ resetState }) {
     "turn-toggle-bonus-action": handleTurnToggleBonusAction,
     "turn-toggle-reaction": handleTurnToggleReaction,
     "turn-end": handleTurnEnd,
+    "monk-attack": handleMonkAttack,
     "bardic-use": handleBardicUse,
     "weapon-attack": handleWeaponAttack,
     "spell-cast": handleSpellCast,
@@ -791,6 +1085,10 @@ export function createActionHandlers({ resetState }) {
     "spells-toggle-expand": handleSpellsToggleExpand,
     "melee-toggle-expand": handleMeleeToggleExpand,
     "inventory-toggle-equipped": handleInventoryToggleEquipped,
+    "inventory-toggle-attuned": handleInventoryToggleAttuned,
     "inventory-toggle-expand": handleInventoryToggleExpand,
+    "spell-library-search": handleSpellLibrarySearch,
+    "spell-library-set-school": handleSpellLibrarySetSchool,
+    "spell-library-toggle-flag": handleSpellLibraryToggleFlag,
   };
 }

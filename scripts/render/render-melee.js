@@ -1,13 +1,8 @@
 import {
   escapeHtml,
-  formatSpellLevel,
-  renderSpellFacts,
-  renderTextParagraph,
-  renderSpellBody,
-  renderSpellSummaryLine,
-  getSpellGeometryFactItem,
 } from "./shared/spell-card.js";
-import { renderSpellSlotPips } from "./shared/resource-pips.js";
+import { getBladeFlourishReference } from "../rule-reference.js";
+import { updateBattleConsole } from "./render-battle-console.js";
 
 const EMPTY_COMBAT_CARDS = Object.freeze({
   weapons: [],
@@ -168,7 +163,8 @@ function renderHpCard(state, derived) {
         <span>Временные хиты</span>
         <input
           class="input"
-          type="number"
+          type="text" inputmode="numeric" pattern="[0-9]*"
+          data-number="true"
           min="0"
           data-bind="combat.hp.temp"
           value="${escapeHtml(String(tempHp))}"
@@ -180,7 +176,8 @@ function renderHpCard(state, derived) {
           <span class="hp-adjust-label">Количество хитов</span>
           <input
             class="input input--compact"
-            type="number"
+            type="text" inputmode="numeric" pattern="[0-9]*"
+            data-number="true"
             min="0"
             data-bind="ui.hpAdjustAmount"
             value="${escapeHtml(String(hpAdjustAmount))}"
@@ -209,10 +206,6 @@ function renderCombatResources(state, derived) {
   const concentration = state?.combat?.concentration || "";
   const bardic = derived?.bardicInspiration || null;
 
-  const slotEntries = Array.isArray(derived?.spellSlots)
-    ? derived.spellSlots.map(renderSpellSlotPips).join("")
-    : "";
-
   return `
     <section class="panel-section">
       <div class="section-heading-row">
@@ -220,26 +213,13 @@ function renderCombatResources(state, derived) {
           <div class="eyebrow">Бой</div>
           <h2 class="section-title">Боевые ресурсы</h2>
           <p class="section-subtitle">
-            Всё, что нужно быстро менять прямо в бою: хиты, временные хиты, ячейки, вдохновение и концентрация.
+            Всё, что нужно быстро менять прямо в бою: хиты, временные хиты, вдохновение и концентрация.
           </p>
         </div>
       </div>
 
       <div class="combat-resource-grid">
         ${renderHpCard(state, derived)}
-
-        <article class="resource-card">
-          <div class="resource-card-header">
-            <div>
-              <div class="eyebrow">Магия</div>
-              <h3 class="resource-card-title">Ячейки заклинаний</h3>
-            </div>
-          </div>
-
-          <div class="resource-stack">
-            ${slotEntries || `<p class="empty-copy">Нет ячеек заклинаний.</p>`}
-          </div>
-        </article>
 
         <article class="resource-card">
           <div class="resource-card-header">
@@ -301,31 +281,6 @@ function renderCardActions(card) {
     `;
   }
 
-  if (card.kind === "spell") {
-    const isBonusAction = String(card.castTime || "")
-      .toLowerCase()
-      .includes("бонусное действие");
-
-    const slotLevel = Number(card.level || 0);
-    const attrs = [
-      `data-action="spell-cast"`,
-      `data-spell-id="${escapeHtml(card.spellId || "")}"`,
-      `data-spell-level="${slotLevel}"`,
-      `data-cast-time="${escapeHtml(card.castTime || "")}"`,
-      card.concentration ? `data-sets-concentration="true"` : "",
-    ]
-      .filter(Boolean)
-      .join(" ");
-
-    return `
-      <div class="combat-card-actions">
-        <button type="button" class="btn btn--utility" ${attrs}>
-          ${isBonusAction ? "Сотворить (бонусное)" : "Сотворить"}
-        </button>
-      </div>
-    `;
-  }
-
   if (card.kind === "feature" && String(card.title || "").toLowerCase().includes("росчерк")) {
     return `
       <div class="combat-card-actions">
@@ -360,28 +315,6 @@ function renderTags(tags = []) {
   `;
 }
 
-function renderMeleeSpellStats(card) {
-  const items = [];
-
-  if (card.attack) {
-    items.push({ label: "Атака", value: card.attack });
-  }
-
-  if (card.save) {
-    items.push({ label: "Спасбросок", value: card.save });
-  }
-
-  if (card.damage) {
-    items.push({ label: "Урон / эффект", value: card.damage });
-  }
-
-  if (!items.length) {
-    return "";
-  }
-
-  return renderSpellFacts(items);
-}
-
 function getCombatCardRuntimeId(card, index = 0) {
   const kind = String(card?.kind || "card");
   const baseId =
@@ -394,7 +327,16 @@ function getCombatCardRuntimeId(card, index = 0) {
 }
 
 function renderExpandableCombatCard(
-  { card, title, summary = "", badges = "", details = "", actions = "", index = 0 },
+  {
+    card,
+    title,
+    summary = "",
+    compactMeta = "",
+    badges = "",
+    details = "",
+    actions = "",
+    index = 0,
+  },
   expandedCardIds = [],
 ) {
   const cardId = getCombatCardRuntimeId(card, index);
@@ -409,6 +351,7 @@ function renderExpandableCombatCard(
           <div class="combat-expandable-card__title">${title}</div>
           ${summary ? `<div class="combat-expandable-card__summary">${summary}</div>` : ""}
         </div>
+        ${compactMeta ? `<div class="combat-expandable-card__meta">${compactMeta}</div>` : ""}
         ${badges ? `<div class="combat-expandable-card__badges">${badges}</div>` : ""}
       </div>
 
@@ -431,85 +374,30 @@ function renderExpandableCombatCard(
         class="combat-card-expandable"
         ${isExpanded ? "" : "hidden"}
       >
-        ${isExpanded ? `${details}${actions}` : ""}
+        ${isExpanded ? details : ""}
       </div>
+      ${actions}
     </article>
   `;
 }
 
-function renderCombatSpellCard(card, expandedCardIds = [], index = 0) {
-  const badges = [
-    `<span class="spell-badge spell-badge--level">${escapeHtml(formatSpellLevel(card.level))}</span>`,
-  ];
-
-  if (card.concentration) {
-    badges.push(`<span class="spell-badge">Концентрация</span>`);
-  }
-
-  if (Array.isArray(card.tags)) {
-    for (const tag of card.tags.filter(Boolean)) {
-      badges.push(`<span class="spell-badge">${escapeHtml(tag)}</span>`);
-    }
-  }
-
-  const geometryItem = getSpellGeometryFactItem(card);
-
-  const factItems = [
-    card.castTime ? { label: "Накладывание", value: card.castTime } : null,
-    geometryItem ?? (card.range ? { label: "Дистанция", value: card.range } : null),
-    card.duration
-      ? {
-          label: "Длительность",
-          value: `${card.duration}${card.concentration ? " (конц.)" : ""}`,
-        }
-      : card.concentration
-        ? { label: "Длительность", value: "Концентрация" }
-        : null,
-  ].filter(Boolean);
-
-  return renderExpandableCombatCard(
-    {
-      card,
-      index,
-      title: escapeHtml(card.title || "Заклинание"),
-      summary: escapeHtml(card.summary || ""),
-      badges: badges.join(""),
-      details: `
-        ${renderSpellSummaryLine({
-          level: card.level,
-          school: card.school,
-        })}
-        ${factItems.length ? renderSpellFacts(factItems) : ""}
-        ${renderMeleeSpellStats(card)}
-        ${renderSpellBody(
-          renderTextParagraph("spell-notes", card.notes),
-        )}
-      `,
-      actions: renderCardActions(card),
-    },
-    expandedCardIds,
-  );
-}
-
-function renderCombatActionCard(card, expandedCardIds = [], index = 0) {
-  if (card.kind === "spell") {
-    return renderCombatSpellCard(card, expandedCardIds, index);
-  }
-
+function renderCombatActionCard(card, expandedCardIds = [], index = 0, derived = null) {
   const tagsMarkup = renderTags(card.tags || []);
   const actions = renderCardActions(card);
 
   if (card.kind === "weapon") {
+    const damage = String(card.damage || "—").replace(/\s*\+\s*/g, "+");
+
     return renderExpandableCombatCard(
       {
         card,
         index,
         title: escapeHtml(card.title || "Оружие"),
-        summary: `Атака: ${escapeHtml(card.attack || "—")} · Урон: ${escapeHtml(card.damage || "—")}`,
+        summary: `Атака: ${escapeHtml(card.attack || "—")} · Урон: ${escapeHtml(damage)}`,
         details: `
           <div class="info-card-text">
             Атака: <strong>${escapeHtml(card.attack || "—")}</strong><br>
-            Урон: <strong>${escapeHtml(card.damage || "—")}</strong><br>
+            Урон: <strong>${escapeHtml(damage)}</strong><br>
             Тип урона: ${escapeHtml(card.damageType || "—")}<br>
             ${card.notes ? `${escapeHtml(card.notes)}<br>` : ""}
             ${tagsMarkup}
@@ -522,6 +410,7 @@ function renderCombatActionCard(card, expandedCardIds = [], index = 0) {
   }
 
   if (card.kind === "feature") {
+    const reference = getBladeFlourishReference(card, derived);
     return renderExpandableCombatCard(
       {
         card,
@@ -531,7 +420,8 @@ function renderCombatActionCard(card, expandedCardIds = [], index = 0) {
         details: `
           <div class="info-card-text">
             ${card.cost ? `Стоимость: <strong>${escapeHtml(card.cost)}</strong><br>` : ""}
-            ${card.notes ? `${escapeHtml(card.notes)}<br>` : ""}
+            ${reference ? `<div class="combat-feature-reference"><strong>${escapeHtml(reference.headline)}</strong><p>${escapeHtml(reference.details)}</p></div>` : ""}
+            ${card.notes ? `<div class="combat-feature-saved-text"><strong>Сохранённый текст:</strong><br>${escapeHtml(card.notes)}</div>` : ""}
             ${tagsMarkup}
           </div>
         `,
@@ -544,7 +434,7 @@ function renderCombatActionCard(card, expandedCardIds = [], index = 0) {
   return "";
 }
 
-function renderCombatActionGroup(title, cards, expandedCardIds = []) {
+function renderCombatActionGroup(title, cards, expandedCardIds = [], derived = null) {
   if (!cards.length) {
     return "";
   }
@@ -554,22 +444,20 @@ function renderCombatActionGroup(title, cards, expandedCardIds = []) {
       <div class="combat-card-group-title">${escapeHtml(title)}</div>
       <div class="cards-grid">
         ${cards
-          .map((card, index) => renderCombatActionCard(card, expandedCardIds, index))
+          .map((card, index) => renderCombatActionCard(card, expandedCardIds, index, derived))
           .join("")}
       </div>
     </div>
   `;
 }
 
-function renderGroupedCombatActionCards(cards = [], expandedCardIds = []) {
+function renderGroupedCombatActionCards(cards = [], expandedCardIds = [], derived = null) {
   const weapons = cards.filter((card) => card.kind === "weapon");
   const features = cards.filter((card) => card.kind === "feature");
-  const spells = cards.filter((card) => card.kind === "spell");
 
   const markup = [
-    renderCombatActionGroup("Оружие", weapons, expandedCardIds),
-    renderCombatActionGroup("Способности", features, expandedCardIds),
-    renderCombatActionGroup("Заклинания", spells, expandedCardIds),
+    renderCombatActionGroup("Оружие", weapons, expandedCardIds, derived),
+    renderCombatActionGroup("Способности", features, expandedCardIds, derived),
   ]
     .filter(Boolean)
     .join("");
@@ -582,7 +470,7 @@ function renderGroupedCombatActionCards(cards = [], expandedCardIds = []) {
     <div class="info-card">
       <div class="info-card-title">Боевые действия не заданы</div>
       <div class="info-card-text">
-        Нет оружия, боевых способностей или подходящих заклинаний для отображения.
+        Нет оружия или боевых способностей для отображения.
       </div>
     </div>
   `;
@@ -591,6 +479,11 @@ function renderGroupedCombatActionCards(cards = [], expandedCardIds = []) {
 export function renderMeleePanel(state, derived) {
   const meleePanel = document.getElementById("meleePanel");
   if (!meleePanel) {
+    return;
+  }
+
+  if (state.profile?.id === "sara-velaris") {
+    updateBattleConsole(meleePanel, state);
     return;
   }
 
@@ -609,6 +502,7 @@ export function renderMeleePanel(state, derived) {
         ...(combatCards.spells || []),
       ],
       expandedCardIds,
+      derived,
     )}
   `;
 }

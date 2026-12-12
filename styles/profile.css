@@ -7,12 +7,14 @@
 
 .profile-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(260px, 0.85fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
 .profile-hero-main {
   display: grid;
+  width: 100%;
+  max-width: 100%;
   gap: 12px;
   min-width: 0;
   justify-items: start;
@@ -59,9 +61,12 @@
 
 .profile-hero-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(160px, 1fr));
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
   gap: 12px;
   align-items: stretch;
+  justify-self: start;
 }
 
 .hero-stat-card {
@@ -523,7 +528,7 @@
 .ability-skill-name {
   min-width: 0;
   color: #fff;
-  font-size: 0.8rem;
+  font-size: 0.6rem;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -551,10 +556,6 @@
 }
 
 @media (max-width: 1100px) {
-  .profile-hero {
-    grid-template-columns: minmax(0, 1fr) minmax(360px, 0.95fr);
-  }
-
   .profile-hero-stats {
     grid-template-columns: repeat(2, minmax(160px, 1fr));
   }
@@ -600,10 +601,6 @@
 }
 
 @media (max-width: 560px) {
-  .profile-hero-stats {
-    grid-template-columns: 1fr;
-  }
-
   .ability-card-head {
     grid-template-columns: 1fr;
     min-height: auto;
@@ -677,4 +674,530 @@
   grid-column: 1 / -1;
   width: 100%;
   max-width: none;
+}
+
+.profile-responsive-disclosure > summary {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.profile-summary-disclosure {
+  width: 100%;
+}
+
+.profile-disclosure-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-feature-summary {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding-block: 6px;
+}
+
+.profile-feature-summary .feature-title {
+  display: block;
+}
+
+.profile-disclosure-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  padding-inline: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+#lorePanel .profile-responsive-disclosure > summary.info-card-title {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.sidebar .sidebar-disclosure-summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.sidebar-disclosure-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+@media (max-width: 899px) {
+  #profilePanel .profile-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #profilePanel .ability-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #profilePanel .profile-hero-main {
+    min-width: 0;
+  }
+
+  #profilePanel .profile-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #profilePanel .hero-stat-label,
+  #profilePanel .ability-skill-name {
+    overflow-wrap: anywhere;
+  }
+
+  .sidebar .sidebar-section--portrait .portrait-toggle-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .sidebar .sidebar-section--portrait .portrait-controls .btn,
+  .sidebar .sidebar-section--portrait .portrait-controls .file-btn {
+    min-height: 44px;
+  }
+
+  #profilePanel .ability-adjust-btn,
+  #profilePanel .save-toggle-btn,
+  #profilePanel .skill-toggle-btn--compact,
+  #profilePanel .feature-toggle-btn,
+  #profilePanel .level-inline-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  #profilePanel .level-inline-btn {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+}
+
+@media (max-width: 560px) {
+  #profilePanel .profile-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #profilePanel .hero-stat-card {
+    min-height: 96px;
+    padding: 12px;
+  }
+
+  #profilePanel .level-stat-row {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 6px;
+  }
+
+  #profilePanel .level-stat-row__controls {
+    grid-template-rows: repeat(2, 44px);
+    gap: 4px;
+  }
+
+  #profilePanel .ability-card--detailed {
+    grid-template-rows: auto auto;
+    gap: 10px;
+    height: auto;
+  }
+
+  #profilePanel .ability-card-top {
+    grid-template-columns: minmax(124px, 1.1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "head head"
+      "score check"
+      "score save";
+    gap: 8px;
+  }
+
+  #profilePanel .ability-card-head {
+    grid-area: head;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    min-height: 56px;
+  }
+
+  #profilePanel .ability-card-title-block,
+  #profilePanel .ability-card-mod-block {
+    min-height: 56px;
+  }
+
+  #profilePanel .ability-card-mod-block {
+    justify-items: end;
+    align-content: center;
+    text-align: right;
+  }
+
+  #profilePanel .ability-card-mod {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 8px;
+    font-size: 1.15rem;
+  }
+
+  #profilePanel .ability-card-summary-row {
+    grid-area: score;
+    align-self: stretch;
+  }
+
+  #profilePanel .ability-card-score-inline {
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    width: 100%;
+    padding: 6px;
+  }
+
+  #profilePanel .ability-adjust-btn {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  #profilePanel .ability-card-score {
+    min-height: 44px;
+    padding: 4px;
+  }
+
+  #profilePanel .ability-card-top > .ability-card-stat-inline:not(.ability-card-stat-inline--save) {
+    grid-area: check;
+  }
+
+  #profilePanel .ability-card-top > .ability-card-stat-inline--save {
+    grid-area: save;
+  }
+
+  #profilePanel .ability-card-stat-inline {
+    min-height: 60px;
+    padding: 6px;
+  }
+
+  #profilePanel .ability-card-skills {
+    align-self: start;
+  }
+
+  #profilePanel .ability-card-skills-inner {
+    height: auto;
+  }
+}
+
+#profilePanel .profile-ability-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+#profilePanel .profile-ability-card {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+
+#profilePanel .profile-ability-card .ability-card-top {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+#profilePanel .profile-ability-card .ability-card-head,
+#profilePanel .profile-ability-card .ability-card-summary-row,
+#profilePanel .profile-ability-card .ability-card-stat-inline {
+  min-width: 0;
+}
+
+#profilePanel .profile-skills-panel .section-heading-row,
+#profilePanel .profile-skill-card-main,
+#profilePanel .profile-passive-grid > div {
+  min-width: 0;
+}
+
+#profilePanel .profile-skill-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 12px;
+}
+
+#profilePanel .profile-skill-group {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgba(213, 171, 146, 0.1);
+  border-radius: 14px;
+}
+
+#profilePanel .profile-skill-group h3,
+#profilePanel .profile-passives h3 {
+  margin: 0 0 8px;
+}
+
+#profilePanel .profile-skill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+#profilePanel .profile-skill-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(255, 245, 239, 0.035);
+}
+
+#profilePanel .profile-skill-card--rollable {
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+#profilePanel .profile-skill-card--rollable > .profile-roll-button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+#profilePanel .profile-skill-controls {
+  grid-column: 1 / -1;
+}
+
+#profilePanel .ability-card-score,
+#profilePanel .ability-card-mod,
+#profilePanel .ability-card-stat-inline {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#profilePanel .ability-card-stat-inline + .ability-card-stat-inline {
+  border-top: 1px solid rgba(213, 171, 146, 0.12);
+  padding-top: 8px;
+}
+
+#profilePanel .profile-skill-card-main {
+  display: grid;
+  min-width: 0;
+}
+
+#profilePanel .profile-skill-name {
+  overflow-wrap: anywhere;
+}
+
+#profilePanel .profile-skill-status,
+#profilePanel .save-proficiency-indicator {
+  color: rgba(240, 201, 123, 0.9);
+  font-size: 0.78rem;
+}
+
+#profilePanel .profile-roll-button {
+  justify-self: start;
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+}
+
+#profilePanel .profile-roll-link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  text-align: left;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-gold);
+  cursor: pointer;
+}
+
+#profilePanel .profile-skill-value {
+  font-size: 1.35rem;
+  white-space: nowrap;
+}
+
+#profilePanel .profile-skill-controls {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+@media (max-width: 899px) {
+  #profilePanel .profile-skill-controls {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #profilePanel .profile-skill-controls .skill-toggle-btn {
+    box-sizing: border-box;
+    min-width: 44px;
+    min-height: 44px;
+    max-width: 100%;
+    height: auto;
+    flex: 0 1 auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
+}
+
+#profilePanel .profile-passives {
+  margin-top: 16px;
+}
+
+#profilePanel .profile-passive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 8px;
+}
+
+#profilePanel .profile-passive-grid > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 245, 239, 0.035);
+}
+
+#profilePanel .profile-edit-toggle {
+  min-height: 44px;
+}
+
+@media (max-width: 359px) {
+  #profilePanel .profile-skill-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  #profilePanel .profile-skill-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #profilePanel .profile-skill-card {
+    grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 12px;
+    padding: 8px 0; border-radius: 0; background: transparent;
+    border-bottom: 1px solid rgba(213, 171, 146, .12);
+  }
+  #profilePanel .profile-skill-card:last-child { border-bottom: 0; }
+  #profilePanel .profile-skill-name { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+  #profilePanel .profile-skill-value { min-width: 2.2ch; text-align: right; white-space: nowrap; }
+}
+#profilePanel .profile-skill-group { padding: 10px 12px; }
+#profilePanel .ability-card-stat-inline,
+#profilePanel .ability-card-stat-inline--save {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "label value roll"; align-items: center; gap: 4px 10px;
+  min-height: 48px; padding: 6px 0;
+}
+#profilePanel .ability-card-stat-inline .ability-card-stat-label {
+  grid-area: label; min-width: 0; font-size: .78rem; letter-spacing: .04em; white-space: nowrap;
+}
+#profilePanel .ability-card-stat-inline .ability-card-stat-badge {
+  display: block; margin-top: 2px; color: var(--gold, #d2a85d); font-size: .75rem; letter-spacing: 0; text-transform: none;
+}
+#profilePanel .ability-card-stat-inline .ability-card-stat-value { grid-area: value; text-align: right; }
+#profilePanel .ability-card-stat-inline > .profile-roll-button { grid-area: roll; justify-self: end; min-height: 44px; }
+.page[data-character-id="sara-velaris"] .profile-hero-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+  table-layout: fixed;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-table th,
+.page[data-character-id="sara-velaris"] .profile-ability-table td {
+  border: 0;
+  text-align: left;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-row th,
+.page[data-character-id="sara-velaris"] .profile-ability-row td {
+  min-height: 48px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-row th {
+  width: 34%;
+  border-radius: 12px 0 0 12px;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-row td {
+  width: 33%;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-row td:last-child {
+  border-radius: 0 12px 12px 0;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-name {
+  display: grid;
+  gap: 4px;
+}
+
+.page[data-character-id="sara-velaris"] .profile-ability-roll {
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+}
+
+.page[data-character-id="sara-velaris"] .profile-skill-card--button {
+  width: 100%;
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  background: transparent;
+  text-align: left;
+}
+
+.page[data-character-id="sara-velaris"] .profile-skill-card--editing {
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 699px) {
+  .page[data-character-id="sara-velaris"] .profile-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page[data-character-id="sara-velaris"] .profile-ability-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page[data-character-id="sara-velaris"] .profile-ability-table thead {
+    display: none;
+  }
+
+  .page[data-character-id="sara-velaris"] .profile-ability-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page[data-character-id="sara-velaris"] .profile-ability-row th {
+    grid-column: 1 / -1;
+  }
 }

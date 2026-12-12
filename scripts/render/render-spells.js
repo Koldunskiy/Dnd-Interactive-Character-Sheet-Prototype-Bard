@@ -17,8 +17,19 @@ import {
   formatHealing,
 } from "../calculations.js";
 import { renderSpellSlotPips } from "./shared/resource-pips.js";
+import { getSpellPersonalHint } from "../rule-reference.js";
+import { spellTitle } from "../presentation/ru.js";
 
+const slotChoiceByCharacter = new Map();
 
+function getSlotChoices(characterId = "aurelia") {
+  if (!slotChoiceByCharacter.has(characterId)) slotChoiceByCharacter.set(characterId, new Map());
+  return slotChoiceByCharacter.get(characterId);
+}
+
+export function setSpellSlotChoice(spellId, slotLevel, characterId = "aurelia") {
+  getSlotChoices(characterId).set(spellId, slotLevel);
+}
 
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
@@ -101,6 +112,40 @@ function renderSpellStats(spell, spellStats = null) {
   return renderSpellFacts(items);
 }
 
+function renderSpellCompactMeta(spell) {
+  const items = [];
+  const castTime = spell.castTime ?? spell.castingTime;
+
+  if (castTime) {
+    items.push(`Время: ${castTime}`);
+  }
+
+  const geometry = getSpellGeometryFactItem(spell);
+  const range = geometry?.value ?? spell.range;
+  if (range) {
+    items.push(`${geometry ? "Дистанция / зона" : "Дистанция"}: ${range}`);
+  }
+
+  if (
+    spell.uses?.current !== null &&
+    spell.uses?.current !== undefined &&
+    spell.uses?.max !== null &&
+    spell.uses?.max !== undefined &&
+    Number(spell.uses.max) > 0
+  ) {
+    items.push(`Применения: ${spell.uses.current}/${spell.uses.max}`);
+  }
+
+  if (!items.length) {
+    return "";
+  }
+
+  return `
+    <div class="spell-card-compact-meta">
+      ${items.map(escapeHtml).join(" · ")}
+    </div>
+  `;
+}
 
 function renderSourceBadge(spell) {
   const source = spell.source ?? "class";
@@ -110,7 +155,10 @@ function renderSourceBadge(spell) {
 }
 
 function renderLevelBadge(spell) {
-  return `<span class="spell-badge spell-badge--level">${escapeHtml(formatSpellLevel(spell.level))}</span>`;
+  const label = spell.source === "racial" && spell.level > 0
+    ? "Расовое наложение · 2 круг"
+    : formatSpellLevel(spell.level);
+  return `<span class="spell-badge spell-badge--level">${escapeHtml(label)}</span>`;
 }
 
 function renderGrantedBadge() {
@@ -131,11 +179,13 @@ function buildSpellBadges(spell, options = {}) {
   }
 
   if (spell.ritual) {
-    badges.push(`<span class="spell-badge">Ритуал</span>`);
+    badges.push(`<span class="spell-badge spell-badge--ritual">Ритуал</span>`);
   }
 
   if (spell.concentration) {
-    badges.push(`<span class="spell-badge">Концентрация</span>`);
+    badges.push(
+      `<span class="spell-badge spell-badge--concentration">Концентрация</span>`,
+    );
   }
 
   if (spell.availableFromLevel && options.characterLevel && spell.availableFromLevel > options.characterLevel) {
@@ -173,6 +223,7 @@ function getSpellFactItems(spell) {
 
 function renderSpellCard(spell, spellStats, options = {}) {
   const badges = buildSpellBadges(spell, options);
+  const compactMeta = renderSpellCompactMeta(spell);
   const combatStatsHtml = renderSpellCombatStats(spell, spellStats);
   const expandedSpellIds = Array.isArray(options.expandedSpellIds)
     ? options.expandedSpellIds
@@ -181,6 +232,50 @@ function renderSpellCard(spell, spellStats, options = {}) {
   const isExpanded = expandedSpellIds.includes(spell.id);
   const contentId = `spells-content-${String(spell.id)}`;
   const toggleLabel = isExpanded ? "Свернуть" : "Подробнее";
+  const slots = options.slots ?? [];
+  const hasSlotMode = spell.level > 0 && (
+    spell.memberships?.includes("known") ||
+    (spell.memberships?.includes("granted") && spell.source === "magical-secret")
+  );
+  const hasRacialMode = spell.level > 0 && spell.source === "racial";
+  const hasCantripMode = spell.level === 0;
+  const usableSlots = slots.filter((slot) =>
+    Number(slot.level) >= Number(spell.level) && Number(slot.available) > 0,
+  );
+  const choices = getSlotChoices(options.characterId);
+  const previousChoice = choices.get(spell.id);
+  const selectedSlotLevel = usableSlots.some((slot) => Number(slot.level) === Number(previousChoice))
+    ? Number(previousChoice)
+    : usableSlots[0]?.level;
+  if (selectedSlotLevel != null) choices.set(spell.id, Number(selectedSlotLevel));
+  const personalHint = getSpellPersonalHint(
+    spell,
+    options.personalStats,
+    selectedSlotLevel ?? spell.level,
+  );
+  const castTime = String(spell.castTime ?? spell.castingTime ?? "");
+  const usesStandardTurnEconomy = ["1 действие", "1 бонусное действие", "1 реакция"]
+    .includes(castTime.trim().toLowerCase());
+  const applicationLabel = usesStandardTurnEconomy
+    ? "Применить"
+    : "Применить вне стандартной экономики хода";
+  const applicationControls = hasCantripMode
+    ? `<button type="button" class="btn btn--utility spell-apply-btn" data-action="spell-cast" data-spell-id="${escapeHtml(spell.id)}" data-spell-mode="cantrip">${applicationLabel}</button>`
+    : [
+        hasSlotMode
+          ? usableSlots.length
+            ? `<label class="spell-slot-select-label">Ячейка для применения
+                <select class="input spell-slot-select" data-spell-slot-select="${escapeHtml(spell.id)}" aria-label="Выбрать ячейку для ${escapeHtml(spellTitle(spell.name))}">
+                  ${usableSlots.map((slot) => `<option value="${escapeHtml(slot.level)}" ${Number(slot.level) === Number(selectedSlotLevel) ? "selected" : ""}>${escapeHtml(slot.level)} круг · ${escapeHtml(slot.available)} доступно</option>`).join("")}
+                </select>
+              </label>
+              <button type="button" class="btn btn--utility spell-apply-btn" data-action="spell-cast" data-spell-id="${escapeHtml(spell.id)}" data-spell-mode="slot" data-slot-level="${escapeHtml(selectedSlotLevel)}">${applicationLabel}</button>`
+            : `<button type="button" class="btn btn--utility spell-apply-btn" disabled>Нет доступных ячеек</button>`
+          : "",
+        hasRacialMode
+          ? `<button type="button" class="btn btn--utility spell-apply-btn" data-action="spell-cast" data-spell-id="${escapeHtml(spell.id)}" data-spell-mode="racial" ${Number(spell.uses?.current ?? 0) <= 0 ? "disabled" : ""}>${Number(spell.uses?.current ?? 0) <= 0 ? "Расовое применение израсходовано" : applicationLabel} · ${escapeHtml(spell.uses?.current ?? 0)}/${escapeHtml(spell.uses?.max ?? 0)}</button>`
+          : "",
+      ].filter(Boolean).join("");
 
   return `
     <article class="spell-card ${options.isGranted ? "spell-card--granted" : ""} ${isExpanded ? "spell-card--expanded" : "spell-card--collapsed"}">
@@ -190,10 +285,13 @@ function renderSpellCard(spell, spellStats, options = {}) {
         badges,
       })}
 
+      ${compactMeta}
       ${renderSpellSummaryLine(spell)}
+      ${personalHint ? `<p class="spell-personal-hint">${escapeHtml(personalHint)}</p>` : ""}
 
       <div class="spell-card-footer">
         <div class="spell-card-footer-actions">
+          ${applicationControls}
           <button
             type="button"
             class="spell-card-toggle"
@@ -214,6 +312,16 @@ function renderSpellCard(spell, spellStats, options = {}) {
         ${
           isExpanded
             ? `
+              ${
+                spell.originalName
+                  ? `<p class="spell-card-original-name">Оригинальное название: ${escapeHtml(spell.originalName)}</p>`
+                  : ""
+              }
+              ${
+                spell.school
+                  ? `<p class="spell-card-school">Школа: ${escapeHtml(spell.school)}</p>`
+                  : ""
+              }
               ${renderSpellFacts(getSpellFactItems(spell))}
               ${renderSpellStats(spell, spellStats)}
               ${combatStatsHtml}
@@ -235,7 +343,7 @@ function renderSpellSection(title, spells, emptyText, options = {}) {
   const spellStats = cardOptions.spellStats ?? null;
 
   return `
-    <section class="panel-section">
+    <section class="panel-section panel-section--spells">
       <div class="section-heading-row">
         <div>
           <h2 class="section-title">${escapeHtml(title)}</h2>
@@ -247,6 +355,7 @@ function renderSpellSection(title, spells, emptyText, options = {}) {
         </div>
       </div>
 
+      ${options.resourceHtml ?? ""}
       <div class="spell-grid">
         ${
           spells.length
@@ -271,13 +380,7 @@ export function renderSpells(root, character, derived) {
     ? character.ui.spells.expandedSpellIds
     : [];
 
-  const {
-    cantrips,
-    preparedSpells,
-    grantedSpells,
-    counts,
-    limits,
-  } = spellCollections;
+  const { cantrips, knownSpells, racialSpells, counts, limits, missingIds } = spellCollections;
 
   const sharedSpellStats = {
     spellSaveDc: derived?.spellStats?.spellSaveDc ?? derived?.spellSaveDc ?? null,
@@ -289,65 +392,62 @@ export function renderSpells(root, character, derived) {
       null,
   };
 
-  const slotEntries = Array.isArray(derived.spellSlots)
-    ? derived.spellSlots.map(renderSpellSlotPips).join("")
-    : "";
+  const slots = Array.isArray(derived.spellSlots) ? derived.spellSlots : [];
+  const cardsOptions = {
+    characterId: character.profile?.id ?? "aurelia",
+    characterLevel: level,
+    showSource: true,
+    spellStats: sharedSpellStats,
+    expandedSpellIds,
+    slots,
+    personalStats: derived,
+  };
+  const slotLevels = [...new Set([
+    ...slots.map((slot) => Number(slot.level)),
+    ...knownSpells.map((spell) => Number(spell.level)),
+  ].filter((slotLevel) => Number.isInteger(slotLevel) && slotLevel > 0))]
+    .sort((a, b) => a - b);
+  const levelSections = slotLevels.map((slotLevel) => {
+    const levelSpells = knownSpells.filter((spell) => Number(spell.level) === slotLevel);
+    const slot = slots.find((entry) => Number(entry.level) === slotLevel);
+    return renderSpellSection(`${slotLevel} круг`, levelSpells, "Выбранных заклинаний этого круга нет.", {
+      resourceHtml: slot
+        ? `<div class="resource-stack">${renderSpellSlotPips(slot)}</div>`
+        : `<p class="empty-copy spell-slot-unavailable" role="status">Ячейки этого круга сейчас недоступны</p>`,
+      cardOptions: cardsOptions,
+    });
+  }).join("");
 
   root.innerHTML = `
     <section class="panel-section panel-section--spells">
       <div class="section-heading-row">
         <div>
-          <h2 class="section-title">Заклинания</h2>
+          <h2 class="section-title">Магия</h2>
           <p class="section-subtitle">
             Сл спасброска: ${escapeHtml(derived?.spellSaveDc ?? "—")},
             атака заклинанием: ${escapeHtml(formatSigned(derived?.spellAttackBonus ?? 0))}
           </p>
           <p class="section-subtitle">
-            Заговоры: ${escapeHtml(counts.cantrips)}/${escapeHtml(limits.cantrips)},
-            подготовлено: ${escapeHtml(counts.preparedSpells)}/${escapeHtml(limits.preparedSpells)},
-            даровано: ${escapeHtml(counts.grantedSpells)}
+            Проверка магии: ${escapeHtml(formatSigned(derived?.abilityChecks?.charisma ?? 0))}
           </p>
+          <p class="section-subtitle">Обзор: ${escapeHtml(counts.cantrips)} заговоров · ${escapeHtml(counts.nonracialLevelledSpells)} уровневых · ${escapeHtml(counts.racialSpells)} расовых</p>
+          <p class="section-subtitle">Выбор: ${escapeHtml(counts.classCantrips)}/${escapeHtml(limits.classCantrips)} классовых заговоров · ${escapeHtml(counts.knownSpells)}/${escapeHtml(limits.knownSpells)} известных заклинаний</p>
         </div>
       </div>
-
-      <div class="resource-stack">
-        ${slotEntries || `<p class="empty-copy">Нет ячеек заклинаний.</p>`}
-      </div>
+      ${missingIds.length ? `<p class="spell-diagnostic" role="status">Неизвестные заклинания не применяются: ${escapeHtml(missingIds.join(", "))}</p>` : ""}
     </section>
 
     ${renderSpellSection("Заговоры", cantrips, "Заговоры не выбраны.", {
-      subtitle: `${counts.cantrips}/${limits.cantrips}`,
-      cardOptions: {
-        characterLevel: level,
-        showSource: true,
-        isGranted: false,
-        spellStats: sharedSpellStats,
-        expandedSpellIds,
-      },
+      subtitle: `${counts.cantrips} всего · ${counts.classCantrips}/${limits.classCantrips} классовых`,
+      cardOptions: cardsOptions,
     })}
 
-    ${renderSpellSection("Подготовленные заклинания", preparedSpells, "Подготовленные заклинания отсутствуют.", {
-      subtitle: `${counts.preparedSpells}/${limits.preparedSpells}`,
-      cardOptions: {
-        characterLevel: level,
-        showSource: true,
-        isGranted: false,
-        spellStats: sharedSpellStats,
-        expandedSpellIds,
-      },
-    })}
+    ${levelSections}
 
     ${
-      grantedSpells.length
-        ? renderSpellSection("Дарованные заклинания", grantedSpells, "Дарованные заклинания отсутствуют.", {
-            subtitle: `${counts.grantedSpells}`,
-            cardOptions: {
-              characterLevel: level,
-              showSource: true,
-              isGranted: true,
-              spellStats: sharedSpellStats,
-              expandedSpellIds,
-            },
+      racialSpells.length
+        ? renderSpellSection("Расовая магия", racialSpells, "Расовых заклинаний нет.", {
+            cardOptions: cardsOptions,
           })
         : ""
     }

@@ -1,0 +1,169 @@
+/* Sara UX v10: CSS эталона design/sara-unified-template-v10.html. Все селекторы под .sara-ux. Не править вручную без правки эталона. */
+.sara-ux{--bg:#090607;--card:#1a0b0e;--card2:#241015;--line:rgba(213,171,146,.18);--text:#f6efe8;--muted:#b9a99f;--gold:#d6ae60;--gold2:#f0c97b;--wine:#8a2436;--wine2:#b53a4f;--ok:#4ea978;--bad:#ff9a9a}
+.sara-ux,.sara-ux *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.sara-ux{margin:0;background:#000;color:var(--text);font:16px/1.4 system-ui,sans-serif;}
+.sara-ux .app{width:100%;max-width:430px;min-height:100vh;background:var(--bg);position:relative;padding-bottom:150px}
+.sara-ux button{font:inherit;color:inherit;background:var(--card2);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:8px 12px;cursor:pointer}
+.sara-ux button:active{transform:scale(.98)}
+.sara-ux button.primary{background:linear-gradient(180deg,var(--wine2),var(--wine));border-color:var(--wine2);font-weight:600}
+.sara-ux button.gold{background:var(--gold);color:#241505;border-color:var(--gold2);font-weight:700}
+.sara-ux button.sel{border-color:var(--gold);background:#3a1c22}
+.sara-ux button:disabled{opacity:.4}
+.sara-ux button.danger{border-color:var(--wine2);color:#ffb3bd}
+.sara-ux .hidden{display:none!important}
+.sara-ux .hud{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+.sara-ux .hud h1{margin:0 0 6px;font-size:19px}
+.sara-ux .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.sara-ux .top strong{font-size:15px;flex:1}
+.sara-ux .top button{min-height:36px;padding:2px 12px;font-size:14px}
+.sara-ux .top .endb{border-color:var(--wine2);color:#ffb3bd}
+.sara-ux .top .menu{font-size:18px}
+.sara-ux .hp{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.sara-ux .hp b{font-size:22px}
+.sara-ux .hp small{color:var(--muted)}
+.sara-ux .bar{height:8px;border-radius:99px;background:#33181d;overflow:hidden;margin-top:4px}
+.sara-ux .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--wine2),var(--gold));transition:width .25s}
+.sara-ux .qbtn{min-width:64px;font-weight:700}
+.sara-ux .qbtn.dmg{border-color:var(--wine2);color:#ffb3bd}
+.sara-ux .qbtn.heal{border-color:var(--ok);color:#a9e6c3}
+.sara-ux .res{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.sara-ux .chip{padding:5px 10px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--muted);background:var(--card);white-space:nowrap}
+.sara-ux .chip.on{color:var(--text);border-color:var(--gold)}
+.sara-ux .chip.off{opacity:.45;text-decoration:line-through}
+.sara-ux .chip.gold{color:var(--gold2);border-color:var(--gold)}
+.sara-ux .chip.save{color:#ffd9a8;border-color:#d6995c}
+.sara-ux .chip.new{color:#b6f0cb;border-color:#4ea978}
+.sara-ux button.chip{min-height:0}
+.sara-ux .main{padding:8px 12px 12px}
+.sara-ux h2{font-size:13px;color:var(--muted);font-weight:600;margin:16px 2px 8px;text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center}
+.sara-ux h2 span.s{color:var(--gold);text-transform:none;letter-spacing:0}
+.sara-ux h2 span.s.off{color:var(--muted)}
+.sara-ux .big{width:100%;min-height:70px;text-align:left;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sara-ux .big small{display:block;opacity:.85;font-weight:400}
+.sara-ux .rows button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.sara-ux .rows em{font-style:normal;color:var(--gold);font-size:13px;white-space:nowrap}
+.sara-ux .rows button:disabled em{color:var(--muted)}
+.sara-ux .rows small{display:block;color:var(--muted);font-size:12px}
+.sara-ux .row{display:flex;gap:8px}
+.sara-ux .row>*{flex:1}
+.sara-ux .banner{margin:0 0 10px;padding:12px;border-radius:12px;border:1px solid var(--gold);background:rgba(214,174,96,.1)}
+.sara-ux .alert{margin:10px 0;padding:12px;border-radius:12px;border:1px solid var(--bad);background:rgba(181,58,79,.16)}
+.sara-ux .alert.conc{border-color:var(--gold);background:rgba(214,174,96,.1)}
+.sara-ux .pips{display:flex;gap:6px;align-items:center;margin:6px 0}
+.sara-ux .pip{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted)}
+.sara-ux .pip.s{background:var(--ok);border-color:var(--ok)}
+.sara-ux .pip.f{background:var(--wine2);border-color:var(--wine2)}
+.sara-ux .sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.sara-ux .sheet header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sara-ux .sheet header strong{font-size:17px}
+.sara-ux .big2{min-height:64px;font-size:18px}
+.sara-ux .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.sara-ux .cgrid.two{grid-template-columns:repeat(2,1fr)}
+.sara-ux .cgrid button{min-height:44px;font-size:14px;padding:4px}
+.sara-ux .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.sara-ux .modes button{min-height:40px;font-size:14px}
+.sara-ux .d20{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sara-ux .d20 button{min-height:48px;font-size:18px;padding:0}
+.sara-ux .d20 button.sel{background:var(--gold);color:#241505;font-weight:700}
+.sara-ux .lbl{color:var(--muted);font-size:13px;margin:8px 0 4px}
+.sara-ux .result{margin:10px 0;padding:10px;border-radius:12px;background:#12090b;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sara-ux .result b{font-size:26px;color:var(--gold2)}
+.sara-ux .result span{color:var(--muted);font-size:14px}
+.sara-ux .warn{padding:10px;border-radius:12px;background:rgba(214,153,92,.12);border:1px solid #d6995c;margin:8px 0;font-size:14px}
+.sara-ux .tbox{margin-top:10px;padding:10px;border-radius:12px;border:1px dashed var(--gold);background:rgba(214,174,96,.06)}
+.sara-ux .dcrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 4px}
+.sara-ux .dcrow label{color:var(--muted);font-size:14px;flex:1}
+.sara-ux .dcrow input{width:40%;min-height:48px;font-size:22px}
+.sara-ux .linkbtn{width:100%;min-height:44px;margin:10px 0 4px;background:transparent;border:1px dashed var(--line);color:var(--gold);font-size:14px}
+.sara-ux .log{display:grid;gap:6px}
+.sara-ux .logrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.sara-ux .logrow button{min-height:36px;padding:4px 10px;font-size:13px}
+.sara-ux .footer{position:fixed;bottom:calc(60px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:linear-gradient(0deg,var(--bg) 70%,transparent);padding:10px 12px;z-index:6}
+.sara-ux .note{margin:12px 2px;color:var(--muted);font-size:12px}
+.sara-ux .note a{color:var(--gold)}
+.sara-ux input[type=search],.sara-ux input[type=text],.sara-ux textarea{width:100%;min-height:46px;font-size:16px;padding:10px 12px;background:#12090b;color:var(--text);border:1px solid var(--line);border-radius:12px;font-family:inherit}
+.sara-ux input.bigin{font-size:26px;text-align:center;border-color:var(--gold);min-height:54px;padding:0 12px}
+.sara-ux textarea{min-height:150px;resize:vertical;line-height:1.45}
+.sara-ux .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:grid;grid-template-columns:repeat(5,1fr);background:#120b0d;border-top:1px solid var(--line);z-index:8;padding-bottom:env(safe-area-inset-bottom)}
+.sara-ux .nav button{border:0;border-radius:0;background:transparent;min-height:60px;font-size:12px;color:var(--muted)}
+.sara-ux .nav button.on{color:var(--gold2);border-top:2px solid var(--gold)}
+.sara-ux .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.sara-ux .modal.open{display:flex}
+.sara-ux .modal .panel{width:100%;max-width:430px;max-height:92vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));border:1px solid var(--line)}
+.sara-ux .panel h3{margin:0 0 10px}
+.sara-ux .panel .mbtn{width:100%;text-align:left;margin-bottom:6px}
+.sara-ux .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:130px;background:#2b1a1e;border:1px solid var(--gold);padding:10px 14px;border-radius:12px;z-index:30;display:none;max-width:90%}
+.sara-ux .head{padding:12px 12px 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sara-ux .head h1{font-size:19px;margin:0}
+.sara-ux .head button{min-height:36px;font-size:14px}
+.sara-ux .tags{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
+.sara-ux .tag{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.sara-ux .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.sara-ux .stat{padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);text-align:center}
+.sara-ux .stat small{display:block;color:var(--muted);font-size:11px}
+.sara-ux .stat b{font-size:20px}
+.sara-ux .abil{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px}
+.sara-ux .abil .nm{padding:6px 4px}
+.sara-ux .abil .nm b{display:block}
+.sara-ux .abil .nm small{color:var(--muted)}
+.sara-ux .abil button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.sara-ux .abil button small{color:var(--muted);font-size:11px}
+.sara-ux .abil button b{font-size:18px}
+.sara-ux .abil button.prof{border-color:var(--gold)}
+.sara-ux .colh{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;color:var(--muted);font-size:12px;margin-bottom:4px;text-align:center}
+.sara-ux .skills button{width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;text-align:left}
+.sara-ux .skills .b{font-size:11px;color:var(--gold);margin-left:6px}
+.sara-ux .skills strong{font-size:18px}
+.sara-ux .sgrp{color:var(--muted);font-size:12px;margin:10px 2px 4px}
+.sara-ux details.fold{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:6px;padding:0 12px}
+.sara-ux details.fold summary{min-height:46px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.sara-ux details.fold p{margin:0 0 10px;color:var(--muted);font-size:14px}
+.sara-ux .chips{display:flex;gap:6px;overflow-x:auto;margin:8px 0;padding-bottom:2px}
+.sara-ux .chips button{min-height:38px;white-space:nowrap;font-size:14px}
+.sara-ux .summary{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+.sara-ux .summary .stat{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sara-ux .summary .stat button{min-height:34px;padding:2px 10px;font-size:13px}
+.sara-ux .item{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:6px}
+.sara-ux .item .r{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:56px}
+.sara-ux .item .t{flex:1;min-width:0;cursor:pointer}
+.sara-ux .item .t b{display:block}
+.sara-ux .item .t small{color:var(--muted);font-size:12px}
+.sara-ux .step{display:flex;align-items:center;gap:6px}
+.sara-ux .step button{min-width:40px;min-height:40px;padding:0;font-size:20px}
+.sara-ux .step b{min-width:28px;text-align:center}
+.sara-ux .eq{min-width:84px}
+.sara-ux .eq.on{border-color:var(--gold);color:var(--gold2)}
+.sara-ux .item .det{padding:0 10px 10px;color:var(--muted);font-size:14px}
+.sara-ux .item .det .row{flex-wrap:wrap;margin-top:8px}
+.sara-ux .tcard{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:6px}
+.sara-ux .tcard.mine{border-color:rgba(214,174,96,.4)}
+.sara-ux .tcard .r{padding:10px;cursor:pointer}
+.sara-ux .tcard .tt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sara-ux .tcard .tt b{font-size:16px}
+.sara-ux .tcard .sub{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}
+.sara-ux .tcard .sum{color:var(--muted);font-size:13px;margin-top:4px}
+.sara-ux .tcard .det{padding:0 10px 10px;font-size:14px;color:#e6d8cf}
+.sara-ux .tcard .det .row{margin-top:8px}
+.sara-ux .cntbox{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin:8px 0}
+.sara-ux .cntbox b{font-size:20px}
+.sara-ux .tbanner{border:1px solid var(--gold);background:#2a1a0e;border-radius:12px;padding:10px;margin:8px 0;font-size:14px}
+.sara-ux .card{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:6px}
+.sara-ux .card.key{border-color:rgba(214,174,96,.5)}
+.sara-ux details.card>summary{min-height:48px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;list-style:none}
+.sara-ux details.card>summary::-webkit-details-marker{display:none}
+.sara-ux details.card>summary::after{content:"▾";color:var(--muted);margin-left:8px}
+.sara-ux details.card[open]>summary::after{content:"▴"}
+.sara-ux .txt{padding:0 12px 12px;font-size:15px;line-height:1.55;color:rgba(236,228,221,.94)}
+.sara-ux .txt p{margin:0 0 .8em}
+.sara-ux .txt ul{margin:0 0 .8em;padding-left:1.1em}
+.sara-ux .txt li{margin-bottom:.3em}
+.sara-ux .txt h4{margin:.9em 0 .4em;font-size:15px;color:var(--gold2)}
+.sara-ux mark{background:#d6ae60;color:#241505;border-radius:3px;padding:0 2px}
+.sara-ux .grp>summary{background:#12090b;border-radius:12px}
+.sara-ux .grp .inner{padding:6px 8px 2px}
+.sara-ux .cnt{color:var(--muted);font-weight:400;font-size:13px;margin-left:8px}
+.sara-ux .ntop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;cursor:pointer}
+.sara-ux .ntop b{display:block}
+.sara-ux .ntop small{color:var(--muted);display:block;font-size:13px;margin-top:2px}
+.sara-ux .ned{padding:0 12px 12px;display:grid;gap:8px}
+.sara-ux .ned .st{color:var(--muted);font-size:12px}
