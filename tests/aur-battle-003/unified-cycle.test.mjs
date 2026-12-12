@@ -31,8 +31,9 @@ test("exploration home presents the agreed entry actions and closed initiative",
   assert.match(markup, /Исследование/);
   assert.equal((markup.match(/data-battle-roll-shortcut="all"/g) ?? []).length, 1);
   assert.match(markup, /<strong>Бросок<\/strong>/);
-  assert.match(markup, /проверка характеристики или навыка либо спасбросок/i);
-  assert.match(markup, /Инвентарь/);
+  assert.match(markup, /спасбросок · проверка · навык/i);
+  assert.match(markup, /Вещи/);
+  assert.match(markup, /Техники/);
   assert.doesNotMatch(markup, /data-battle-form="start"/);
 });
 

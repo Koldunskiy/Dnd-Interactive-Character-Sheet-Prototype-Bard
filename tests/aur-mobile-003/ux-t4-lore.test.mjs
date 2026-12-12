@@ -25,7 +25,8 @@ test("lore title parsing and grouped biography", () => {
 });
 
 test("lore text rendering escapes and highlights", () => {
-  const rendered = lore.renderLoreText("Абзац 1\n\nАбзац 2\n- пункт А\n- пункт Б");
+  const rendered = lore.renderLoreText("### Орвен\n\nАбзац 1\n\nАбзац 2\n- пункт А\n- пункт Б");
+  assert.match(rendered, /<h4>Орвен<\/h4>/);
   assert.equal((rendered.match(/<p>/g) ?? []).length, 2);
   assert.equal((rendered.match(/<ul>/g) ?? []).length, 1);
   assert.equal((rendered.match(/<li>/g) ?? []).length, 2);
@@ -39,6 +40,8 @@ test("Sara lore markup starts with brief and has four closed groups", () => {
   const result = lore.renderSaraLoreMarkup(SARA_LORE, "");
   assert.equal((result.markup.match(/data-profile-disclosure="sara-lore-brief"/g) ?? []).length, 1);
   assert.match(result.markup, /data-profile-disclosure="sara-lore-brief"[^>]*open/);
+  assert.match(result.markup, /<h2 data-sara-key="lore-brief-heading">Кратко<\/h2>/);
+  assert.doesNotMatch(result.markup, /info-card/);
   assert.ok(result.markup.indexOf('data-profile-disclosure="sara-lore-brief"') <
     result.markup.indexOf('data-profile-disclosure="sara-lore-group-past"'));
 

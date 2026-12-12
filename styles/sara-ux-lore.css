@@ -1,0 +1,14 @@
+/* Лор (волна 1). Добавляется в styles/sara-ux-bridge.css при финальной сборке. */
+.sara-ux .hud h2.sara-tab-heading{display:block;margin:0 0 8px;font-size:19px;font-weight:700;color:var(--text);text-transform:none;letter-spacing:0}
+.sara-ux .sara-lore-search{display:block;margin:0}
+.sara-ux .sara-lore-search input{width:100%}
+.sara-ux .sara-lore-about{margin-top:14px}
+.sara-ux .sara-lore-about > summary{min-height:40px;margin:0;padding:6px 12px;color:var(--muted);font-size:12px;font-weight:600}
+.sara-ux .sara-lore-about .txt{font-size:13px;color:var(--muted)}
+.sara-ux .lore-note-card > button.ntop{display:flex;width:100%;min-height:0;padding:10px 12px;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:transparent;border:0;border-radius:12px}
+.sara-ux .lore-note-card .ntop__text{min-width:0}
+.sara-ux .lore-note-card .ntop__arrow{color:var(--muted)}
+.sara-ux .ned[hidden]{display:none}
+.sara-ux .lore-notes{margin:0}
+.sara-ux .lore-notes > h2 button{min-height:40px}
+.sara-ux .lore-notes-empty,.sara-ux .lore-notes-issue{margin:10px 2px;color:var(--muted);font-size:12px}

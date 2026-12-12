@@ -493,14 +493,6 @@
   background: var(--sara-bg);
 }
 
-.sara-combat-shell .combat-workspace-host .action-workspace__header,
-.sara-combat-shell .combat-workspace-host .action-workspace__footer {
-  min-width: 0;
-  padding: 12px 14px;
-  border-color: var(--sara-line);
-  background: var(--sara-bg);
-}
-
 .sara-combat-shell .combat-workspace-host .workspace-task-heading {
   display: flex;
   min-width: 0;
@@ -547,37 +539,6 @@
   gap: 12px;
 }
 
-.sara-combat-shell .combat-workspace-host .workspace-roll-mode {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.sara-combat-shell .combat-workspace-host .workspace-roll-mode legend {
-  margin-bottom: 5px;
-  color: var(--sara-muted);
-  font-size: 14px;
-}
-
-.sara-combat-shell .combat-workspace-host .workspace-roll-mode > div {
-  display: grid;
-  grid-template-columns: 1fr 1.35fr 1fr;
-  gap: 5px;
-}
-
-.sara-combat-shell .combat-workspace-host .workspace-roll-mode__option {
-  min-width: 0;
-  padding: 7px 3px;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.sara-combat-shell .combat-workspace-host .workspace-roll-mode__option[aria-pressed="true"] {
-  border-color: var(--sara-accent);
-  background: var(--sara-active);
-}
-
 .sara-combat-shell .combat-workspace-host .workspace-entry-core {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 90px;
@@ -597,47 +558,11 @@
   --entry-field-count: 2;
 }
 
-.sara-combat-shell .combat-workspace-host .workspace-field {
-  min-width: 0;
-  gap: 5px;
-  margin: 0;
-  font-size: 14px;
-}
-
-.sara-combat-shell .combat-workspace-host .workspace-field input,
-.sara-combat-shell .combat-workspace-host .workspace-field select {
-  min-height: 44px;
-  padding: 8px 10px;
-  border-color: var(--sara-line);
-  border-radius: 9px;
-  color: var(--sara-ink);
-  background: var(--sara-field);
-  font-size: 20px;
-}
-
-.sara-combat-shell .combat-workspace-host .workspace-entry-result {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
 .sara-combat-shell .combat-workspace-host .workspace-attack-result__label,
 .sara-combat-shell .combat-workspace-host .workspace-attack-result__formula,
 .sara-combat-shell .combat-workspace-host .workspace-entry-result .workspace-attack-result__formula {
   color: var(--sara-muted);
   font-size: 13px;
-}
-
-.sara-combat-shell .combat-workspace-host .workspace-attack-result__total,
-.sara-combat-shell .combat-workspace-host .workspace-damage-result__total {
-  color: var(--sara-accent);
-  font-size: 38px;
-  line-height: 1.15;
 }
 
 .sara-combat-shell .combat-workspace-host .workspace-attack-result__status,

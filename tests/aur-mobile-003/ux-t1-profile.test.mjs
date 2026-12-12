@@ -135,9 +135,7 @@ test("U1.7: Sara passive perception and insight values come from derived skills"
     assert.equal(perception, 14);
     assert.equal(insight, 19);
     assert.equal(investigation, 9);
-    assert.match(root.innerHTML, /Восприятие<\/span><strong>\+?14<\/strong>/);
-    assert.match(root.innerHTML, /Проницательность<\/span><strong>\+?19<\/strong>/);
-    assert.match(root.innerHTML, /Расследование<\/span><strong>\+?9<\/strong>/);
+    assert.match(root.innerHTML, /Пассивные: восприятие 14 · проницательность 19 · расследование 9/);
   });
 });
 

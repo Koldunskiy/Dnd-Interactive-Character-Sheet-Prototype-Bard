@@ -246,12 +246,16 @@ test("the phase hub keeps turn actions hidden while waiting and exposes turn res
   assert.match(attackCard, /<svg\b[^>]*aria-hidden="true"/);
   assert.match(attackCard, /<strong>Атаковать<\/strong>/);
   assert.doesNotMatch(attackCard.slice(attackCard.indexOf(">") + 1), /<button\b/);
-  assert.match(markup, /Другое действие/);
-  assert.match(markup, /Бонусное действие/);
+  assert.match(markup, /<h2>Действие/);
+  assert.match(markup, /<h2>Бонусное/);
+  assert.match(markup, /<h2>События/);
+  assert.match(markup, /Атаковать/);
+  assert.match(markup, /battle-command-row/);
   assert.match(markup, /По мне атакуют/);
   assert.match(markup, /Провоцированная атака/);
-  assert.match(markup, /data-battle-menu="action"/);
-  assert.doesNotMatch(markup, /data-battle-command-open="flurry"/);
+  assert.doesNotMatch(markup, /data-battle-menu="action"/);
+  assert.doesNotMatch(markup, /data-battle-menu="bonus"/);
+  assert.match(markup, /data-battle-command-open="flurry"/);
   assert.match(markup, /data-battle-command="end-own-turn"/);
   const root = {};
   const owner = { characterId: "sara-velaris", sessionGeneration: 1 };
@@ -275,7 +279,7 @@ test("the phase hub keeps turn actions hidden while waiting and exposes turn res
 test("home action cards keep distinct phase routes and valid button-only interaction", () => {
   const outsideMarkup = renderBattleConsole(cloneSara());
   assert.equal((outsideMarkup.match(/data-battle-roll-shortcut="all"/g) ?? []).length, 1);
-  assert.match(outsideMarkup, /<strong>Бросок<\/strong>[\s\S]*?Проверка характеристики или навыка либо спасбросок/);
+  assert.match(outsideMarkup, /<strong>Бросок<\/strong>[\s\S]*?спасбросок · проверка · навык/);
   assert.doesNotMatch(outsideMarkup, /data-roll-preset=/);
   assert.doesNotMatch(outsideMarkup, /<strong>Спасбросок<\/strong>|<strong>Проверка<\/strong>/);
   assert.match(outsideMarkup, /data-battle-navigate="inventory"/);
@@ -293,15 +297,16 @@ test("home action cards keep distinct phase routes and valid button-only interac
   const ownTurnMarkup = renderBattleConsole(waiting);
   for (const hook of [
     'data-battle-command-open="normal-attack"',
-    'data-battle-menu="action"',
-    'data-battle-menu="bonus"',
     'data-battle-menu="incoming"',
     'data-battle-command-open="opportunity-unarmed"',
   ]) {
     assert.equal((ownTurnMarkup.match(new RegExp(hook, "g")) ?? []).length, 1, hook);
   }
-  assert.match(ownTurnMarkup, /<strong>Другое действие<\/strong>[\s\S]*?Открывает меню/);
-  assert.match(ownTurnMarkup, /<strong>Бонусное действие<\/strong>[\s\S]*?Открывает меню/);
+  assert.doesNotMatch(ownTurnMarkup, /data-battle-menu="action"/);
+  assert.doesNotMatch(ownTurnMarkup, /data-battle-menu="bonus"/);
+  assert.match(ownTurnMarkup, /<h2>Действие/);
+  assert.match(ownTurnMarkup, /<h2>Бонусное/);
+  assert.match(ownTurnMarkup, /<h2>События/);
   for (const card of ownTurnMarkup.matchAll(/<button\b[^>]*class="battle-home-action[^"]*"[^>]*>[\s\S]*?<\/button>/g)) {
     assert.doesNotMatch(card[0].slice(card[0].indexOf(">") + 1), /<(?:button|a|input|select)\b/);
   }

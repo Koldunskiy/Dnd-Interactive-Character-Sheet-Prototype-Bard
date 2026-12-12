@@ -62,6 +62,7 @@ import {
 import {
   clearLoreNoteStatus,
   setLoreNoteExpanded,
+  setNoteToggleState,
   updateLoreNoteEditView,
   activateLoreCharacter,
   renderLorePanel,
@@ -123,6 +124,11 @@ function setCurrentValue(path, value) {
     setByPathOnObject(draft, path, value);
     return draft;
   });
+}
+
+function syncSaraUxClass() {
+  const page = document.querySelector(".page");
+  document.body.classList.toggle("sara-ux", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
 }
 
 function showPersistenceWarning(message = "") {
@@ -709,8 +715,7 @@ function bindLoreNoteControls() {
       if (entry) {
         const editor = card.querySelector(".lore-note-editor");
         editor.hidden = !opening;
-        target.textContent = opening ? "Свернуть" : "Открыть";
-        target.setAttribute("aria-expanded", String(opening));
+        setNoteToggleState(target, opening, getState().profile?.id === "sara-velaris");
       }
       return;
     }
@@ -719,8 +724,7 @@ function bindLoreNoteControls() {
       setLoreNoteExpanded(noteId, false);
       card.querySelector(".lore-note-editor").hidden = true;
       const toggle = card.querySelector("[data-note-toggle]");
-      toggle.textContent = "Открыть";
-      toggle.setAttribute("aria-expanded", "false");
+      setNoteToggleState(toggle, false, getState().profile?.id === "sara-velaris");
       return;
     }
     if (target.matches("[data-note-delete]")) {
@@ -1151,6 +1155,7 @@ function showPicker(message = "", isError = false) {
   presentationOwner = null;
   configureSaraPresentation(null);
   page.dataset.screen = "characters";
+  syncSaraUxClass();
   picker.hidden = false;
   status.textContent = message;
   status.classList.toggle("character-picker__error", isError);
@@ -1288,6 +1293,7 @@ function configureSaraPresentation(characterId) {
   if (page) {
     if (characterId) page.dataset.characterId = characterId;
     else delete page.dataset.characterId;
+    syncSaraUxClass();
     if (isSara) {
       const preferences = readAppPreferences();
       const selectedTheme = getSelectedCharacterTheme(
@@ -1368,6 +1374,7 @@ function completeCharacterOpen(characterId, warning = "") {
   const picker = document.getElementById("characterPicker");
   if (picker) picker.hidden = true;
   if (page) page.dataset.screen = "sheet";
+  syncSaraUxClass();
   isSheetVisible = true;
   configureSaraPresentation(characterId);
   const preferences = readAppPreferences();

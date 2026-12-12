@@ -186,7 +186,7 @@ function techniqueParts(entry, character, draft, derived) {
     ? `<span class="technique-card__badge technique-card__badge--save">Спасбросок цели: ${TARGET_SAVE_LABELS[targetSaveId]} · СЛ ${derived.monk.techniqueSaveDc}</span>`
     : "";
   const editControl = draft
-    ? `<button type="button" class="btn btn--utility" data-technique-draft="${escapeHtml(entry.id)}" data-desired="${ordinaryChecked ? "remove" : "select"}" aria-pressed="${ordinaryChecked ? "true" : "false"}" ${disabled ? "disabled" : ""}>${ordinaryChecked ? "Убрать из набора" : "Выбрать"}</button>`
+    ? `<button type="button" class="${ordinaryChecked ? "danger" : "gold"}" data-technique-draft="${escapeHtml(entry.id)}" data-desired="${ordinaryChecked ? "remove" : "select"}" aria-pressed="${ordinaryChecked ? "true" : "false"}" ${disabled ? "disabled" : ""}>${ordinaryChecked ? "Убрать из набора" : "Выбрать"}</button>`
     : `<span class="technique-card__status">${isSelected ? isEffective ? "Выбрана · действует" : `Сохранена, но недоступна: ${escapeHtml(availability.reason ?? "проверьте требования")}` : availability.available ? "Доступна" : escapeHtml(availability.reason)}</span>`;
   const isStrikeFollowUp = Boolean(entry.eligibleStrike);
   const isRollAmendment = ["ll-monk:mantle-of-courtesy", "ll-monk:indomitable-spirit"].includes(entry.id);
@@ -194,7 +194,7 @@ function techniqueParts(entry, character, draft, derived) {
   const useControl = !isStrikeFollowUp && !BATTLE_WORKSPACE_TECHNIQUES.has(entry.id) &&
     !isRollAmendment && !isUnroutedRollContinuation && isEffective && availability.available &&
     (entry.category !== "passive" || entry.id === "ll-monk:heavenly-step") && !draft
-    ? `<button type="button" class="btn btn--utility" data-technique-use="${escapeHtml(entry.id)}"
+    ? `<button type="button" class="primary" data-technique-use="${escapeHtml(entry.id)}"
         data-workspace-invoker="technique-use:${escapeHtml(entry.id)}">Применить</button>`
     : "";
   const battleHint = entry.activation === "reaction" ? "В бою: в разделе «По мне атакуют»"
@@ -223,7 +223,7 @@ function renderTechniqueCard(entry, character, draft, derived) {
       ? '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'
       : '<path d="M12 3 14 9l6 3-6 3-2 6-2-6-6-3 6-3 2-6Z"/>';
   return `
-    <article class="technique-card ${parts.isSelected ? "technique-card--selected" : ""}"
+    <article class="technique-card ${parts.isSelected ? "technique-card--selected" : ""}${parts.isSelected ? " tcard mine" : ""}"
       data-technique-card data-available="${parts.availability.available}" data-effective="${parts.isEffective}"
       data-source="${entry.sourceId === "laserllama-core" ? "core" : "expanded"}"
       data-target-save="${targetSaveId ?? "none"}" data-level="${entry.minimumMonkLevel}"
@@ -252,32 +252,72 @@ function renderTechniqueCard(entry, character, draft, derived) {
   `;
 }
 
+function renderSaraTechniqueHud({ derived, view, modes, levelUpPending }) {
+  const ki = derived.ki ?? {};
+  return `<div class="hud sara-technique-hud">
+    <header class="sara-tab-heading"><h2>Техники</h2>
+      <div class="res">
+        <span class="chip gold">Ци <b>${escapeHtml(ki.current ?? "—")}</b>/${escapeHtml(ki.maximum ?? "—")}</span>
+        <span class="chip">ХП <b>${escapeHtml(derived.currentHitPoints ?? "—")}</b>/${escapeHtml(derived.maxHitPoints ?? "—")}</span>
+        <span class="chip save technique-dc-chip">СЛ техник ${derived.monk.techniqueSaveDc} <small>${derived.monk.techniqueSaveDc > derived.racialSaveDc ? "с Поясом" : "без Пояса"}</small></span>
+      </div>
+    </header>
+    <nav class="modes sara-subtabs" aria-label="Разделы техник">
+      ${modes.map(([id, label]) => `<button type="button" class="${view.mode === id ? "sel" : ""}"
+        data-technique-tab="${id}" aria-selected="${view.mode === id}">${label}${id === "prepare" && levelUpPending ? ` <span class="dot" aria-hidden="true">●</span>` : ""}</button>`).join("")}
+    </nav>
+  </div>`;
+}
+
 function renderMineTechniqueRow(entry, character, derived, expanded) {
   const parts = techniqueParts(entry, character, null, derived);
   const detailsId = `technique-details-${escapeHtml(entry.id)}`;
   return `
-    <article class="technique-card technique-card--row technique-card--selected" data-technique-card
+    <article class="technique-card technique-card--row technique-card--selected tcard mine" data-technique-card
       data-technique-id="${escapeHtml(entry.id)}" data-available="${parts.availability.available}"
       data-effective="${parts.isEffective}" data-source="${entry.sourceId === "laserllama-core" ? "core" : "expanded"}"
       data-target-save="${getTechniqueTargetSave(entry.id) ?? "none"}" data-level="${entry.minimumMonkLevel}"
       data-type="${escapeHtml(entry.category)}" data-selected="true">
-      <button type="button" class="technique-row__toggle" data-technique-toggle="${escapeHtml(entry.id)}"
+      <button type="button" class="technique-row__toggle r" data-technique-toggle="${escapeHtml(entry.id)}"
         aria-expanded="${expanded ? "true" : "false"}" aria-controls="${detailsId}">
-        <span class="technique-row__title">${escapeHtml(techniqueTitle(entry))}</span>
-        <span class="technique-card__meta">
+        <span class="tt">
+          <span class="technique-row__title">${escapeHtml(techniqueTitle(entry))}</span>
           <span class="technique-card__badge">Активация: ${escapeHtml(activationLabel(entry.activation))}</span>
+        </span>
+        <span class="sub technique-card__meta">
           <span class="technique-card__badge">Стоимость: ${escapeHtml(paymentLabel(entry.payment))}</span>
           ${parts.saveChip}
         </span>
-        <span class="technique-row__essence">${escapeHtml(firstSentence(entry.description))}</span>
+        <span class="sum technique-row__essence">${escapeHtml(firstSentence(entry.description))}</span>
       </button>
-      <div id="${detailsId}" class="technique-row__details" ${expanded ? "" : "hidden"}>
+      <div id="${detailsId}" class="technique-row__details det" ${expanded ? "" : "hidden"}>
         <p class="technique-card__description">${escapeHtml(entry.description)}</p>
         ${entry.trigger ? `<p class="technique-card__description">Когда: ${escapeHtml(entry.trigger)}</p>` : ""}
         ${parts.workspaceHint}
         ${parts.useControl}
       </div>
     </article>`;
+}
+
+function renderSaraPrepareList({ entries, character, draft, derived, ordinaryIds, limit, query }) {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const signatureIds = Object.values(character.monk?.signatureTechniqueSlots ?? {}).filter(Boolean);
+  const current = draft ? draft.ordinaryTechniqueIds : ordinaryIds;
+  const card = (id, cardDraft) => byId.has(id)
+    ? renderTechniqueCard(byId.get(id), character, cardDraft, derived) : "";
+  const level = Number(character.profile?.level ?? 1);
+  const canPick = Boolean(draft) && current.length < limit;
+  const pool = canPick
+    ? entries.filter((entry) => Number(entry.minimumMonkLevel) <= level &&
+      !current.includes(entry.id) && !signatureIds.includes(entry.id))
+    : [];
+  return `<div class="technique-list" data-technique-list>
+    <h2>Выбрано</h2>${current.map((id) => card(id, draft)).join("")}
+    <h2>Подклассовые (меняются отдельно)</h2>${signatureIds.map((id) => card(id, null)).join("")}
+    ${canPick ? `<h2>Доступны для выбора</h2>
+      <input type="search" data-technique-view="searchQuery" value="${escapeHtml(query)}" placeholder="Поиск" aria-label="Поиск техник">
+      ${pool.map((entry) => card(entry.id, draft)).join("")}` : ""}
+  </div>`;
 }
 
 function renderSignatureSelects(character, draft) {
@@ -353,14 +393,15 @@ export function renderTechniquesPanel(character) {
   const levelUpPending = level > processedLevel;
   const levelUpEntitlement = entitlements.find((event) => event.type === "level-up") ?? null;
   const earnedSlots = Math.max(0, ordinaryLimit - derivedTechniqueLimit({ profile: { level: processedLevel } }));
+  const newLevelTitles = entries.filter((entry) => Number(entry.minimumMonkLevel) === level).map(techniqueTitle).join(", ");
   if (levelUpPending && levelUpEntitlement && !view.entitlementEventId) {
     view.entitlementEventId = levelUpEntitlement.id;
   }
   const thirdEye = character.monk?.techniqueRuntime?.["ll-monk:awaken-the-third-eye"] ?? {};
   const ordinaryIds = character.monk?.ordinaryTechniqueIds ?? [];
   const techniqueModes = [
-    ["mine", "Мои техники"],
-    ["catalog", "Каталог"],
+    ["mine", "Шпаргалка"],
+    ["catalog", "Справочник"],
     ["prepare", "Подготовка"],
   ];
   const signatureCount = Object.values(character.monk?.signatureTechniqueSlots ?? {})
@@ -378,66 +419,65 @@ export function renderTechniquesPanel(character) {
   const listMarkup = view.mode === "mine"
     ? `<div class="technique-groups" data-technique-list>${mineGroups.length
         ? mineGroups.map((group) => `<section class="technique-group" data-technique-group="${group.id}">
-            <h3>${group.label} · ${group.entries.length}</h3>
+            <h2>${group.label}</h2>
             ${group.entries.map((entry) => renderMineTechniqueRow(entry, character, derived, view.expandedIds.has(entry.id))).join("")}
           </section>`).join("")
         : `<p class="sara-empty-state">Выбранных техник пока нет.</p>`}</div>`
-    : `<div class="technique-list" data-technique-list>${entries.map((entry) => renderTechniqueCard(entry, character, draft, derived)).join("")}</div>`;
+    : view.mode === "catalog"
+      ? `<div class="technique-list" data-technique-list>${entries.map((entry) => renderTechniqueCard(entry, character, draft, derived)).join("")}</div>`
+      : renderSaraPrepareList({ entries, character, draft, derived, ordinaryIds, limit: ordinaryLimit, query });
   const markup = `
-    <header class="sara-tab-heading"><h2>Техники</h2><span class="technique-dc-chip">СЛ техник ${derived.monk.techniqueSaveDc} <small>${derived.monk.techniqueSaveDc > derived.racialSaveDc ? "с Поясом" : "без Пояса"}</small></span></header>
-    <p class="sara-technique-summary">Обычные: ${ordinaryIds.length}/${ordinaryLimit} · Избранные: ${signatureCount} · Ци: ${character.combat?.ki?.current ?? "—"}/${derived.monk.kiMaximum ?? "—"}</p>
-    <nav class="sara-subtabs" aria-label="Разделы техник">
-      ${techniqueModes.map(([id, label]) => `<button type="button" class="btn"
-        data-technique-tab="${id}" aria-selected="${view.mode === id}">${label}</button>`).join("")}
-    </nav>
+    ${renderSaraTechniqueHud({ derived, view, modes: techniqueModes, levelUpPending })}
+    <div class="main sara-technique-main">
+    <p class="note sara-technique-summary">Обычные ${ordinaryIds.length}/${ordinaryLimit} · подклассовые ${signatureCount}</p>
     <section class="sara-technique-mine" data-technique-mine-controls ${view.mode === "mine" ? "" : "hidden"}>
-      <strong>Против врага</strong>
-      <div class="technique-controls">
-        <button type="button" class="btn sara-chip" data-technique-target-save="all" aria-pressed="${view.targetSave === "all"}">Все</button>
-        ${mineSaveIds.map((id) => `<button type="button" class="btn sara-chip" data-technique-target-save="${id}" aria-pressed="${view.targetSave === id}">${TARGET_SAVE_LABELS[id]}</button>`).join("")}
+      <h2>Против врага: у кого слабый спасбросок?</h2>
+      <div class="technique-controls chips">
+        <button type="button" class="sara-chip${view.targetSave === "all" ? " sel" : ""}" data-technique-target-save="all" aria-pressed="${view.targetSave === "all"}">Все</button>
+        ${mineSaveIds.map((id) => `<button type="button" class="sara-chip${view.targetSave === id ? " sel" : ""}" data-technique-target-save="${id}" aria-pressed="${view.targetSave === id}">${TARGET_SAVE_LABELS[id]}</button>`).join("")}
       </div>
     </section>
     <section class="sara-technique-catalog" data-technique-catalog-controls ${view.mode === "catalog" ? "" : "hidden"}>
-      <label class="field-label">Поиск<input class="input" type="search" data-technique-view="searchQuery" value="${escapeHtml(query)}"></label>
-      <div class="technique-controls">
+      <input type="search" data-technique-view="searchQuery" value="${escapeHtml(query)}" placeholder="Поиск по названию или описанию" aria-label="Поиск техник">
+      <div class="technique-controls chips">
         ${[["all", "Все"], ["selected", "Выбраны"], ["available", "Доступны сейчас"]].map(([id, label]) =>
-          `<button type="button" class="btn sara-chip" data-technique-filter="${id}" aria-pressed="${view.filter === id}">${label}</button>`).join("")}
-        ${[["all", "Все"], ["le13", "До 13 ур."], ["ge18", "С 18 ур."]].map(([id, label]) =>
-          `<button type="button" class="btn sara-chip" data-technique-level="${id}" aria-pressed="${view.levelFilter === id}">${label}</button>`).join("")}
+          `<button type="button" class="sara-chip${view.filter === id ? " sel" : ""}" data-technique-filter="${id}" aria-pressed="${view.filter === id}">${label}</button>`).join("")}
+        ${[["all", `Все ${entries.length}`], ["le13", `До 13 ур. (${entries.filter((e) => Number(e.minimumMonkLevel) <= 13).length})`], ["ge18", `С 18 ур. (${entries.filter((e) => Number(e.minimumMonkLevel) >= 18).length})`]].map(([id, label]) =>
+          `<button type="button" class="sara-chip${view.levelFilter === id ? " sel" : ""}" data-technique-level="${id}" aria-pressed="${view.levelFilter === id}">${label}</button>`).join("")}
       </div>
-      <details class="technique-card__status"><summary>О каталоге</summary>
+      <details class="fold technique-card__status"><summary>О каталоге</summary>
         <p>Зафиксированная версия: ${escapeHtml(MONK_RULESET_PROVENANCE.rulesetId)}; авторская пометка последнего найденного анонса — ${escapeHtml(MONK_RULESET_PROVENANCE.latestAuthorAnnouncement)}, версия страницы отдельно не подтверждена.</p>
         <p><a href="${MONK_RULESET_PROVENANCE.sources.core}" target="_blank" rel="noopener noreferrer">Основной каталог</a> · <a href="${MONK_RULESET_PROVENANCE.sources.expanded}" target="_blank" rel="noopener noreferrer">Дополнение</a>.</p>
         <p>Каталог ${MONK_TECHNIQUES.length} техник. Записи старших уровней доступны для чтения, но не применения.</p>
       </details>
     </section>
     <section class="sara-technique-preparation" data-technique-preparation-controls ${view.mode === "prepare" ? "" : "hidden"}>
-    <div class="section-heading-row">
-      <h3>Подготовка · ${draft ? draft.ordinaryTechniqueIds.length : ordinaryIds.length}/${ordinaryLimit} обычных</h3>
+    <div class="row">
+      <div class="cntbox"><span>Обычные техники</span><b>${draft ? draft.ordinaryTechniqueIds.length : ordinaryIds.length} / ${ordinaryLimit}</b></div>
       ${entitlements.length && !draft ? `<label class="field-label">Основание<select class="input" data-technique-view="entitlementEventId">
         ${entitlements.map((event) => `<option value="${escapeHtml(event.id)}" ${event.id === entitlement?.id ? "selected" : ""}>${escapeHtml(event.type === "rest" ? "Долгий отдых" : `Уровень ${event.level}`)}</option>`).join("")}
       </select></label>` : ""}
-      ${draft ? `<button type="button" class="btn btn--primary" data-technique-commit ${draftReasons.length || draftIsStale ? "disabled" : ""}>Подтвердить замену</button>
-        <button type="button" class="btn btn--utility" data-technique-cancel>Отменить черновик</button>` :
-        `<button type="button" class="btn" data-technique-edit ${entitlement ? "" : "disabled"}>${editLabel}</button>`}
+      ${draft ? `<button type="button" class="gold" data-technique-commit ${draftReasons.length || draftIsStale ? "disabled" : ""}>Подтвердить замену</button>
+        <button type="button" data-technique-cancel>Отменить черновик</button>` :
+        `<button type="button" class="${levelUpPending && levelUpEntitlement ? "gold" : ""}" data-technique-edit ${entitlement ? "" : "disabled"}>${editLabel}</button>`}
     </div>
-    ${levelUpPending ? `<p class="sara-status" role="status">Повышение до ${level} уровня не оформлено. Правило: новых обычных слотов ${earnedSlots}, дополнительных замен не больше ${LEVEL_UP_EXTRA_REPLACEMENTS}, подклассовые слоты не меняются.</p>` : ""}
+    ${levelUpPending ? `<div class="tbanner sara-status" role="status"><b>Повышение до ${level} уровня не оформлено.</b> Правило: новых обычных слотов ${earnedSlots}, дополнительных замен не больше ${LEVEL_UP_EXTRA_REPLACEMENTS}, подклассовые слоты не меняются.${newLevelTitles ? ` Новые техники ${level} уровня: ${escapeHtml(newLevelTitles)}.` : ""}</div>` : ""}
     ${levelUpPending && !levelUpEntitlement ? `<p class="technique-card__status" role="status">Запись права на оформление ${level} уровня отсутствует. Приложение не создаёт её автоматически.</p>` : ""}
     ${draft ? `<p class="technique-card__status">Предпросмотр не тратит право на замену. Изменения вступят в силу только после подтверждения.</p>` : ""}
     ${draft ? `<p class="technique-card__status" data-technique-draft-hint>Нужно: ${ordinaryLimit} обычных техник, сейчас ${draft.ordinaryTechniqueIds.length}; новых ${addedCount}, убрано ${removedCount}.${draftReasons.length ? " " + escapeHtml(draftReasons.slice(0, 3).join(" ")) : ""}</p>` : ""}
     ${draftState && draftState.baseRevision !== context.stateRevision ? `<p class="technique-card__status" role="alert">Персонаж изменился. Черновик сохранён, но требует повторной проверки.
-      <button type="button" class="btn btn--utility" data-technique-rebuild>Пересобрать черновик</button>
-      <button type="button" class="btn btn--utility" data-technique-cancel>Отменить черновик</button></p>` : ""}
+      <button type="button" data-technique-rebuild>Пересобрать черновик</button>
+      <button type="button" data-technique-cancel>Отменить черновик</button></p>` : ""}
     ${draft ? `<div class="technique-controls technique-signatures">${renderSignatureSelects(character, draft)}</div>` : ""}
     ${draft ? `<div class="technique-controls">${renderTechniqueChoices(character, draft)}</div>` : ""}
     </section>
     ${thirdEye.awakenThirdEyePending ? `<section class="sara-status" role="status">
       <p>Требуется вручную подтвердить завершение минутной медитации. 8 ци уже потрачены; прерывание не возмещает их.</p>
-      <button type="button" class="btn" data-awaken-complete>Подтвердить завершение медитации</button>
+      <button type="button" data-awaken-complete>Подтвердить завершение медитации</button>
     </section>` : ""}
     ${thirdEye.awakenThirdEyeActive ? `<section class="sara-status" role="status">
       <p>${escapeHtml(featureTitle("Foresight"))} действует до 8 часов. Текущий максимум ци уменьшен на 8; эффекты отмечаются вручную.</p>
-      <button type="button" class="btn btn--utility" data-awaken-end>Завершить эффект вручную</button>
+      <button type="button" data-awaken-end>Завершить эффект вручную</button>
     </section>` : ""}
     ${listMarkup}
     <p class="sara-empty-state" data-technique-empty hidden>Нет записей по текущему представлению. Проверьте подготовленные техники или фильтры.</p>
@@ -453,6 +493,7 @@ export function renderTechniquesPanel(character) {
       </section>
       <p class="technique-card__status">Сияние божества: доступные заговоры — ${CLERIC_CANTRIPS.map((spell) => escapeHtml(spellTitle(spell.name))).join(", ")}.</p>
     </details>`}
+    </div>
   `;
   setPanelMarkup(panel, markup, "sara-velaris");
   panel.dataset.techniqueMode = view.mode;

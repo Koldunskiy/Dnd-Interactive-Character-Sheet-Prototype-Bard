@@ -1,0 +1,21 @@
+/* Вещи (волна 2). Добавляется в styles/sara-ux-bridge.css при финальной сборке. */
+.sara-ux .head > h2{display:block;margin:0;font-size:19px;font-weight:700;color:var(--text);text-transform:none;letter-spacing:0}
+.sara-ux .sara-inventory-wallet,.sara-ux .sara-inventory-summary{display:block;color:var(--muted);font-size:13px}
+.sara-ux .sara-inventory-wallet b,.sara-ux .sara-inventory-summary b{font-size:20px;color:var(--text)}
+.sara-ux .inventory-list{display:block}
+.sara-ux .item.inventory-item-card{padding:0}
+.sara-ux .item .inventory-item-main{display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:56px}
+.sara-ux .item button.inventory-item-toggle{flex:1;min-width:0;min-height:0;padding:0;text-align:left;background:transparent;border:0;border-radius:0;color:inherit}
+.sara-ux .item .inventory-item-title{display:block;font-weight:700}
+.sara-ux .item .inventory-item-summary{display:block;color:var(--muted);font-size:12px}
+.sara-ux .item .inventory-main-control{display:flex;align-items:center;gap:6px}
+.sara-ux .step output{min-width:28px;text-align:center;font-weight:700}
+.sara-ux .inventory-item-expandable[hidden]{display:none}
+.sara-ux .inventory-item-effect{margin:0 0 8px;color:var(--text)}
+.sara-ux .inventory-item-badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.sara-ux .inventory-item-badges span{font-size:12px;color:var(--muted)}
+.sara-ux .sara-details{border:1px solid var(--line);border-radius:12px;background:var(--card);margin:8px 0;padding:0 12px}
+.sara-ux .sara-details > summary{min-height:46px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.sara-ux .sara-inventory-footer{margin-top:14px}
+.sara-ux .sara-inventory-footer > button{width:100%}
+.sara-ux .inventory-input,.sara-ux .inventory-textarea{width:100%}

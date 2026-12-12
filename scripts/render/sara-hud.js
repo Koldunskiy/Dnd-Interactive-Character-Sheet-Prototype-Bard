@@ -44,15 +44,15 @@ export function renderSaraEndBattleButton(state, owner) {
       !["waiting", "own-turn", "paused"].includes(battle.phase) ||
       typeof owner?.characterId !== "string" ||
       !Number.isInteger(owner.sessionGeneration)) return "";
-  return `<button type="button" data-sara-end-battle data-workspace-action="end-battle" data-battle-id="${escapeHtml(battle.id)}"
+  return `<button type="button" class="endb" data-sara-end-battle data-workspace-action="end-battle" data-battle-id="${escapeHtml(battle.id)}"
     data-battle-owner="${escapeHtml(JSON.stringify([owner.characterId, owner.sessionGeneration]))}">Завершить бой</button>`;
 }
 
 export function renderSaraQuickActions({ hp, workspaceOpen = false } = {}) {
   const disabled = workspaceOpen ? ' disabled title="Сначала закройте открытую панель"' : "";
   return `<div class="sara-quick-actions" role="group" aria-label="Быстрые действия с ХП">
-    <button type="button" class="btn sara-quick-actions__damage" data-battle-incoming-direct${disabled}>− Урон</button>
-    <button type="button" class="btn${hp === 0 ? " btn--primary" : ""} sara-quick-actions__heal" data-battle-command-open="external-healing"${disabled}>+ Лечение</button>
+    <button type="button" class="qbtn dmg sara-quick-actions__damage" data-battle-incoming-direct${disabled}>− Урон</button>
+    <button type="button" class="qbtn heal${hp === 0 ? " gold" : ""} sara-quick-actions__heal" data-battle-command-open="external-healing"${disabled}>+ Лечение</button>
   </div>`;
 }
 

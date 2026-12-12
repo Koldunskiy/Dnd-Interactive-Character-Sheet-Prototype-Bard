@@ -1,0 +1,94 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { sara } from "../../data/sara.js";
+import { executeBattleCommand } from "../../scripts/battle/commands.js";
+import { openCharacterSession, getSessionContext, getState } from "../../scripts/state.js";
+import { renderBattleConsole } from "../../scripts/render/render-battle-console.js";
+
+function setupBattle() {
+  const storage = new Map();
+  globalThis.window = { confirm: () => true, scrollY: 0, scrollTo() {}, addEventListener() {}, localStorage: {
+    getItem: (key) => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, String(value)),
+    removeItem: (key) => storage.delete(key),
+  } };
+  globalThis.CustomEvent = class CustomEvent {
+    constructor(type, options = {}) { this.type = type; this.detail = options.detail; }
+  };
+  globalThis.HTMLDialogElement = class HTMLDialogElement {
+    constructor() { this.hidden = false; this.dataset = {}; this.style = {}; }
+    addEventListener() {}
+    matches() { return false; }
+    querySelector() { return null; }
+    querySelectorAll() { return []; }
+    contains() { return true; }
+    toggleAttribute() {}
+    showModal() { this.open = true; }
+    close() { this.open = false; }
+  };
+  const dialog = new globalThis.HTMLDialogElement();
+  globalThis.document = {
+    dispatchEvent() {},
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    getElementById: (id) => id === "actionWorkspaceRoot" ? dialog : null,
+    body: { style: {} },
+  };
+  openCharacterSession("sara-velaris", () => ({ status: "missing" }));
+  executeBattleCommand("start-battle", { rawD20: "10" });
+  return getSessionContext();
+}
+
+function markupFor(state, owner) {
+  return renderBattleConsole(state, {
+    panel: "home",
+    ownerKey: JSON.stringify([owner.characterId, owner.sessionGeneration]),
+  });
+}
+
+test("S2 own turn uses action and bonus command rows", () => {
+  const owner = setupBattle();
+  executeBattleCommand("begin-own-turn");
+  const markup = markupFor(getState(), owner);
+  assert.match(markup, /<h2>Действие <span class="s">доступно<\/span><\/h2>/);
+  assert.match(markup, /<strong>Атаковать<\/strong>/);
+  assert.match(markup, /battle-command-row/);
+  assert.match(markup, /<h2>Бонусное <span class="s">доступно<\/span><\/h2>/);
+  assert.match(markup, /<h2>События<\/h2>/);
+  assert.match(markup, /По мне атакуют/);
+  assert.match(markup, /<strong>Бросок<\/strong>/);
+  assert.match(markup, /Провоцированная атака/);
+  assert.doesNotMatch(markup, /data-battle-menu="(?:action|bonus)"/);
+});
+
+test("S2 waiting and outside screens use Sara headers", () => {
+  const owner = setupBattle();
+  const waiting = markupFor(getState(), owner);
+  assert.match(waiting, /<h2>Пока не мой ход <span class="s">реакция готова<\/span><\/h2>/);
+  const outside = structuredClone(sara);
+  outside.battleConsole = { ...(outside.battleConsole ?? {}), current: null };
+  const exploration = markupFor(outside, owner);
+  assert.match(exploration, /<h2>Вне боя<\/h2>/);
+  for (const title of ["Бросок", "Отдых", "Вещи", "Техники", "Способности"]) {
+    assert.match(exploration, new RegExp(`<strong>${title}</strong>`));
+  }
+});
+
+test("S2 quick actions, end button and combat markup use Sara classes", () => {
+  const owner = setupBattle();
+  executeBattleCommand("begin-own-turn");
+  const markup = markupFor(getState(), owner);
+  assert.match(markup, /class="qbtn dmg sara-quick-actions__damage"/);
+  assert.match(markup, /class="qbtn heal sara-quick-actions__heal"/);
+  assert.match(markup, /class="endb"[^>]*data-sara-end-battle/);
+  assert.doesNotMatch(markup, /class="btn\b/);
+});
+
+test("S2 zero HP healing action is gold", () => {
+  setupBattle();
+  executeBattleCommand("begin-own-turn");
+  const state = structuredClone(getState());
+  state.combat.hp.current = 0;
+  const markup = markupFor(state, getSessionContext());
+  assert.match(markup, /class="qbtn heal gold sara-quick-actions__heal"/);
+});
