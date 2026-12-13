@@ -16,6 +16,10 @@ test("WP-D incoming stages keep navigation in the header and three-step marker",
   assert.match(incoming, /draft\.mode !== "direct-damage"/);
   assert.match(incoming, /function renderIncomingHeader/);
   assert.match(incoming, /incoming-workspace__header-actions/);
+  assert.match(incoming, /else\s*\{\s*actions \+= button\("incoming-cancel", "Отмена"\);\s*\}/);
+  assert.match(incoming, /case "source":[\s\S]*?button\("incoming-cancel", "Отмена", 'class="btn btn--link"'\)/);
+  assert.match(incoming, /case "miss-response":[\s\S]*?button\("incoming-cancel", "Отмена", 'class="btn btn--link"'\)/);
+  assert.match(incoming, /case "damage":[\s\S]*?draft\.mode === "direct-damage" \? "" : button\("incoming-cancel", "Отмена", 'class="btn btn--link"'\)/);
 });
 
 test("WP-D command preview and die presentation preserve values", async () => {

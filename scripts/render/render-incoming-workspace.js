@@ -88,8 +88,9 @@ function renderIncomingHeader(stage, draft) {
   if (["source", "miss-response", "damage"].includes(stage)) {
     if (stage !== "damage" || draft.mode !== "direct-damage") {
       actions += button("incoming-back", "Назад");
+    } else {
+      actions += button("incoming-cancel", "Отмена");
     }
-    actions += button("incoming-cancel", "Отмена");
   } else if (stage === "outcome") {
     actions = button("incoming-cancel", "Отмена");
   }
@@ -297,13 +298,15 @@ export function renderIncomingWorkspace(session, state) {
       body = "<p>Какой источник атаки попал?</p>";
       footer = `${button("incoming-source-melee", "Удар вблизи")}
         ${button("incoming-source-projectile", "Дальнобойная атака снарядом")}
-        ${button("incoming-source-spell", "Заклинание")}`;
+        ${button("incoming-source-spell", "Заклинание")}
+        ${button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
       break;
     case "miss-response":
       body = "<p>Промах не меняет ХП.</p>";
       footer = `${button("incoming-finish-miss", "Завершить событие")}
         ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-save", "Ответить на промах вблизи · спасбросок цели") : ""}
-        ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}`;
+        ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}
+        ${button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
       break;
     case "damage":
       body = `<p>КД <strong>${derived.armorClass}</strong></p>
@@ -313,7 +316,8 @@ export function renderIncomingWorkspace(session, state) {
         ${["melee", "projectile"].includes(draft.source) && deflectAvailable
           ? button("incoming-open-deflect", "Отразить") : ""}
         ${draft.source === "spell" ? button("incoming-spell-save", "Пройти спасбросок") : ""}
-        ${draft.source === "spell" ? button("incoming-spell-damage", "Получить урон") : ""}`;
+        ${draft.source === "spell" ? button("incoming-spell-damage", "Получить урон") : ""}
+        ${draft.mode === "direct-damage" ? "" : button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
       break;
     case "deflect":
       body = `<p>КД ${derived.armorClass}</p>
