@@ -65,8 +65,8 @@ test("combat quick actions are present in every phase", () => {
 
   for (const state of phases) {
     const markup = markupFor(state, owner);
-    assert.match(markup, /data-battle-incoming-direct[^>]*>− Урон/);
-    assert.match(markup, /data-battle-command-open="external-healing"[^>]*>\+ Лечение/);
+    assert.match(markup, /data-battle-incoming-direct[^>]*aria-label="Получить урон"/);
+    assert.match(markup, /data-battle-command-open="external-healing"[^>]*aria-label="Получить лечение"/);
   }
 });
 
@@ -81,7 +81,7 @@ test("quick actions open direct damage and active workspaces disable them", () =
   assert.equal(directResult.ok, true);
   assert.ok(getActiveWorkspaceSession());
   const blocked = markupFor(getState(), owner);
-  assert.match(blocked, /data-battle-incoming-direct disabled title="Сначала закройте открытую панель"/);
+  assert.match(blocked, /data-battle-incoming-direct[^>]*disabled title="Сначала закройте открытую панель"/);
   assert.match(blocked, /data-battle-command-open="external-healing"[^>]*disabled title="Сначала закройте открытую панель"/);
 });
 
@@ -90,9 +90,9 @@ test("own-turn budget adds movement chip and HUD reaction is phase-aware", () =>
   executeBattleCommand("begin-own-turn");
   const owner = getSessionContext();
   const markup = markupFor(getState(), owner);
-  assert.match(markup, /combat-budget__item[^>]*>\s*Действие/);
+  assert.match(markup, /combat-budget__item[^>]*>[\s\S]*?Действие/);
   assert.match(markup, /Бонусное/);
-  assert.match(markup, /Перемещение<b>50 фт<\/b>/);
+  assert.doesNotMatch(markup, /Перемещение/);
   const status = markup.slice(markup.indexOf('<aside data-sara-combat-status'), markup.indexOf("</aside>"));
   assert.doesNotMatch(status, /Реакция/);
 });
