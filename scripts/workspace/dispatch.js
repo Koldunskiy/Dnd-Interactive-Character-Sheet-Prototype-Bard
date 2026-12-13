@@ -925,6 +925,9 @@ export function updateInput(field) {
       if (field.name === "saveSource" && field.value === "spell" &&
           draft.saveDraft.d20InputMode !== "selected") {
         draft.saveDraft.rollMode = "advantage";
+      } else if (field.name === "saveSource" && field.value === "spell" &&
+          draft.saveDraft.d20InputMode === "selected") {
+        draft.saveDraft.rollMode = "preselected";
       }
     }
     syncSaveCompatibility(draft, getState());

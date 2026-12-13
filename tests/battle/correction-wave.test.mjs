@@ -19,6 +19,7 @@ import {
   FixtureForm,
   installWorkspaceFixture,
 } from "../helpers/workspace-fixture.mjs";
+import { createSavingThrowDraft } from "../../scripts/rolls/saving-throw-flow.js";
 
 function finishFixture(fixture) {
   disposeWorkspaceOwner(getSessionContext(), "test-cleanup");
@@ -170,10 +171,8 @@ test("spell source preserves Dexterity, Wisdom, Constitution dice, and recorded 
       draft = getWorkspaceSessionForTests().incomingDraft.saveDraft;
       assert.equal(draft.ability, ability);
       assert.equal(draft.source, "spell");
-      assert.equal(draft.rollMode, "advantage");
+      assert.equal(draft.rollMode, "preselected");
       assert.equal(draft.firstD20, "14");
-      fireWorkspacePick(fixture.dialog, "secondD20", "15");
-      assert.equal(getWorkspaceSessionForTests().incomingDraft.saveDraft.secondD20, "15");
     }
 
     fireWorkspaceInput(fixture.dialog, "dc", "30", "number");
@@ -187,13 +186,25 @@ test("spell source preserves Dexterity, Wisdom, Constitution dice, and recorded 
     assert.ok(saved);
     assert.equal(saved.ability, "constitution");
     assert.equal(saved.spellSaveSource, true);
-    assert.deepEqual(saved.rawD20Rolls, [14, 15]);
+    assert.deepEqual(saved.rawD20Rolls, [14]);
     assert.equal(saved.totalModifier,
       getState().characterRolls.records.at(-1).modifierSnapshot
         .reduce((sum, source) => sum + source.value, 0));
   } finally {
     finishFixture(fixture);
   }
+});
+
+test("normal physical-saving-throw input gives spell advantage", () => {
+  const draft = createSavingThrowDraft({
+    ability: "dexterity",
+    source: "spell",
+    d20InputMode: undefined,
+    rollMode: "normal",
+  });
+  assert.equal(draft.d20InputMode, undefined);
+  assert.equal(draft.source, "spell");
+  assert.equal(draft.rollMode, "advantage");
 });
 
 test("child return after EndOwnTurn restores the parent's raw input as read-only", () => {
