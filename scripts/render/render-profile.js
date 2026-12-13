@@ -911,7 +911,7 @@ export function renderProfile(root, character, derived) {
       <button type="button" class="btn profile-edit-toggle${editing ? " gold" : ""}" data-action="toggle-profile-edit">${editing ? "Готово" : "Править"}</button>
     </div>
     <div class="main">
-      ${editing ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>Можно менять уровень, исходные значения характеристик, владение спасбросками и навыками; расчёты пересчитываются сразу, а броски остаются доступными.</div>` : ""}
+      ${editing ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>Можно менять уровень, исходные значения характеристик, владение спасбросками и навыками; расчёты пересчитываются сразу.</div>` : ""}
       <div class="tags profile-tags">
         ${getSaraProfileTags(profile).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
       </div>
