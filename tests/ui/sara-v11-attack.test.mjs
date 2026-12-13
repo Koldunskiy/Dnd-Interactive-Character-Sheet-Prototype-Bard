@@ -148,6 +148,20 @@ test("WP-F practiced strike payment defaults and negative guards", () => {
   waiting.state.battleConsole = { current: { phase: "waiting" } };
   assert.equal(getDefaultStrikePaymentMode(waiting), "ki");
 
+  const outside = structuredClone(base);
+  outside.state.battleConsole = {};
+  assert.equal(getDefaultStrikePaymentMode(outside), "ki");
+
+  for (const invalid of [undefined, null, "unknown", -1]) {
+    const invalidRemainder = structuredClone(base);
+    if (invalid === undefined) {
+      delete invalidRemainder.state.combat.practiced.current;
+    } else {
+      invalidRemainder.state.combat.practiced.current = invalid;
+    }
+    assert.equal(getDefaultStrikePaymentMode(invalidRemainder), "ki");
+  }
+
   const unsuitable = {
     ...base,
     technique: MONK_TECHNIQUE_BY_ID.get("ll-monk:indomitable-spirit"),

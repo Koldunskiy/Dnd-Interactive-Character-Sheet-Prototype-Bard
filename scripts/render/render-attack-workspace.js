@@ -806,7 +806,7 @@ export function renderAttackWorkspace(session, state) {
               (attack.damageStatus === "awaiting-damage" ||
                attack.damageStatus == null && attack.damageTotalBeforeTargetModifiers == null));
             return `<section class="workspace-record-total" aria-label="Итоговый урон за серию">
-              <span>Итого урон: ${escapeHtml(String(total))} до поправок цели</span>
+              <span>Итого урон: ${escapeHtml(String(total))}</span>
               <strong data-series-damage-total>${escapeHtml(String(total))}</strong>
               ${hasAwaiting ? "<small>Есть удары без записи урона</small>" : "<small>До поправок цели</small>"}
             </section>`;

@@ -387,7 +387,8 @@ test("P10 attack summary shows recorded hit damage, miss zero and damage total",
   }, state);
   assert.match(result.body, /Удар 1\/2[\s\S]*Урон: 7/);
   assert.match(result.body, /Удар 2\/2[\s\S]*Промах · урон 0/);
-  assert.match(result.body, /Итого урон: 7 до поправок цели/);
+  assert.match(result.body, /Итого урон: 7/);
+  assert.equal((result.body.match(/до поправок цели/gi) ?? []).length, 1);
 });
 
 test("battle console omits the empty unfinished/history panel", () => {
