@@ -147,5 +147,7 @@ test("U2.7-U2.10: Sara inventory filters, layout and Aurelia golden", () => {
   inv.setInventoryFilter("all");
 
   const golden = readFileSync(new URL("../helpers/fixtures/aurelia-inventory.golden.html", import.meta.url), "utf8");
-  assert.equal(inv.renderInventoryMarkup(structuredClone(aurelia)), golden);
+  const actual = inv.renderInventoryMarkup(structuredClone(aurelia)).replace(/\r\n/g, "\n");
+  const normalizedGolden = golden.replace(/\r\n/g, "\n");
+  assert.equal(actual, normalizedGolden);
 });

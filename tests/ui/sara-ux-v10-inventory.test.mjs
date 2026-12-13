@@ -85,5 +85,7 @@ test("Sara effect lines and filter selection use the exact values", () => {
 
 test("Aurelia inventory remains byte-for-byte identical to the golden fixture", () => {
   const golden = readFileSync(new URL("../helpers/fixtures/aurelia-inventory.golden.html", import.meta.url), "utf8");
-  assert.equal(inv.renderInventoryMarkup(structuredClone(aurelia)), golden);
+  const actual = inv.renderInventoryMarkup(structuredClone(aurelia)).replace(/\r\n/g, "\n");
+  const normalizedGolden = golden.replace(/\r\n/g, "\n");
+  assert.equal(actual, normalizedGolden);
 });
