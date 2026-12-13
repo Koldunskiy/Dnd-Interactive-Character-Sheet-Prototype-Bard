@@ -119,6 +119,11 @@ function renderAttackForm(session, state) {
     : preview.ok && preview.critical && session.naturalExceptionOutcome === "miss"
       ? "По обычному правилу это натуральная 20 и попадание. Нажмите «Промах» ещё раз, чтобы подтвердить исключение, назначенное мастером."
       : "";
+  const naturalOutcome = preview.ok && preview.naturalMiss
+    ? { kind:"bad", title:"Натуральная 1 · автоматический промах", value:"ПРОМАХ" }
+    : preview.ok && preview.critical
+      ? { kind:"good", title:"Натуральная 20 · критическое попадание", value:"КРИТ" }
+      : null;
   return `<form data-workspace-form="attack" novalidate>
     ${Object.keys(profiles).length > 1 ? `<label class="workspace-field">Профиль атаки
       <select data-workspace-field="profileId" name="profileId">
@@ -144,11 +149,11 @@ function renderAttackForm(session, state) {
         ${renderDiePicker({ name:"secondD20", label:"Второй физический к20", sides:20, value:values.secondD20 ?? "" })}
       </div>
       </div>
-      <section class="workspace-entry-result workspace-attack-result" aria-label="Итог атаки">
-      <span class="workspace-attack-result__label">Итог</span>
-      <output class="workspace-attack-result__total" data-attack-total aria-live="polite">—</output>
+      <section class="workspace-entry-result workspace-attack-result${naturalOutcome ? ` workspace-attack-result--${naturalOutcome.kind}` : ""}" aria-label="Итог атаки">
+      <span class="workspace-attack-result__label">${naturalOutcome?.title ?? "Итог атаки"}</span>
+      <output class="workspace-attack-result__total" data-attack-total aria-live="polite">${naturalOutcome?.value ?? "—"}</output>
       <span class="workspace-attack-result__formula" data-attack-formula></span>
-      <p class="workspace-attack-result__status" data-attack-status role="status"></p>
+      <p class="workspace-attack-result__status" data-attack-status role="status">${naturalOutcome ? naturalOutcome.title : ""}</p>
       </section>
     </div>
     <div class="workspace-entry-validation"><p class="workspace-input-message" data-attack-validation role="status"></p>
@@ -181,6 +186,7 @@ function renderDamageForm(session, state) {
   }
   const diceCount = attack.critical && attack.hitResult === "hit" ? 2 : 1;
   return `<form data-workspace-form="damage" novalidate>
+    <h3 class="sara-attack-section-title">Урон удара</h3>
     ${session.pendingSeekingIntent ? "<p>1 ци списывается только при записи замены вместе с уроном, не при открытии этой формы.</p>" : ""}
     <p class="workspace-damage-origin">Попадание: ${recordedAttackFormula(attack)}</p>
     <section class="workspace-entry-options" aria-label="Кости урона">
@@ -197,7 +203,7 @@ function renderDamageForm(session, state) {
     })).join("")}
       </div>
       <section class="workspace-entry-result workspace-damage-result" aria-label="Итог физического урона">
-      <span class="workspace-attack-result__label">Урон · итог</span>
+      <span class="workspace-attack-result__label">Общий урон</span>
       <output class="workspace-damage-result__total" data-damage-total aria-live="polite">—</output>
       <span class="workspace-attack-result__formula" data-damage-formula></span>
       <p class="workspace-attack-result__status" data-workspace-damage-preview role="status"></p>
@@ -420,8 +426,28 @@ function renderStrikeForm(session, state) {
   const practicedUnavailable = selected
     ? techniqueUnavailableReason(state, parent.sequence, parent.attack, selected, "practiced")
     : "";
+  const practicedCount = Number(state.combat?.practiced?.current);
+  const practicedMaximum = Number(state.combat?.practiced?.maximum);
+  const practicedDots = Number.isSafeInteger(practicedMaximum) && practicedMaximum > 0
+    ? Array.from({ length: practicedMaximum }, (_, index) =>
+      `<i class="${index < Math.max(0, practicedCount) ? "on" : ""}"></i>`).join("")
+    : "";
+  const practicedReason = practicedUnavailable
+    ? practicedUnavailable === "Нет применений отработанного удара."
+      ? "Отработанные удары закончились"
+      : practicedUnavailable === "Отработанный удар уже использован в этом ходу."
+        ? "уже использован в этом ходу"
+        : practicedUnavailable === "Отработанное применение доступно только в свой ход."
+          ? "только в свой ход"
+          : practicedUnavailable
+    : !practicedAllowed
+      ? "только в свой ход"
+      : "";
   return `<form data-workspace-form="strike" novalidate>
-    <p>После записанного урона · необязательная техника · без нового действия.</p>
+    <p class="sara-strike-intro">После попадания · необязательная техника · без нового действия</p>
+    <div class="sara-practiced-row"><span>Отработанные удары ${Number.isFinite(practicedCount) ? practicedCount : 0}/${Number.isFinite(practicedMaximum) ? practicedMaximum : 0}</span>
+      ${practicedDots ? `<span class="sara-practiced-dots" aria-hidden="true">${practicedDots}</span>` : ""}</div>
+    ${practicedReason ? `<p class="sara-practiced-reason">${escapeHtml(practicedReason)}</p>` : ""}
     ${renderChoice({
       name: "techniqueId",
       label: "Выберите технику",
@@ -495,7 +521,7 @@ function renderAttackRecord(attack, state, attackIndex, maximumAttacks) {
     ${attack.damageStatus === "awaiting-damage" ? "<p>Ожидает записи урона.</p>" : ""}
     ${attack.damageStatus === "recorded-outside-app" ? "<p>Урон учтён вне приложения.</p>" : ""}
     ${attack.hitResult === "hit" && recordedDamage != null
-      ? `<p>Урон: ${escapeHtml(String(recordedDamage))}</p>` : ""}
+      ? `<section class="sara-series-record-damage"><span>Урон удара</span><strong>${escapeHtml(String(recordedDamage))}</strong></section>` : ""}
     ${application ? `<p>Техника применена · ${application.paymentAmount} ${application.paymentKind === "practiced" ? "заряд отработанного удара" : "ци потрачено"} · ${application.targetOutcome === "unknown" ? "результат мастера ожидается" : "результат записан"}.</p>` : ""}
   </article>`;
 }
@@ -552,9 +578,32 @@ export function renderAttackWorkspace(session, state) {
   if (session.currentStep === "attack-input") {
     body = renderAttackForm(session, state);
     const disabled = session.submitting || session.appliedUnsaved || session.readOnly;
+    const attackValues = currentInputs(session);
+    const attackPreview = calculateWorkspaceAttackPreview(state, {
+      profileId: attackValues.profileId ?? "unarmed",
+      rollMode: attackValues.rollMode || "normal",
+      firstD20: attackValues.firstD20 ?? "",
+      secondD20: attackValues.secondD20 ?? "",
+    });
+    const naturalHit = attackPreview.ok && attackPreview.critical;
+    const naturalMiss = attackPreview.ok && attackPreview.naturalMiss;
+    const primaryOutcome = naturalHit ? "hit" : naturalMiss ? "miss" : "hit";
+    const oppositeOutcome = primaryOutcome === "hit" ? "miss" : "hit";
+    const primaryText = naturalHit
+      ? "Критическое попадание"
+      : naturalMiss
+        ? "Промах"
+        : session.confirmationRequired ? "Проверить и подтвердить: попадание" : "Попадание";
+    const oppositeText = naturalHit
+      ? "Мастер решил иначе: засчитать промах"
+      : naturalMiss
+        ? "Мастер решил иначе: засчитать попадание"
+        : session.confirmationRequired ? "Проверить и подтвердить: промах" : "Промах";
     footer = `<div class="workspace-task-actions workspace-task-actions--split">
-      <button type="button" class="primary" data-workspace-action="attack-hit" data-workspace-attack-id="${escapeHtml(session.attackId)}" ${disabled ? "disabled" : ""}>${session.confirmationRequired ? "Проверить и подтвердить: попадание" : "Попадание"}</button>
-      <button type="button" data-workspace-action="attack-miss" data-workspace-attack-id="${escapeHtml(session.attackId)}" ${disabled ? "disabled" : ""}>${session.confirmationRequired ? "Проверить и подтвердить: промах" : "Промах"}</button>
+      <button type="button" class="${naturalHit || naturalMiss ? "primary gold" : "primary"}" data-workspace-action="attack-${primaryOutcome}" data-workspace-attack-id="${escapeHtml(session.attackId)}" ${disabled ? "disabled" : ""}>${primaryText}</button>
+      ${naturalHit || naturalMiss
+        ? `<button type="button" class="workspace-natural-opposite" data-workspace-action="attack-${oppositeOutcome}" data-workspace-attack-id="${escapeHtml(session.attackId)}" ${disabled ? "disabled" : ""}>${oppositeText}</button>`
+        : `<button type="button" data-workspace-action="attack-miss" data-workspace-attack-id="${escapeHtml(session.attackId)}" ${disabled ? "disabled" : ""}>${session.confirmationRequired ? "Проверить и подтвердить: промах" : "Промах"}</button>`}
     </div>`;
     if (state.ui?.turn?.actionUsed === true) {
       footer += `<button type="button" class="btn btn--utility" data-workspace-action="attack-separate-action">Записать как дополнительное действие</button>`;
@@ -722,7 +771,11 @@ export function renderAttackWorkspace(session, state) {
               attack.hitResult === "hit" &&
               (attack.damageStatus === "awaiting-damage" ||
                attack.damageStatus == null && attack.damageTotalBeforeTargetModifiers == null));
-            return `<p class="workspace-record-total">Итого урон: ${escapeHtml(String(total))} до поправок цели${hasAwaiting ? " (есть удары без записи урона)" : ""}</p>`;
+            return `<section class="workspace-record-total" aria-label="Итоговый урон за серию">
+              <span>Итоговый урон за серию</span>
+              <strong data-series-damage-total>${escapeHtml(String(total))}</strong>
+              ${hasAwaiting ? "<small>Есть удары без записи урона</small>" : "<small>До поправок цели</small>"}
+            </section>`;
           })()}
         </section>`
       : currentAttack
@@ -829,10 +882,14 @@ export function renderWorkspaceAttackPreview(session, state) {
     statusNode.dataset.state = "pending";
     validationNode.textContent = preview.reason;
     validationNode.dataset.state = "invalid";
-    updateAttackControls(session, false, false);
+    updateAttackControls(session, false, false, null);
     return;
   }
-  const formula = `${preview.chosenD20} ${formatSigned(preview.attackBonusSnapshot)} = ${preview.attackTotal}`;
+  const naturalHit = preview.critical;
+  const naturalMiss = preview.naturalMiss;
+  const formula = naturalHit || naturalMiss
+    ? ""
+    : `${preview.chosenD20} ${formatSigned(preview.attackBonusSnapshot)} = ${preview.attackTotal}`;
   const rolls = preview.rawD20Rolls.length > 1
     ? `К20 ${preview.rawD20Rolls.join(" и ")} · выбран ${preview.chosenD20}.`
     : `К20 ${preview.chosenD20}.`;
@@ -841,17 +898,39 @@ export function renderWorkspaceAttackPreview(session, state) {
     : preview.critical
       ? "Натуральная 20 — критическое попадание по обычному правилу."
       : "Исход определяет ведущий.";
-  totalNode.textContent = String(preview.attackTotal);
+  totalNode.textContent = naturalHit ? "КРИТ" : naturalMiss ? "ПРОМАХ" : String(preview.attackTotal);
   formulaNode.textContent = formula;
-  statusNode.textContent = `${rolls} ${natural}`;
+  statusNode.textContent = naturalMiss
+    ? "Натуральная 1 · автоматический промах"
+    : naturalHit
+      ? "Натуральная 20 · критическое попадание"
+      : `${rolls} ${natural}`;
   statusNode.dataset.state = preview.naturalMiss ? "natural-miss"
     : preview.critical ? "critical" : "pending";
+  const resultNode = root.querySelector(".workspace-attack-result");
+  if (resultNode) {
+    resultNode.classList?.toggle?.("workspace-attack-result--good", naturalHit);
+    resultNode.classList?.toggle?.("workspace-attack-result--bad", naturalMiss);
+  }
+  const labelNode = root.querySelector(".workspace-attack-result__label");
+  if (labelNode) labelNode.textContent = naturalMiss
+    ? "Натуральная 1 · автоматический промах"
+    : naturalHit
+      ? "Натуральная 20 · критическое попадание"
+      : "Итог атаки";
+  if (totalNode.classList?.contains && (!totalNode.classList.contains("sx-pop") ||
+      totalNode.textContent !== (totalNode.dataset.lastValue ?? ""))) {
+    totalNode.classList.remove("sx-pop");
+    if (typeof totalNode.offsetWidth === "number") void totalNode.offsetWidth;
+    totalNode.classList.add("sx-pop");
+  }
+  totalNode.dataset.lastValue = totalNode.textContent;
   validationNode.textContent = "";
   validationNode.dataset.state = "";
   const inputsMatch = inputs.rollMode === "advantage" || inputs.rollMode === "disadvantage"
     ? inputs.secondD20 !== undefined && String(inputs.secondD20).trim() !== ""
     : true;
-  updateAttackControls(session, true, inputsMatch);
+  updateAttackControls(session, true, inputsMatch, preview);
 }
 
 export function renderWorkspaceDamagePreview(session) {
@@ -878,17 +957,49 @@ export function renderWorkspaceDamagePreview(session) {
   }
   totalNode.textContent = String(calculated.damageTotalBeforeTargetModifiers);
   formulaNode.textContent = `${calculated.damageRolls.join(" + ")} ${formatSigned(calculated.damageModifierSnapshot)} = ${calculated.damageTotalBeforeTargetModifiers}`;
+  if (totalNode.classList?.contains && totalNode.dataset.lastValue !== totalNode.textContent) {
+    totalNode.classList.remove("sx-pop");
+    void totalNode.offsetWidth;
+    totalNode.classList.add("sx-pop");
+  }
+  totalNode.dataset.lastValue = totalNode.textContent;
   node.textContent = "";
   node.dataset.state = "valid";
 }
 
-function updateAttackControls(session, valid, complete) {
+function updateAttackControls(session, valid, complete, preview = null) {
   const root = getWorkspaceHost();
   if (!root) return;
   const disabled = !valid || !complete || session.submitting || session.appliedUnsaved ||
     session.readOnly;
-  for (const outcome of ["hit", "miss"]) {
-    const button = root.querySelector(`[data-workspace-action="attack-${outcome}"]`);
-    if (button) button.disabled = disabled;
+  const hitButton = root.querySelector('[data-workspace-action="attack-hit"]');
+  const missButton = root.querySelector('[data-workspace-action="attack-miss"]');
+  if (hitButton) hitButton.disabled = disabled;
+  if (missButton) missButton.disabled = disabled;
+  if (!preview) return;
+  const naturalHit = preview.critical;
+  const naturalMiss = preview.naturalMiss;
+  if (!naturalHit && !naturalMiss) {
+    if (hitButton) {
+      hitButton.className = "primary";
+      hitButton.textContent = session.confirmationRequired ? "Проверить и подтвердить: попадание" : "Попадание";
+    }
+    if (missButton) {
+      missButton.className = "";
+      missButton.textContent = session.confirmationRequired ? "Проверить и подтвердить: промах" : "Промах";
+    }
+    return;
+  }
+  const primary = naturalHit ? hitButton : missButton;
+  const opposite = naturalHit ? missButton : hitButton;
+  if (primary) {
+    primary.className = "primary gold";
+    primary.textContent = naturalHit ? "Критическое попадание" : "Промах";
+  }
+  if (opposite) {
+    opposite.className = "workspace-natural-opposite";
+    opposite.textContent = naturalHit
+      ? "Мастер решил иначе: засчитать промах"
+      : "Мастер решил иначе: засчитать попадание";
   }
 }
