@@ -45,3 +45,9 @@
 - Сборщики данных находятся в `tools/data-build/`.
 - Печатные листы находятся в `tools/print-sheets/`.
 - Telegram-интеграция находится в `integrations/telegram/`.
+
+## UX-V11 для Сары
+
+- Новые стили находятся в `styles/sara-ux-icons.css`, `styles/sara-ux-motion.css`, `styles/sara-ux-v11-combat.css`, `styles/sara-ux-v11-profile.css`, `styles/sara-ux-v11-attack.css`, `styles/sara-ux-v11-commands.css`, `styles/sara-ux-v11-tabs.css`.
+- Общий модуль иконок: `scripts/render/icons.js`.
+- Флаг оформления: `sx-v11` включается `scripts/app.js` вместе с `sara-ux` только для `profile.id === "sara-velaris"`; откат — удалить переключатель флага `sx-v11`.
