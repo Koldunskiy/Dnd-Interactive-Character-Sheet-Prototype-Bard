@@ -74,6 +74,31 @@ function button(action, label, attrs = "") {
   return `<button type="button" data-workspace-action="${action}" ${attrs}>${label}</button>`;
 }
 
+function renderIncomingSteps(stage) {
+  const index = stage === "outcome" ? 1
+    : ["source", "miss-response"].includes(stage) ? 2
+    : 3;
+  return `<div class="incoming-workspace__steps" aria-hidden="true">
+    ${[1, 2, 3].map((step) => `<span class="${step === index ? "is-current sx-pulse" : ""}"></span>`).join("")}
+  </div>`;
+}
+
+function renderIncomingHeader(stage, draft) {
+  let actions = "";
+  if (["source", "miss-response", "damage"].includes(stage)) {
+    if (stage !== "damage" || draft.mode !== "direct-damage") {
+      actions += button("incoming-back", "Назад");
+    }
+    actions += button("incoming-cancel", "Отмена");
+  } else if (stage === "outcome") {
+    actions = button("incoming-cancel", "Отмена");
+  }
+  return `<div class="incoming-workspace__heading">
+    ${actions ? `<div class="incoming-workspace__header-actions">${actions}</div>` : ""}
+    <strong data-workspace-title>Входящее событие</strong>
+  </div>${renderIncomingSteps(stage)}`;
+}
+
 export function renderIncomingSaveFooter(session, state) {
   const draft = session.incomingDraft;
   const save = draft.saveDraft;
@@ -260,25 +285,25 @@ export function renderIncomingWorkspace(session, state) {
   }
   switch (draft.stage) {
     case "outcome":
-      body = renderIncomingPreview(session, state);
+      body = `${renderIncomingPreview(session, state)}
+        <div class="incoming-verdict incoming-verdict--pending sx-rise" role="status">
+          <span>Результат атаки</span>
+          <strong>Попадание или промах</strong>
+        </div>`;
       footer = `${button("incoming-hit", "Попал", 'class="btn btn--primary"')}
-        ${button("incoming-miss", "Мимо")}
-        ${button("incoming-cancel", "Отмена")}`;
+        ${button("incoming-miss", "Мимо")}`;
       break;
     case "source":
       body = "<p>Какой источник атаки попал?</p>";
       footer = `${button("incoming-source-melee", "Удар вблизи")}
         ${button("incoming-source-projectile", "Дальнобойная атака снарядом")}
-        ${button("incoming-source-spell", "Заклинание")}
-        ${button("incoming-back", "Назад")}${button("incoming-cancel", "Отмена")}`;
+        ${button("incoming-source-spell", "Заклинание")}`;
       break;
     case "miss-response":
       body = "<p>Промах не меняет ХП.</p>";
       footer = `${button("incoming-finish-miss", "Завершить событие")}
         ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-save", "Ответить на промах вблизи · спасбросок цели") : ""}
-        ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}
-        ${button("incoming-back", "Назад")}
-        ${button("incoming-cancel", "Отмена")}`;
+        ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}`;
       break;
     case "damage":
       body = `<p>КД <strong>${derived.armorClass}</strong></p>
@@ -286,11 +311,9 @@ export function renderIncomingWorkspace(session, state) {
         <div data-incoming-preview>${renderIncomingPreview(session, state)}</div>`;
       footer = `${button("incoming-apply-damage", "Принять урон", 'class="btn btn--primary"')}
         ${["melee", "projectile"].includes(draft.source) && deflectAvailable
-          ? button("incoming-open-deflect", "Использовать отражение") : ""}
+          ? button("incoming-open-deflect", "Отразить") : ""}
         ${draft.source === "spell" ? button("incoming-spell-save", "Пройти спасбросок") : ""}
-        ${draft.source === "spell" ? button("incoming-spell-damage", "Получить урон") : ""}
-        ${draft.mode === "direct-damage" ? "" : button("incoming-back", "Назад")}
-        ${button("incoming-cancel", "Отмена")}`;
+        ${draft.source === "spell" ? button("incoming-spell-damage", "Получить урон") : ""}`;
       break;
     case "deflect":
       body = `<p>КД ${derived.armorClass}</p>
@@ -503,8 +526,8 @@ export function renderIncomingWorkspace(session, state) {
       footer = `${button("incoming-cancel", "Отмена")}`;
   }
   return {
-    header: `<div class="incoming-workspace__heading"><strong data-workspace-title>${title}</strong></div>`,
-    body: `<section class="incoming-workspace" data-incoming-stage="${draft.stage}">${body}</section>`,
+    header: renderIncomingHeader(draft.stage, draft),
+    body: `<section class="incoming-workspace sx-rise" data-incoming-stage="${draft.stage}">${body}</section>`,
     footer: `<div class="incoming-workspace__actions">${footer}</div>`,
     viewKey: JSON.stringify([session.workspaceSessionId, draft.stage]),
     status: draft.error,
