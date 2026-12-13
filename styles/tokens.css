@@ -1,5 +1,4 @@
-:root,
-:root[data-theme="wine-gold"] {
+:root {
   color-scheme: dark;
   --hp:#d77989;
   --ki:#73c9cb;
