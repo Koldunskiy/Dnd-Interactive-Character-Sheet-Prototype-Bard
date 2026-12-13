@@ -1,6 +1,7 @@
 import { getState } from "../state.js";
 import { validateNoteEntries } from "../lore-notes.js";
 import { setPanelMarkup } from "./sara-dom.js";
+import { icon } from "./icons.js";
 
 const expandedNoteIdsByCharacter = new Map();
 const noteStatusByCharacter = new Map();
@@ -227,7 +228,7 @@ export function setNoteToggleState(toggle, expanded, isSara) {
   toggle.setAttribute("aria-expanded", String(expanded));
   if (isSara) {
     const arrow = toggle.querySelector(".ntop__arrow");
-    if (arrow) arrow.textContent = expanded ? "▴" : "▾";
+    if (arrow) arrow.setAttribute("data-expanded", String(expanded));
   } else {
     toggle.textContent = expanded ? "Свернуть" : "Открыть";
   }
@@ -254,7 +255,6 @@ function createNoteCard(note, characterId) {
     const arrow = document.createElement("span");
     arrow.className = "ntop__arrow";
     arrow.setAttribute("aria-hidden", "true");
-    arrow.textContent = "▾";
     toggle.append(text, arrow);
 
     const editor = document.createElement("div");
@@ -464,7 +464,7 @@ function renderLoreNotes(lore, characterId, root = null) {
     root.id = "loreNotesRoot";
     root.className = "lore-notes";
     root.innerHTML = characterId === "sara-velaris" ? `
-      <h2>Заметки <button type="button" class="gold" data-note-add>+ Добавить</button></h2>
+      <h2>Заметки <button type="button" class="gold" data-note-add>${icon("plus", { size: "sm" })} Добавить</button></h2>
       <p class="lore-notes-issue" role="status" hidden></p>
       <p class="lore-notes-empty" role="status">Заметок пока нет</p>
       <div class="lore-note-cards"></div>

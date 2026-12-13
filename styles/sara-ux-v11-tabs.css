@@ -1,1 +1,255 @@
-/* Sara UX v11 · tabs foundation; rules added by later WP. */
+/* Sara UX v11 · вкладки Техники, Вещи, Лор */
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .hud h1,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .hud h2.sara-tab-heading,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .head.sara-tab-heading h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  color: var(--text-strong);
+  line-height: 1.25;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .chips,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .technique-controls.chips,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-inventory-filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 10px 0;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .chips::-webkit-scrollbar,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .technique-controls.chips::-webkit-scrollbar,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-inventory-filters::-webkit-scrollbar {
+  display: none;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .chips button,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .technique-controls.chips button,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-inventory-filters button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  font-size: 14px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .chips button.sel,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .technique-controls.chips button.sel,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-inventory-filters button.sel {
+  border-color: var(--sx-accent);
+  background: var(--sx-sel);
+  color: var(--sx-text);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .tcard,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .item.inventory-item-card,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .card,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .lore-note-card.card {
+  border: 1px solid var(--sx-line);
+  border-radius: 14px;
+  background: var(--sx-card);
+  margin-bottom: 8px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .tcard.mine {
+  border-color: var(--sx-primary2);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .tcard .r,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .item .inventory-item-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 10px 12px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .item .inventory-item-main .t,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .item .inventory-item-toggle {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  text-align: left;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .item .inventory-item-title,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .tcard .tt b,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .technique-row__title {
+  display: block;
+  color: var(--text-strong);
+  font-weight: 700;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .item .inventory-item-summary,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .tcard .sum,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .technique-row__essence {
+  color: var(--sx-muted);
+  font-size: 12.5px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .step,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .inventory-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .step button,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .inventory-stepper button {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .step output,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .step b,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .inventory-stepper__value {
+  min-width: 28px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .eq,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .inventory-equip-toggle {
+  min-width: 88px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .eq.on,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .inventory-equip-toggle[aria-pressed="true"] {
+  border-color: var(--sx-accent);
+  color: var(--sx-accent2);
+  background: var(--sx-sel);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .cntbox {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: 14px;
+  background: var(--sx-card);
+  margin: 8px 0;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .cntbox b {
+  font-size: 22px;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .tbanner {
+  border: 1px solid var(--sx-primary2);
+  background: var(--sx-sel);
+  border-radius: 14px;
+  padding: 12px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 details.card > summary,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-biography details > summary,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .lore-note-card > .ntop {
+  min-height: 52px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 details.card > summary::-webkit-details-marker,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-biography details > summary::-webkit-details-marker {
+  display: none;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 details.card > summary::after,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-biography details > summary::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: var(--sx-muted);
+  transition: transform var(--sx-t2) var(--sx-ease);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;
+  margin-left: 8px;
+  flex: none;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 details.card[open] > summary::after,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-biography details[open] > summary::after {
+  transform: rotate(180deg);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .txt,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-lore-text {
+  padding: 0 14px 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--sx-text);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 mark {
+  background: var(--sx-accent);
+  color: var(--sx-on-accent);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .grp > summary {
+  background: var(--sx-field);
+  border-radius: 14px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .grp .inner {
+  padding: 8px 8px 2px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .cnt {
+  color: var(--sx-muted);
+  font-weight: 400;
+  font-size: 13px;
+  margin-left: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ntop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  width: 100%;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: left;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ntop__arrow {
+  width: 18px;
+  height: 18px;
+  background: var(--sx-muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  transition: transform var(--sx-t2) var(--sx-ease);
+  flex: none;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ntop[aria-expanded="true"] .ntop__arrow {
+  transform: rotate(180deg);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ntop b {
+  display: block;
+  color: var(--text-strong);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ntop small,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ned .st {
+  display: block;
+  color: var(--sx-muted);
+  font-size: 13px;
+  margin-top: 2px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ned {
+  padding: 0 14px 14px;
+  display: grid;
+  gap: 8px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ned[hidden] {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-empty-state,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .lore-notes-empty,
+body.sara-ux.sara-ux.sara-ux.sx-v11 [data-inventory-search-empty] {
+  margin: 10px 2px;
+  color: var(--sx-muted);
+  font-size: 13px;
+  text-align: center;
+  border: 1px dashed var(--sx-line);
+  border-radius: 14px;
+  padding: 12px;
+  background: var(--sx-card);
+}
