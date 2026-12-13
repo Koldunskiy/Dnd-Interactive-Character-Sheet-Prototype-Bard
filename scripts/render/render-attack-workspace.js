@@ -17,6 +17,7 @@ import { featureTitle } from "../presentation/ru.js";
 import { getUsedAttackSlots } from "../actions/combat-actions.js";
 import { pendingSeeking, readSeekingHistory } from "../combat/seeking-history.js";
 import { renderDiePicker, renderNumericField, renderChoice } from "./workspace-inputs.js";
+import { getDefaultStrikePaymentMode } from "../workspace/technique-payment.js";
 
 const STRIKE_SAVE_ABILITIES = Object.freeze({
   "ll-monk:empowered-strike": "Сила",
@@ -415,8 +416,21 @@ function renderStrikeForm(session, state) {
     return `<p class="workspace-warning">Нет выбранных и доступных техник для этого попадания.</p>`;
   }
   const selected = choices.find((entry) => entry.id === values.techniqueId);
+  const defaultPaymentMode = getDefaultStrikePaymentMode({
+    state,
+    sequence: parent.sequence,
+    attack: parent.attack,
+    technique: selected,
+  });
+  const effectivePaymentMode = values.paymentModeExplicit
+    ? values.paymentMode
+    : defaultPaymentMode;
+  if (!values.paymentModeExplicit && effectivePaymentMode === "practiced") {
+    values.paymentMode = "practiced";
+  }
   const unavailable = selected
-    ? techniqueUnavailableReason(state, parent.sequence, parent.attack, selected, values.paymentMode || "ki") : "";
+    ? techniqueUnavailableReason(state, parent.sequence, parent.attack, selected,
+      effectivePaymentMode || "ki") : "";
   const dc = getDerivedStats(state).monk.techniqueSaveDc;
   const ability = STRIKE_SAVE_ABILITIES[selected?.id] ?? "";
   const payment = selected?.payment?.replaceAll("Ki", "ци") ?? "";
@@ -472,7 +486,7 @@ function renderStrikeForm(session, state) {
             { disabled: !practicedAllowed || Boolean(practicedUnavailable) },
           ]] : []),
         ],
-        value: values.paymentMode !== "practiced" ? "ki" : "practiced",
+        value: effectivePaymentMode !== "practiced" ? "ki" : "practiced",
         layout: "grid",
         columns: 2,
       })}
@@ -488,7 +502,7 @@ function renderStrikeForm(session, state) {
         layout: "grid",
         columns: 3,
       }) : ""}
-      ${values.paymentMode === "practiced" ? renderChoice({name:"practicedConditions", label:"Условия отработанного удара", options:[["true","Да"],["false","Нет"]], value:values.practicedConditions ? "true" : ""}) : ""}` : ""}
+      ${effectivePaymentMode === "practiced" ? renderChoice({name:"practicedConditions", label:"Условия отработанного удара", options:[["true","Да"],["false","Нет"]], value:values.practicedConditions ? "true" : ""}) : ""}` : ""}
     ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}
   </form>`;
 }
@@ -499,14 +513,22 @@ function canApplyStrike(session, state) {
   );
   const values = currentInputs(session);
   const technique = MONK_TECHNIQUE_BY_ID.get(values.techniqueId);
+  const paymentMode = values.paymentModeExplicit
+    ? values.paymentMode
+    : getDefaultStrikePaymentMode({
+      state,
+      sequence: parent?.sequence,
+      attack: parent?.attack,
+      technique,
+    });
   if (!parent || !technique ||
       !getEffectiveSelectedTechniqueIds(state).has(technique.id) ||
-      techniqueUnavailableReason(state, parent.sequence, parent.attack, technique, values.paymentMode || "ki")) {
+      techniqueUnavailableReason(state, parent.sequence, parent.attack, technique, paymentMode || "ki")) {
     return false;
   }
   if (technique.id === "ll-monk:crippling-strike" &&
       !["blinded", "deafened", "unable-to-speak"].includes(values.effect)) return false;
-  return values.paymentMode !== "practiced" || values.practicedConditions === true;
+  return paymentMode !== "practiced" || values.practicedConditions === true;
 }
 
 function renderAttackRecord(attack, state, attackIndex, maximumAttacks) {
@@ -695,7 +717,17 @@ export function renderAttackWorkspace(session, state) {
   } else if (session.currentStep === "strike-input") {
     body = renderStrikeForm(session, state);
     const technique = MONK_TECHNIQUE_BY_ID.get(currentInputs(session).techniqueId);
-    const paymentMode = currentInputs(session).paymentMode || "ki";
+    const strikeParent = getCurrentWorkspaceStrikeParent(
+      state, session.strikeParent?.sequenceId, session.strikeParent?.attackId,
+    );
+    const paymentMode = currentInputs(session).paymentModeExplicit
+      ? currentInputs(session).paymentMode
+      : getDefaultStrikePaymentMode({
+        state,
+        sequence: strikeParent?.sequence,
+        attack: strikeParent?.attack,
+        technique,
+      });
     const paymentLabel = paymentMode === "practiced"
       ? "1 отработанный удар"
       : technique?.payment.replaceAll("Ki", "ци") ?? "";

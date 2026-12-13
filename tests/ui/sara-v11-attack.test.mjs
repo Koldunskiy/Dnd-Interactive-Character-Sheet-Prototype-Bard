@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { sara } from "../../data/sara.js";
 import { renderAttackWorkspace } from "../../scripts/render/render-attack-workspace.js";
+import { MONK_TECHNIQUE_BY_ID } from "../../data/monk-techniques.js";
+import {
+  getDefaultStrikePaymentMode,
+  resolveStrikePaymentMode,
+} from "../../scripts/workspace/technique-payment.js";
 
 function attackSession(firstD20) {
   const key = "attack-input:test";
@@ -110,4 +115,52 @@ test("WP-C strike choices show SL, save ability, practiced reasons and no undefi
   const css = readFileSync(new URL("../../styles/sara-ux-v11-attack.css", import.meta.url), "utf8");
   assert.match(css, /^body\.sara-ux\.sara-ux\.sara-ux\.sx-v11/m);
   assert.doesNotMatch(css, /var\(--(?:bg|card|card2|line|text|muted|gold|gold2|wine|wine2|ok|bad)\)|#[0-9a-f]{3,8}/i);
+});
+
+test("WP-F practiced strike payment defaults and negative guards", () => {
+  const technique = MONK_TECHNIQUE_BY_ID.get("ll-monk:crushing-strike");
+  const state = structuredClone(sara);
+  state.battleConsole = { current: { phase: "own-turn" } };
+  const base = {
+    state,
+    sequence: { kind: "attack-action" },
+    attack: { profileId: "unarmed" },
+    technique,
+  };
+
+  assert.equal(getDefaultStrikePaymentMode(base), "practiced");
+
+  const reaction = { ...base, sequence: { kind: "reaction-unarmed" } };
+  assert.equal(getDefaultStrikePaymentMode(reaction), "ki");
+
+  const projectile = { ...base, sequence: { kind: "returned-projectile" } };
+  assert.equal(getDefaultStrikePaymentMode(projectile), "ki");
+
+  const zero = structuredClone(base);
+  zero.state.combat.practiced.current = 0;
+  assert.equal(getDefaultStrikePaymentMode(zero), "ki");
+
+  const used = structuredClone(base);
+  used.state.monk.techniqueRuntime.practicedUsedThisTurn = true;
+  assert.equal(getDefaultStrikePaymentMode(used), "ki");
+
+  const waiting = structuredClone(base);
+  waiting.state.battleConsole = { current: { phase: "waiting" } };
+  assert.equal(getDefaultStrikePaymentMode(waiting), "ki");
+
+  const unsuitable = {
+    ...base,
+    technique: MONK_TECHNIQUE_BY_ID.get("ll-monk:indomitable-spirit"),
+  };
+  assert.equal(getDefaultStrikePaymentMode(unsuitable), "ki");
+
+  assert.equal(resolveStrikePaymentMode({
+    ...base,
+    paymentModeExplicit: true,
+    manualPaymentMode: "ki",
+  }), "ki");
+  assert.equal(resolveStrikePaymentMode({
+    ...base,
+    paymentModeExplicit: false,
+  }), "practiced");
 });
