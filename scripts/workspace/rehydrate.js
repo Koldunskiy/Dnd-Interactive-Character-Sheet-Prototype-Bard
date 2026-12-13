@@ -130,7 +130,14 @@ export function rehydrateFromState(state) {
       return;
     }
   }
-  const sequence = getSequence(state);
+  let sequence = getSequence(state);
+  if (!sequence && session.attackId) {
+    sequence = (state.monk?.combatAssistant?.activeSequences ?? []).find((candidate) =>
+      candidate.resolvedAttacks?.some((entry) => entry.id === session.attackId)) ?? null;
+    if (sequence) {
+      session.sequenceId = sequence.id;
+    }
+  }
   if (!sequence) {
     if (!session.isExistingSequence && session.currentStep === "attack-input") {
       const currentFingerprint = getRelevantFingerprint(state, session.sequenceId, true);
@@ -241,7 +248,8 @@ export function rehydrateFromState(state) {
       getUsedAttackSlots(sequence) < sequence.maximumAttacks;
     session.capabilities.canContinueSequence = canContinue;
     session.capabilities.canRecordAttack = canContinue;
-    session.strikeParent = getCurrentWorkspaceStrikeParent(state, sequence.id, resolvedAttack.id)
+    session.strikeParent = resolvedAttack.hitResult === "hit" &&
+      ["recorded", "recorded-outside-app"].includes(resolvedAttack.damageStatus)
       ? { sequenceId: sequence.id, attackId: resolvedAttack.id }
       : null;
     if (session.currentStep === "strike-input" && !session.strikeParent) {
