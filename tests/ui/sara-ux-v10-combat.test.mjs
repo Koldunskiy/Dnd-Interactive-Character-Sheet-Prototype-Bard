@@ -69,8 +69,8 @@ test("S2 waiting and outside screens use Sara headers", () => {
   outside.battleConsole = { ...(outside.battleConsole ?? {}), current: null };
   const exploration = markupFor(outside, owner);
   assert.match(exploration, /<h2>Вне боя<\/h2>/);
-  for (const title of ["Бросок", "Отдых", "Способности"]) {
-    assert.match(exploration, new RegExp(`<strong>${title}</strong>`));
+  for (const title of ["Восприятие", "Короткий", "Долгий", "Умения", "Расовые заклинания"]) {
+    assert.match(exploration, new RegExp(title));
   }
   assert.doesNotMatch(exploration, /<strong>Вещи<\/strong>/);
   assert.doesNotMatch(exploration, /<strong>Техники<\/strong>/);
@@ -93,13 +93,12 @@ test("outside abilities use command rows and hide duplicated techniques", () => 
   const outside = structuredClone(sara);
   outside.battleConsole = { ...(outside.battleConsole ?? {}), current: null };
   const markup = renderBattleConsole(outside, {
-    panel: "abilities",
+    panel: "home",
     ownerKey: JSON.stringify([owner.characterId, owner.sessionGeneration]),
   });
   assert.match(markup, /battle-command-row/);
   assert.doesNotMatch(markup, /Открыть панель/);
   assert.doesNotMatch(markup, /data-battle-navigate="techniques"/);
-  assert.match(markup, /data-battle-menu="home">Назад/);
 });
 
 test("S2 zero HP healing action is gold", () => {

@@ -1,5 +1,6 @@
 import { escapeHtml } from "./shared/spell-card.js";
 import { renderDiePicker } from "./workspace-inputs.js";
+import { icon } from "./icons.js";
 import { executeBattleCommand } from "../battle/battle-commands.js";
 import {
   getActiveWorkspaceSession,
@@ -102,7 +103,7 @@ function renderBattleCommandCard(entry) {
 }
 
 export function renderHomeActionCard({
-  icon,
+  icon: iconName,
   title,
   description,
   actionType,
@@ -113,20 +114,19 @@ export function renderHomeActionCard({
   warning = "",
   prominent = false,
 }) {
-  const paths = {
-    attack: '<path d="m6 18 12-12M14 5l5 5M4 20l5-1-4-4-1 5Z"/>',
-    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-    incoming: '<path d="M5 12h14M13 6l6 6-6 6"/><path d="M4 5v14"/>',
-    opportunity: '<path d="M13 2 5 13h6l-1 9 9-12h-6l-1-8Z"/>',
-    roll: '<circle cx="12" cy="12" r="9"/><path d="m8 8 8 8m0-8-8 8"/>',
-    ability: '<path d="M12 3 14.5 9.5 21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>',
-    inventory: '<path d="M4 7h16l-1 13H5L4 7Zm4 0a4 4 0 0 1 8 0"/>',
-    rest: '<path d="M20 15.5A8 8 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/>',
+  const iconNames = {
+    attack: "swords",
+    incoming: "shield",
+    opportunity: "react",
+    roll: "d20",
+    ability: "ki",
+    inventory: "bag",
+    rest: "moon",
+    menu: "dots",
   };
   return `<button type="button" class="battle-home-action${prominent ? " battle-home-action--primary primary" : ""}"
     ${hook} ${disabled ? "disabled" : ""}>
-    <span class="battle-home-action__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[icon] ?? paths.menu}</svg></span>
+    <span class="battle-home-action__icon">${icon(iconNames[iconName] ?? "dots")}</span>
     <span class="battle-home-action__content">
       <strong>${escapeHtml(title)}</strong>
       <span>${escapeHtml(description)}</span>
@@ -153,11 +153,17 @@ function getCommandCost(entry) {
     .join(" · ") ?? "";
 }
 
+function formatCombatSigned(value) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return "—";
+  return numeric >= 0 ? `+${numeric}` : String(numeric);
+}
+
 function renderBattleCommandRow(entry) {
   const enabled = entry.availability.enabled;
   const reason = enabled ? "" : (entry.availability.reasonRu ?? "");
   return `<button type="button" class="battle-command-row" data-battle-command-open="${escapeHtml(entry.id)}"
-    ${enabled ? "" : "disabled"}><span>${escapeHtml(entry.titleRu)}${reason ? `<small>${escapeHtml(reason)}</small>` : ""}</span>
+    ${enabled ? "" : "disabled"}><span class="battle-command-row__icon">${icon(entry?.activationBudget === "reaction" ? "react" : entry?.activationBudget === "bonus-action" ? "ki" : "swords")}</span><span>${escapeHtml(entry.titleRu)}${reason ? `<small>${escapeHtml(reason)}</small>` : ""}</span>
     <em>${escapeHtml(getCommandCost(entry))}</em></button>`;
 }
 
@@ -316,8 +322,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       ["bonus", "Бонусное", view.budget.bonusActionAvailable],
     ].map(([, label, available]) =>
       `<span class="combat-budget__item ${available ? "is-available" : "is-spent"}">
-        ${label}<b>${available ? "Доступно" : "Потрачено"}</b></span>`).join("")}
-    <span class="combat-budget__item is-available">Перемещение<b>${escapeHtml(derived.monk?.speedFeet ?? "—")} фт</b></span>
+        ${icon("check")} ${label}<b>${available ? "Доступно" : "Потрачено"}</b></span>`).join("")}
   </section>` : "";
 
   let phaseBody = "";
@@ -369,24 +374,69 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     <button type="submit" class="primary">${mode === "start" ? "В бой" : "Сохранить"}</button>
     <button type="button" data-battle-menu="home">Отмена</button></div></form>`;
   const toolsPanel = uiState.panel === "tools" ? `<section class="battle-secondary-tools">
-    <header><strong>Дополнительные инструменты</strong><button type="button" data-battle-menu="home">Закрыть</button></header>
-    ${renderInitiative(view.battle)}
-    ${restResumeId ? `<button type="button" data-battle-command-open="${escapeHtml(restResumeId)}">Продолжить сохранённое восстановление</button>` : ""}
-    <button type="button" data-battle-scene-action="saved-records">Сохранённые записи</button>
+    <header><strong>Дополнительные инструменты</strong><button type="button" class="battle-secondary-tools__close" data-battle-menu="home" aria-label="Закрыть">${icon("close")}</button></header>
+    ${view.phase !== "outside" ? `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-scene-action="initiative-info"><span class="battle-home-action__icon">${icon("d20")}</span><span class="battle-home-action__content"><strong>Инициатива</strong></span></button>` : ""}
+    ${restResumeId ? `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-command-open="${escapeHtml(restResumeId)}"><span class="battle-home-action__icon">${icon("moon")}</span><span class="battle-home-action__content"><strong>Продолжить восстановление</strong></span></button>` : ""}
+    <button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-scene-action="saved-records"><span class="battle-home-action__icon">${icon("save")}</span><span class="battle-home-action__content"><strong>Сохранённые записи</strong></span></button>
   </section>` : "";
   if (view.phase === "outside") {
+    const skillValues = derived?.skillValues ?? derived?.skills ?? derived?.skillMap ?? derived?.derivedSkills ?? {};
+    const quickSkills = [
+      ["perception", "Восприятие"],
+      ["insight", "Проницательность"],
+      ["stealth", "Скрытность"],
+      ["acrobatics", "Акробатика"],
+      ["athletics", "Атлетика"],
+      ["deception", "Обман"],
+    ];
+    const shortRestHitDice = state.monk?.functionalRuntime?.shortRest?.hitDiceAvailable ??
+      state.monk?.hitDice?.available ?? "—";
+    const longRestBenefits = `ХП ${escapeHtml(derived.currentHitPoints)}/${escapeHtml(derived.maxHitPoints)} · Приёмы ${escapeHtml(derived.practiced?.current)}/${escapeHtml(derived.practiced?.maximum)}`;
+    const shortRestBenefits = `Ци ${escapeHtml(derived.ki?.current)}/${escapeHtml(derived.ki?.maximum)} · Кости хитов ${escapeHtml(shortRestHitDice)}`;
     const outsideAbilities = commands.filter((entry) =>
-      entry.id.startsWith("racial-spell:") || entry.id === "mystic-regeneration");
+      entry.id.startsWith("racial-spell:"));
+    const outsideMystic = commands.filter((entry) =>
+      entry.id === "mystic-regeneration");
+    const abilityRows = (entries) => entries.map((entry) =>
+      `<button type="button" class="battle-command-row" data-battle-command-open="${escapeHtml(entry.id)}"
+        ${entry.availability.enabled ? "" : "disabled"}><span class="battle-command-row__icon">${icon("ki")}</span>
+        <span>${escapeHtml(entry.titleRu)}${entry.availability.enabled ? "" : `<small>${escapeHtml(entry.availability.reasonRu ?? "")}</small>`}</span></button>`).join("");
     const home = `<h2>Вне боя</h2>
-    <div class="rows battle-quick-rolls">
-      ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all" data-battle-roll-entry="quick"' })}
-      ${renderHomeActionCard({ icon: "ability", title: "Способности", description: "Перейти к доступным способностям.", actionType: "Открыть меню", hook: 'data-battle-menu="abilities"' })}
-      ${renderHomeActionCard({ icon: "rest", title: "Отдых", description: "записать завершённый отдых", actionType: "открыть", hook: 'data-battle-command-open="completed-rest"' })}
+    <section class="outside-quick-rolls" aria-label="Быстрые броски">
+      <div class="outside-quick-rolls__strip">
+        ${quickSkills.map(([id, label]) => `<button type="button" class="outside-skill-chip"
+          data-battle-roll-shortcut="ability-check" data-battle-roll-entry="quick" data-roll-id="${escapeHtml(id)}"
+          aria-label="Бросить проверку: ${escapeHtml(label)}, ${escapeHtml(formatCombatSigned(skillValues[id]))}">
+          <span>${escapeHtml(label)}</span><strong>${escapeHtml(formatCombatSigned(skillValues[id]))}</strong></button>`).join("")}
+        <button type="button" class="outside-skill-chip outside-skill-chip--other"
+          data-battle-roll-shortcut="all" data-battle-roll-entry="quick"><span>Другой бросок</span></button>
+      </div>
+    </section>
+    <section class="outside-rest" aria-label="Отдых">
+      <h3>Отдых</h3>
+      <div class="outside-rest__grid">
+        <button type="button" class="outside-rest-card" data-battle-command-open="completed-rest" data-rest-kind="short">
+          ${icon("moon")}<strong>Короткий</strong><span>${shortRestBenefits}</span>
+        </button>
+        <button type="button" class="outside-rest-card" data-battle-command-open="completed-rest" data-rest-kind="long">
+          ${icon("moon")}<strong>Долгий</strong><span>${longRestBenefits}</span>
+        </button>
+      </div>
+    </section>
+    <section class="outside-abilities" aria-label="Умения">
+      <h3>Умения</h3>
+      <div class="battle-command-grid">${outsideMystic.length ? abilityRows(outsideMystic) : "<p>Нет доступных умений.</p>"}</div>
+    </section>
+    <section class="outside-racial" aria-label="Расовые заклинания">
+      <h3>Расовые заклинания</h3>
+      <div class="battle-command-grid">${outsideAbilities.length ? abilityRows(outsideAbilities) : "<p>Нет доступных заклинаний.</p>"}</div>
+    </section>
+    <div class="outside-secondary-actions">
+      ${restResumeId ? `<button type="button" class="battle-home-action" data-battle-command-open="${escapeHtml(restResumeId)}"><span class="battle-home-action__icon">${icon("moon")}</span><span class="battle-home-action__content"><strong>Продолжить восстановление</strong></span></button>` : ""}
+      <button type="button" class="battle-home-action" data-battle-scene-action="saved-records"><span class="battle-home-action__icon">${icon("save")}</span><span class="battle-home-action__content"><strong>Сохранённые записи</strong></span></button>
     </div>`;
-    const abilities = `<section><div class="battle-command-grid">${outsideAbilities.map(renderBattleCommandRow).join("")}</div>
-      <button type="button" data-battle-menu="home">Назад</button></section>`;
     phaseBody = `${uiState.panel === "tools" ? toolsPanel : uiState.panel === "initiative-start" ? initiativeForm("start")
-      : uiState.panel === "abilities" ? abilities : uiState.panel === "home" ? home : ""}
+      : uiState.panel === "home" ? home : ""}
       ${savedRecordsPanel}`;
     primaryFooter = uiState.panel === "home" ? `<button type="button" class="primary"
       data-battle-scene-action="initiative">Начать бой</button>` : "";
@@ -1004,7 +1054,11 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
     }
     const commandButton = event.target.closest("[data-battle-command-open]");
     if (commandButton && root.contains(commandButton) && !commandButton.disabled) {
-      const result = openSaraBattleCommand(commandButton.dataset.battleCommandOpen, commandButton);
+      const restKind = ["short", "long"].includes(commandButton.dataset.restKind)
+        ? commandButton.dataset.restKind
+        : undefined;
+      const result = openSaraBattleCommand(commandButton.dataset.battleCommandOpen, commandButton,
+        restKind ? { restKind } : {});
       if (!result.ok) {
         reportFailure(result.reason);
       }
