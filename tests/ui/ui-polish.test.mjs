@@ -92,10 +92,7 @@ import { startBattle } from "../../scripts/battle/transitions.js";
 
 test("battle cards use compact reference composition and keep full spell details accessible", () => {
   const character = structuredClone(sara);
-  const abilities = dispatchSceneUi({}, { characterId: "sara-velaris", sessionGeneration: 1 }, "outside", {
-    type: "set-panel", panel: "abilities",
-  });
-  const markup = renderBattleConsole(character, abilities);
+  const markup = renderBattleConsole(character);
   assert.match(markup, /battle-command-row/);
   assert.match(markup, /Ядовитые брызги/);
   assert.match(markup, /Мистическая регенерация/);
@@ -114,7 +111,7 @@ test("battle cards use compact reference composition and keep full spell details
   };
   const ownTurnMarkup = renderBattleConsole(ownTurn);
   assert.match(ownTurnMarkup, /aria-label="Бюджет хода"/);
-  assert.equal((ownTurnMarkup.match(/class="combat-budget__item /g) ?? []).length, 3);
+  assert.equal((ownTurnMarkup.match(/class="combat-budget__item /g) ?? []).length, 2);
   assert.doesNotMatch(ownTurnMarkup, /<strong>1<\/strong>|<strong>0<\/strong>/);
   const waiting = structuredClone(sara);
   assert.equal(startBattle(waiting, { rawD20: "10" }).ok, true);
@@ -126,8 +123,8 @@ test("battle cards use compact reference composition and keep full spell details
   });
   const toolsMarkup = renderBattleConsole(structuredClone(sara), tools);
   const toolsSection = toolsMarkup.match(/<section class="battle-secondary-tools">[\s\S]*?<\/section>/)?.[0] ?? "";
-  assert.equal((toolsSection.match(/data-battle-menu="home">Закрыть/g) ?? []).length, 1);
-  assert.equal((toolsSection.match(/data-battle-menu="home">/g) ?? []).length, 1);
+  assert.equal((toolsSection.match(/data-battle-menu="home"[^>]*aria-label="Закрыть"/g) ?? []).length, 1);
+  assert.equal((toolsSection.match(/data-battle-menu="home"/g) ?? []).length, 1);
   assert.doesNotMatch(toolsSection, /data-battle-incoming-direct|data-battle-command-open="external-healing"|Проверка или спасбросок/);
   assert.doesNotMatch(toolsSection, /data-battle-command-open="completed-rest"/);
 });

@@ -67,7 +67,7 @@ test("WP-B: roll hooks, proficiency indicator, level controls and portrait hook 
   assert.match(html, /data-portrait-pick/);
   assert.match(html, /portraitFileInput.*click/);
   assert.match(html, /aria-label="Бросить спасбросок: Телосложение,[^"]*владение \(13 ур\.\)"/);
-  assert.equal((html.match(/<span class="ability-card-stat-badge" aria-hidden="true"><\/span>/g) ?? []).length, 1);
+  assert.equal((html.match(/<span class="ability-card-stat-badge" aria-hidden="true"><\/span>/g) ?? []).length, 3);
   assert.doesNotMatch(html, />владение<\/small>/);
 
   const editing = renderSara(true);

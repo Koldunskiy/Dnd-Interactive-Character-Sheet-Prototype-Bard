@@ -518,6 +518,8 @@ function renderAttackRecord(attack, state, attackIndex, maximumAttacks) {
     ${attack.optionalTargetLabel ? `<p>${escapeHtml(attack.optionalTargetLabel)}</p>` : ""}
     <p>${recordedAttackFormula(attack)}</p>
     ${attack.hitResult === "miss" ? "<p>Промах · урон 0</p>" : ""}
+    ${attack.hitResult === "hit" && recordedDamage != null
+      ? `<p>Урон: ${escapeHtml(String(recordedDamage))}</p>` : ""}
     ${attack.damageStatus === "awaiting-damage" ? "<p>Ожидает записи урона.</p>" : ""}
     ${attack.damageStatus === "recorded-outside-app" ? "<p>Урон учтён вне приложения.</p>" : ""}
     ${attack.hitResult === "hit" && recordedDamage != null
@@ -772,7 +774,7 @@ export function renderAttackWorkspace(session, state) {
               (attack.damageStatus === "awaiting-damage" ||
                attack.damageStatus == null && attack.damageTotalBeforeTargetModifiers == null));
             return `<section class="workspace-record-total" aria-label="Итоговый урон за серию">
-              <span>Итоговый урон за серию</span>
+              <span>Итого урон: ${escapeHtml(String(total))} до поправок цели</span>
               <strong data-series-damage-total>${escapeHtml(String(total))}</strong>
               ${hasAwaiting ? "<small>Есть удары без записи урона</small>" : "<small>До поправок цели</small>"}
             </section>`;
