@@ -131,7 +131,7 @@ test("T5B outcome hit is labeled as Попал", () => {
   assert.match(markup, /incoming-miss"/);
 });
 
-test("P6/P7 incoming workspace has title-only header and stage-local footer matrix", () => {
+test("P6/P7 incoming workspace has header navigation and stage-local footer matrix", () => {
   const state = structuredClone(sara);
   const draft = createIncomingEventDraft(state, owner(), { source: "melee" });
   draft.stage = "outcome";
@@ -141,12 +141,12 @@ test("P6/P7 incoming workspace has title-only header and stage-local footer matr
     workspaceSessionId: "p6-p7-test",
     incomingDraft: draft,
   }, state);
-  assert.doesNotMatch(view.header, /data-workspace-action=/);
+  assert.match(view.header, /incoming-cancel"/);
   assert.match(view.header, /Входящее событие/);
   assert.match(view.footer, /incoming-workspace__actions/);
   assert.match(view.footer, /incoming-hit"[^>]*>Попал/);
   assert.match(view.footer, /incoming-miss"/);
-  assert.match(view.footer, /incoming-cancel"/);
+  assert.doesNotMatch(view.footer, /incoming-cancel"/);
   assert.doesNotMatch(view.body, /Урон по КД\./);
 });
 

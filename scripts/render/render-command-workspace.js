@@ -226,13 +226,15 @@ function renderCommandForm(session, state) {
     ${selectedD20
       ? `<p>При преимуществе введите больший результат двух костей, при помехе - меньший. Приложение добавит модификатор.</p>
         <div class="workspace-entry-core">
-          ${renderDiePicker({ name:"firstD20", label:"Выбранный физический к20", sides:20, value:draft.firstD20 ?? "" })}
+          <div class="d20 sx-d20-grid">
+            ${renderDiePicker({ name:"firstD20", label:"Выбранный физический к20", sides:20, value:draft.firstD20 ?? "" })}
+          </div>
           <input type="hidden" data-workspace-field="d20InputMode" name="d20InputMode" value="selected">
           <input type="hidden" data-workspace-field="rollMode" name="rollMode" value="preselected">
           <input type="hidden" data-workspace-field="secondD20" name="secondD20" value="">
           <section class="workspace-entry-result workspace-attack-result workspace-roll-result" aria-live="polite">
             <span class="workspace-attack-result__label" data-roll-label>${escapeHtml(selectedLabel)}</span>
-            <output class="workspace-attack-result__total" data-roll-total>—</output>
+            <output class="workspace-attack-result__total sx-pop" data-roll-total>—</output>
             <span class="workspace-attack-result__formula" data-roll-formula></span>
             <span class="workspace-input-message" data-roll-validation role="status"></span>
           </section>
@@ -248,14 +250,16 @@ function renderCommandForm(session, state) {
         </fieldset>
         <div class="workspace-entry-core">
           <div class="workspace-entry-fields ${rollMode === "normal" ? "" : "workspace-entry-fields--pair"}">
-            ${renderDiePicker({ name:"firstD20", label:"Физический к20", sides:20, value:draft.firstD20 ?? "" })}
-            <div data-workspace-second-d20 ${rollMode === "normal" ? "hidden" : ""}>
-              ${renderDiePicker({ name:"secondD20", label:"Второй к20", sides:20, value:draft.secondD20 ?? "" })}
+            <div class="d20 sx-d20-grid">
+              ${renderDiePicker({ name:"firstD20", label:"Физический к20", sides:20, value:draft.firstD20 ?? "" })}
+              <div data-workspace-second-d20 ${rollMode === "normal" ? "hidden" : ""}>
+                ${renderDiePicker({ name:"secondD20", label:"Второй к20", sides:20, value:draft.secondD20 ?? "" })}
+              </div>
             </div>
           </div>
           <section class="workspace-entry-result workspace-attack-result workspace-roll-result" aria-live="polite">
             <span class="workspace-attack-result__label" data-roll-label>${escapeHtml(selectedLabel)}</span>
-            <output class="workspace-attack-result__total" data-roll-total>—</output>
+            <output class="workspace-attack-result__total sx-pop" data-roll-total>—</output>
             <span class="workspace-attack-result__formula" data-roll-formula></span>
             <span class="workspace-roll-result__selected" data-roll-selected></span>
             <span class="workspace-roll-result__modifiers" data-roll-modifiers></span>
