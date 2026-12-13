@@ -11,6 +11,7 @@ export function getSaraHudModel(state, derived = getDerivedStats(state)) {
       effect.name.trim())
     : [];
   return {
+    profileId: state?.profile?.id ?? null,
     hp: derived.currentHitPoints,
     maxHp: derived.maxHitPoints,
     tempHp: derived.tempHitPoints,
@@ -65,6 +66,12 @@ export function renderSaraHud(model, {
   showZeroHpBanner = false,
   quickActionsMarkup = "",
 } = {}) {
+  if (model.profileId && model.profileId !== "sara-velaris") {
+    return `<section class="battle-hud battle-hud--legacy" aria-label="Показатели боя">
+      <div><span>ХП</span><strong>${escapeHtml(model.hp)}</strong></div>
+      <div><span>Ци</span><strong>${escapeHtml(model.ki?.current ?? "—")} / ${escapeHtml(model.ki?.maximum ?? "—")}</strong></div>
+    </section>`;
+  }
   const layout = ["scene", "header", "task"].includes(presentation) ? presentation : "scene";
   const format = (value) => escapeHtml(value ?? "—");
   const resource = (label, current, maximum, kind) => {

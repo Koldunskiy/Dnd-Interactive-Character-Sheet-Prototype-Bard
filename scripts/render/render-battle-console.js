@@ -440,6 +440,23 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       ${savedRecordsPanel}`;
     primaryFooter = uiState.panel === "home" ? `<button type="button" class="primary"
       data-battle-scene-action="initiative">Начать бой</button>` : "";
+    if (state.profile?.id !== "sara-velaris") {
+      const outsideAbilities = commands.filter((entry) =>
+        entry.id.startsWith("racial-spell:") || entry.id === "mystic-regeneration");
+      const legacyAbilities = `<section><div class="battle-command-grid">${outsideAbilities.map(renderBattleCommandRow).join("")}</div>
+        <button type="button" data-battle-menu="home">Назад</button></section>`;
+      const legacyHome = `<h2>Вне боя</h2>
+      <div class="rows battle-quick-rolls">
+        ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all" data-battle-roll-entry="quick"' })}
+        ${renderHomeActionCard({ icon: "ability", title: "Способности", description: "Перейти к доступным способностям", actionType: "Открыть меню", hook: 'data-battle-menu="abilities"' })}
+        ${renderHomeActionCard({ icon: "rest", title: "Отдых", description: "записать завершённый отдых", actionType: "открыть", hook: 'data-battle-command-open="completed-rest"' })}
+      </div>`;
+      phaseBody = `${uiState.panel === "tools" ? toolsPanel : uiState.panel === "initiative-start" ? initiativeForm("start")
+        : uiState.panel === "abilities" ? legacyAbilities : uiState.panel === "home" ? legacyHome : ""}
+        ${savedRecordsPanel}`;
+      primaryFooter = uiState.panel === "home" ? `<button type="button" class="primary"
+        data-battle-scene-action="initiative">Начать бой</button>` : "";
+    }
   } else if (view.phase === "waiting") {
     const opportunityAttack = commands.find((entry) => entry.id === "opportunity-unarmed");
     const model = saraHudModel;
