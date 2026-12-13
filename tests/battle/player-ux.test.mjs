@@ -138,8 +138,9 @@ test("player-first attacks, natural exceptions, damage, and optional techniques 
     openNormalAttack();
     let exceptionSequenceId = getWorkspaceSessionForTests().sequenceId;
     dialog.forms.attack = new FixtureForm("attack", {
-      rollMode: "normal", firstD20: "1", confirmSeparateAction: true,
+      rollMode: "normal", firstD20: "1", confirmSeparateAction: false,
     });
+    fireWorkspaceAction(dialog, "attack-separate-action");
     fireWorkspaceAction(dialog, "attack-hit");
     assert.equal(getState().monk.combatAssistant.activeSequences
       .find((entry) => entry.id === exceptionSequenceId), undefined);
@@ -147,18 +148,17 @@ test("player-first attacks, natural exceptions, damage, and optional techniques 
     assert.match(dialog.body.innerHTML, /Нажмите «Попадание» ещё раз/);
     dialog.forms.attack = new FixtureForm("attack", {
       rollMode: "normal", firstD20: "1",
-      confirmSeparateAction: true,
+      confirmSeparateAction: false,
     });
     fireWorkspaceAction(dialog, "attack-hit");
     assert.equal(getState().monk.combatAssistant.activeSequences
       .find((entry) => entry.id === exceptionSequenceId), undefined);
     assert.equal(getWorkspaceSessionForTests().currentStep, "damage-input");
-    exceptionSequenceId = getState().monk.combatAssistant.activeSequences
-      .at(-1)?.id ?? exceptionSequenceId;
-
     const exceptionAttackId = getWorkspaceSessionForTests().attackId;
     dialog.forms.damage = new FixtureForm("damage", { damage1: "3" });
     fireWorkspaceAction(dialog, "submit-damage");
+    exceptionSequenceId = getWorkspaceSessionForTests().sequenceId;
+    assert.ok(getState().monk.combatAssistant.activeSequences.some((entry) => entry.id === exceptionSequenceId), "second series must be recorded as a new sequence");
     activeSequence = getState().monk.combatAssistant.activeSequences
       .find((entry) => entry.id === exceptionSequenceId);
     assert.equal(activeSequence.resolvedAttacks[0].hitResult, "hit");
