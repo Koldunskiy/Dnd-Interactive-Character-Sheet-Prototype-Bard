@@ -52,7 +52,7 @@ test("S4: Sara profile tags, header, stats and ability table use target markup",
     assert.match(root.innerHTML, /<div class="head sara-tab-heading"/);
     assert.equal((root.innerHTML.match(/data-action="toggle-profile-edit"/g) ?? []).length, 1);
     assert.equal((root.innerHTML.match(/<span class="tag">/g) ?? []).length, 4);
-    assert.equal((root.innerHTML.match(/<div class="hero-stat-card stat">/g) ?? []).length, 6);
+    assert.equal((root.innerHTML.match(/<div class="hero-stat-card stat">/g) ?? []).length, 7);
     assert.match(root.innerHTML, /<thead><tr class="colh">/);
     assert.equal((root.innerHTML.match(/<tr class="profile-ability-row"/g) ?? []).length, 6);
     assert.equal((root.innerHTML.match(/class="(?:prof )?profile-ability-roll"/g) ?? []).length, 12);
@@ -66,7 +66,8 @@ test("S4: Sara skills, passives and disclosure blocks use target markup", () => 
     assert.match(root.innerHTML, /<input type="search" data-sara-skill-search/);
     assert.doesNotMatch(root.innerHTML, /<label[^>]*>[\s\S]*data-sara-skill-search/);
     assert.equal((root.innerHTML.match(/class="profile-skill-card profile-skill-card--button"/g) ?? []).length, 18);
-    assert.match(root.innerHTML, /Пассивные: восприятие 14 · проницательность 19 · расследование 9/);
+    assert.doesNotMatch(root.innerHTML, /<p class="note profile-passives"/);
+    assert.match(root.innerHTML, /Пассивные чувства/);
     assert.match(root.innerHTML, /<h2>Подробнее<\/h2>/);
     for (const summary of [/Раса:/, /Предыстория:/, /Черты и умения \(\d+\)/]) {
       assert.match(root.innerHTML, summary);

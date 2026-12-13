@@ -1,4 +1,11 @@
-import { getFeatureReference, getRaceTraitReference } from "../rules/reference.js";
+import {
+  getFeatureReference,
+  getRaceTraitReference,
+  getSaraProfileBackgroundReference,
+  getSaraProfileRaceReference,
+  SARA_PROFILE_FEATS,
+} from "../rules/reference.js";
+import { icon } from "./icons.js";
 import { setPanelMarkup } from "./sara-dom.js";
 
 const ABILITY_META = {
@@ -209,12 +216,13 @@ function renderSaraAbilityRollButton(card, kind, value, extraClass = "", badge =
 function renderSaraAbilityRow(card) {
   const isConstitution = card.id === "constitution";
   const canEdit = card.profileEditing && card.editable && isConstitution;
+  const canToggleSave = card.profileEditing && card.editable;
   const saveProficient = card.saveProficient;
   const proficiencyTitle = saveProficient
     ? isConstitution && card.level >= 13 ? "Владение (13 ур.)" : "Владение"
     : "";
   const badge = saveProficient
-    ? `<small class="ability-card-stat-badge">владение</small>` : "";
+    ? `<span class="ability-card-stat-badge" aria-hidden="true"></span>` : "";
   return `
     <tr class="profile-ability-row" data-sara-ability="${escapeHtml(card.id)}">
       <th scope="row" class="profile-ability-name">
@@ -225,17 +233,25 @@ function renderSaraAbilityRow(card) {
         ${canEdit ? `<details class="ability-card-base-editor">
           <summary>Изменить исходное значение · ${escapeHtml(card.score)}</summary>
           <div class="ability-card-base-editor__actions">
-            <button type="button" class="ability-adjust-btn" data-action="ability-adjust" data-ability-id="constitution" data-delta="-1">−</button>
-            <button type="button" class="ability-adjust-btn" data-action="ability-adjust" data-ability-id="constitution" data-delta="1">+</button>
+            <button type="button" class="ability-adjust-btn" data-action="ability-adjust" data-ability-id="constitution" data-delta="-1" aria-label="Уменьшить исходное значение: Телосложение">${icon("minus", { size: "sm" })}</button>
+            <button type="button" class="ability-adjust-btn" data-action="ability-adjust" data-ability-id="constitution" data-delta="1" aria-label="Увеличить исходное значение: Телосложение">${icon("plus", { size: "sm" })}</button>
           </div>
         </details>` : ""}
       </th>
       <td>${renderSaraAbilityRollButton(card, "ability-check", card.checkValue)}</td>
-      <td>${renderSaraAbilityRollButton(card, "saving-throw", card.saveValue, card.saveProficient ? "prof" : "", badge, proficiencyTitle)}</td>
+      <td>${canToggleSave ? `
+        <button type="button" class="save-toggle-btn${card.saveProficient ? " save-toggle-btn--active prof" : ""}"
+          data-action="saving-throw-toggle" data-ability-id="${escapeHtml(card.id)}"
+          aria-pressed="${card.saveProficient ? "true" : "false"}"
+          aria-label="Владение спасброском ${escapeHtml(card.label)}"
+          title="Владение спасброском ${escapeHtml(card.label)}">
+          ${escapeHtml(formatSigned(card.saveValue))}
+          ${badge}
+        </button>` : renderSaraAbilityRollButton(card, "saving-throw", card.saveValue, card.saveProficient ? "prof" : "", badge, proficiencyTitle)}</td>
     </tr>`;
 }
 
-function renderSaraAbilitiesSection(cards) {
+function renderSaraAbilitiesSection(cards, proficiencyBonus) {
   return `
     <section class="panel-section" data-sara-key="profile-abilities">
       <h2>Характеристики <span class="sara-hint">нажми значение, чтобы бросить</span></h2>
@@ -243,12 +259,11 @@ function renderSaraAbilitiesSection(cards) {
         <thead><tr class="colh"><th>Характеристика</th><th>Проверка</th><th>Спасбросок</th></tr></thead>
         <tbody>${cards.map(renderSaraAbilityRow).join("")}</tbody>
       </table>
+      <div class="legend"><span><i></i>владение спасброском</span><span>Мастерство ${escapeHtml(formatSigned(proficiencyBonus))}</span></div>
     </section>`;
 }
 
 function renderSaraSkillsSection(character, derived) {
-  const skillValues = getDerivedSkillMap(derived);
-  const passiveValue = (id) => 10 + Number(skillValues[id] ?? 0);
   return `
     <section class="panel-section profile-skills-panel" data-sara-key="profile-skills">
       <h2>Навыки</h2>
@@ -260,7 +275,6 @@ function renderSaraSkillsSection(character, derived) {
             <div class="profile-skill-grid">${skillIds.map((skillId) => renderSkillCard(skillId, character, derived)).join("")}</div>
           </section>`).join("")}
       </div>
-      <p class="note profile-passives">Пассивные: восприятие ${passiveValue("perception")} · проницательность ${passiveValue("insight")} · расследование ${passiveValue("investigation")}</p>
     </section>`;
 }
 
@@ -379,7 +393,7 @@ function renderFeatureToggle({
 function renderAbilitiesSection(character, derived) {
   const cards = getAbilityCardsData(character, derived);
   if (character.profile?.id === "sara-velaris") {
-    return renderSaraAbilitiesSection(cards);
+    return renderSaraAbilitiesSection(cards, derived?.proficiencyBonus);
   }
 
   return `
@@ -529,27 +543,17 @@ function renderRaceDetails(raceDetails, characterId = "aurelia") {
   if (!fields.length && !traits.length) return "";
 
   if (characterId === "sara-velaris") {
+    const raceReference = getSaraProfileRaceReference(raceDetails);
     const bodyMarkup = `
-      ${fields.length ? `<div class="info-grid">
-        ${fields.map(([label, value]) => `<div class="info-card">
-          <div class="info-label">${escapeHtml(label)}</div>
-          <div class="info-value">${escapeHtml(value)}</div>
-        </div>`).join("")}
-      </div>` : ""}
-      ${traits.length ? `<div class="feature-list">
-        ${traits.map((trait, index) => {
-          const reference = getRaceTraitReference(trait);
-          return `
-            <details class="feature-card profile-responsive-disclosure"
-              data-profile-disclosure="race-trait-${index}">
-              <summary class="profile-disclosure-summary profile-feature-summary">
-                <span class="feature-title" role="heading" aria-level="3">${escapeHtml(trait.name)}</span>
-              </summary>
-              <p class="feature-text">${escapeHtml(reference ?? trait.text)}</p>
-              ${reference && trait.text ? `<details class="profile-text-disclosure"><summary>Текст записи</summary><p class="feature-text">${escapeHtml(trait.text)}</p></details>` : ""}
-            </details>`;
-        }).join("")}
-      </div>` : ""}`;
+      <div class="ref">
+        <p class="meta">${escapeHtml(raceReference.source)} · ${escapeHtml(raceReference.size)} · базовая скорость ${raceReference.speedFeet} фт</p>
+        ${fields.length ? `<div class="info-grid">${fields.map(([label, value]) => `<div class="info-card"><div class="info-label">${escapeHtml(label)}</div><div class="info-value">${escapeHtml(value)}</div></div>`).join("")}</div>` : ""}
+        <div class="f"><b>Тёмное зрение</b><p>В пределах 60 футов тёмное зрение позволяет видеть как при тусклом свете, а при тусклом свете — как при ярком; в темноте различаются только оттенки серого.</p></div>
+        <div class="f"><b>Сопротивление магии</b><p>Преимущество на спасброски против заклинаний.</p></div>
+        <div class="f"><b>Стойкость к яду</b><p>Преимущество на спасброски против состояния «Отравлен» и его окончания; сопротивление урону ядом.</p></div>
+        <div class="f"><b>Змеиная магия</b><p>Известны расовые заклинания; характеристика заклинаний определяется описанием наследия.</p></div>
+        <div class="f"><b>Языки</b><p>Общий, Драконий (согласовать).</p></div>
+      </div>`;
     return renderSaraFold("race", `Раса: ${raceDetails.name}`, bodyMarkup);
   }
 
@@ -629,30 +633,14 @@ function renderBackgroundDetails(backgroundDetails, characterId = "aurelia") {
     !personaFields.length) return "";
 
   if (characterId === "sara-velaris") {
+    const backgroundReference = getSaraProfileBackgroundReference();
     const bodyMarkup = `
-      <div class="feature-card">
-        ${backgroundDetails.name ? `<h3 class="feature-title">${escapeHtml(backgroundDetails.name)}</h3>` : ""}
-        ${skills ? `<p class="feature-text">Владение навыками: ${escapeHtml(skills)}.</p>` : ""}
-        ${tools ? `<p class="feature-text">Владение инструментами: ${escapeHtml(tools)}.</p>` : ""}
-        ${backgroundDetails.feature ? `
-          <details class="profile-text-disclosure profile-responsive-disclosure" data-profile-disclosure="background-feature">
-            <summary class="profile-disclosure-summary">
-              <span class="feature-title" role="heading" aria-level="3">${escapeHtml(backgroundDetails.feature.name)}</span>
-            </summary>
-            ${backgroundDetails.feature.name === "По многочисленным просьбам"
-              ? `<p class="feature-text">Может найти место для выступления. Если выступает каждый вечер, обычно получает бесплатную скромную или комфортную пищу и ночлег в зависимости от заведения, местную узнаваемость и доброжелательное отношение. Это не гарантирует проверок общения и не создаёт автоматический доход.</p><details class="profile-text-disclosure"><summary>Текст записи</summary><p class="feature-text">${escapeHtml(backgroundDetails.feature.text)}</p></details>`
-              : `<p class="feature-text">${escapeHtml(backgroundDetails.feature.text)}</p>`}
-          </details>` : ""}
-      </div>
-      ${personaFields.length ? `<div class="feature-list">
-        ${personaFields.map(([label, value]) => `<details class="feature-card profile-responsive-disclosure"
-          data-profile-disclosure="background-persona-${label}">
-          <summary class="profile-disclosure-summary profile-feature-summary">
-            <span class="feature-title" role="heading" aria-level="3">${escapeHtml(label)}</span>
-          </summary>
-          <p class="feature-text">${escapeHtml(value)}</p>
-        </details>`).join("")}
-      </div>` : ""}`;
+      <div class="ref">
+        <p class="meta">${escapeHtml(backgroundReference.source)}</p>
+        <div class="f"><b>Владения</b><p>Навыки: ${escapeHtml(backgroundReference.skills)}. Инструменты: ${escapeHtml(backgroundReference.tools)}.</p></div>
+        <div class="f"><b>Особенность: ${escapeHtml(backgroundReference.feature)}</b><p>${escapeHtml(backgroundReference.featureText)}</p></div>
+        <div class="f"><b>Специализация: ${escapeHtml(backgroundReference.specialization)}</b><p>${escapeHtml(backgroundReference.specializationText)}</p></div>
+      </div>`;
     return renderSaraFold("background", `Предыстория: ${backgroundDetails.name}`, bodyMarkup);
   }
 
@@ -743,26 +731,19 @@ function renderClassFeatures(features, character, derived) {
   if (!projectedFeatures.length) return "";
 
   if (character.profile?.id === "sara-velaris") {
-    const summary = `Черты и умения (${projectedFeatures.length})`;
+    const availableFeatures = SARA_PROFILE_FEATS.filter((feature) =>
+      Number(feature.level) <= level);
+    const featureEntries = availableFeatures.length
+      ? availableFeatures.map((feature) => ({ ...feature, category: "Черта", id: `reference-${feature.level}-${feature.name}` }))
+      : projectedFeatures.filter((feature) => Number(feature.level ?? 1) <= level);
+    const summary = `Черты и умения (${featureEntries.length})`;
     const bodyMarkup = `
-      <div class="feature-list">
-        ${projectedFeatures.map((feature, index) => {
-          const reference = getFeatureReference(feature, character, derived);
-          return `
-            <details class="feature-card profile-responsive-disclosure" data-profile-disclosure="class-feature-${index}">
-              <summary class="profile-disclosure-summary profile-feature-summary">
-                <span class="feature-topline">
-                  <span class="feature-badge">${escapeHtml(feature.category ?? "Черта")}</span>
-                  <span class="feature-level">Уровень ${escapeHtml(feature.level ?? "—")}</span>
-                </span>
-                <span class="feature-title" role="heading" aria-level="3">${escapeHtml(feature.name)}</span>
-              </summary>
-              ${reference
-                ? `<p class="feature-text"><strong>${escapeHtml(reference.headline)}</strong></p><details class="profile-text-disclosure"><summary>Правило</summary><p class="feature-text">${escapeHtml(reference.details)}</p></details>${feature.text ? `<details class="profile-text-disclosure"><summary>Сохранённый текст записи</summary><p class="feature-text">${escapeHtml(feature.text)}</p></details>` : ""}`
-                : `<p class="feature-text">${escapeHtml(feature.text)}</p>`}
-              ${renderFeatureRulesToggle(feature, character)}
-            </details>`;
-        }).join("")}
+      <div class="ref">
+        ${featureEntries.map((feature, index) => `
+          <details class="feature-card feat" data-profile-disclosure="class-feature-${index}">
+            <summary><span>${escapeHtml(feature.name)}</span><small>ур. ${escapeHtml(feature.level)}</small></summary>
+            <p>${escapeHtml(feature.text)}</p>
+          </details>`).join("")}
       </div>`;
     return renderSaraFold("class-features", summary, bodyMarkup);
   }
@@ -896,27 +877,41 @@ export function renderProfile(root, character, derived) {
   ]).filter(Boolean);
 
   const saraStats = isSara ? `
-    <div class="stats">
-      <div class="hero-stat-card stat">
+    <div class="stats five">
+      <div class="hero-stat-card stat level-stat-card">
         <small>Уровень</small><b>${escapeHtml(profile.level ?? "—")}</b>
         ${editing ? `<div class="level-stat-row__controls">
-          <button type="button" class="level-inline-btn" data-action="level-adjust" data-delta="1" aria-label="Повысить уровень" title="Повысить уровень">▴</button>
-          <button type="button" class="level-inline-btn" data-action="level-adjust" data-delta="-1" aria-label="Понизить уровень" title="Понизить уровень">▾</button>
+          <button type="button" class="level-inline-btn" data-action="level-adjust" data-delta="-1" aria-label="Понизить уровень" title="Понизить уровень">${icon("minus", { size: "sm" })}</button>
+          <button type="button" class="level-inline-btn" data-action="level-adjust" data-delta="1" aria-label="Повысить уровень" title="Повысить уровень">${icon("plus", { size: "sm" })}</button>
         </div>` : ""}
       </div>
       <div class="hero-stat-card stat"><small>КД</small><b>${escapeHtml(derived?.armorClass ?? "—")}</b></div>
-      <div class="hero-stat-card stat"><small>Скорость</small><b>${escapeHtml(Number.isFinite(speedFeet) ? `${speedFeet} фт` : "—")}</b></div>
+      <div class="hero-stat-card stat"><small>Скорость</small><b aria-label="${escapeHtml(Number.isFinite(speedFeet) ? `${speedFeet} футов` : "Не указана")}">${escapeHtml(Number.isFinite(speedFeet) ? `${speedFeet}` : "—")}</b></div>
       <div class="hero-stat-card stat"><small>Мастерство</small><b>${escapeHtml(formatSigned(derived?.proficiencyBonus))}</b></div>
       <div class="hero-stat-card stat"><small>Инициатива</small><b>${escapeHtml(derived?.formattedInitiative ?? "—")}</b></div>
-      <div class="hero-stat-card stat"><small>Пасс. восприятие</small><b>${escapeHtml(derived?.passivePerception ?? "—")}</b></div>
+    </div>
+    <div class="profile-passives-heading">Пассивные чувства</div>
+    <div class="stats three">
+      <div class="hero-stat-card stat"><small>Восприятие</small><b>${escapeHtml(derived?.passivePerception ?? "—")}</b></div>
+      <div class="hero-stat-card stat"><small>Проницательность</small><b>${escapeHtml(derived?.passiveInsight ?? "—")}</b></div>
+      <div class="hero-stat-card stat"><small>Расследование</small><b>${escapeHtml(derived?.passiveInvestigation ?? "—")}</b></div>
     </div>` : "";
 
   const markup = `
     ${isSara ? `<div class="head sara-tab-heading" data-sara-key="profile-heading">
-      <h2>${escapeHtml(profile.name ?? "Безымянный персонаж")}</h2>
-      <button type="button" class="btn" data-action="toggle-profile-edit">${editing ? "Готово" : "Редактировать"}</button>
+      <button type="button" class="ava" data-portrait-pick aria-label="Портрет: выбрать файл"
+        onclick="document.getElementById('portraitFileInput')?.click()">
+        <span class="ava-initial">${escapeHtml((profile.name ?? "С").trim().charAt(0).toLocaleUpperCase("ru-RU"))}</span>
+        <span class="cam">${icon("cam", { size: "sm" })}</span>
+      </button>
+      <div class="sara-profile-heading-text">
+        <h2>${escapeHtml(profile.name ?? "Безымянный персонаж")}</h2>
+        <div class="sub">Монах ${escapeHtml(profile.level ?? "—")} · ${escapeHtml(profile.subclass ?? "Открытая ладонь")}</div>
+      </div>
+      <button type="button" class="btn profile-edit-toggle${editing ? " gold" : ""}" data-action="toggle-profile-edit">${editing ? "Готово" : "Править"}</button>
     </div>
     <div class="main">
+      ${editing ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>Можно менять уровень, исходные значения характеристик, владение спасбросками и навыками; расчёты пересчитываются сразу, а броски остаются доступными.</div>` : ""}
       <div class="tags profile-tags">
         ${getSaraProfileTags(profile).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
       </div>

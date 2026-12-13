@@ -74,7 +74,7 @@ test("U1.1: Sara ability table has six rows and exactly two roll buttons per row
 test("U1.2/U6.1: Constitution saving throw shows proficiency at level 13 without 13 ур suffix", () => {
   withProfileDom(() => {
     const level13 = renderSara({ profile: { level: 13 } });
-    assert.match(level13.root.innerHTML, /<small class="ability-card-stat-badge">владение<\/small>/);
+    assert.match(level13.root.innerHTML, /class="ability-card-stat-badge"/);
     assert.match(level13.root.innerHTML, /title="Владение \(13 ур\.\)"[^>]*aria-label="Бросить спасбросок: Телосложение,[^"]*владение \(13 ур\.\)"/);
     assert.doesNotMatch(level13.root.innerHTML, /владение \d+ ур\./);
 
@@ -102,7 +102,7 @@ test("U1.4: level-adjust exists only during profile editing and Sara summary sta
   withProfileDom(() => {
     const { state, root } = renderSara();
     assert.doesNotMatch(root.innerHTML, /data-action="level-adjust"/);
-    assert.equal((root.innerHTML.match(/class="hero-stat-card/g) ?? []).length, 6);
+    assert.equal((root.innerHTML.match(/class="hero-stat-card/g) ?? []).length, 8);
 
     toggleProfileEditing("sara-velaris");
     const editingRoot = { innerHTML: "" };
@@ -128,7 +128,7 @@ test("U1.6: Sara feature and summary disclosures are closed by default", () => {
   });
 });
 
-test("U1.7: Sara passive perception and insight values come from derived skills", () => {
+test("U1.7: Sara passive perception and insight values come from derived stats", () => {
   withProfileDom(() => {
     const { state, root } = renderSara();
     const derived = getDerivedStats(state);
@@ -138,7 +138,10 @@ test("U1.7: Sara passive perception and insight values come from derived skills"
     assert.equal(perception, 14);
     assert.equal(insight, 19);
     assert.equal(investigation, 9);
-    assert.match(root.innerHTML, /Пассивные: восприятие 14 · проницательность 19 · расследование 9/);
+    assert.match(root.innerHTML, /Пассивные чувства/);
+    assert.match(root.innerHTML, /<small>Восприятие<\/small><b>14<\/b>/);
+    assert.match(root.innerHTML, /<small>Проницательность<\/small><b>19<\/b>/);
+    assert.match(root.innerHTML, /<small>Расследование<\/small><b>9<\/b>/);
   });
 });
 
