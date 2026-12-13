@@ -88,3 +88,39 @@ test("Sara v11 foundation adds icon masks, motion, stylesheet order, and tokens"
   assert.match(syncMatch[1], /classList\.toggle\("sara-ux", Boolean\(page\).*page\.dataset\.characterId === "sara-velaris"\)/);
   assert.match(syncMatch[1], /classList\.toggle\("sx-v11", Boolean\(page\).*page\.dataset\.characterId === "sara-velaris"\)/);
 });
+
+test("WP-Z V11 CSS and icon templates preserve the self-check invariants", async () => {
+  const files = [
+    "styles/sara-ux-v11-combat.css",
+    "styles/sara-ux-v11-profile.css",
+    "styles/sara-ux-v11-attack.css",
+    "styles/sara-ux-v11-commands.css",
+    "styles/sara-ux-v11-tabs.css",
+    "styles/sara-ux-icons.css",
+    "styles/sara-ux-motion.css",
+  ];
+  for (const file of files) {
+    const css = await read(file);
+    assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}/);
+    assert.doesNotMatch(css, /var\(--(?:bg|card|card2|line|text|muted|gold|gold2|wine|wine2|ok|bad)\)/);
+  }
+
+  const { ICON_NAMES } = await import("../../scripts/render/icons.js");
+  const renderFiles = [
+    "scripts/render/render-battle-console.js",
+    "scripts/render/render-profile.js",
+    "scripts/render/render-attack-workspace.js",
+    "scripts/render/render-command-workspace.js",
+    "scripts/render/render-incoming-workspace.js",
+    "scripts/render/render-inventory.js",
+    "scripts/render/render-lore.js",
+    "scripts/render/render-techniques.js",
+    "scripts/render/sara-hud.js",
+  ];
+  for (const file of renderFiles) {
+    const source = await read(file);
+    for (const match of source.matchAll(/icon\(["']([^"']+)["']/g)) {
+      assert.ok(ICON_NAMES.includes(match[1]), `${file} uses unknown icon ${match[1]}`);
+    }
+  }
+});
