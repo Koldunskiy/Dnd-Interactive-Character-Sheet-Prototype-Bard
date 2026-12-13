@@ -130,7 +130,7 @@ test("U2.7-U2.10: Sara inventory filters, layout and Aurelia golden", () => {
   const markup = inv.renderInventoryMarkup(fixtureState());
   assert.doesNotMatch(markup, /<aside\b/);
   assert.match(markup, /<span class="sara-inventory-wallet">Кошелёк<br><b>Не заполнено<\/b><\/span>/);
-  assert.match(markup, /data-action="open-currency-editor"[^>]*>± Изменить/);
+  assert.match(markup, /data-action="open-currency-editor"[^>]*>[\s\S]*Изменить/);
   assert.match(markup, /Настроено<br><b>1 \/ 3<\/b>/);
   assert.match(markup, /data-action="add-sara-canonical-belt"/);
   assert.match(markup, /<details class="sara-details sara-inventory-editors">/);

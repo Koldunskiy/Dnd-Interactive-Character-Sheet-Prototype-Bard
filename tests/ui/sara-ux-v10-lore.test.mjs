@@ -25,7 +25,7 @@ test("Sara lore markup uses the exact brief, group and section classes", () => {
 });
 
 test("Sara lore note toggle preserves ntop markup and switches Sara arrow", () => {
-  const arrow = { textContent: "" };
+  const arrow = { attrs: {}, setAttribute(name, value) { this.attrs[name] = value; } };
   const toggle = {
     attrs: {},
     setAttribute(name, value) { this.attrs[name] = value; },
@@ -33,10 +33,10 @@ test("Sara lore note toggle preserves ntop markup and switches Sara arrow", () =
   };
   setNoteToggleState(toggle, true, true);
   assert.equal(toggle.attrs["aria-expanded"], "true");
-  assert.equal(arrow.textContent, "▴");
+  assert.equal(arrow.attrs["data-expanded"], "true");
   setNoteToggleState(toggle, false, true);
   assert.equal(toggle.attrs["aria-expanded"], "false");
-  assert.equal(arrow.textContent, "▾");
+  assert.equal(arrow.attrs["data-expanded"], "false");
 });
 
 test("Aurelia lore markup remains the existing non-Sara rendering", async () => {
