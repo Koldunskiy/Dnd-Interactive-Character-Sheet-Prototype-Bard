@@ -8,6 +8,8 @@ import {
   renderProfile,
   toggleProfileEditing,
 } from "../../scripts/render/render-profile.js";
+import { getSaraHudModel, renderSaraHud } from "../../scripts/render/sara-hud.js";
+import { renderBattleConsole } from "../../scripts/render/render-battle-console.js";
 import {
   captureMovingItemStates,
   renderInventoryMarkup,
@@ -312,7 +314,7 @@ test("profile shows effective Sara ability values without changing base stats an
     assert.doesNotMatch(root.innerHTML, /Амулет здоровья/);
     assert.doesNotMatch(root.innerHTML, /Исходное значение: 14/);
     assert.equal(state.abilities.constitution, 14);
-    assert.match(root.innerHTML, new RegExp(`<small>Скорость</small><b>${getDerivedStats(state).monk.speedFeet} фт</b>`));
+    assert.match(root.innerHTML, new RegExp(`<small>Скорость</small><b aria-label="${getDerivedStats(state).monk.speedFeet} футов">${getDerivedStats(state).monk.speedFeet}</b>`));
     assert.doesNotMatch(root.innerHTML, />\s*(STR|DEX|CON|INT|WIS|CHA)\s*</);
 
     assert.equal(toggleProfileEditing("sara-velaris"), true);
@@ -377,6 +379,13 @@ test("Aurelia profile uses its derived ability values and effective movement wit
     assert.match(root.innerHTML, /class="ability-card-score"[^>]*>\s*19\s*</);
     assert.match(root.innerHTML, /class="ability-card-mod"[^>]*>\s*\+4\s*</);
     assert.doesNotMatch(root.innerHTML, /Характеристики[\s\S]*?STR|С учётом предмета: undefined/);
+    assert.doesNotMatch(root.innerHTML, /data-portrait-pick|sara-hud__segments|outside-skill-chip|sara-quick-actions|sara-hud__tile|sara-series-record-damage/);
+
+    const hud = renderSaraHud(getSaraHudModel(state, derived), { presentation: "scene" });
+    assert.doesNotMatch(hud, /sara-hud__segments|sara-quick-actions|sara-hud__tile|outside-skill-chip/);
+
+    const consoleMarkup = renderBattleConsole(state);
+    assert.doesNotMatch(consoleMarkup, /sara-hud__segments|outside-skill-chip|data-portrait-pick|sara-quick-actions|sara-hud__tile/);
   } finally {
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;

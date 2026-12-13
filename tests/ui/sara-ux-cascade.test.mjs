@@ -13,6 +13,13 @@ const cssFiles = [
   "sara-ux-profile.css",
   "sara-ux-techniques.css",
   "sara-ux-workspace.css",
+  "sara-ux-icons.css",
+  "sara-ux-motion.css",
+  "sara-ux-v11-combat.css",
+  "sara-ux-v11-profile.css",
+  "sara-ux-v11-attack.css",
+  "sara-ux-v11-commands.css",
+  "sara-ux-v11-tabs.css",
 ];
 
 async function readCss(name) {

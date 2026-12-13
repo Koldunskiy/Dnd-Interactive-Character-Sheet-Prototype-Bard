@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { getSessionContext, getState, updateState } from "../../scripts/state.js";
 import {
   disposeWorkspaceOwner,
@@ -14,6 +15,19 @@ import {
   fireWorkspacePick,
   installWorkspaceFixture,
 } from "../helpers/workspace-fixture.mjs";
+
+test("Sara task dock is outside tab panels and remains an explicit hidden workspace host", () => {
+  const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+  const tabPanelsIndex = html.indexOf('<section class="tab-panels">');
+  const tabPanelsCloseIndex = html.indexOf('        </section>\n      </section>\n    </main>\n  <div class="sara-task-dock', tabPanelsIndex);
+  const dockIndex = html.indexOf('data-sara-task-dock');
+
+  assert.ok(tabPanelsIndex >= 0);
+  assert.ok(dockIndex > tabPanelsCloseIndex);
+  assert.match(html.slice(dockIndex, html.indexOf(">", dockIndex)), /data-combat-workspace-root/);
+  assert.match(html.slice(dockIndex, html.indexOf(">", dockIndex)), /\bhidden\b/);
+  // Documentation: the dock is outside .tab-panels, therefore it is not hidden by tab-panel switching.
+});
 
 test("external healing and currency apply buttons follow preview inputs", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture();

@@ -1,0 +1,382 @@
+/* Sara UX v11 · profile */
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 14px 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading .ava {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  flex: none;
+  border: 2px solid var(--sx-primary2);
+  background: var(--sx-sel);
+  display: grid;
+  place-items: center;
+  color: var(--sx-accent2);
+  cursor: pointer;
+  transition: transform var(--sx-t2) var(--sx-ease);
+  padding: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading .ava:active {
+  transform: scale(.94);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ava-initial {
+  font-size: 30px;
+  font-weight: 700;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ava .cam {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sx-bg);
+  border: 1px solid var(--line-strong);
+  display: grid;
+  place-items: center;
+  color: var(--sx-accent);
+  pointer-events: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-profile-heading-text {
+  flex: 1;
+  min-width: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-profile-heading-text h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--text-strong);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-profile-heading-text .sub {
+  color: var(--sx-muted);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-edit-toggle.gold,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-edit-toggle.gold:hover {
+  color: var(--sx-on-accent);
+  background: var(--sx-accent);
+  border-color: var(--sx-accent);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-edit-banner {
+  margin: 8px 14px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-accent2);
+  border-radius: 12px;
+  background: var(--sx-card2);
+  color: var(--sx-muted);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 8px 0 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-tags .tag {
+  font-size: 12.5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--sx-line);
+  color: var(--sx-muted);
+  background: var(--sx-card);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.five {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.three {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.five .stat,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.three .stat {
+  padding: 8px 2px;
+  text-align: center;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.five .stat b {
+  font-size: 19px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.five .stat small,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.three .stat small {
+  display: block;
+  color: var(--sx-muted);
+  font-size: 10.5px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-passives-heading {
+  color: var(--sx-muted);
+  font-size: 12px;
+  margin: 10px 0 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .level-stat-row__controls {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .level-inline-btn {
+  min-height: 34px;
+  width: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-table .colh th {
+  color: var(--sx-muted);
+  font-size: 12px;
+  text-align: center;
+  font-weight: 600;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row {
+  align-items: center;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row th,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row td {
+  padding: 0 4px;
+  border: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row th {
+  text-align: left;
+  width: 42%;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-name span,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-name strong {
+  display: block;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-roll,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row .save-toggle-btn {
+  width: 100%;
+  min-height: 54px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: var(--sx-card2);
+  border-radius: 12px;
+  transition: transform var(--sx-t1) var(--sx-ease);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-roll:active,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row .save-toggle-btn:active {
+  transform: scale(.96);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-roll.prof,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row .save-toggle-btn--active {
+  border-color: var(--sx-primary2);
+  background: var(--sx-sel);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-roll.prof .ability-card-stat-badge,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row .save-toggle-btn--active .ability-card-stat-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sx-accent);
+  box-shadow: 0 0 0 2px var(--sx-bg);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-roll b,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row .save-toggle-btn {
+  font-size: 21px;
+  color: var(--text-strong);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ability-card-base-editor__actions,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .level-stat-row__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ability-adjust-btn,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .skill-toggle-btn {
+  min-height: 36px;
+  display: grid;
+  place-items: center;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-skill-controls {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .skill-toggle-btn {
+  border-radius: 10px;
+  border: 1px solid var(--sx-line);
+  background: var(--sx-field);
+  color: var(--sx-muted);
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .skill-toggle-btn--active {
+  color: var(--sx-accent2);
+  border-color: var(--sx-primary2);
+  background: var(--sx-sel);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-skill-card--editing,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .skrow {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 6px 8px 6px 14px;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+  border-radius: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-skill-card--editing .profile-skill-controls {
+  grid-column: 2 / 4;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-skill-card--button,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-skill-card--editing {
+  width: 100%;
+  min-height: 54px;
+  margin-bottom: 6px;
+  border-radius: 12px;
+  background: var(--sx-card);
+  border: 1px solid var(--sx-line);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-skill-card--button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  padding: 8px 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-skill-status {
+  font-size: 11px;
+  color: var(--sx-accent2);
+  border: 1px solid var(--sx-primary2);
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-left: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-skill-value {
+  font-size: 20px;
+  color: var(--text-strong);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-skill-groups {
+  display: grid;
+  gap: 10px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-skill-group h3,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-passives-heading {
+  text-transform: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 details.fold {
+  margin-top: 8px;
+  border: 1px solid var(--sx-line);
+  border-radius: 12px;
+  background: var(--sx-card);
+  overflow: hidden;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 details.fold > summary {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 0 12px;
+  color: var(--text-strong);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ref {
+  padding: 0 12px 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ref .meta {
+  color: var(--sx-muted);
+  font-size: 13px;
+  margin: 0 0 10px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ref .f {
+  margin-bottom: 10px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ref .f b {
+  color: var(--text-strong);
+  font-size: 14px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .ref .f p,
+body.sara-ux.sara-ux.sara-ux.sx-v11 details.feat p {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 details.feat {
+  border-top: 1px solid var(--sx-line);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 details.feat summary {
+  min-height: 46px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text-strong);
+  font-size: 15px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 details.feat summary small {
+  color: var(--sx-muted);
+  font-size: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 details.feat p {
+  margin: 0 0 12px;
+}

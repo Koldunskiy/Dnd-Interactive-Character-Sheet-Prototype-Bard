@@ -30,8 +30,8 @@ test("exploration home presents the agreed entry actions and closed initiative",
   assert.match(markup, /data-player-scene-phase="outside"/);
   assert.match(markup, /Исследование/);
   assert.equal((markup.match(/data-battle-roll-shortcut="all"/g) ?? []).length, 1);
-  assert.match(markup, /<strong>Бросок<\/strong>/);
-  assert.match(markup, /спасбросок · проверка · навык/i);
+  assert.equal((markup.match(/class="outside-skill-chip/g) ?? []).length, 7);
+  assert.match(markup, /Другой бросок/);
   assert.doesNotMatch(markup, /<strong>Вещи<\/strong>/);
   assert.doesNotMatch(markup, /<strong>Техники<\/strong>/);
   assert.doesNotMatch(markup, /data-battle-form="start"/);

@@ -1,5 +1,6 @@
 import { getItemRuleReference } from "../rules/reference.js";
 import { setPanelMarkup } from "./sara-dom.js";
+import { icon } from "./icons.js";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -240,7 +241,7 @@ function renderSaraInventoryItemCard(item, isExpanded) {
   const tags = (Array.isArray(item.tags) ? item.tags : []).filter(isRussianTag);
   const quantityButton = (delta, label, symbol) => `<button type="button"
       data-action="inventory-quantity-adjust" data-item-id="${safeId}" data-quantity-delta="${delta}"
-      aria-label="${label}: ${escapeHtml(item.name)}"${delta === -1 && quantity <= 0 ? " disabled" : ""}>${symbol}</button>`;
+      aria-label="${label}: ${escapeHtml(item.name)}"${delta === -1 && quantity <= 0 ? " disabled" : ""}>${icon(delta === -1 ? "minus" : "plus", { size: "sm" })}</button>`;
   let mainControl = "";
   if (isHealingPotion) {
     mainControl = `<div class="inventory-main-control">${quantity > 0
@@ -420,7 +421,7 @@ export function renderInventoryMarkup(state) {
         <div class="summary sara-inventory-summary-row">
           <section class="stat sara-inventory-stat">
             <span class="sara-inventory-wallet">Кошелёк<br><b>${escapeHtml(currencySummary)}</b></span>
-            <button type="button" data-action="open-currency-editor">± Изменить</button>
+            <button type="button" data-action="open-currency-editor">${icon("wrench", { size: "sm" })} Изменить</button>
           </section>
           <section class="stat sara-inventory-stat">
             <span class="sara-inventory-summary">Настроено<br><b>${attunedCount} / ${ATTUNEMENT_SLOTS}</b></span>

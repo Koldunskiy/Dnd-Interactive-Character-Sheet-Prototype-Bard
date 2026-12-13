@@ -1,0 +1,161 @@
+/* Sara UX v11 · incoming attacks and command panels. */
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace__heading{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace__heading strong{
+  margin-left:auto;
+  color:var(--text-strong);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace__header-actions{
+  display:flex;
+  gap:6px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace__header-actions button{
+  min-height:36px;
+  padding:6px 10px;
+  background:transparent;
+  color:var(--sx-accent2);
+  border-color:var(--sx-line);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace__steps{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+  margin:8px 0 12px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace__steps span{
+  height:4px;
+  border-radius:99px;
+  background:var(--sx-line);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace__steps .is-current{
+  background:var(--sx-accent);
+  animation:sx-pulse var(--sx-t3) var(--sx-ease) infinite;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace.sx-rise,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-verdict.sx-rise{
+  animation:sx-rise var(--sx-t3) var(--sx-ease);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace__actions{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:8px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace__actions .incoming-big-button,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace__actions button:only-child{
+  grid-column:1/-1;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-verdict{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:10px 0;
+  padding:12px;
+  border:1px solid var(--accent-tertiary);
+  border-radius:14px;
+  background:var(--sx-danger-bg);
+  color:var(--sx-danger-text);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-event__armor-class,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-save-head,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-damage-basis{
+  border:1px solid var(--sx-line);
+  border-radius:14px;
+  background:var(--sx-card2);
+  padding:10px 12px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .d20,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .cgrid,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-roll-mode div,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-entry-fields--pair{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .d20 .die-picker,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-entry-fields--pair .die-picker{
+  grid-column:1/-1;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .die-picker__grid{
+  grid-template-columns:repeat(var(--die-picker-columns,5),minmax(0,1fr));
+  gap:6px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-roll-mode{
+  border:0;
+  padding:0;
+  margin:10px 0;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-roll-mode legend,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .die-picker__legend,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .lbl,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-attack-result__label{
+  color:var(--sx-muted);
+  font-size:13px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-roll-mode__option{
+  min-height:42px;
+  background:var(--sx-card2);
+  border:1px solid var(--sx-line);
+  border-radius:12px;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-roll-mode__option[aria-pressed="true"]{
+  background:var(--sx-sel);
+  border-color:var(--sx-primary2);
+  color:var(--text-strong);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-entry-result,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-roll-record,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-roll-consequence-result,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .tbox,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .result{
+  margin:12px 0;
+  padding:12px 14px;
+  border:1px solid var(--sx-line);
+  border-radius:14px;
+  background:var(--sx-field);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-entry-result output,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-attack-result__total,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-damage-result__total,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .result b{
+  color:var(--text-strong);
+  font-size:28px;
+  font-variant-numeric:tabular-nums;
+  animation:sx-pop var(--sx-t3) var(--sx-ease);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .tbox{
+  border-style:dashed;
+  border-color:var(--sx-primary2);
+  background:var(--sx-sel);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-error,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-warning,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .warn,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .alert{
+  margin:8px 0;
+  padding:11px 12px;
+  border:1px solid var(--sx-warn);
+  border-radius:12px;
+  background:var(--sx-danger-bg);
+  color:var(--sx-text);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-field,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace label{
+  color:var(--sx-muted);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-field input,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-field select,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace input,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace select,
+body.sara-ux.sara-ux.sara-ux.sx-v11 [data-workspace-form="command"] input,
+body.sara-ux.sara-ux.sara-ux.sx-v11 [data-workspace-form="command"] select,
+body.sara-ux.sara-ux.sara-ux.sx-v11 [data-workspace-form="command"] textarea{
+  background:var(--sx-field);
+  color:var(--sx-text);
+  border:1px solid var(--sx-line);
+  border-radius:12px;
+}

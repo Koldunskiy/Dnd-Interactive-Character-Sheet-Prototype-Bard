@@ -1,6 +1,11 @@
-:root,
-:root[data-theme="wine-gold"] {
+:root {
   color-scheme: dark;
+  --hp:#d77989;
+  --ki:#73c9cb;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --t-fast:120ms;
+  --t-med:220ms;
+  --t-slow:320ms;
 
   --bg: #090607;
   --bg-elevated: #120b0d;

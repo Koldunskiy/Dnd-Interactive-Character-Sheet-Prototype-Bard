@@ -89,6 +89,8 @@ import { beginSeekingStrikeRoute, submitSeekingStrike } from "./seeking.js";
 import { markDamageOutside, submitDamage } from "./attack-damage.js";
 import { beginGentlingTouchRoute, cancelGentlingDraft, continueAfterGentlingPersistence, submitGentlingTouch } from "./gentling.js";
 import { commitIncomingReplyRequest, commitIncomingRequest } from "./incoming-commit.js";
+import { getDefaultStrikePaymentMode } from "./technique-payment.js";
+import { MONK_TECHNIQUE_BY_ID } from "../../data/monk-techniques.js";
 
 const CONCENTRATION_CLEAR_ERRORS = {
   "stale-session": "Сеанс персонажа изменился. Концентрация не снята.",
@@ -995,8 +997,24 @@ export function updateInput(field) {
        (field.name === "effect" && previousValue !== field.value))) {
     if (field.name === "effect") {
       draft.effect = field.value;
+    } else if (field.name === "paymentMode") {
+      draft.paymentMode = field.value;
+      draft.paymentModeExplicit = true;
+      draft.effect = "";
+      draft.practicedConditions = false;
     } else {
-      draft.paymentMode = field.name === "techniqueId" ? "ki" : field.value;
+      const state = getState();
+      const parent = getCurrentWorkspaceStrikeParent(
+        state, session.strikeParent?.sequenceId, session.strikeParent?.attackId,
+      );
+      const technique = MONK_TECHNIQUE_BY_ID.get(field.value);
+      draft.paymentMode = getDefaultStrikePaymentMode({
+        state,
+        sequence: parent?.sequence,
+        attack: parent?.attack,
+        technique,
+      });
+      draft.paymentModeExplicit = false;
       draft.effect = "";
       draft.practicedConditions = false;
     }

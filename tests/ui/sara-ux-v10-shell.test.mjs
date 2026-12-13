@@ -48,15 +48,22 @@ test("Sara UX v10 shell class, tabs, and stylesheet links", async () => {
       Boolean(page) && page.dataset.screen === "sheet" &&
         page.dataset.characterId === "sara-velaris",
     );
+    document.body.classList.toggle(
+      "sx-v11",
+      Boolean(page) && page.dataset.screen === "sheet" &&
+        page.dataset.characterId === "sara-velaris",
+    );
   }
 
   page.dataset = { screen: "sheet", characterId: "sara-velaris" };
   syncSaraUxClassForFixture();
   assert.equal(bodyClasses.has("sara-ux"), true);
+  assert.equal(bodyClasses.has("sx-v11"), true);
 
   page.dataset = { screen: "sheet", characterId: "aurelia" };
   syncSaraUxClassForFixture();
   assert.equal(bodyClasses.has("sara-ux"), false);
+  assert.equal(bodyClasses.has("sx-v11"), false);
 
   page.dataset = { screen: "characters", characterId: "sara-velaris" };
   syncSaraUxClassForFixture();

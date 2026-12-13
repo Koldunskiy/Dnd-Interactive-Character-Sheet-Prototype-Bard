@@ -1,6 +1,7 @@
 import { getDerivedStats } from "../derived-stats.js";
 import { getActionBudget } from "../battle/model.js";
 import { escapeHtml } from "./shared/spell-card.js";
+import { icon } from "./icons.js";
 
 export function getSaraHudModel(state, derived = getDerivedStats(state)) {
   const budget = getActionBudget(state);
@@ -10,6 +11,7 @@ export function getSaraHudModel(state, derived = getDerivedStats(state)) {
       effect.name.trim())
     : [];
   return {
+    profileId: state?.profile?.id ?? null,
     hp: derived.currentHitPoints,
     maxHp: derived.maxHitPoints,
     tempHp: derived.tempHitPoints,
@@ -51,8 +53,8 @@ export function renderSaraEndBattleButton(state, owner) {
 export function renderSaraQuickActions({ hp, workspaceOpen = false } = {}) {
   const disabled = workspaceOpen ? ' disabled title="Сначала закройте открытую панель"' : "";
   return `<div class="sara-quick-actions" role="group" aria-label="Быстрые действия с ХП">
-    <button type="button" class="qbtn dmg sara-quick-actions__damage" data-battle-incoming-direct${disabled}>− Урон</button>
-    <button type="button" class="qbtn heal${hp === 0 ? " gold" : ""} sara-quick-actions__heal" data-battle-command-open="external-healing"${disabled}>+ Лечение</button>
+    <button type="button" class="qbtn dmg sara-quick-actions__damage" data-battle-incoming-direct aria-label="Получить урон"${disabled}>${icon("minus")}<span aria-hidden="true">Урон</span></button>
+    <button type="button" class="qbtn heal${hp === 0 ? " gold" : ""} sara-quick-actions__heal" data-battle-command-open="external-healing" aria-label="Получить лечение"${disabled}>${icon("plus")}<span aria-hidden="true">Лечение</span></button>
   </div>`;
 }
 
@@ -64,6 +66,12 @@ export function renderSaraHud(model, {
   showZeroHpBanner = false,
   quickActionsMarkup = "",
 } = {}) {
+  if (model.profileId && model.profileId !== "sara-velaris") {
+    return `<section class="battle-hud battle-hud--legacy" aria-label="Показатели боя">
+      <div><span>ХП</span><strong>${escapeHtml(model.hp)}</strong></div>
+      <div><span>Ци</span><strong>${escapeHtml(model.ki?.current ?? "—")} / ${escapeHtml(model.ki?.maximum ?? "—")}</strong></div>
+    </section>`;
+  }
   const layout = ["scene", "header", "task"].includes(presentation) ? presentation : "scene";
   const format = (value) => escapeHtml(value ?? "—");
   const resource = (label, current, maximum, kind) => {
@@ -78,13 +86,23 @@ export function renderSaraHud(model, {
     const meterAttributes = valid
       ? `aria-valuemin="0" aria-valuemax="${maximum}" aria-valuenow="${Math.min(current, maximum)}"${current > maximum ? ` aria-valuetext="${escapeHtml(valueText)}"` : ""}`
       : "";
-    return `<div class="sara-hud__resource sara-hud__resource--${kind}">
-      <div class="sara-hud__resource-heading"><span>${label}</span><strong>${valueText}</strong></div>
+    const temp = kind === "hp" && typeof model.tempHp === "number" &&
+      Number.isFinite(model.tempHp) && model.tempHp > 0
+      ? `<span class="sara-hud__temp" aria-label="Временные ХП">Временные ХП +${format(model.tempHp)}</span>` : "";
+    const segments = kind === "ki" && valid && Number.isSafeInteger(maximum) &&
+      maximum <= 40
+      ? `<span class="sara-hud__segments" aria-hidden="true">${Array.from({ length: maximum }, (_, index) =>
+        `<span class="${index < Math.min(current, maximum) ? "is-filled" : ""}"></span>`).join("")}</span>`
+      : "";
+    return `<article class="sara-hud__resource sara-hud__resource--${kind}">
+      <div class="sara-hud__resource-heading">${icon(kind === "hp" ? "heart" : "ki")}<span>${label}</span><strong>${kind === "hp" ? currentText : valueText}${temp}</strong></div>
       <div class="sara-hud__track"${valid ? ` role="meter" aria-label="${label}" ${meterAttributes}` : ` aria-label="${label}: нет корректных данных"`} style="--sara-resource-fill:${percent}%">
         <span class="sara-hud__fill"></span>
+        ${segments}
       </div>
       ${valid ? "" : `<span class="sara-hud__invalid">Нет корректных данных</span>`}
-    </div>`;
+      ${kind === "hp" ? quickActionsMarkup : ""}
+    </article>`;
   };
   const effects = (model.effects ?? []).map((effect) => `<li>
     <strong>${format(effect.name)}</strong>
@@ -103,22 +121,26 @@ export function renderSaraHud(model, {
         </div>`
       : compact
         ? ""
-        : `<div class="sara-hud__secondary">
-            <span>КД <strong>${format(model.armorClass)}</strong></span>
-            ${model.initiative
-              ? `<span>Инициатива <strong>${format(model.initiative.total)}</strong></span>` : ""}
-            <span>Приёмы <strong>${format(model.practiced?.current)}/${format(model.practiced?.maximum)}</strong></span>
-            <span>Скорость <strong>${format(model.speed)} фт</strong></span>
-            ${hideReaction ? "" : `<span>Реакция <strong>${model.reactionAvailable ? "готова" : "потрачена"}</strong></span>`}
-            ${model.concentration ? `<p>Концентрация: <strong>${format(model.concentration)}</strong></p>` : ""}
+        : `<div class="sara-hud__secondary" aria-label="Показатели боя">
+            ${[
+              ["КД", model.armorClass, "shield", ""],
+              ["Приёмы", `${format(model.practiced?.current)}/${format(model.practiced?.maximum)}`, "fist", ""],
+              ["Скорость", format(model.speed), "wind", "sara-hud__tile--speed"],
+              ["Иниц.", model.initiative ? format(model.initiative.total) : "-", "d20", model.initiative ? "" : "sara-hud__tile--muted"],
+              ["Реакция", model.reactionAvailable ? "есть" : "нет", "react", hideReaction || !model.reactionAvailable ? "sara-hud__tile--muted" : ""],
+            ].filter(([, , , ,]) => true).filter((tile) => !(tile[0] === "Реакция" && hideReaction)).map(([label, value, iconName, extra]) =>
+              `<article class="sara-hud__tile ${extra}" aria-label="${escapeHtml(label)}: ${escapeHtml(value)}${label === "Скорость" && Number.isFinite(model.speed) ? " фт" : ""}">
+                ${icon(iconName)}
+                <span>${escapeHtml(label)}</span>
+                <strong>${escapeHtml(value)}</strong>
+              </article>`).join("")}
           </div>
+          ${model.concentration ? `<p class="sara-hud__concentration">Концентрация: <strong>${format(model.concentration)}</strong></p>` : ""}
           ${!isHeader && effects ? `<details class="sara-hud__effects"><summary>Эффекты · ${model.effects.length}</summary><ul>${effects}</ul></details>` : ""}`;
   return `<section class="sara-hud sara-hud--${layout}${compact ? " sara-hud--compact" : ""}" aria-label="Показатели Сары">
     ${includeResources && showZeroHpBanner && model.hp === 0 ? `<p class="sara-hud__zero" role="status">0 ХП: Сара без сознания. Лечение возвращает сознание.</p>` : ""}
     ${includeResources ? `<div class="sara-hud__primary">${resource("ХП", model.hp, model.maxHp, "hp")}
-      ${resource("Ци", model.ki?.current, model.ki?.maximum, "ki")}</div>
-    ${typeof model.tempHp === "number" && Number.isFinite(model.tempHp) && model.tempHp > 0 ? `<span class="sara-hud__temp">Временные ХП <strong>${format(model.tempHp)}</strong></span>` : ""}
-    ${quickActionsMarkup}` : ""}
+      ${resource("Ци", model.ki?.current, model.ki?.maximum, "ki")}</div>` : ""}
     ${statusMarkup}
   </section>`;
 }
@@ -132,9 +154,23 @@ export function updateSaraHudRegion(region, model, {
   if (!region) return;
   const markup = renderSaraHud(model, { compact, presentation, section, ...hudOptions });
   if (region.innerHTML === markup) return;
+  const previousKey = region.dataset?.saraHudValueKey ?? "";
+  const nextKey = JSON.stringify([
+    model?.hp,
+    model?.maxHp,
+    model?.tempHp,
+    model?.ki?.current,
+    model?.ki?.maximum,
+  ]);
   const openDetails = [...region.querySelectorAll("details")].map((details) => details.open);
   region.innerHTML = markup;
   [...region.querySelectorAll("details")].forEach((details, index) => {
     if (openDetails[index] !== undefined) details.open = openDetails[index];
   });
+  if (region.dataset) region.dataset.saraHudValueKey = nextKey;
+  if (previousKey && previousKey !== nextKey) {
+    region.classList?.remove("sx-flash");
+    void region.offsetWidth;
+    region.classList?.add("sx-flash");
+  }
 }

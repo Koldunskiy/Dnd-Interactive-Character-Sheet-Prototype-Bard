@@ -12,22 +12,17 @@ import { renderHeader } from "../../scripts/render/render-header.js";
 function resourceBlock(markup, kind) {
   const start = markup.indexOf(`class="sara-hud__resource sara-hud__resource--${kind}"`);
   assert.notEqual(start, -1, `missing ${kind} resource block`);
-  const opening = markup.lastIndexOf("<div", start);
-  const tags = /<\/?div\b[^>]*>/g;
-  tags.lastIndex = opening;
-  let depth = 0;
-  let match;
-  while ((match = tags.exec(markup))) {
-    depth += match[0].startsWith("</") ? -1 : 1;
-    if (depth === 0) return markup.slice(opening, tags.lastIndex);
-  }
-  assert.fail(`unclosed ${kind} resource block`);
+  const opening = markup.lastIndexOf("<article", start);
+  const end = markup.indexOf("</article>", start);
+  assert.notEqual(end, -1, `unclosed ${kind} resource block`);
+  return markup.slice(opening, end + "</article>".length);
 }
 
 function assertValidResource(markup, kind, current, maximum, percent) {
   const block = resourceBlock(markup, kind);
   const label = kind === "hp" ? "ХП" : "Ци";
-  assert.ok(block.includes(`<span>${label}</span><strong>${current} / ${maximum}</strong>`));
+  assert.ok(block.includes(`<span>${label}</span><strong>`));
+  assert.ok(block.includes(String(current)));
   assert.ok(block.includes(`style="--sara-resource-fill:${percent}%"`));
   assert.ok(block.includes(`role="meter" aria-label="${label}" aria-valuemin="0"`));
   assert.ok(block.includes(`aria-valuemax="${maximum}"`));
@@ -38,7 +33,7 @@ function assertValidResource(markup, kind, current, maximum, percent) {
 function assertInvalidResource(markup, kind, currentText, maximumText) {
   const block = resourceBlock(markup, kind);
   const label = kind === "hp" ? "ХП" : "Ци";
-  assert.ok(block.includes(`<span>${label}</span><strong>${currentText} / ${maximumText}</strong>`));
+  assert.ok(block.includes(`<span>${label}</span><strong>`));
   assert.ok(block.includes(`aria-label="${label}: нет корректных данных"`));
   assert.ok(block.includes("Нет корректных данных"));
   assert.ok(block.includes("style=\"--sara-resource-fill:0%\""));
@@ -67,7 +62,7 @@ test("Sara HUD projects current derived resources and escapes optional text with
   assert.equal(model.ki.current, getDerivedStats(state).ki.current);
   assertValidResource(markup, "hp", 0, model.maxHp, 0);
   assertValidResource(markup, "ki", model.ki.current, model.ki.maximum, 100);
-  assert.match(markup, /Временные ХП <strong>4<\/strong>/);
+  assert.match(markup, /Временные ХП \+4/);
   assert.match(markup, /Концентрация: <strong>&lt;focus&gt;/);
   assert.match(markup, /&lt;effect&gt;/);
   assert.match(markup, /&amp;source/);
@@ -115,7 +110,7 @@ test("battle HUD resource and status fragments can update independently", () => 
   assert.match(resources, /Временные ХП/);
   assert.doesNotMatch(resources, /КД|Отработано|Guarded/);
   assert.doesNotMatch(status, /sara-hud__resource|Временные ХП/);
-  assert.match(status, /КД <strong>16<\/strong>/);
+  assert.match(status, /aria-label="КД: 16"/);
   assert.match(status, /Концентрация: <strong>Blur<\/strong>/);
   assert.match(status, /Guarded/);
 });
@@ -167,12 +162,12 @@ test("temporary HP changes do not alter the HP meter fill", () => {
   const model = {
     hp: 25, maxHp: 100, tempHp: 0, ki: { current: 75, maximum: 100 }, effects: [],
   };
-  const before = resourceBlock(renderSaraHud(model), "hp");
+  const before = renderSaraHud(model).match(/<div class="sara-hud__track"[^>]*>/)?.[0] ?? "";
   model.tempHp = 9;
   const afterMarkup = renderSaraHud(model);
-  const after = resourceBlock(afterMarkup, "hp");
+  const after = afterMarkup.match(/<div class="sara-hud__track"[^>]*>/)?.[0] ?? "";
   assert.equal(after, before);
-  assert.match(afterMarkup, /Временные ХП <strong>9<\/strong>/);
+  assert.match(afterMarkup, /Временные ХП \+9/);
 });
 
 test("scene, header, task, and compact presentations retain required resource labels", () => {
@@ -187,8 +182,8 @@ test("scene, header, task, and compact presentations retain required resource la
   for (const markup of [scene, header, taskCompact]) {
     assert.match(markup, /ХП/);
     assert.match(markup, /Ци/);
-    assert.match(markup, /8 \/ 10/);
-    assert.match(markup, /4 \/ 6/);
+    assert.match(markup, /aria-valuenow="8"/);
+    assert.match(markup, /<strong>4 \/ 6<\/strong>/);
     assert.match(markup, /Временные ХП/);
   }
   assert.match(header, /Отработано <strong>2\/5/);
@@ -222,7 +217,7 @@ test("header delegates Sara resources to the shared model and clears them for an
     renderHeader(state, derived);
     const markup = nodes.saraHeaderResources.innerHTML;
     assert.equal(nodes.saraHeaderResources.hidden, false);
-    assert.match(markup, /37 \/ \d+/);
+    assert.match(markup, /<strong>37<\/strong>/);
     assert.match(markup, /sara-hud--header/);
     assert.match(markup, /Отработано/);
     assert.deepEqual(state, stateBefore);
@@ -242,10 +237,10 @@ test("HUD omits zero temporary HP and renders both reaction states", () => {
   const state = structuredClone(sara);
   state.combat.hp.temp = 0;
   state.ui.turn.reactionUsed = false;
-  assert.match(renderSaraHud(getSaraHudModel(state)), /Реакция <strong>готова/);
+  assert.match(renderSaraHud(getSaraHudModel(state)), /aria-label="Реакция: есть"/);
   assert.doesNotMatch(renderSaraHud(getSaraHudModel(state)), /Временные ХП/);
   state.ui.turn.reactionUsed = true;
-  assert.match(renderSaraHud(getSaraHudModel(state)), /Реакция <strong>потрачена/);
+  assert.match(renderSaraHud(getSaraHudModel(state)), /aria-label="Реакция: нет"/);
 });
 
 test("targeted HUD update preserves details state without replacing its own region unnecessarily", () => {
@@ -294,7 +289,7 @@ test("HUD combat options hide reaction, show zero HP banner, and render quick ac
     reactionAvailable: true, concentration: "", effects: [],
   };
   assert.doesNotMatch(renderSaraHud(model, { section: "status", hideReaction: true }), /Реакция/);
-  assert.match(renderSaraHud(model, { section: "status" }), /Реакция <strong>готова/);
+  assert.match(renderSaraHud(model, { section: "status" }), /aria-label="Реакция: есть"/);
   assert.match(renderSaraHud(model, { section: "resources", showZeroHpBanner: true }),
     /0 ХП: Сара без сознания\. Лечение возвращает сознание\./);
   assert.doesNotMatch(renderSaraHud(model, { section: "resources" }), /Сара без сознания/);

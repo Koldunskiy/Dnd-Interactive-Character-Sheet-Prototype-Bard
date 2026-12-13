@@ -123,6 +123,7 @@ function setCurrentValue(path, value) {
 function syncSaraUxClass() {
   const page = document.querySelector(".page");
   document.body.classList.toggle("sara-ux", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
+  document.body.classList.toggle("sx-v11", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
 }
 
 function showPersistenceWarning(message = "") {

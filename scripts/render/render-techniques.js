@@ -33,6 +33,7 @@ import { isTechniqueEffectivelySelected } from "../selectors/techniques.js";
 import { eligibleEntitlement } from "../functional-mutations.js";
 import { setPanelMarkup } from "./sara-dom.js";
 import { openSaraTechniqueApplication } from "../workspace/controller.js";
+import { icon } from "./icons.js";
 
 const pendingDrafts = new Map();
 const techniqueViews = new Map();
@@ -217,11 +218,11 @@ function renderTechniqueCard(entry, character, draft, derived) {
   const parts = techniqueParts(entry, character, draft, derived);
   const targetSaveId = getTechniqueTargetSave(entry.id);
   const source = sourceLabel(entry.sourceId);
-  const iconPath = entry.category === "passive"
-    ? '<path d="M12 3 14.5 9.5 21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>'
+  const techniqueIcon = entry.category === "passive"
+    ? "moon"
     : entry.category === "choice"
-      ? '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>'
-      : '<path d="M12 3 14 9l6 3-6 3-2 6-2-6-6-3 6-3 2-6Z"/>';
+      ? "plus"
+      : "fist";
   return `
     <article class="technique-card ${parts.isSelected ? "technique-card--selected" : ""}${parts.isSelected ? " tcard mine" : ""}"
       data-technique-card data-available="${parts.availability.available}" data-effective="${parts.isEffective}"
@@ -229,8 +230,7 @@ function renderTechniqueCard(entry, character, draft, derived) {
       data-target-save="${targetSaveId ?? "none"}" data-level="${entry.minimumMonkLevel}"
       data-type="${escapeHtml(entry.category)}" data-selected="${parts.isSelected}">
       <header class="technique-card__heading">
-        <svg class="technique-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPath}</svg>
+        ${icon(techniqueIcon, { size: "md", className: "technique-card__icon" })}
         <h3>${escapeHtml(techniqueTitle(entry))}</h3>
       </header>
       <div class="technique-card__meta">
@@ -264,7 +264,7 @@ function renderSaraTechniqueHud({ derived, view, modes, levelUpPending }) {
     </header>
     <nav class="modes sara-subtabs" aria-label="Разделы техник">
       ${modes.map(([id, label]) => `<button type="button" class="${view.mode === id ? "sel" : ""}"
-        data-technique-tab="${id}" aria-selected="${view.mode === id}">${label}${id === "prepare" && levelUpPending ? ` <span class="dot" aria-hidden="true">●</span>` : ""}</button>`).join("")}
+        data-technique-tab="${id}" aria-selected="${view.mode === id}">${label}${id === "prepare" && levelUpPending ? ` ${icon("dots", { size: "sm", className: "dot" })}` : ""}</button>`).join("")}
     </nav>
   </div>`;
 }
