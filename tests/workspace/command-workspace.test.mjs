@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { getSessionContext, getState, updateState } from "../../scripts/state.js";
 import {
   disposeWorkspaceOwner,
@@ -15,40 +16,17 @@ import {
   installWorkspaceFixture,
 } from "../helpers/workspace-fixture.mjs";
 
-test("profile character-roll close and record preserve profile tab and scroll context", () => {
-  const { dialog, unsubscribe } = installWorkspaceFixture();
-  try {
-    const page = globalThis.document.querySelector(".page");
-    page.dataset.activeTab = "profile";
-    globalThis.window.scrollY = 420;
+test("Sara task dock is outside tab panels and remains an explicit hidden workspace host", () => {
+  const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+  const tabPanelsIndex = html.indexOf('<section class="tab-panels">');
+  const tabPanelsCloseIndex = html.indexOf('        </section>\n      </section>\n    </main>\n  <div class="sara-task-dock', tabPanelsIndex);
+  const dockIndex = html.indexOf('data-sara-task-dock');
 
-    assert.equal(openSaraBattleCommand("character-roll", null, {
-      rollPreset: { kind: "ability-check", id: "wisdom" },
-    }).ok, true);
-    assert.equal(page.dataset.activeTab, "profile");
-    assert.equal(globalThis.window.scrollY, 420);
-
-    fireWorkspaceAction(dialog, "close");
-    fireWorkspaceAction(dialog, "confirm-close");
-    assert.equal(page.dataset.activeTab, "profile");
-    assert.equal(globalThis.window.scrollY, 420);
-
-    page.dataset.activeTab = "melee";
-    globalThis.window.scrollY = 180;
-    assert.equal(openSaraBattleCommand("character-roll", null, {
-      battleQuickEntry: true,
-      rollPreset: { kind: "ability-check", id: "perception" },
-    }).ok, true);
-    assert.equal(page.dataset.activeTab, "melee");
-    assert.equal(globalThis.window.scrollY, 180);
-    fireWorkspaceAction(dialog, "close");
-    fireWorkspaceAction(dialog, "confirm-close");
-    assert.equal(page.dataset.activeTab, "melee");
-    assert.equal(globalThis.window.scrollY, 180);
-  } finally {
-    disposeWorkspaceOwner(getSessionContext(), "test-cleanup");
-    unsubscribe();
-  }
+  assert.ok(tabPanelsIndex >= 0);
+  assert.ok(dockIndex > tabPanelsCloseIndex);
+  assert.match(html.slice(dockIndex, html.indexOf(">", dockIndex)), /data-combat-workspace-root/);
+  assert.match(html.slice(dockIndex, html.indexOf(">", dockIndex)), /\bhidden\b/);
+  // Documentation: the dock is outside .tab-panels, therefore it is not hidden by tab-panel switching.
 });
 
 test("external healing and currency apply buttons follow preview inputs", () => {

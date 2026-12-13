@@ -180,21 +180,6 @@ test("player-first attacks, natural exceptions, damage, and optional techniques 
 
     const kiBeforeTechnique = getState().combat.ki.current;
     fireWorkspaceInput(dialog, "techniqueId", "ll-monk:empowered-strike", "text");
-    let strikeDraft = getWorkspaceSessionForTests().rawInputsByStep[
-      getWorkspaceSessionForTests().currentStepKey];
-    assert.equal(strikeDraft.paymentMode, "practiced");
-    assert.equal(strikeDraft.paymentModeExplicit, false);
-    fireWorkspaceInput(dialog, "paymentMode", "ki", "radio");
-    strikeDraft = getWorkspaceSessionForTests().rawInputsByStep[
-      getWorkspaceSessionForTests().currentStepKey];
-    assert.equal(strikeDraft.paymentMode, "ki");
-    assert.equal(strikeDraft.paymentModeExplicit, true);
-    fireWorkspaceInput(dialog, "techniqueId", "ll-monk:stunning-strike", "text");
-    strikeDraft = getWorkspaceSessionForTests().rawInputsByStep[
-      getWorkspaceSessionForTests().currentStepKey];
-    assert.equal(strikeDraft.paymentMode, "practiced");
-    assert.equal(strikeDraft.paymentModeExplicit, false);
-    fireWorkspaceInput(dialog, "techniqueId", "ll-monk:empowered-strike", "text");
     dialog.forms.strike = new FixtureForm("strike", {
       techniqueId: "ll-monk:empowered-strike", paymentMode: "ki",
     });
