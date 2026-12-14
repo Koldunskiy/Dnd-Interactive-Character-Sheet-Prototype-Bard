@@ -372,3 +372,9 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-abilities .battle-command-row small
 body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-abilities .battle-command-row::after, body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-racial .battle-command-row::after { content: ""; width: 8px; height: 8px; border-top: 2px solid var(--sx-muted); border-right: 2px solid var(--sx-muted); transform: rotate(45deg); }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-secondary-actions { display: grid; gap: var(--sx-s2); margin-top: 12px; }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-secondary-actions .battle-home-action { grid-template-columns: var(--sx-icon-md) minmax(0, 1fr); justify-content: stretch; justify-items: start; }
+
+/* R3: карточки действий без наложения иконки на текст, цена справа в своей колонке */
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-home-action { grid-template-columns: 38px minmax(0, 1fr) auto; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-home-action__meta { grid-column: 3; grid-row: 1; display: grid; gap: 2px; text-align: right; font-size: 12px; white-space: nowrap; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row { grid-template-columns: var(--sx-icon-md) minmax(0, 1fr) auto; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row > em { max-width: 120px; font-size: 12px; font-style: normal; line-height: 1.25; text-align: right; color: var(--sx-muted); }

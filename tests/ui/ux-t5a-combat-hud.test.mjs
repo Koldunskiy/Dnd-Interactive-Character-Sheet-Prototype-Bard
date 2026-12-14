@@ -85,7 +85,7 @@ test("quick actions open direct damage and active workspaces disable them", () =
   assert.match(blocked, /data-battle-command-open="external-healing"[^>]*disabled title="Сначала закройте открытую панель"/);
 });
 
-test("own-turn budget adds movement chip and HUD reaction is phase-aware", () => {
+test("own-turn budget adds movement chip and HUD keeps the restored reaction tile", () => {
   setupBattle();
   executeBattleCommand("begin-own-turn");
   const owner = getSessionContext();
@@ -94,7 +94,7 @@ test("own-turn budget adds movement chip and HUD reaction is phase-aware", () =>
   assert.match(markup, /Бонусное/);
   assert.doesNotMatch(markup, /Перемещение/);
   const status = markup.slice(markup.indexOf('<aside data-sara-combat-status'), markup.indexOf("</aside>"));
-  assert.doesNotMatch(status, /Реакция/);
+  assert.match(status, /Реакция/);
 });
 
 test("HUD zero HP banner is opt-in and quick heal becomes primary", () => {

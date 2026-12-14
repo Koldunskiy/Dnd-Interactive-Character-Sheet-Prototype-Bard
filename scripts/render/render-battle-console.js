@@ -52,7 +52,6 @@ function getBattleHudOptions(state) {
   const model = getSaraHudModel(state);
   return {
     showZeroHpBanner: true,
-    hideReaction: getPlayerHubViewModel(state).phase === "own-turn",
     quickActionsMarkup: renderSaraQuickActions({
       hp: model.hp,
       workspaceOpen: Boolean(getActiveWorkspaceSession()),

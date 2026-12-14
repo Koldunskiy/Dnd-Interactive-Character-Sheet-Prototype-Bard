@@ -305,6 +305,7 @@ test("home action cards keep distinct phase routes and valid button-only interac
   ]) {
     assert.equal((ownTurnMarkup.match(new RegExp(hook, "g")) ?? []).length, 1, hook);
   }
+  assert.match(ownTurnMarkup, /aria-label="Реакция: есть"/);
   assert.doesNotMatch(ownTurnMarkup, /data-battle-menu="action"/);
   assert.doesNotMatch(ownTurnMarkup, /data-battle-menu="bonus"/);
   assert.match(ownTurnMarkup, /<h2>Действие/);
