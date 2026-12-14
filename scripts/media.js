@@ -1,22 +1,48 @@
 import { getSessionContext, isCurrentSession } from "./state.js";
+import { deletePortrait, loadPortrait, savePortrait } from "./portrait-store.js";
+import { applyAvatarMedia, getMediaKind, setAvatarMedia } from "./portrait-avatar.js";
 
 const localOverrides = new Map();
 let activeCharacterId = null;
 let activeDefaultMedia = null;
 let lastRenderedMediaKey = null;
+const restoreStatus = new Map();
+
+function mediaFromFile(file, fallbackPoster = "") {
+  const objectUrl = URL.createObjectURL(file);
+  const name = String(file.name ?? "").toLowerCase();
+  const type = String(file.type ?? "").toLowerCase();
+  const kind = type.startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".webm")
+    ? "video" : type === "image/gif" || name.endsWith(".gif") ? "gif" : "image";
+  return {
+    media: { type: kind, src: objectUrl, objectUrl, poster: kind === "video" ? fallbackPoster : "",
+      alt: `Локальный файл: ${file.name ?? ""}` },
+    objectUrl,
+  };
+}
+
+function restoreStoredPortrait(characterId) {
+  if (restoreStatus.has(characterId)) return;
+  restoreStatus.set(characterId, "pending");
+  const context = getSessionContext();
+  loadPortrait(characterId).then((record) => {
+    restoreStatus.set(characterId, "done");
+    if (!record?.blob || !isCurrentSession(context) || localOverrides.has(characterId)) return;
+    const { media, objectUrl } = mediaFromFile(
+      new File([record.blob], record.name, { type: record.type }),
+      activeDefaultMedia?.poster ?? "",
+    );
+    localOverrides.set(characterId, { media, objectUrl });
+    if (activeCharacterId !== characterId) return;
+    lastRenderedMediaKey = null;
+    renderPortraitMarkup(media, characterId);
+  }).catch(() => restoreStatus.set(characterId, "done"));
+}
 
 function escapeHtml(value) {
   return String(value ?? "")
     .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;").replaceAll("'", "&#039;");
-}
-
-function getMediaKind(media) {
-  if (!media?.src) return "placeholder";
-  if (media.type) return media.type;
-  const source = String(media.src).toLowerCase();
-  return source.endsWith(".mp4") || source.endsWith(".webm") ? "video" :
-    source.endsWith(".gif") ? "gif" : "image";
 }
 
 function mediaKey(characterId, media) {
@@ -42,6 +68,8 @@ function setToggleButtonState(hasVideo, paused = false, characterId = activeChar
 }
 
 function renderPortraitMarkup(media, characterId) {
+  setAvatarMedia(media);
+  applyAvatarMedia();
   const stage = document.getElementById("portraitStage");
   if (!stage) return;
   const renderKey = mediaKey(characterId, media);
@@ -118,10 +146,12 @@ export function renderPortraitMedia(state) {
   activeDefaultMedia = structuredClone(state.profile?.media ?? null);
   const displayed = localOverrides.get(activeCharacterId)?.media ?? activeDefaultMedia;
   renderPortraitMarkup(displayed, activeCharacterId);
+  if (!localOverrides.has(activeCharacterId)) restoreStoredPortrait(activeCharacterId);
 }
 
 export function resetPortraitForCharacter(characterId) {
   releaseOverride(characterId);
+  restoreStatus.delete(characterId);
   if (activeCharacterId === characterId) lastRenderedMediaKey = null;
 }
 
@@ -152,13 +182,10 @@ export function initPortraitControls() {
       const file = event.currentTarget.files?.[0];
       if (!file) return;
       releaseOverride(context.characterId);
-      const objectUrl = URL.createObjectURL(file);
-      const name = file.name.toLowerCase();
-      const type = file.type.toLowerCase();
-      const kind = type.startsWith("video/") || name.endsWith(".mp4") || name.endsWith(".webm")
-        ? "video" : type === "image/gif" || name.endsWith(".gif") ? "gif" : "image";
-      const media = { type: kind, src: objectUrl, objectUrl, poster: kind === "video" ? activeDefaultMedia?.poster ?? "" : "", alt: `Локальный файл: ${file.name}` };
+      const { media, objectUrl } = mediaFromFile(file, activeDefaultMedia?.poster ?? "");
       localOverrides.set(context.characterId, { media, objectUrl });
+      restoreStatus.set(context.characterId, "done");
+      savePortrait(context.characterId, file);
       lastRenderedMediaKey = null;
       renderPortraitMarkup(media, context.characterId);
     });
@@ -169,6 +196,8 @@ export function initPortraitControls() {
       const context = getSessionContext();
       if (!isCurrentSession(context)) return;
       releaseOverride(context.characterId);
+      restoreStatus.set(context.characterId, "done");
+      deletePortrait(context.characterId);
       lastRenderedMediaKey = null;
       if (input) input.value = "";
       renderPortraitMarkup(activeDefaultMedia, context.characterId);
