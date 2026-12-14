@@ -159,72 +159,44 @@ function renderCommandForm(session, state) {
   }
   if (id === "character-roll") {
     const kind = draft.kind === "saving-throw" ? "saving-throw" : "ability-check";
-    const presetLocked = session.rollPresetLocked === true;
-    const battleQuickEntry = session.battleQuickRollEntry === true;
     const selectedD20 = draft.d20InputMode === "selected";
     const rollMode = ["normal", "advantage", "disadvantage"].includes(draft.rollMode)
       ? draft.rollMode : "normal";
-    const choices = kind === "saving-throw"
-      ? ABILITY_KEYS.map((ability) => [ability, ABILITY_LABELS_RU[ability]])
-      : [
-          ...ABILITY_KEYS.map((ability) => [ability, ABILITY_LABELS_RU[ability]]),
-          ...Object.entries(SKILL_ID_META).map(([skill, meta]) => [skill, meta.label]),
-        ];
     const effective = getEffectiveSelectedTechniqueIds(state);
     const rollBreakdown = getSaraRollBreakdown(state, kind, draft.id);
     const selectedLabel = rollBreakdown.ok ? rollBreakdown.label.toLocaleUpperCase("ru-RU") : "ФИЗИЧЕСКИЙ БРОСОК";
-    const presetTitle = kind === "ability-check"
-      ? `Проверка: ${rollBreakdown.ok ? rollBreakdown.label : draft.id}`
-      : `Спасбросок: ${rollBreakdown.ok ? rollBreakdown.label : draft.id}`;
-    const changeFields = `${select("kind", "Тип броска", [
-      ["ability-check", "Проверка характеристики или навыка"],
-      ["saving-throw", "Спасбросок"],
-    ])}
-    ${select("id", kind === "saving-throw" ? "Характеристика спасброска" : "Характеристика или навык", choices)}
-    `;
-    const quickKindFields = renderChoice({
-      name: "kind",
-      label: "Тип броска",
-      options: [
-        ["ability-check", "Проверка"],
-        ["saving-throw", "Спасбросок"],
-      ],
-      value: kind,
-      layout: "grid",
-      columns: 2,
-    });
-    const quickAbilityFields = renderChoice({
-      name: "id",
-      label: kind === "saving-throw" ? "Характеристика спасброска" : "Характеристика",
-      options: ABILITY_KEYS.map((ability) => [ability, ABILITY_LABELS_RU[ability]]),
-      value: draft.id && ABILITY_KEYS.includes(draft.id) ? draft.id : kind === "saving-throw" ? "strength" : "",
+    const rollTab = kind === "saving-throw" ? "save"
+      : draft.id && SKILL_ID_META[draft.id] ? "skill" : "check";
+    const tabItems = rollTab === "skill"
+      ? Object.entries(SKILL_ID_META).map(([skill, meta]) => [skill, meta.label])
+      : ABILITY_KEYS.map((ability) => [ability, ABILITY_LABELS_RU[ability]]);
+    const tabKind = rollTab === "save" ? "saving-throw" : "ability-check";
+    const signedModifier = (value) => (Number(value) < 0 ? `−${Math.abs(Number(value))}` : `+${Number(value)}`);
+    const rollSheetFields = `${renderChoice({
+      name: "rollTab",
+      label: "Что бросаем",
+      options: [["check", "Проверки"], ["save", "Спасброски"], ["skill", "Навыки"]],
+      value: rollTab,
       layout: "grid",
       columns: 3,
-    });
-    const quickSkillFields = kind === "ability-check"
-      ? `<details class="roll-skill-picker"><summary>Навыки</summary>
-          ${renderChoice({
-            name: "id",
-            label: "Навык",
-            options: Object.entries(SKILL_ID_META).map(([skill, meta]) => [skill, meta.label]),
-            value: draft.id && SKILL_ID_META[draft.id] ? draft.id : "",
-            layout: "grid",
-            columns: 2,
-          })}
-        </details>`
-      : "";
-    return `${presetLocked ? `<strong>${escapeHtml(presetTitle)}</strong>
-      <details class="workspace-roll-change"><summary>Изменить</summary>${changeFields}</details>`
-      : battleQuickEntry ? `${quickKindFields}${quickAbilityFields}${quickSkillFields}`
-      : `<label class="workspace-field">Тип броска
-      <select data-workspace-field="kind" name="kind">
-        <option value="ability-check" ${kind === "ability-check" ? "selected" : ""}>Проверка характеристики или навыка</option>
-        <option value="saving-throw" ${kind === "saving-throw" ? "selected" : ""}>Спасбросок</option>
-      </select>
-    </label>
-    ${select("id", kind === "saving-throw" ? "Характеристика спасброска" : "Характеристика или навык", choices)}`}
+    })}
+    <input type="hidden" data-workspace-field name="kind" value="${tabKind}">
+    ${renderChoice({
+      name: "id",
+      label: rollTab === "save" ? "Спасбросок" : rollTab === "skill" ? "Навык" : "Проверка",
+      options: tabItems.map(([itemId, label]) => {
+        const item = getSaraRollBreakdown(state, tabKind, itemId);
+        return [itemId, item.ok ? `${label} ${signedModifier(item.totalModifier)}` : label];
+      }),
+      value: tabItems.some(([itemId]) => itemId === draft.id) ? draft.id : tabItems[0][0],
+      layout: "grid",
+      columns: rollTab === "skill" ? 2 : 3,
+    })}`;
+    return `${rollSheetFields}
     ${selectedD20
-      ? `<p>При преимуществе введите больший результат двух костей, при помехе - меньший. Приложение добавит модификатор.</p>
+      ? `${kind === "saving-throw"
+          ? `<p class="workspace-hint" role="note">Преимущество у вас на спасброски против заклинаний («Сопротивление магии») и против состояния «Отравлен»: бросьте два к20 и введите больший.</p>`
+          : `<p class="dim">Если у вас преимущество или помеха, введите тот к20, который остался.</p>`}
         <div class="workspace-entry-core">
           <div class="d20 sx-d20-grid">
             ${renderDiePicker({ name:"firstD20", label:"Выбранный физический к20", sides:20, value:draft.firstD20 ?? "" })}

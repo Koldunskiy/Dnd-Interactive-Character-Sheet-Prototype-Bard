@@ -82,7 +82,8 @@ import { hasUsableStrike } from "./strike-choices.js";
 import { captureIncomingOperation, incomingOperationIsCurrent, incomingReceiptEvidence, incomingRequestForDraft, syncIncomingPreviewFingerprint, syncSaveCompatibility } from "./incoming-support.js";
 import { findInvoker, rehydrateFromState } from "./rehydrate.js";
 import { clearAttackInputFeedback, render, restoreParentSession, setStep } from "./view.js";
-import { getStepDraft, invalidateSaveDecision, switchGenericToSavingThrow } from "./session-input.js";
+import { getStepDraft, invalidateSaveDecision } from "./session-input.js";
+import { ABILITY_KEYS, SKILL_ID_META } from "../rules/core.js";
 import { applyStrikeToCurrentHit, operationId, refreshWorkspaceOwnerRevision, requireOwner, setError, submitAttack } from "./attack-submit.js";
 import { applyRollAmendment, submitRollConsequence, submitRollFollowup, submitRollOutcome } from "./roll-submit.js";
 import { declineMissileReturn, finishCurrentSession, openMissileReturnForm, startDeflectCounter, submitCommand, submitMissileReturn } from "./command-submit.js";
@@ -963,6 +964,7 @@ export function updateInput(field) {
   }
   const draft = getStepDraft();
   const previousValue = draft[field.name];
+  const previousId = draft.id;
   draft[field.name] = field.value;
   if (session.scenarioId === "currency-editor" && /^amount-(cp|sp|ep|gp|pp)$/.test(field.name)) {
     session.currencyDrafts ??= {};
@@ -1038,8 +1040,14 @@ export function updateInput(field) {
     draft.rollMode = "advantage";
   }
   if (session.workspaceType === "command" && session.scenarioId === "character-roll" &&
-      field.name === "kind" && field.value === "saving-throw") {
-    switchGenericToSavingThrow(session, draft);
+      field.name === "rollTab") {
+    draft.kind = field.value === "save" ? "saving-throw" : "ability-check";
+    draft.id = field.value === "skill" ? Object.keys(SKILL_ID_META)[0]
+      : ABILITY_KEYS.includes(previousId) ? previousId : "strength";
+    delete draft.rollTab;
+    session.dirty = true;
+    session.error = "";
+    render();
     return;
   }
   session.dirty = true;

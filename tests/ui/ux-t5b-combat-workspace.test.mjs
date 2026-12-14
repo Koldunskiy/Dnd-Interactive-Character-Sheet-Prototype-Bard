@@ -194,7 +194,7 @@ test("P3 mobile combat workspaces render die pickers for hit dice and deflection
   assert.doesNotMatch(missileView.body, /<input[^>]*name="attackRoll"[^>]*data-number="true"/);
 });
 
-test("T5B ability-check preset keeps change fields collapsed", () => {
+test("T5B ability-check preset uses the unified roll sheet", () => {
   const state = structuredClone(sara);
   const session = {
     scenarioId: "character-roll",
@@ -207,8 +207,8 @@ test("T5B ability-check preset keeps change fields collapsed", () => {
     rollPresetLocked: true,
   };
   const view = renderCommandWorkspace(session, state);
-  assert.match(view.body, /Проверка:/);
-  assert.match(view.body, /<details class="workspace-roll-change"[^>]*><summary>Изменить<\/summary>/);
+  assert.match(view.body, /data-choice-group="rollTab"/);
+  assert.match(view.body, /data-choice-group="id"/);
   assert.match(view.body, /data-die-picker="firstD20"/);
   assert.doesNotMatch(view.body, /<input[^>]*name="firstD20"[^>]*data-number="true"/);
 });

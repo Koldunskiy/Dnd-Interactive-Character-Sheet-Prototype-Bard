@@ -18,7 +18,6 @@ import { getSequence } from "./command-descriptors.js";
 import { requestEndBattle } from "./end-battle.js";
 import { syncSaveCompatibility } from "./incoming-support.js";
 import { clearAttackInputFeedback, setStep } from "./view.js";
-import { getStepDraft, invalidateSaveDecision, switchGenericToSavingThrow } from "./session-input.js";
 import { applyStrikeToCurrentHit, operationId, refreshWorkspaceOwnerRevision, requireOwner, setError, submitAttack } from "./attack-submit.js";
 import { applyRollAmendment, submitRollConsequence, submitRollFollowup, submitRollOutcome } from "./roll-submit.js";
 import { declineMissileReturn, finishCurrentSession, openMissileReturnForm, startDeflectCounter, submitCommand, submitMissileReturn } from "./command-submit.js";
@@ -70,7 +69,6 @@ import {
   handleAction,
   handleSubmit,
   openIncomingAttack,
-  openSaraSavingThrow,
   updateInput,
 } from "./dispatch.js";
 
@@ -541,18 +539,6 @@ export function openNormalAttack({ sequenceId = null, attackId = null, mode = "c
 }
 
 export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
-  if (commandId === "character-roll" && options.rollPreset?.kind === "saving-throw" &&
-      getState().profile?.id === "sara-velaris") {
-    if (!getSaraRollBreakdown(
-      getState(), "saving-throw", options.rollPreset.id ?? "strength",
-    ).ok) return { ok: false, reason: "Выбранный шаблон проверки недоступен." };
-    return openSaraSavingThrow(invoker, {
-      ability: options.rollPreset.id,
-      source: "unknown",
-      entryKind: "standalone-save",
-      d20InputMode: "selected",
-    });
-  }
   if (commandId === "deflect-strike" || commandId === "deflect-missile") {
     return openIncomingAttack(invoker, {
       source: commandId === "deflect-missile" ? "projectile" : "melee",

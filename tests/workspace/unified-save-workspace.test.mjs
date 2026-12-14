@@ -7,8 +7,9 @@ import {
   getWorkspaceSessionForTests,
   openIncomingAttack,
   openSaraBattleCommand,
+  openSaraSavingThrow,
 } from "../../scripts/workspace/controller.js";
-import { fireWorkspaceAction, fireWorkspacePick } from "../helpers/workspace-fixture.mjs";
+import { fireWorkspaceAction, fireWorkspaceInput, fireWorkspacePick } from "../helpers/workspace-fixture.mjs";
 import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
 import {
   commitIncomingEvent,
@@ -104,65 +105,37 @@ test("request builder refuses unresolved, unchosen-consequence, and amended-unkn
   unsubscribe();
 });
 
-test("saving preset routes through the unified production handler and records dc evidence", () => {
+test("saving preset stays in the unified roll sheet and does not redirect to incoming", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   assert.equal(openSaraBattleCommand("character-roll", null, {
     rollPreset: { kind: "saving-throw", id: "wisdom" },
   }).ok, true);
   let session = getWorkspaceSessionForTests();
-  assert.equal(session.workspaceType, "incoming");
-  assert.equal(session.incomingDraft.stage, "save-input");
-  assert.equal(session.incomingDraft.saveDraft.ability, "wisdom");
-  typeWorkspaceField(dialog, "firstD20", "20");
-  typeWorkspaceField(dialog, "dc", "1");
-  fireWorkspaceAction(dialog, "incoming-save-continue");
-  fireWorkspaceAction(dialog, "incoming-set-no-damage");
-  fireWorkspaceAction(dialog, "incoming-apply-save");
-  session = getWorkspaceSessionForTests();
-  assert.equal(session.incomingDraft.stage, "result", session.incomingDraft.error);
-  const record = getState().characterRolls.records.at(-1);
-  const receipt = readIncomingEventReceipt(getState(), record.id);
-  assert.equal(record.finalOutcome, "success");
-  assert.equal(record.finalOutcomeSource, "dc");
-  assert.equal(record.manualOutcome, null);
-  assert.equal(receipt.request.finalOutcomeSource, "dc");
-  assert.equal(receipt.request.baseOutcomeSource, "dc");
+  assert.equal(session.workspaceType, "command");
+  assert.equal(session.scenarioId, "character-roll");
+  assert.equal(session.incomingDraft, undefined);
+  assert.equal(session.rawInputsByStep[session.currentStepKey].kind, "saving-throw");
+  assert.equal(session.rawInputsByStep[session.currentStepKey].id, "wisdom");
+  assert.match(dialog.body.innerHTML, /data-choice-group="rollTab"/);
+  assert.doesNotMatch(dialog.body.innerHTML, /name="dc"|name="incomingDamage"/);
   unsubscribe();
 });
 
-test("generic ability-check to save type switch reuses the workspace without recording", () => {
+test("generic ability-check to save tab switch reuses the workspace without recording", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   assert.equal(openSaraBattleCommand("character-roll").ok, true);
-  const id = {
-    name: "id", value: "dexterity", type: "select-one",
-    dataset: { workspaceField: "id" },
-    closest(selector) { return selector === "[data-workspace-field]" ? this : null; },
-  };
-  id.parentElement = dialog.body;
-  dialog.fire("input", { target: id });
-  const first = {
-    name: "firstD20", value: "17", type: "number",
-    dataset: { workspaceField: "firstD20" },
-    closest(selector) { return selector === "[data-workspace-field]" ? this : null; },
-  };
-  first.parentElement = dialog.body;
-  dialog.fire("input", { target: first });
-  const kind = {
-    name: "kind", value: "saving-throw", type: "select-one",
-    dataset: { workspaceField: "kind" },
-    closest(selector) { return selector === "[data-workspace-field]" ? this : null; },
-  };
-  kind.parentElement = dialog.body;
-  dialog.fire("input", { target: kind });
+  fireWorkspaceInput(dialog, "rollTab", "save");
+  fireWorkspaceInput(dialog, "id", "dexterity");
+  fireWorkspacePick(dialog, "firstD20", "17");
   const session = getWorkspaceSessionForTests();
-  assert.equal(session.workspaceType, "incoming");
-  assert.equal(session.incomingDraft.entryKind, "standalone-save");
-  assert.equal(session.incomingDraft.stage, "save-input");
-  assert.equal(session.incomingDraft.saveDraft.d20InputMode, "selected");
-  assert.equal(session.incomingDraft.saveDraft.rollMode, "preselected");
-  assert.equal(session.incomingDraft.saveDraft.ability, "dexterity");
-  assert.equal(session.incomingDraft.saveDraft.firstD20, "17");
-  assert.equal(session.incomingDraft.saveDraft.secondD20, "");
+  assert.equal(session.workspaceType, "command");
+  const draft = session.rawInputsByStep[session.currentStepKey];
+  assert.equal(draft.kind, "saving-throw");
+  assert.equal(draft.id, "dexterity");
+  assert.equal(draft.d20InputMode, "selected");
+  assert.equal(draft.rollMode, "preselected");
+  assert.equal(draft.firstD20, "17");
+  assert.equal(draft.secondD20, "");
   assert.equal(getState().characterRolls?.records?.length ?? 0, 0);
   unsubscribe();
 });
@@ -185,8 +158,8 @@ test("incoming spell save initializes the same unified draft and supported mode"
 
 test("unknown DC requires explicit outcome; amendment with unresolved outcome cannot commit", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
-  assert.equal(openSaraBattleCommand("character-roll", null, {
-    rollPreset: { kind: "saving-throw", id: "wisdom" },
+  assert.equal(openSaraSavingThrow(dialog, {
+    ability: "wisdom", source: "unknown", entryKind: "standalone-save", d20InputMode: "selected",
   }).ok, true);
   typeWorkspaceField(dialog, "firstD20", "1");
   typeWorkspaceField(dialog, "dc", "");
@@ -208,8 +181,8 @@ test("unknown DC requires explicit outcome; amendment with unresolved outcome ca
 
   const next = installWorkspaceFixture({ embeddedHost: true });
   executeBattleCommand("start-battle", { rawD20: "12" });
-  assert.equal(openSaraBattleCommand("character-roll", null, {
-    rollPreset: { kind: "saving-throw", id: "wisdom" },
+  assert.equal(openSaraSavingThrow(next.dialog, {
+    ability: "wisdom", source: "unknown", entryKind: "standalone-save", d20InputMode: "selected",
   }).ok, true);
   typeWorkspaceField(next.dialog, "firstD20", "1");
   fireWorkspaceAction(next.dialog, "incoming-save-failure");
@@ -249,8 +222,8 @@ test("boundary rejects a tampered computed outcome before any mutation", () => {
 
 test("strict standalone controls track DC and damage validity without replacing focused numeric inputs", () => {
     const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
-    assert.equal(openSaraBattleCommand("character-roll", null, {
-      rollPreset: { kind: "saving-throw", id: "wisdom" },
+    assert.equal(openSaraSavingThrow(dialog, {
+      ability: "wisdom", source: "unknown", entryKind: "standalone-save", d20InputMode: "selected",
     }).ok, true);
     const first = typeWorkspaceField(dialog, "firstD20", "1");
     assert.equal(first.type, "radio");
@@ -297,8 +270,8 @@ test("strict standalone controls track DC and damage validity without replacing 
 
 test("strict DC override controls update on focus and auto restores DC evidence", () => {
     const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
-    assert.equal(openSaraBattleCommand("character-roll", null, {
-      rollPreset: { kind: "saving-throw", id: "wisdom" },
+    assert.equal(openSaraSavingThrow(dialog, {
+      ability: "wisdom", source: "unknown", entryKind: "standalone-save", d20InputMode: "selected",
     }).ok, true);
     typeWorkspaceField(dialog, "firstD20", "1");
     typeWorkspaceField(dialog, "dc", "30");
@@ -317,8 +290,8 @@ test("strict DC override controls update on focus and auto restores DC evidence"
     unsubscribe();
 
     const auto = installWorkspaceFixture({ embeddedHost: true });
-    assert.equal(openSaraBattleCommand("character-roll", null, {
-      rollPreset: { kind: "saving-throw", id: "wisdom" },
+    assert.equal(openSaraSavingThrow(auto.dialog, {
+      ability: "wisdom", source: "unknown", entryKind: "standalone-save", d20InputMode: "selected",
     }).ok, true);
     typeWorkspaceField(auto.dialog, "firstD20", "1");
     typeWorkspaceField(auto.dialog, "dc", "30");

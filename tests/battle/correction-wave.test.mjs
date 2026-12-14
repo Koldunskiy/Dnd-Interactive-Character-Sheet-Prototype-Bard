@@ -11,6 +11,7 @@ import {
   getWorkspaceSessionForTests,
   openNormalAttack,
   openSaraBattleCommand,
+  openSaraSavingThrow,
 } from "../../scripts/workspace/controller.js";
 import {
   fireWorkspaceAction,
@@ -153,8 +154,11 @@ test("a changed or invalid roll preset rejects without replacing the open draft"
 test("spell source preserves Dexterity, Wisdom, Constitution dice, and recorded modifiers", () => {
   const fixture = installWorkspaceFixture({ embeddedHost: true });
   try {
-    assert.equal(openSaraBattleCommand("character-roll", null, {
-      rollPreset: { kind: "saving-throw", id: "dexterity" },
+    assert.equal(openSaraSavingThrow(fixture.dialog, {
+      ability: "dexterity",
+      source: "unknown",
+      entryKind: "standalone-save",
+      d20InputMode: "selected",
     }).ok, true);
     assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "save-input");
     for (const ability of ["dexterity", "wisdom", "constitution"]) {
