@@ -3,7 +3,7 @@ body.sara-ux.sara-ux.sara-ux .sara-technique-hud .sara-tab-heading{display:block
 body.sara-ux.sara-ux.sara-ux .sara-technique-hud h2{margin:0 0 6px;font-size:19px;font-weight:700;color:var(--sx-text);text-transform:none;letter-spacing:0}
 body.sara-ux.sara-ux.sara-ux .modes button.sel{border-color:var(--sx-accent);color:var(--sx-text)}
 body.sara-ux.sara-ux.sara-ux .modes .dot{color:var(--sx-accent2)}
-body.sara-ux.sara-ux.sara-ux .technique-card__badge{display:inline-block;padding:5px 10px;border-radius:99px;border:1px solid var(--sx-line);font-size:13px;color:var(--sx-muted);background:var(--sx-card);white-space:nowrap}
+body.sara-ux.sara-ux.sara-ux .technique-card__badge{display:inline-block;padding:5px 10px;border-radius:99px;border:1px solid var(--sx-line);font-size:13px;color:var(--sx-muted);background:var(--sx-card);white-space:normal;max-width:100%;overflow-wrap:anywhere}
 body.sara-ux.sara-ux.sara-ux .technique-card__badge--save{color:var(--sx-warn);border-color:var(--sx-warn)}
 body.sara-ux.sara-ux.sara-ux .technique-card__badge--new{color:var(--sx-ok);border-color:var(--sx-ok)}
 body.sara-ux.sara-ux.sara-ux .tcard.technique-card{padding:0}
@@ -24,3 +24,6 @@ body.sara-ux.sara-ux.sara-ux .sara-technique-summary{margin:2px 2px 0}
 body.sara-ux.sara-ux.sara-ux .technique-controls{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
 body.sara-ux.sara-ux.sara-ux .technique-controls .sara-chip{min-height:38px;white-space:nowrap;font-size:14px}
 body.sara-ux.sara-ux.sara-ux .sara-technique-catalog > input[type=search],body.sara-ux.sara-ux.sara-ux .technique-list > input[type=search]{width:100%}
+
+body.sara-ux.sara-ux.sara-ux .tcard,body.sara-ux.sara-ux.sara-ux .technique-list,body.sara-ux.sara-ux.sara-ux .technique-groups,body.sara-ux.sara-ux.sara-ux .technique-group,body.sara-ux.sara-ux.sara-ux .technique-row__toggle,body.sara-ux.sara-ux.sara-ux .technique-card__meta,body.sara-ux.sara-ux.sara-ux .technique-row__essence{min-width:0;max-width:100%}
+body.sara-ux.sara-ux.sara-ux .tcard .tt{flex-wrap:wrap}
