@@ -70,6 +70,9 @@ function setToggleButtonState(hasVideo, paused = false, characterId = activeChar
 function renderPortraitMarkup(media, characterId) {
   setAvatarMedia(media);
   applyAvatarMedia();
+  if (typeof document !== "undefined" && typeof CustomEvent === "function") {
+    document.dispatchEvent?.(new CustomEvent("sara:portrait-changed"));
+  }
   const stage = document.getElementById("portraitStage");
   if (!stage) return;
   const renderKey = mediaKey(characterId, media);
