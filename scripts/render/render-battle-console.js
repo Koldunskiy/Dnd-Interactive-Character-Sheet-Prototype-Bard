@@ -319,9 +319,10 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     ${[
       ["action", "Действие", view.budget.actionAvailable],
       ["bonus", "Бонусное", view.budget.bonusActionAvailable],
-    ].map(([, label, available]) =>
-      `<span class="combat-budget__item ${available ? "is-available" : "is-spent"}">
-        ${icon("check")} ${label}<b>${available ? "Доступно" : "Потрачено"}</b></span>`).join("")}
+      ["reaction", "Реакция", view.budget.reactionAvailable],
+    ].map(([kind, label, available]) =>
+      `<span class="combat-budget__item combat-budget__item--${kind} ${available ? "is-available" : "is-spent"}"
+        aria-label="${label}: ${available ? "доступно" : "потрачено"}">${label}</span>`).join("")}
   </section>` : "";
 
   let phaseBody = "";

@@ -16,6 +16,15 @@ export const BATTLE_CATEGORIES = Object.freeze([
 const categoryById = new Map(BATTLE_CATEGORIES.map((entry) => [entry.id, entry]));
 const selectedCategories = new Map();
 
+export function hasTakenAttackAction(state) {
+  const battle = getActiveBattle(state);
+  const sequences = state.monk?.combatAssistant?.activeSequences ?? [];
+  return sequences.some((sequence) => sequence.kind === "attack-action" &&
+    (battle?.phase === "own-turn"
+      ? sequence.ownTurnId === battle.ownTurnId
+      : sequence.turnMarker === Number(state.ui?.turn?.turnNumber ?? 1)));
+}
+
 function isInOwnTurn(state) {
   const battle = getActiveBattle(state);
   return !battle || battle.phase === "own-turn";
@@ -213,11 +222,13 @@ function getDefinitions(state, derived, effective, budget) {
     command("bonus-unarmed", "Бонусный безоружный удар", ["bonus"], "bonus-action", "Без ци",
       "Требуется подтверждённое условие Martial Arts.", "Бонусная атака Martial Arts",
       {
-        enabled: level >= 2 && budget.bonusActionAvailable && actionPhase,
-        reasonCode: level < 2 ? "level" : !actionPhase ? "not-own-turn" : !budget.bonusActionAvailable ? "bonus-used" : null,
+        enabled: level >= 2 && budget.bonusActionAvailable && actionPhase && hasTakenAttackAction(state),
+        reasonCode: level < 2 ? "level" : !actionPhase ? "not-own-turn" : !budget.bonusActionAvailable ? "bonus-used"
+          : !hasTakenAttackAction(state) ? "attack-action-required" : null,
         reasonRu: level < 2 ? "Доступно со 2 уровня."
           : !actionPhase ? "Бонусное действие доступно только в свой ход."
-            : !budget.bonusActionAvailable ? "Бонусное действие уже использовано." : "",
+            : !budget.bonusActionAvailable ? "Бонусное действие уже использовано."
+              : !hasTakenAttackAction(state) ? "Сначала действие «Атака»." : "",
       }),
     command("step-of-the-wind", "Шаг ветра · Рывок или Отход", ["bonus", "movement"], "bonus-action",
       step?.payment ?? "Стоимость не задана", "Требуется выбранная эффективная техника; удваивает длину прыжка до конца хода.",

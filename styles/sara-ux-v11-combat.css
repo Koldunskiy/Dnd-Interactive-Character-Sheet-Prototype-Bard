@@ -273,6 +273,12 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .combat-budget__item.is-spent {
   opacity: 0.58;
 }
 
+/* R4-W4: бюджет хода плашками, подсказки правил */
+body.sara-ux.sara-ux.sara-ux.sx-v11 .combat-budget { display: flex; gap: 8px; margin: 12px 0; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .combat-budget__item { flex: 1 1 0; display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 10px; border: 1px solid var(--sx-accent); border-radius: 10px; background: var(--sx-sel); color: var(--sx-text); font-size: 13px; font-weight: 600; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .combat-budget__item.is-spent { border-color: var(--sx-line); background: transparent; color: var(--sx-muted); font-weight: 500; text-decoration: line-through; opacity: .7; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-hint { margin: 6px 0 0; padding: 8px 10px; border: 1px solid var(--sx-primary2); border-radius: 10px; background: var(--sx-sel); color: var(--sx-text); font-size: 13px; }
+
 body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-home-action,
 body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row {
   display: grid;
