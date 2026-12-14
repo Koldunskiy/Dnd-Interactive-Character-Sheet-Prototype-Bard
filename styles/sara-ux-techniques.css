@@ -27,3 +27,10 @@ body.sara-ux.sara-ux.sara-ux .sara-technique-catalog > input[type=search],body.s
 
 body.sara-ux.sara-ux.sara-ux .tcard,body.sara-ux.sara-ux.sara-ux .technique-list,body.sara-ux.sara-ux.sara-ux .technique-groups,body.sara-ux.sara-ux.sara-ux .technique-group,body.sara-ux.sara-ux.sara-ux .technique-row__toggle,body.sara-ux.sara-ux.sara-ux .technique-card__meta,body.sara-ux.sara-ux.sara-ux .technique-row__essence{min-width:0;max-width:100%}
 body.sara-ux.sara-ux.sara-ux .tcard .tt{flex-wrap:wrap}
+
+/* R2: карточка техники вертикально, значки без овалов */
+body.sara-ux.sara-ux.sara-ux.sx-v11 .tcard .technique-row__toggle.r { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 6px; min-height: 0; padding: 12px; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .tcard .technique-row__toggle .tt, body.sara-ux.sara-ux.sara-ux.sx-v11 .tcard .technique-row__toggle .sub { display: contents; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .tcard .technique-row__title { flex: 1 1 100%; margin-bottom: 2px; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .tcard .technique-row__essence { flex: 1 1 100%; margin-top: 4px; line-height: 1.4; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .tcard .technique-card__badge { flex: 0 1 auto; padding: 3px 8px; border-radius: 8px; font-size: 12px; line-height: 1.25; overflow-wrap: normal; }

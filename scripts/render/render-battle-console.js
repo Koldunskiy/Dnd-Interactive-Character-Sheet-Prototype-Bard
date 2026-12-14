@@ -377,7 +377,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     <header><strong>Дополнительные инструменты</strong><button type="button" class="battle-secondary-tools__close" data-battle-menu="home" aria-label="Закрыть">${icon("close")}</button></header>
     ${view.phase !== "outside" ? `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-scene-action="initiative-info"><span class="battle-home-action__icon">${icon("d20")}</span><span class="battle-home-action__content"><strong>Инициатива</strong></span></button>` : ""}
     ${restResumeId ? `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-command-open="${escapeHtml(restResumeId)}"><span class="battle-home-action__icon">${icon("moon")}</span><span class="battle-home-action__content"><strong>Продолжить восстановление</strong></span></button>` : ""}
-    <button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-scene-action="saved-records"><span class="battle-home-action__icon">${icon("save")}</span><span class="battle-home-action__content"><strong>Сохранённые записи</strong></span></button>
+    ${state.profile?.id === "sara-velaris" ? "" : `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-scene-action="saved-records"><span class="battle-home-action__icon">${icon("save")}</span><span class="battle-home-action__content"><strong>Сохранённые записи</strong></span></button>`}
   </section>` : "";
   if (view.phase === "outside") {
     const skillValues = derived?.skillValues ?? derived?.skills ?? derived?.skillMap ?? derived?.derivedSkills ?? {};
@@ -389,10 +389,6 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       ["athletics", "Атлетика"],
       ["deception", "Обман"],
     ];
-    const shortRestHitDice = state.monk?.functionalRuntime?.shortRest?.hitDiceAvailable ??
-      state.monk?.hitDice?.available ?? "—";
-    const longRestBenefits = `ХП ${escapeHtml(derived.currentHitPoints)}/${escapeHtml(derived.maxHitPoints)} · Приёмы ${escapeHtml(derived.practiced?.current)}/${escapeHtml(derived.practiced?.maximum)}`;
-    const shortRestBenefits = `Ци ${escapeHtml(derived.ki?.current)}/${escapeHtml(derived.ki?.maximum)} · Кости хитов ${escapeHtml(shortRestHitDice)}`;
     const outsideAbilities = commands.filter((entry) =>
       entry.id.startsWith("racial-spell:"));
     const outsideMystic = commands.filter((entry) =>
@@ -412,17 +408,6 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
           data-battle-roll-shortcut="all" data-battle-roll-entry="quick"><span>Другой бросок</span></button>
       </div>
     </section>
-    <section class="outside-rest" aria-label="Отдых">
-      <h3>Отдых</h3>
-      <div class="outside-rest__grid">
-        <button type="button" class="outside-rest-card" data-battle-command-open="completed-rest" data-rest-kind="short">
-          ${icon("moon")}<strong>Короткий</strong><span>${shortRestBenefits}</span>
-        </button>
-        <button type="button" class="outside-rest-card" data-battle-command-open="completed-rest" data-rest-kind="long">
-          ${icon("moon")}<strong>Долгий</strong><span>${longRestBenefits}</span>
-        </button>
-      </div>
-    </section>
     <section class="outside-abilities" aria-label="Умения">
       <h3>Умения</h3>
       <div class="battle-command-grid">${outsideMystic.length ? abilityRows(outsideMystic) : "<p>Нет доступных умений.</p>"}</div>
@@ -431,10 +416,9 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       <h3>Расовые заклинания</h3>
       <div class="battle-command-grid">${outsideAbilities.length ? abilityRows(outsideAbilities) : "<p>Нет доступных заклинаний.</p>"}</div>
     </section>
-    <div class="outside-secondary-actions">
-      ${restResumeId ? `<button type="button" class="battle-home-action" data-battle-command-open="${escapeHtml(restResumeId)}"><span class="battle-home-action__icon">${icon("moon")}</span><span class="battle-home-action__content"><strong>Продолжить восстановление</strong></span></button>` : ""}
-      <button type="button" class="battle-home-action" data-battle-scene-action="saved-records"><span class="battle-home-action__icon">${icon("save")}</span><span class="battle-home-action__content"><strong>Сохранённые записи</strong></span></button>
-    </div>`;
+    ${restResumeId ? `<div class="outside-secondary-actions">
+      <button type="button" class="battle-home-action" data-battle-command-open="${escapeHtml(restResumeId)}"><span class="battle-home-action__icon">${icon("moon")}</span><span class="battle-home-action__content"><strong>Продолжить восстановление</strong></span></button>
+    </div>` : ""}`;
     phaseBody = `${uiState.panel === "tools" ? toolsPanel : uiState.panel === "initiative-start" ? initiativeForm("start")
       : uiState.panel === "home" ? home : ""}
       ${savedRecordsPanel}`;

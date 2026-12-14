@@ -69,9 +69,10 @@ test("S2 waiting and outside screens use Sara headers", () => {
   outside.battleConsole = { ...(outside.battleConsole ?? {}), current: null };
   const exploration = markupFor(outside, owner);
   assert.match(exploration, /<h2>Вне боя<\/h2>/);
-  for (const title of ["Восприятие", "Короткий", "Долгий", "Умения", "Расовые заклинания"]) {
+  for (const title of ["Восприятие", "Умения", "Расовые заклинания"]) {
     assert.match(exploration, new RegExp(title));
   }
+  assert.doesNotMatch(exploration, /outside-rest|completed-rest|saved-records/);
   assert.doesNotMatch(exploration, /<strong>Вещи<\/strong>/);
   assert.doesNotMatch(exploration, /<strong>Техники<\/strong>/);
 });

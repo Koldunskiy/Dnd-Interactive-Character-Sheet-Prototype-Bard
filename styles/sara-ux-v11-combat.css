@@ -325,30 +325,6 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-skill-chip {
   color: var(--sx-text);
 }
 
-body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-rest__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sx-s3);
-}
-
-body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-rest-card {
-  display: grid;
-  grid-template-columns: var(--sx-icon-md) 1fr;
-  gap: var(--sx-s2);
-  align-items: center;
-  padding: var(--sx-s3);
-  border: 1px solid var(--sx-line);
-  border-radius: var(--sx-radius-md);
-  background: var(--sx-card);
-  color: var(--sx-text);
-  text-align: left;
-}
-
-body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-rest-card span {
-  grid-column: 1 / -1;
-  color: var(--sx-muted);
-}
-
 body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-secondary-tools {
   display: grid;
   gap: var(--sx-s2);
@@ -384,8 +360,15 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .sx-flash {
   animation: sx-flash var(--sx-t2) var(--sx-ease);
 }
 
-@media (max-width: 720px) {
-  body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-rest__grid {
-    grid-template-columns: 1fr;
-  }
-}
+/* R2: чипы быстрых навыков, строки умений, кнопка возобновления отдыха */
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-skill-chip { flex: 0 0 124px; min-width: 124px; min-height: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-skill-chip span { font-size: 11px; line-height: 1.2; white-space: nowrap; overflow-wrap: normal; word-break: normal; color: var(--sx-muted); }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-skill-chip strong { font-size: 18px; line-height: 1.1; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-skill-chip--other span { font-size: 12px; color: var(--sx-text); }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-abilities h3, body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-racial h3 { margin: 12px 2px 8px; font-size: 13px; color: var(--sx-muted); }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-abilities .battle-command-row, body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-racial .battle-command-row { grid-template-columns: var(--sx-icon-md) minmax(0, 1fr) auto; min-height: 52px; padding: 8px 12px; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-abilities .battle-command-row > span:nth-child(2), body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-racial .battle-command-row > span:nth-child(2) { font-size: 15px; font-weight: 600; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-abilities .battle-command-row small, body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-racial .battle-command-row small { font-size: 12px; font-weight: 400; color: var(--sx-muted); }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-abilities .battle-command-row::after, body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-racial .battle-command-row::after { content: ""; width: 8px; height: 8px; border-top: 2px solid var(--sx-muted); border-right: 2px solid var(--sx-muted); transform: rotate(45deg); }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-secondary-actions { display: grid; gap: var(--sx-s2); margin-top: 12px; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-secondary-actions .battle-home-action { grid-template-columns: var(--sx-icon-md) minmax(0, 1fr); justify-content: stretch; justify-items: start; }
