@@ -84,6 +84,31 @@ test("W5 portrait editor reads raw saved vertical pan for a tall image", () => {
   }
 });
 
+test("W5 portrait load preserves raw tall-image pan until dimensions arrive", () => {
+  const listeners = new Map();
+  const media = {
+    style: {},
+    dataset: {},
+    naturalWidth: 0,
+    naturalHeight: 0,
+    addEventListener: (name, handler) => listeners.set(name, handler),
+  };
+  const element = {
+    style: { setProperty() {} },
+    querySelector: () => media,
+  };
+
+  applyPortraitView(element, { x: 0, y: 40, scale: 1 });
+  assert.equal(element.portraitView.y, 40);
+
+  media.naturalWidth = 100;
+  media.naturalHeight = 200;
+  listeners.get("load")();
+
+  assert.equal(media.style.top, "90%");
+  assert.equal(element.portraitView.y, 40);
+});
+
 test("W5 concentration labels resolve technique, spell and unknown values", () => {
   assert.equal(concentrationLabelRu("ll-monk:conjure-previous-life"), "Призыв прошлой жизни");
   assert.equal(concentrationLabelRu("suggestion-2014"), "Внушение");

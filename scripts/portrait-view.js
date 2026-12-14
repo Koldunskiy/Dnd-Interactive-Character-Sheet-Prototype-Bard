@@ -69,7 +69,11 @@ export function applyPortraitView(element, view, mediaDims) {
   const aspect = Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0
     ? width / height : 1;
   const clean = clampPortraitView(view, aspect);
-  element.portraitView = clean;
+  element.portraitView = {
+    x: Number(view?.x) || 0,
+    y: Number(view?.y) || 0,
+    scale: Number(view?.scale) || 1,
+  };
   element.style.setProperty("--ava-x", `${clean.x}%`);
   element.style.setProperty("--ava-y", `${clean.y}%`);
   element.style.setProperty("--ava-scale", String(clean.scale));
