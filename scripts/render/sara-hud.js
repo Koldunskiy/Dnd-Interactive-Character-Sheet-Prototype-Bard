@@ -91,7 +91,7 @@ export function renderSaraHud(model, {
       ? `<span class="sara-hud__temp" aria-label="Временные ХП">Временные ХП +${format(model.tempHp)}</span>` : "";
     const segments = kind === "ki" && valid && Number.isSafeInteger(maximum) &&
       maximum <= 40
-      ? `<span class="sara-hud__segments" aria-hidden="true">${Array.from({ length: maximum }, (_, index) =>
+      ? `<span class="sara-hud__segments" aria-hidden="true" style="--sara-segment-count:${maximum}">${Array.from({ length: maximum }, (_, index) =>
         `<span class="${index < Math.min(current, maximum) ? "is-filled" : ""}"></span>`).join("")}</span>`
       : "";
     return `<article class="sara-hud__resource sara-hud__resource--${kind}">

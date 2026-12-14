@@ -770,16 +770,16 @@
     min-height: 44px;
   }
 
-  #profilePanel .ability-adjust-btn,
-  #profilePanel .save-toggle-btn,
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .ability-adjust-btn,
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .save-toggle-btn,
   #profilePanel .skill-toggle-btn--compact,
   #profilePanel .feature-toggle-btn,
-  #profilePanel .level-inline-btn {
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .level-inline-btn{
     min-width: 44px;
     min-height: 44px;
   }
 
-  #profilePanel .level-inline-btn {
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .level-inline-btn{
     width: 44px;
     height: 44px;
     flex-basis: 44px;
@@ -792,7 +792,7 @@
     gap: 8px;
   }
 
-  #profilePanel .hero-stat-card {
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .hero-stat-card{
     min-height: 96px;
     padding: 12px;
   }
@@ -802,7 +802,7 @@
     gap: 6px;
   }
 
-  #profilePanel .level-stat-row__controls {
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .level-stat-row__controls{
     grid-template-rows: repeat(2, 44px);
     gap: 4px;
   }
@@ -860,13 +860,13 @@
     padding: 6px;
   }
 
-  #profilePanel .ability-adjust-btn {
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .ability-adjust-btn{
     flex: 0 0 44px;
     width: 44px;
     height: 44px;
   }
 
-  #profilePanel .ability-card-score {
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .ability-card-score{
     min-height: 44px;
     padding: 4px;
   }
@@ -924,7 +924,7 @@
   min-width: 0;
 }
 
-#profilePanel .profile-skill-groups {
+:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-groups{
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: 12px;
@@ -942,14 +942,14 @@
   margin: 0 0 8px;
 }
 
-#profilePanel .profile-skill-grid {
+:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-grid{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   min-width: 0;
 }
 
-#profilePanel .profile-skill-card {
+:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-card{
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -971,11 +971,11 @@
   white-space: nowrap;
 }
 
-#profilePanel .profile-skill-controls {
+:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-controls{
   grid-column: 1 / -1;
 }
 
-#profilePanel .ability-card-score,
+:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .ability-card-score,
 #profilePanel .ability-card-mod,
 #profilePanel .ability-card-stat-inline {
   border: 0;
@@ -998,7 +998,7 @@
   overflow-wrap: anywhere;
 }
 
-#profilePanel .profile-skill-status,
+:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-status,
 #profilePanel .save-proficiency-indicator {
   color: rgba(240, 201, 123, 0.9);
   font-size: 0.78rem;
@@ -1024,12 +1024,12 @@
   cursor: pointer;
 }
 
-#profilePanel .profile-skill-value {
+:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-value{
   font-size: 1.35rem;
   white-space: nowrap;
 }
 
-#profilePanel .profile-skill-controls {
+:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-controls{
   display: flex;
   grid-column: 1 / -1;
   flex-wrap: wrap;
@@ -1037,12 +1037,12 @@
 }
 
 @media (max-width: 899px) {
-  #profilePanel .profile-skill-controls {
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-controls{
     min-width: 0;
     max-width: 100%;
   }
 
-  #profilePanel .profile-skill-controls .skill-toggle-btn {
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-controls .skill-toggle-btn{
     box-sizing: border-box;
     min-width: 44px;
     min-height: 44px;
@@ -1079,20 +1079,20 @@
 }
 
 @media (max-width: 359px) {
-  #profilePanel .profile-skill-grid {
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-grid{
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 767px) {
-  #profilePanel .profile-skill-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  #profilePanel .profile-skill-card {
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-grid{ grid-template-columns: minmax(0, 1fr); gap: 0; }
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-card{
     grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 12px;
     padding: 8px 0; border-radius: 0; background: transparent;
     border-bottom: 1px solid rgba(213, 171, 146, .12);
   }
   #profilePanel .profile-skill-card:last-child { border-bottom: 0; }
   #profilePanel .profile-skill-name { overflow-wrap: normal; word-break: normal; hyphens: manual; }
-  #profilePanel .profile-skill-value { min-width: 2.2ch; text-align: right; white-space: nowrap; }
+  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-value{ min-width: 2.2ch; text-align: right; white-space: nowrap; }
 }
 #profilePanel .profile-skill-group { padding: 10px 12px; }
 #profilePanel .ability-card-stat-inline,
@@ -1104,7 +1104,7 @@
 #profilePanel .ability-card-stat-inline .ability-card-stat-label {
   grid-area: label; min-width: 0; font-size: .78rem; letter-spacing: .04em; white-space: nowrap;
 }
-#profilePanel .ability-card-stat-inline .ability-card-stat-badge {
+:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .ability-card-stat-inline .ability-card-stat-badge{
   display: block; margin-top: 2px; color: var(--gold, #d2a85d); font-size: .75rem; letter-spacing: 0; text-transform: none;
 }
 #profilePanel .ability-card-stat-inline .ability-card-stat-value { grid-area: value; text-align: right; }

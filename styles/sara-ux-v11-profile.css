@@ -380,3 +380,16 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 details.feat summary small {
 body.sara-ux.sara-ux.sara-ux.sx-v11 details.feat p {
   margin: 0 0 12px;
 }
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading .ava .ava-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading .ava .cam {
+  z-index: 1;
+}

@@ -7,6 +7,7 @@ import {
 } from "../rules/reference.js";
 import { icon } from "./icons.js";
 import { setPanelMarkup } from "./sara-dom.js";
+import { applyAvatarMedia } from "../portrait-avatar.js";
 
 const ABILITY_META = {
   strength: { key: "str", short: "STR", label: "Сила" },
@@ -946,11 +947,6 @@ export function renderProfile(root, character, derived) {
     ${renderRaceDetails(character.raceDetails, characterId)}
     ${renderBackgroundDetails(character.backgroundDetails, characterId)}
     ${renderClassFeatures(character.classFeatures, character, derived)}
-    ${
-      profile.summary
-        ? `<details class="profile-summary-disclosure profile-responsive-disclosure" data-profile-disclosure="hero-summary"${isSara ? "" : " open"}><summary class="profile-disclosure-summary">Описание персонажа</summary><p class="profile-summary">${escapeHtml(profile.summary)}</p></details>`
-        : ""
-    }
     ` : `
     ${profile.summary
       ? `<details class="profile-summary-disclosure profile-responsive-disclosure" data-profile-disclosure="hero-summary" open><summary class="profile-disclosure-summary">Описание персонажа</summary><p class="profile-summary">${escapeHtml(profile.summary)}</p></details>`
@@ -963,6 +959,7 @@ export function renderProfile(root, character, derived) {
   `;
 
   setPanelMarkup(root, markup, characterId);
+  if (isSara) applyAvatarMedia(root);
   applyProfileDisclosureState(disclosureState, characterId);
 }
 

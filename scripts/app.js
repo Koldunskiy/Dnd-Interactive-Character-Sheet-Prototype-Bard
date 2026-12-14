@@ -1339,15 +1339,9 @@ function configureSaraPresentation(characterId) {
   if (menu) menu.open = !isSara;
   if (menuSummary) menuSummary.hidden = !isSara;
   if (menuContent) menuContent.hidden = false;
-  if (isSara && mediaSlot) {
-    if (portrait) mediaSlot.append(portrait);
-    if (summary) mediaSlot.append(summary);
-    mediaSlot.hidden = false;
-  } else {
-    if (summary && sidebar) sidebar.append(summary);
-    if (portrait && sidebar && summary) sidebar.insertBefore(portrait, summary);
-    if (mediaSlot) mediaSlot.hidden = true;
-  }
+  if (summary && sidebar) sidebar.append(summary);
+  if (portrait && sidebar && summary) sidebar.insertBefore(portrait, summary);
+  if (mediaSlot) mediaSlot.hidden = true;
   const warning = document.getElementById("saveWarning");
   const warningRegion = isSara
     ? document.getElementById("saraSaveStatus")

@@ -226,13 +226,35 @@ export function renderSaraItemEffectLine(item) {
   return line || itemTypeLabel(item?.type) || "Предмет";
 }
 
+export function formatCurrencySummary(currency = {}) {
+  const parts = [`${currency.gp ?? 0} зм`, `${currency.sp ?? 0} см`];
+  for (const [coin, label] of [["pp", "пм"], ["ep", "эм"], ["cp", "мм"]]) {
+    const value = Number(currency[coin] ?? 0);
+    if (value > 0) parts.push(`${value} ${label}`);
+  }
+  return parts.join(" · ");
+}
+
+const ALWAYS_EQUIPPABLE_IDS = new Set([
+  "amulet-of-health",
+  "dragonhide-belt-plus-2",
+  "insignia-of-claws",
+]);
+
+export function isEquippableItem(item) {
+  if (!item) return false;
+  return Boolean(item.weapon || item.armor || item.focus) ||
+    ["weapon", "armor", "focus"].includes(item.type) ||
+    item.requiresAttunement === true ||
+    ALWAYS_EQUIPPABLE_IDS.has(item.id);
+}
+
 function renderSaraInventoryItemCard(item, isExpanded) {
   const itemId = String(item.id ?? "");
   const safeId = escapeHtml(itemId);
   const contentId = `inventory-item-content-${safeId}`;
   const quantity = Number(item.quantity ?? 0);
-  const equippable = item.equipped === true || Boolean(item.weapon || item.armor || item.focus) ||
-    ["weapon", "armor", "focus"].includes(item.type);
+  const equippable = isEquippableItem(item);
   const isHealingPotion = item.consumable?.kind === "healing-potion";
   const hasCounter = !isHealingPotion &&
     (item.stackable === true || Boolean(item.consumable) || item.type === "consumable");
@@ -403,7 +425,7 @@ export function renderInventoryMarkup(state) {
     renderInventoryItemCard(item, expandedItemIds, isSara));
   const currencySummary = inventory.currencyStatus === "Не заполнено"
     ? "Не заполнено"
-    : `${currency.gp ?? 0} зм · ${currency.sp ?? 0} см`;
+    : formatCurrencySummary(currency);
   const inventoryItemsMarkup = itemsList.length
     ? items.join("")
     : `<div class="info-card"><div class="info-card-text">Пока ничего не добавлено.</div></div>`;
