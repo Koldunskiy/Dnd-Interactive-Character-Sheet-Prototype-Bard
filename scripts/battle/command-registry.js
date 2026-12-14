@@ -17,6 +17,14 @@ export const BATTLE_CATEGORIES = Object.freeze([
 const categoryById = new Map(BATTLE_CATEGORIES.map((entry) => [entry.id, entry]));
 const selectedCategories = new Map();
 
+export function spellTitleRu(spellId) {
+  return {
+    "poison-spray-2014": "Ядовитые брызги",
+    "animal-friendship-2014": "Дружба с животными",
+    "suggestion-2014": "Внушение",
+  }[spellId] ?? spellId;
+}
+
 export function hasTakenAttackAction(state) {
   const battle = getActiveBattle(state);
   const sequences = state.monk?.combatAssistant?.activeSequences ?? [];
@@ -129,7 +137,7 @@ function getDefinitions(state, derived, effective, budget) {
     ].filter(Boolean);
     return command(
       `racial-spell:${spell.id}`,
-      spell.nameRu ?? concentrationLabelRu(spell.id),
+      spell.nameRu ?? spellTitleRu(spell.id),
       ["action"],
       "action",
       spell.mode === "limited-racial" ? `1 применение за долгий отдых · ${uses?.current ?? 0} осталось` : "Без расходуемого применения",
