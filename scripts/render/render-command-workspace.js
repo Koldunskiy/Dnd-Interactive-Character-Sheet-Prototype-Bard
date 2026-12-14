@@ -239,23 +239,10 @@ function renderCommandForm(session, state) {
             <span class="workspace-input-message" data-roll-validation role="status"></span>
           </section>
         </div>`
-      : `<fieldset class="workspace-roll-mode">
-          <legend>Режим броска</legend>
-          <div>
-            ${[["normal", "Обычный"], ["advantage", "Преимущество"], ["disadvantage", "Помеха"]]
-              .map(([value, label]) => `<button type="button" class="workspace-roll-mode__option"
-                data-workspace-action="roll-mode-${value}" aria-pressed="${rollMode === value}">${label}</button>`).join("")}
-          </div>
-          <input type="hidden" data-workspace-field="rollMode" name="rollMode" value="${rollMode}">
-        </fieldset>
+      : `<input type="hidden" data-workspace-field="rollMode" name="rollMode" value="normal">
         <div class="workspace-entry-core">
-          <div class="workspace-entry-fields ${rollMode === "normal" ? "" : "workspace-entry-fields--pair"}">
-            <div class="d20 sx-d20-grid">
-              ${renderDiePicker({ name:"firstD20", label:"Физический к20", sides:20, value:draft.firstD20 ?? "" })}
-              <div data-workspace-second-d20 ${rollMode === "normal" ? "hidden" : ""}>
-                ${renderDiePicker({ name:"secondD20", label:"Второй к20", sides:20, value:draft.secondD20 ?? "" })}
-              </div>
-            </div>
+          <div class="d20 sx-d20-grid">
+            ${renderDiePicker({ name:"firstD20", label:"Физический к20 (итог, который вы выбрали)", sides:20, value:draft.firstD20 ?? "" })}
           </div>
           <section class="workspace-entry-result workspace-attack-result workspace-roll-result" aria-live="polite">
             <span class="workspace-attack-result__label" data-roll-label>${escapeHtml(selectedLabel)}</span>
@@ -268,17 +255,8 @@ function renderCommandForm(session, state) {
           </section>
         </div>
         ${kind === "saving-throw"
-          ? renderChoice({name:"spellSaveSource", label:"Источник спасброска", options:[["spell","Заклинание"],["other","Другое"]], value:draft.spellSaveSource === "spell" ? "spell" : draft.spellSaveSource === "other" ? "other" : ""})
-          : ""}
-        <details class="workspace-roll-sources">
-          <summary>Источники преимущества или помехи</summary>
-          <label class="workspace-field">Причина преимущества
-            <input data-workspace-field="advantageReason" name="advantageReason" value="${escapeHtml(draft.advantageReason ?? "")}">
-          </label>
-          <label class="workspace-field">Причина помехи
-            <input data-workspace-field="disadvantageReason" name="disadvantageReason" value="${escapeHtml(draft.disadvantageReason ?? "")}">
-          </label>
-        </details>`}
+          ? `<p class="workspace-hint" role="note">Преимущество у вас на спасброски против заклинаний («Сопротивление магии») и против состояния «Отравлен». Бросьте два к20 и введите больший.</p>`
+          : ""}`}
     ${kind === "ability-check" && draft.id === "persuasion" &&
       effective.has("ll-monk:mantle-of-courtesy")
       ? `<p>«Мантия учтивости» заменит выбранный к20 уровнем монаха и стоит 1 ци.</p>
@@ -874,9 +852,8 @@ function renderRollResult(session, state) {
 
 function renderCharacterRollFooter(session) {
   const disabled = session.submitting || session.appliedUnsaved || session.rollPreviewValid !== true;
-  return `${rollOutcomeButtons("record-roll", disabled)}
-    <button type="button" class="btn btn--utility" data-workspace-action="record-roll"
-      data-roll-outcome="unknown" ${disabled ? "disabled" : ""}>Пока неизвестно</button>`;
+  return `<button type="button" class="btn btn--primary primary" data-workspace-action="record-roll"
+      data-roll-outcome="unknown" ${disabled ? "disabled" : ""}>Записать бросок</button>`;
 }
 
 function renderRollFooter(session) {
@@ -886,7 +863,7 @@ function renderRollFooter(session) {
   if (!record) return `<button type="button" class="btn btn--utility" data-workspace-action="done">Готово</button>`;
   if (status === "awaiting-outcome" ||
       record.manualOutcome == null && record.dcResult == null) {
-    return `${rollOutcomeButtons("roll-outcome", disabled)}`;
+    return `<button type="button" class="btn btn--utility" data-workspace-action="done">Готово</button>`;
   }
   if (status === "awaiting-damage-decision") {
     return `<button type="button" class="btn btn--utility" data-workspace-action="roll-no-damage" ${disabled ? "disabled" : ""}>Нет урона</button>

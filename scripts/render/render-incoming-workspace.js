@@ -373,7 +373,7 @@ export function renderIncomingWorkspace(session, state) {
         <details class="incoming-save-change" open><summary>Изменить</summary>${sourceFields}</details></header>
         ${selectedD20
           ? `${renderDiePicker({ name:"firstD20", label:"Выбранный физический к20", sides:20, value:save.firstD20 ?? "" })}
-             <p>При преимуществе введите больший результат двух костей, при помехе - меньший. Приложение добавит модификатор.</p>
+             <p>Если у вас преимущество или помеха, бросьте два к20 и введите нужный. Приложение добавит модификатор.</p>
              <input type="hidden" data-workspace-field name="d20InputMode" value="selected">
              <input type="hidden" data-workspace-field name="rollMode" value="preselected">
              <input type="hidden" data-workspace-field name="secondD20" value="">`
@@ -381,7 +381,7 @@ export function renderIncomingWorkspace(session, state) {
              ${modeFields}
              ${save.rollMode !== "normal" ? renderDiePicker({ name:"secondD20", label:"Второй физический к20", sides:20, value:save.secondD20 ?? "" }) : ""}`}
         ${save.source === "spell"
-          ? `<p>Преимущество: Сопротивление магии. Спасбросок от заклинания использует текущее правило: преимущество «Сопротивления магии» Юань-ти.</p>`
+          ? `<p class="workspace-hint" role="note">Преимущество: Сопротивление магии. Бросьте два к20 и возьмите больший: это правило «Сопротивления магии» юань-ти.</p>`
           : ""}
         <details class="incoming-save-dc"${save.dc != null && save.dc !== "" ? " open" : ""}><summary>Если ведущий назвал сложность</summary>
           ${field("dc", "Сложность (необязательно)", save.dc ?? "", 'type="number" min="1" max="99" step="1"')}</details>
@@ -478,18 +478,14 @@ export function renderIncomingWorkspace(session, state) {
     case "reply-input":
     case "reply-damage": {
       const reply = draft.replyDraft;
-      const modeLabel = { normal: "Обычный", advantage: "Преимущество", disadvantage: "Помеха" };
       const attackPreview = previewIncomingReplyAttack(
         state, buildIncomingReplyPreviewRequest(draft, reply),
       );
       const showDamageInputs = draft.stage === "reply-damage" &&
         attackPreview.ok && attackPreview.attack.hitResult;
       body = `<section data-incoming-stage="${draft.stage}">
-        <label>Режим броска<select data-workspace-field name="replyRollMode">
-        ${Object.entries(modeLabel).map(([key, label]) =>
-          `<option value="${key}" ${reply.attack.rollMode === key ? "selected" : ""}>${label}</option>`).join("")}</select></label>
-        ${renderDiePicker({ name:"replyFirstD20", label:"Первый физический к20", sides:20, value:reply.attack.firstD20 ?? "" })}
-        ${reply.attack.rollMode !== "normal" ? renderDiePicker({ name:"replySecondD20", label:"Второй физический к20", sides:20, value:reply.attack.secondD20 ?? "" }) : ""}
+        <input type="hidden" data-workspace-field name="replyRollMode" value="normal">
+        ${renderDiePicker({ name:"replyFirstD20", label:"Физический к20 (итог, который вы выбрали)", sides:20, value:reply.attack.firstD20 ?? "" })}
         ${field("replyTargetArmorClass", "КД цели (если известна)", reply.attack.targetArmorClass ?? "", 'type="number" min="1" max="99" step="1"')}
         <div data-incoming-reply-hit-controls>${renderIncomingReplyHitControls(session)}</div>
         ${field("replyTargetLabel", "Цель", reply.attack.targetLabel ?? "")}

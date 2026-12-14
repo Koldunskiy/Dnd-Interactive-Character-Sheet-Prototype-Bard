@@ -78,6 +78,7 @@ import { stepKey, suspendCurrentSession } from "./session-helpers.js";
 import { getCommandDescriptor, getRelevantFingerprint, getSequence, sequenceCurrentForAttack } from "./command-descriptors.js";
 import { canOpenNewSequence, findSequenceAndDamage } from "./session-queries.js";
 import { requestEndBattle } from "./end-battle.js";
+import { hasUsableStrike } from "./strike-choices.js";
 import { captureIncomingOperation, incomingOperationIsCurrent, incomingReceiptEvidence, incomingRequestForDraft, syncIncomingPreviewFingerprint, syncSaveCompatibility } from "./incoming-support.js";
 import { findInvoker, rehydrateFromState } from "./rehydrate.js";
 import { clearAttackInputFeedback, render, restoreParentSession, setStep } from "./view.js";
@@ -160,6 +161,7 @@ function handleIncomingAction(action) {
         return true;
       }
     }
+
     finishCurrentSession({ validateBattleContext: true });
     return true;
   }
@@ -1118,7 +1120,7 @@ export function updateInput(field) {
   }
 }
 
-export function handleSubmit(form) {
+function handleSubmitCore(form) {
   if (!session) return;
   if (session.workspaceType === "incoming") {
     session.incomingDraft.error = "Используйте кнопки входящего процесса.";
@@ -1142,7 +1144,7 @@ export function handleSubmit(form) {
   if (form.dataset.workspaceForm === "missile-return") submitMissileReturn();
 }
 
-export function handleAction(action, button = null) {
+function handleActionCore(action, button = null) {
   if (action === "end-battle") {
     let owner;
     try {
@@ -1390,6 +1392,12 @@ export function handleAction(action, button = null) {
     markDamageOutside();
   } else if (action === "next-attack") {
     nextAttack();
+  } else if (action === "finish-attack") {
+    if (!session.submitting && !session.appliedUnsaved &&
+        !hasExplicitWorkspaceVerification(session)) {
+      setStep("summary", session.attackId);
+      finishCurrentSession();
+    }
   } else if (action === "summary") {
     setStep("summary", session.attackId);
   } else if (action === "finish-workspace") {
@@ -1423,4 +1431,26 @@ export function handleAction(action, button = null) {
       requestCloseWorkspace();
     }
   }
+}
+
+function autoAdvanceCheckpoint() {
+  if (!session || session.currentStep !== "checkpoint" || !session.strikeParent ||
+      session.appliedUnsaved || session.historicalOnly || session.readOnly ||
+      session.submitting) return;
+  const state = getState();
+  const parent = getCurrentWorkspaceStrikeParent(
+    state, session.strikeParent.sequenceId, session.strikeParent.attackId,
+  );
+  if (!parent || hasUsableStrike(state, parent.sequence, parent.attack)) return;
+  continueWithoutTechnique();
+}
+
+export function handleSubmit(form) {
+  handleSubmitCore(form);
+  autoAdvanceCheckpoint();
+}
+
+export function handleAction(action, button = null) {
+  handleActionCore(action, button);
+  autoAdvanceCheckpoint();
 }

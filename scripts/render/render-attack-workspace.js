@@ -18,6 +18,7 @@ import { getUsedAttackSlots } from "../actions/combat-actions.js";
 import { pendingSeeking, readSeekingHistory } from "../combat/seeking-history.js";
 import { renderDiePicker, renderNumericField, renderChoice } from "./workspace-inputs.js";
 import { getDefaultStrikePaymentMode } from "../workspace/technique-payment.js";
+import { strikeChoices, techniqueUnavailableReason } from "../workspace/strike-choices.js";
 
 const STRIKE_SAVE_ABILITIES = Object.freeze({
   "ll-monk:empowered-strike": "Сила",
@@ -47,50 +48,6 @@ function currentInputs(session) {
 function formatSigned(value) {
   const amount = Number(value);
   return amount < 0 ? `− ${Math.abs(amount)}` : `+ ${amount}`;
-}
-
-function strikeChoices(state, attack = null) {
-  const effective = getEffectiveSelectedTechniqueIds(state);
-  return MONK_TECHNIQUES.filter((entry) => entry.eligibleStrike && effective.has(entry.id) &&
-    ["ll-monk:empowered-strike", "ll-monk:stunning-strike",
-      "ll-monk:crippling-strike", "ll-monk:slowing-strike",
-      "ll-monk:crushing-strike"].includes(entry.id) &&
-    (!attack || entry.unarmedOnly !== true || attack.profileId === "unarmed"));
-}
-
-function techniqueUnavailableReason(state, sequence, attack, technique, paymentMode = "ki") {
-  const runtime = state.monk?.techniqueRuntime ?? {};
-  if (technique.limit === "once-per-turn" && runtime[technique.id]?.usedThisTurn) {
-    return "Уже применена в этом ходу.";
-  }
-  if (technique.limit === "once-per-short-or-long-rest" &&
-      runtime[technique.id]?.usedUntilRest) return "Уже применена после отдыха.";
-  if (paymentMode !== "practiced" &&
-      Number(state.combat?.ki?.current) < Number(technique.payment.match(/\d+/)?.[0] ?? 0)) {
-    return "Недостаточно ци.";
-  }
-  if (paymentMode === "practiced" && !technique.practicedStrikesEligible) {
-    return "Эта техника не подходит для отработанного применения.";
-  }
-  if (paymentMode === "practiced" &&
-      (["reaction-unarmed", "returned-projectile"].includes(sequence.kind) ||
-       state.battleConsole?.current && state.battleConsole.current.phase !== "own-turn")) {
-    return "Отработанное применение доступно только в свой ход.";
-  }
-  if (technique.unarmedOnly && attack.profileId !== "unarmed") {
-    return "Требуется безоружное попадание.";
-  }
-  if (attack.profileId !== "unarmed" &&
-      !(attack.profileSnapshot?.attackKind === "weapon" &&
-        attack.profileSnapshot?.melee === true &&
-        attack.profileSnapshot?.martialArtsEligible === true)) {
-    return "Требуется попадание безоружной атакой или подходящим оружием ближнего боя для Боевых искусств.";
-  }
-  if (paymentMode === "practiced" && technique.practicedStrikesEligible) {
-    if (Number(state.combat?.practiced?.current) < 1) return "Нет применений отработанного удара.";
-    if (runtime.practicedUsedThisTurn) return "Отработанный удар уже использован в этом ходу.";
-  }
-  return "";
 }
 
 function renderAttackForm(session, state) {
@@ -133,29 +90,18 @@ function renderAttackForm(session, state) {
           ${id === profileId ? "selected" : ""}>${escapeHtml(id === "unarmed" ? "Безоружная атака" : entry.name ?? id)}</option>`).join("")}
       </select>
     </label>` : ""}
-    <fieldset class="workspace-roll-mode">
-      <legend>Режим броска</legend>
-      <div role="group" aria-label="Режим броска">
-        ${[
-          ["normal", "Обычно"],
-          ["advantage", "Преимущество"],
-          ["disadvantage", "Помеха"],
-        ].map(([mode, label]) => `<button type="button" class="workspace-roll-mode__option"
-          data-workspace-action="attack-mode-${mode}" aria-pressed="${(values.rollMode || "normal") === mode}">${label}</button>`).join("")}
-      </div>
-    </fieldset>
+    <input type="hidden" data-workspace-field name="rollMode" value="normal">
     <div class="workspace-entry-core">
-      <div class="workspace-entry-fields ${values.rollMode === "advantage" || values.rollMode === "disadvantage" ? "workspace-entry-fields--pair" : ""}">
-      ${renderDiePicker({ name:"firstD20", label:"Физический к20", sides:20, value:values.firstD20 ?? "" })}
-      <div data-workspace-second-d20 ${values.rollMode === "advantage" || values.rollMode === "disadvantage" ? "" : "hidden"}>
-        ${renderDiePicker({ name:"secondD20", label:"Второй физический к20", sides:20, value:values.secondD20 ?? "" })}
-      </div>
+      <div class="workspace-entry-fields">
+      ${renderDiePicker({ name:"firstD20", label:"Физический к20 (итог, который вы выбрали)", sides:20, value:values.firstD20 ?? "" })}
       </div>
       <section class="workspace-entry-result workspace-attack-result${naturalOutcome ? ` workspace-attack-result--${naturalOutcome.kind}` : ""}" aria-label="Итог атаки">
       <span class="workspace-attack-result__label">${naturalOutcome?.title ?? "Итог атаки"}</span>
       <output class="workspace-attack-result__total" data-attack-total aria-live="polite">${naturalOutcome?.value ?? "—"}</output>
       <span class="workspace-attack-result__formula" data-attack-formula></span>
       <p class="workspace-attack-result__status" data-attack-status role="status">${naturalOutcome ? naturalOutcome.title : ""}</p>
+      ${preview.ok && preview.critical && profileId === "unarmed"
+        ? `<p class="workspace-hint" role="note">Открытая ладонь: при критическом попадании у цели помеха на спасброски от этой атаки.</p>` : ""}
       </section>
     </div>
     <div class="workspace-entry-validation"><p class="workspace-input-message" data-attack-validation role="status"></p>
@@ -228,14 +174,8 @@ function renderSeekingForm(session) {
   const mode = values.rollMode ?? session.seekingOriginalRollMode ??
     session.selectedDamage?.attack?.rollMode ?? "normal";
   return `<form data-workspace-form="seeking">
-    <label class="workspace-field">Режим броска
-      <select data-workspace-field="rollMode" name="rollMode" required>
-        <option value="normal" ${mode === "normal" ? "selected" : ""}>Обычный</option>
-        <option value="advantage" ${mode === "advantage" ? "selected" : ""}>Преимущество</option>
-        <option value="disadvantage" ${mode === "disadvantage" ? "selected" : ""}>Помеха</option>
-      </select>
-    </label>
-    ${renderDiePicker({ name:"firstD20", label:"Новый физический к20", sides:20, value:values.firstD20 ?? "" })}
+    <input type="hidden" data-workspace-field name="rollMode" value="${mode}">
+    ${renderDiePicker({ name:"firstD20", label:mode === "normal" ? "Новый физический к20" : "Первый физический к20", sides:20, value:values.firstD20 ?? "" })}
     ${mode === "normal" ? "" : renderDiePicker({ name:"secondD20", label:"Второй физический к20", sides:20, value:values.secondD20 ?? "" })}
     ${field("targetArmorClass", "КД цели (необязательно)", values.targetArmorClass ?? "", {
       type: "number", min: 1, max: 99,
@@ -638,9 +578,6 @@ export function renderAttackWorkspace(session, state) {
         ? `<button type="button" class="workspace-natural-opposite" data-workspace-action="attack-${oppositeOutcome}" data-workspace-attack-id="${escapeHtml(session.attackId)}" ${disabled ? "disabled" : ""}>${oppositeText}</button>`
         : `<button type="button" data-workspace-action="attack-miss" data-workspace-attack-id="${escapeHtml(session.attackId)}" ${disabled ? "disabled" : ""}>${session.confirmationRequired ? "Проверить и подтвердить: промах" : "Промах"}</button>`}
     </div>`;
-    if (state.ui?.turn?.actionUsed === true) {
-      footer += `<button type="button" class="btn btn--utility" data-workspace-action="attack-separate-action">Записать как дополнительное действие</button>`;
-    }
     if ((["attack-action", "flurry", "bonus-unarmed"].includes(session.sequenceKind) ||
         session.opportunityIntent) &&
         !session.readOnly && !session.submitting && !session.appliedUnsaved &&
@@ -851,7 +788,8 @@ export function renderAttackWorkspace(session, state) {
       footer = `<button type="button" class="btn btn--primary" data-workspace-action="finish-workspace"
         ${session.submitting || session.appliedUnsaved ? "disabled" : ""}>${escapeHtml(session.completionLabel ?? "Готово")}</button>`;
     } else {
-      footer = `<button type="button" class="btn btn--primary" data-workspace-action="summary">К итогам</button>`;
+      footer = `<button type="button" class="btn btn--primary" data-workspace-action="finish-attack"
+        ${session.submitting || session.appliedUnsaved ? "disabled" : ""}>${escapeHtml(session.completionLabel ?? "Готово")}</button>`;
     }
     let currentSeekingHistory = [];
     if (currentAttack) {
