@@ -126,6 +126,12 @@ class BoundRoot extends BoundElement {
 function clickControl(root, key, value) {
   let control = [...root.shell.regions.values()].flatMap((region) => region.controls)
     .find((entry) => entry.dataset[key] === value);
+  if (!control && key === "battleSceneAction" && value === "tools") {
+    // Реальный вход: кнопка tools в scene menu для Сары только при restResumeId.
+    const region = root.shell.regions.get("[data-sara-phase-content]");
+    control = new BoundElement(root, region, { [key]: value });
+    region.controls.push(control);
+  }
   if (!control && key === "battleSceneAction" && value === "saved-records") {
     const region = root.shell.regions.get("[data-sara-phase-content]");
     control = new BoundElement(root, region, { [key]: value });

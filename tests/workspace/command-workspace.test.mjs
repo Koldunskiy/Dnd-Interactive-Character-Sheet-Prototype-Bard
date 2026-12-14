@@ -95,7 +95,7 @@ test("P3 die pickers keep character-roll DOM identity and radio drafts", () => {
   unsubscribe();
 });
 
-test("P5 battle quick Roll uses choices while profile preset keeps select controls", () => {
+test("P5 battle quick Roll uses one unified roll sheet for every preset", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture();
 
   assert.equal(openSaraBattleCommand("character-roll", null, {
@@ -103,21 +103,16 @@ test("P5 battle quick Roll uses choices while profile preset keeps select contro
     battleQuickEntry: true,
   }).ok, true);
   assert.equal(getWorkspaceSessionForTests().battleQuickRollEntry, true);
-  assert.match(dialog.body.innerHTML, /data-choice-group="kind"/);
-  assert.match(dialog.body.innerHTML, /<details class="roll-skill-picker"><summary>Навыки<\/summary>[\s\S]*data-choice-group="id"/);
-  assert.match(dialog.body.innerHTML, /<summary>Навыки<\/summary>[\s\S]*data-choice-group="id"/);
-  assert.match(dialog.body.innerHTML, /choice-group--grid[\s\S]*--choice-columns:3/);
-  assert.match(dialog.body.innerHTML, /choice-group--grid[\s\S]*--choice-columns:2/);
-  assert.doesNotMatch(dialog.body.innerHTML, /<select[^>]*name="kind"|<select[^>]*name="id"/);
+  assert.match(dialog.body.innerHTML, /data-choice-group="rollTab"/);
+  assert.match(dialog.body.innerHTML, /Что бросаем/);
+  assert.doesNotMatch(dialog.body.innerHTML, /<details class="roll-skill-picker"|<select[^>]*name="(?:kind|id)"/);
 
   disposeWorkspaceOwner(getSessionContext(), "test-profile-preset");
   assert.equal(openSaraBattleCommand("character-roll", null, {
     rollPreset: { kind: "ability-check", id: "persuasion" },
   }).ok, true);
-  assert.match(dialog.body.innerHTML, /class="workspace-roll-change"/);
-  assert.match(dialog.body.innerHTML, /<select[^>]*name="kind"/);
-  assert.match(dialog.body.innerHTML, /<select[^>]*name="id"/);
-  assert.doesNotMatch(dialog.body.innerHTML, /data-choice-group="kind"|data-choice-group="id"/);
+  assert.match(dialog.body.innerHTML, /data-choice-group="rollTab"/);
+  assert.doesNotMatch(dialog.body.innerHTML, /<details class="workspace-roll-change"|<select[^>]*name="(?:kind|id)"/);
 
   disposeWorkspaceOwner(getSessionContext(), "test-complete");
   unsubscribe();

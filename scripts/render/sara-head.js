@@ -2,7 +2,7 @@ import { icon } from "./icons.js";
 import { getSaraProfileTags } from "./render-profile.js";
 import { applyAvatarMedia } from "../portrait-avatar.js";
 import { openPortraitEditor } from "../portrait-editor.js";
-import { applyPortraitView, readPortraitView } from "../portrait-view.js";
+import { applyPortraitView, readPortraitViewRaw } from "../portrait-view.js";
 
 let compactBound = false;
 
@@ -73,7 +73,7 @@ export function renderSaraHead(state) {
     }));
   }
   applyAvatarMedia(topbar);
-  applyPortraitView(avatar, readPortraitView(characterId));
+  applyPortraitView(avatar, readPortraitViewRaw(characterId));
   bindCompactHeader();
   syncHeadHeight(topbar);
 }

@@ -2,6 +2,7 @@ import { getDerivedStats } from "../derived-stats.js";
 import { getActionBudget } from "../battle/model.js";
 import { escapeHtml } from "./shared/spell-card.js";
 import { icon } from "./icons.js";
+import { concentrationLabelRu } from "../presentation/ru.js";
 
 export function getSaraHudModel(state, derived = getDerivedStats(state)) {
   const budget = getActionBudget(state);
@@ -20,8 +21,7 @@ export function getSaraHudModel(state, derived = getDerivedStats(state)) {
     practiced: derived.practiced,
     speed: derived.monk?.speedFeet,
     reactionAvailable: budget.reactionAvailable,
-    concentration: typeof state?.combat?.concentration === "string"
-      ? state.combat.concentration.trim() : "",
+    concentration: concentrationLabelRu(state?.combat?.concentration),
     initiative: (() => {
       const battle = state?.battleConsole?.current;
       const initiative = battle?.initiative;

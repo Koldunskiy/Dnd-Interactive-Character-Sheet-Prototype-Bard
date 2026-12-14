@@ -344,14 +344,28 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     : savedRest?.kind === "long" && ["replacement-offer", "replacement-edit"].includes(savedRest.phase)
       ? buildRestReplacementCommandId(savedRest.phase === "replacement-edit" ? "edit" : "offer", savedRest.id)
       : null;
-  const sceneMenu = `<details class="battle-scene-menu">
+  let sceneMenuItems = [];
+  if (state.profile?.id === "sara-velaris") {
+    if (view.phase === "outside") {
+      if (restResumeId) sceneMenuItems.push(`<button type="button" data-battle-scene-action="tools">Дополнительные инструменты</button>`);
+    } else {
+      sceneMenuItems = [
+        `<button type="button" data-battle-scene-action="correct-initiative">Исправить инициативу</button>`,
+        `<button type="button" data-battle-scene-action="initiative-info">Инициатива</button>`,
+        ...(restResumeId ? [`<button type="button" data-battle-scene-action="tools">Дополнительные инструменты</button>`] : []),
+      ];
+    }
+  } else {
+    sceneMenuItems = [
+      ...(view.phase !== "outside" ? [`<button type="button" data-battle-scene-action="correct-initiative">Исправить инициативу</button>`] : []),
+      ...(view.phase === "outside" ? [] : [`<button type="button" data-battle-scene-action="initiative-info">Инициатива</button>`]),
+      `<button type="button" data-battle-scene-action="tools">Дополнительные инструменты</button>`,
+    ];
+  }
+  const sceneMenu = sceneMenuItems.length ? `<details class="battle-scene-menu">
     <summary aria-label="Меню сцены"></summary>
-    <div class="battle-scene-menu__panel">
-      ${view.phase !== "outside" ? `<button type="button" data-battle-scene-action="correct-initiative">Исправить инициативу</button>` : ""}
-      ${view.phase === "outside" ? "" : `<button type="button" data-battle-scene-action="initiative-info">Инициатива</button>`}
-      <button type="button" data-battle-scene-action="tools">Дополнительные инструменты</button>
-    </div>
-  </details>`;
+    <div class="battle-scene-menu__panel">${sceneMenuItems.join("")}</div>
+  </details>` : "";
   const initiativeSources = uiState.panel === "initiative-correct"
     ? view.battle?.initiative?.sources ?? []
     : initiativeSnapshot.ok ? initiativeSnapshot.sources : [];

@@ -1,0 +1,139 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { renderCommandWorkspace } from "../../scripts/render/render-command-workspace.js";
+import { sara } from "../../data/sara.js";
+import { FixtureForm, installWorkspaceFixture, fireWorkspaceInput, fireWorkspaceAction } from "../helpers/workspace-fixture.mjs";
+import {
+  getWorkspaceSessionForTests,
+  openSaraBattleCommand,
+} from "../../scripts/workspace/controller.js";
+import { getState } from "../../scripts/state.js";
+import { getSaraRollBreakdown } from "../../scripts/rolls/providers/sara-roll-breakdown.js";
+
+function rollSession(kind = "ability-check", id = "strength") {
+  return {
+    scenarioId: "character-roll",
+    workspaceType: "command",
+    currentStep: "command-input",
+    currentStepKey: "command-input:character-roll",
+    rawInputsByStep: {
+      "command-input:character-roll": {
+        kind,
+        id,
+        d20InputMode: "selected",
+        rollMode: "preselected",
+        firstD20: "",
+        secondD20: "",
+      },
+    },
+  };
+}
+
+test("W6 unified roll sheet exposes three tabs and no legacy select controls", () => {
+  const view = renderCommandWorkspace(rollSession("ability-check", "athletics"), structuredClone(sara));
+  assert.match(view.body, /data-choice-group="rollTab"/);
+  assert.match(view.body, /value="check"/);
+  assert.match(view.body, /value="save"/);
+  assert.match(view.body, /value="skill"/);
+  assert.match(view.body, /data-choice-group="id"/);
+  assert.doesNotMatch(view.body, /<select[^>]*name="(?:kind|id)"/);
+  assert.doesNotMatch(view.body, /<details class="roll-skill-picker"|class="workspace-roll-change"/);
+});
+
+test("W6 saving preset stays in the command roll sheet instead of redirecting to incoming", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll", null, {
+      rollPreset: { kind: "saving-throw", id: "wisdom" },
+    }).ok, true);
+    const session = getWorkspaceSessionForTests();
+    assert.equal(session.workspaceType, "command");
+    assert.equal(session.scenarioId, "character-roll");
+    assert.equal(session.incomingDraft, undefined);
+    assert.match(dialog.body.innerHTML, /data-choice-group="rollTab"/);
+    assert.match(dialog.body.innerHTML, /Преимущество у вас на спасброски/);
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("W6 roll tabs switch kind and id without creating an incoming save draft", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    const rollTab = dialog.body.querySelector('[data-workspace-field][name="rollTab"]');
+    assert.ok(rollTab);
+
+    fireWorkspaceInput(dialog, "rollTab", "save");
+    let session = getWorkspaceSessionForTests();
+    let draft = session.rawInputsByStep[session.currentStepKey];
+    assert.equal(session.workspaceType, "command");
+    assert.equal(draft.kind, "saving-throw");
+    assert.equal(draft.id, "strength");
+
+    fireWorkspaceInput(dialog, "rollTab", "skill");
+    session = getWorkspaceSessionForTests();
+    draft = session.rawInputsByStep[session.currentStepKey];
+    assert.equal(draft.kind, "ability-check");
+    assert.ok(draft.id);
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("W6 opening character-roll without preset gives a non-empty id matching the selected id tile", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    const session = getWorkspaceSessionForTests();
+    const draft = session.rawInputsByStep[session.currentStepKey];
+    assert.ok(draft.id);
+    assert.match(dialog.body.innerHTML, /data-choice-group="id"/);
+    assert.match(dialog.body.innerHTML, new RegExp(`value="${draft.id}"[^>]*checked`));
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("W6 saving throw tab records one wisdom roll and stays in command session", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    fireWorkspaceInput(dialog, "rollTab", "save", "radio");
+    fireWorkspaceInput(dialog, "id", "wisdom", "radio");
+    fireWorkspaceInput(dialog, "firstD20", "15");
+    dialog.forms.command = new FixtureForm("command", {
+      kind: "saving-throw",
+      id: "wisdom",
+      d20InputMode: "selected",
+      rollMode: "preselected",
+      firstD20: "15",
+      secondD20: "",
+    });
+
+    const before = getState().characterRolls?.records?.length ?? 0;
+    fireWorkspaceAction(dialog, "record-roll", { rollOutcome: "unknown" });
+
+    const state = getState();
+    const records = state.characterRolls?.records ?? [];
+    assert.equal(records.length, before + 1);
+    const record = records.at(-1);
+    assert.equal(record.kind, "saving-throw");
+    assert.equal(record.ability, "wisdom");
+    const breakdown = getSaraRollBreakdown(state, "saving-throw", "wisdom");
+    assert.equal(record.totalModifier, breakdown.totalModifier);
+    assert.equal(getWorkspaceSessionForTests().workspaceType, "command");
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("W6 removes redirect and switch imports/functions from the workspace modules", () => {
+  const lifecycle = readFileSync("scripts/workspace/lifecycle.js", "utf8");
+  const dispatch = readFileSync("scripts/workspace/dispatch.js", "utf8");
+  const sessionInput = readFileSync("scripts/workspace/session-input.js", "utf8");
+  assert.doesNotMatch(lifecycle, /openSaraSavingThrow|switchGenericToSavingThrow/);
+  assert.doesNotMatch(dispatch, /switchGenericToSavingThrow/);
+  assert.doesNotMatch(sessionInput, /switchGenericToSavingThrow|createIncomingEventDraft|getSaraRollBreakdown/);
+});

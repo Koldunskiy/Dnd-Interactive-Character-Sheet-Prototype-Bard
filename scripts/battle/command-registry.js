@@ -5,6 +5,7 @@ import { getSaraAttackCount } from "../actions/combat-actions.js";
 import { getActiveBattle, getActionBudget } from "./model.js";
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
 import { ABILITY_LABELS_RU } from "../rules/core.js";
+import { concentrationLabelRu } from "../presentation/ru.js";
 
 export const BATTLE_CATEGORIES = Object.freeze([
   Object.freeze({ id: "action", label: "Действие" }),
@@ -15,6 +16,14 @@ export const BATTLE_CATEGORIES = Object.freeze([
 
 const categoryById = new Map(BATTLE_CATEGORIES.map((entry) => [entry.id, entry]));
 const selectedCategories = new Map();
+
+export function spellTitleRu(spellId) {
+  return {
+    "poison-spray-2014": "Ядовитые брызги",
+    "animal-friendship-2014": "Дружба с животными",
+    "suggestion-2014": "Внушение",
+  }[spellId] ?? spellId;
+}
 
 export function hasTakenAttackAction(state) {
   const battle = getActiveBattle(state);
@@ -109,7 +118,7 @@ function getDefinitions(state, derived, effective, budget) {
         : !hasUses ? "Применение восстановится после долгого отдыха."
           : !actionAvailable ? "Действие уже использовано." : "");
     if (spell.concentration && state.combat?.concentration && availability.enabled) {
-      availability.reasonRu = `Потребуется явно заменить концентрацию «${state.combat.concentration}».`;
+      availability.reasonRu = `Потребуется явно заменить концентрацию «${concentrationLabelRu(state.combat.concentration)}».`;
     }
     const saveLabel = spell.save ? ABILITY_LABELS_RU[spell.save] : null;
     const displaySummaryRu = spell.id === "animal-friendship-2014"
@@ -279,14 +288,6 @@ function getDefinitions(state, derived, effective, budget) {
       "Один ответный безоружный удар; не действие Attack.",
       openReaction(true)),
   ];
-}
-
-function spellTitleRu(id) {
-  return ({
-    "poison-spray-2014": "Ядовитые брызги",
-    "animal-friendship-2014": "Дружба с животными",
-    "suggestion-2014": "Внушение",
-  })[id] ?? id;
 }
 
 function pluralAttack(count) {
