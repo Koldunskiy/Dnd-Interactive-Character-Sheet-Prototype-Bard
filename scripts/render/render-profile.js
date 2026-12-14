@@ -879,16 +879,16 @@ export function renderProfile(root, character, derived) {
   const saraStats = isSara ? `
     <div class="stats five">
       <div class="hero-stat-card stat level-stat-card">
-        <small>Уровень</small><b>${escapeHtml(profile.level ?? "—")}</b>
+        <span class="stat-icon" aria-hidden="true">${icon("flag")}</span><small>Уровень</small><b>${escapeHtml(profile.level ?? "—")}</b>
         ${editing ? `<div class="level-stat-row__controls">
           <button type="button" class="level-inline-btn" data-action="level-adjust" data-delta="-1" aria-label="Понизить уровень" title="Понизить уровень">${icon("minus", { size: "sm" })}</button>
           <button type="button" class="level-inline-btn" data-action="level-adjust" data-delta="1" aria-label="Повысить уровень" title="Повысить уровень">${icon("plus", { size: "sm" })}</button>
         </div>` : ""}
       </div>
-      <div class="hero-stat-card stat"><small>КД</small><b>${escapeHtml(derived?.armorClass ?? "—")}</b></div>
-      <div class="hero-stat-card stat"><small>Скорость</small><b aria-label="${escapeHtml(Number.isFinite(speedFeet) ? `${speedFeet} футов` : "Не указана")}">${escapeHtml(Number.isFinite(speedFeet) ? `${speedFeet}` : "—")}</b></div>
-      <div class="hero-stat-card stat"><small>Мастерство</small><b>${escapeHtml(formatSigned(derived?.proficiencyBonus))}</b></div>
-      <div class="hero-stat-card stat"><small>Инициатива</small><b>${escapeHtml(derived?.formattedInitiative ?? "—")}</b></div>
+      <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("shield")}</span><small>КД</small><b>${escapeHtml(derived?.armorClass ?? "—")}</b></div>
+      <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("wind")}</span><small>Скорость</small><b aria-label="${escapeHtml(Number.isFinite(speedFeet) ? `${speedFeet} футов` : "Не указана")}">${escapeHtml(Number.isFinite(speedFeet) ? `${speedFeet}` : "—")}</b></div>
+      <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("plus")}</span><small>Мастерство</small><b>${escapeHtml(formatSigned(derived?.proficiencyBonus))}</b></div>
+      <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("d20")}</span><small>Инициатива</small><b>${escapeHtml(derived?.formattedInitiative ?? "—")}</b></div>
     </div>
     <div class="profile-passives-heading">Пассивные чувства</div>
     <div class="stats three">

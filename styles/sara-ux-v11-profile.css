@@ -412,3 +412,24 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .legend i {
   border-radius: 50%;
   background: var(--sx-accent);
 }
+
+/* R3-W3: плитки профиля как в бою, карточки характеристик */
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.five .stat { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 82px; padding: 8px 2px 7px; border: 1px solid var(--sx-line); border-radius: var(--sx-radius-md); background: var(--sx-card); text-align: center; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.five .stat .stat-icon { order: 1; margin: 0 0 3px; color: var(--sx-accent); line-height: 0; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.five .stat b { order: 2; display: block; color: var(--text-strong); font-size: 17px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.five .stat small { order: 3; color: var(--sx-muted); font-size: 10.5px; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.five .level-stat-card .level-stat-row__controls { order: 4; margin-top: 4px; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.three .stat { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; border: 1px solid var(--sx-line); border-radius: var(--sx-radius-md); background: var(--sx-card); }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.three .stat b { order: 2; color: var(--text-strong); font-size: 20px; font-variant-numeric: tabular-nums; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .stats.three .stat small { order: 1; margin-bottom: 2px; color: var(--sx-muted); font-size: 10.5px; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-table, body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-table tbody, body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-table thead { display: block; width: 100%; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-table .colh, body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row { display: grid; grid-template-columns: minmax(0, 1fr) 76px 76px; align-items: center; gap: 8px; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-table .colh th { padding: 0; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-table .colh th:first-child { text-align: left; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row { margin-bottom: 8px; padding: 8px 10px; border: 1px solid var(--sx-line); border-radius: 14px; background: var(--sx-card); }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row th, body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row td { width: auto; padding: 0; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-name span { color: var(--text-strong); font-size: 16px; font-weight: 700; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-name strong { margin-top: 2px; color: var(--sx-muted); font-size: 12px; font-weight: 500; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-roll, body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row .save-toggle-btn { min-height: 44px; height: 44px; border: 1px solid var(--sx-line); border-radius: 12px; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-roll b { font-size: 24px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-roll.prof { border-color: var(--sx-primary2); }
