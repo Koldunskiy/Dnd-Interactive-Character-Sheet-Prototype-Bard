@@ -1,5 +1,6 @@
 import { getDerivedStats } from "../derived-stats.js";
 import { asFlag } from "../workspace/flags.js";
+import { concentrationLabelRu } from "../presentation/ru.js";
 
 function escapeHtml(value) {
   return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
@@ -82,7 +83,7 @@ export function renderTechniqueApplicationFields(entry, character, draft = {}) {
   if (entry.id === "ll-monk:conjure-previous-life") {
     const concentration = String(character.combat?.concentration ?? "");
     return `${number("transferredKi", "Дополнительная ци призванному (от 0)", { min: 0, required: false })}
-      ${concentration ? renderYesNoChoice("replaceConcentration", `Заменить концентрацию «${escapeHtml(concentration)}»`, draft, true) : ""}
+      ${concentration ? renderYesNoChoice("replaceConcentration", `Заменить концентрацию «${escapeHtml(concentrationLabelRu(concentration))}»`, draft, true) : ""}
       <input data-workspace-field="expectedConcentration" type="hidden" name="expectedConcentration" value="${escapeHtml(draft.expectedConcentration ?? concentration)}">`;
   }
   if (entry.id === "ll-monk:heavenly-step") {

@@ -1,4 +1,5 @@
 import { getDerivedStats } from "./derived-stats.js";
+import { concentrationLabelRu } from "./presentation/ru.js";
 import { requestConfirmation as requestConfirmSheet } from "./ui/confirm-sheet.js";
 import {
   clamp,
@@ -49,7 +50,7 @@ export const PRECONFIRM = {
     const spellTitle = String(spell.nameRu ?? spell.name ?? "новое заклинание").trim();
     return {
       title: "Заменить концентрацию?",
-      message: `Заменить «${concentration}» заклинанием «${spellTitle}»?`,
+      message: `Заменить «${concentrationLabelRu(concentration)}» заклинанием «${spellTitle}»?`,
       confirmLabel: "Заменить",
       cancelLabel: "Остаться",
       tone: "danger",
@@ -398,7 +399,7 @@ function handleEffectAdd(draft) {
   effects.push({
     id: buildRuntimeId("effect"),
     name: "Новый эффект",
-    source: combat.concentration || "Ручной эффект",
+    source: concentrationLabelRu(combat.concentration) || "Ручной эффект",
     duration: "До конца сцены",
     durationType: "custom",
     notes: "",

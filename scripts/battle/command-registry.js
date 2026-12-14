@@ -5,6 +5,7 @@ import { getSaraAttackCount } from "../actions/combat-actions.js";
 import { getActiveBattle, getActionBudget } from "./model.js";
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
 import { ABILITY_LABELS_RU } from "../rules/core.js";
+import { concentrationLabelRu } from "../presentation/ru.js";
 
 export const BATTLE_CATEGORIES = Object.freeze([
   Object.freeze({ id: "action", label: "Действие" }),
@@ -109,7 +110,7 @@ function getDefinitions(state, derived, effective, budget) {
         : !hasUses ? "Применение восстановится после долгого отдыха."
           : !actionAvailable ? "Действие уже использовано." : "");
     if (spell.concentration && state.combat?.concentration && availability.enabled) {
-      availability.reasonRu = `Потребуется явно заменить концентрацию «${state.combat.concentration}».`;
+      availability.reasonRu = `Потребуется явно заменить концентрацию «${concentrationLabelRu(state.combat.concentration)}».`;
     }
     const saveLabel = spell.save ? ABILITY_LABELS_RU[spell.save] : null;
     const displaySummaryRu = spell.id === "animal-friendship-2014"
@@ -128,7 +129,7 @@ function getDefinitions(state, derived, effective, budget) {
     ].filter(Boolean);
     return command(
       `racial-spell:${spell.id}`,
-      spell.nameRu ?? spellTitleRu(spell.id),
+      spell.nameRu ?? concentrationLabelRu(spell.id),
       ["action"],
       "action",
       spell.mode === "limited-racial" ? `1 применение за долгий отдых · ${uses?.current ?? 0} осталось` : "Без расходуемого применения",
@@ -279,14 +280,6 @@ function getDefinitions(state, derived, effective, budget) {
       "Один ответный безоружный удар; не действие Attack.",
       openReaction(true)),
   ];
-}
-
-function spellTitleRu(id) {
-  return ({
-    "poison-spray-2014": "Ядовитые брызги",
-    "animal-friendship-2014": "Дружба с животными",
-    "suggestion-2014": "Внушение",
-  })[id] ?? id;
 }
 
 function pluralAttack(count) {

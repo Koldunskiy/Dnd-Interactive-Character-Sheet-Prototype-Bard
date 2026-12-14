@@ -1,3 +1,7 @@
+import { MONK_TECHNIQUE_BY_ID } from "../../data/monk-techniques.js";
+import { MONK_SUPPORT_SPELLS } from "../../data/monk-support-spells.js";
+import { resolveSpellById } from "../selectors/spellcasting.js";
+
 export const RU_LABELS = Object.freeze({
   hp: "Хиты",
   tempHp: "Временные хиты",
@@ -169,6 +173,18 @@ export function featureTitle(name) {
 
 export function spellTitle(name) {
   return RU_SPELL_TITLES[name] ?? name;
+}
+
+export function concentrationLabelRu(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+  const technique = MONK_TECHNIQUE_BY_ID.get(raw);
+  if (technique) return technique.nameRu || technique.nameEn || raw;
+  const support = MONK_SUPPORT_SPELLS.find((spell) => spell.id === raw);
+  if (support) return spellTitle(support.name);
+  const spell = resolveSpellById(raw);
+  if (spell) return spellTitle(spell.nameRu ?? spell.name ?? raw);
+  return raw;
 }
 
 export function activationLabel(value) {

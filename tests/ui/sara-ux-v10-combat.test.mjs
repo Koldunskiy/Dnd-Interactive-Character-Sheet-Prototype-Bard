@@ -85,7 +85,7 @@ test("S2 quick actions, end button and combat markup use Sara classes", () => {
   assert.match(markup, /class="qbtn heal sara-quick-actions__heal"/);
   assert.match(markup, /class="endb"[^>]*data-sara-end-battle/);
   assert.match(markup, /<details class="battle-scene-menu">\s*<summary aria-label="Меню сцены"><\/summary>\s*<div class="battle-scene-menu__panel">/);
-  assert.match(markup, /<div class="battle-scene-menu__panel">[\s\S]*<button type="button" data-battle-scene-action="tools">Дополнительные инструменты<\/button>\s*<\/div>/);
+  assert.doesNotMatch(markup, /data-battle-scene-action="tools"/);
   assert.doesNotMatch(markup, /class="btn\b/);
 });
 
