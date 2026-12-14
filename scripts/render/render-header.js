@@ -1,4 +1,5 @@
 import { getSaraHudModel, updateSaraHudRegion } from "./sara-hud.js";
+import { renderSaraHead } from "./sara-head.js";
 
 export function renderHeader(state, derived = null) {
   const name = document.getElementById("heroName");
@@ -15,6 +16,7 @@ export function renderHeader(state, derived = null) {
       state.profile?.subclass
     ].filter(Boolean).join(" · ");
   }
+  renderSaraHead(state);
   if (rollShortcut) rollShortcut.hidden = state.profile?.id !== "sara-velaris";
   if (saraResources) {
     const isSara = state.profile?.id === "sara-velaris";
