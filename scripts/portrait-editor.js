@@ -1,6 +1,6 @@
 import { applyAvatarMedia } from "./portrait-avatar.js";
 import {
-  applyPortraitView, clampPortraitView, readPortraitView, writePortraitView,
+  applyPortraitView, clampPortraitView, readPortraitViewRaw, writePortraitView,
 } from "./portrait-view.js";
 
 export function openPortraitEditor(characterId, initial = "С") {
@@ -28,7 +28,15 @@ export function openPortraitEditor(characterId, initial = "С") {
   document.body.append(root);
   const preview = root.querySelector(".portrait-editor__preview");
   const range = root.querySelector("[data-portrait-editor-scale]");
-  let view = readPortraitView(characterId);
+  let view = readPortraitViewRaw(characterId);
+
+  const portraitAspect = () => {
+    const media = preview.querySelector(".ava-media");
+    const width = Number(media?.naturalWidth ?? media?.videoWidth);
+    const height = Number(media?.naturalHeight ?? media?.videoHeight);
+    return Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0
+      ? width / height : 1;
+  };
 
   const paint = () => {
     range.value = String(Math.round(view.scale * 100));
@@ -36,12 +44,18 @@ export function openPortraitEditor(characterId, initial = "С") {
     applyPortraitView(document.querySelector(".sara-head__ava"), view);
   };
   const commit = (next) => {
-    view = writePortraitView(characterId, clampPortraitView(next));
+    view = writePortraitView(characterId, clampPortraitView(next, portraitAspect()), portraitAspect());
     paint();
   };
   const refreshMedia = () => applyAvatarMedia(root);
   refreshMedia();
   paint();
+  const reapplyLoadedAspect = () => {
+    view = clampPortraitView(view, portraitAspect());
+    paint();
+  };
+  preview.querySelector(".ava-media")?.addEventListener("load", reapplyLoadedAspect);
+  preview.querySelector(".ava-media")?.addEventListener("loadedmetadata", reapplyLoadedAspect);
 
   let drag = null;
   preview.addEventListener("pointerdown", (event) => {
