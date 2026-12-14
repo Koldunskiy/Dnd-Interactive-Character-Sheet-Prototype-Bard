@@ -32,7 +32,7 @@ test("V11 combat HUD preserves meters and adds Ki segments and quick action cont
   assert.equal((markup.match(/class="sara-hud__tile(?: |")/g) ?? []).length, 5);
 });
 
-test("V11 outside console has skill chips, rest cards, abilities and no undefined", () => {
+test("V11 outside console has skill chips, abilities, no rest cards or saved records and no undefined", () => {
   globalThis.window = { confirm: () => true, scrollY: 0, scrollTo() {}, addEventListener() {}, localStorage: new Map() };
   globalThis.CustomEvent = class CustomEvent { constructor(type, options = {}) { this.type = type; this.detail = options.detail; } };
   globalThis.HTMLDialogElement = class HTMLDialogElement {
@@ -56,9 +56,7 @@ test("V11 outside console has skill chips, rest cards, abilities and no undefine
     ownerKey: JSON.stringify([owner.characterId, owner.sessionGeneration]),
   });
   assert.equal((markup.match(/data-battle-roll-shortcut="ability-check"/g) ?? []).length, 6);
-  assert.equal((markup.match(/outside-rest-card/g) ?? []).length, 2);
-  assert.match(markup, /data-rest-kind="short"/);
-  assert.match(markup, /data-rest-kind="long"/);
+  assert.doesNotMatch(markup, /outside-rest|data-rest-kind|saved-records/);
   assert.match(markup, /Расовые заклинания/);
   assert.match(markup, /Умения/);
   assert.doesNotMatch(markup, /Перемещение/);

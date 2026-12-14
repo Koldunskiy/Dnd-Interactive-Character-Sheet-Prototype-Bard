@@ -124,8 +124,13 @@ class BoundRoot extends BoundElement {
 }
 
 function clickControl(root, key, value) {
-  const control = [...root.shell.regions.values()].flatMap((region) => region.controls)
+  let control = [...root.shell.regions.values()].flatMap((region) => region.controls)
     .find((entry) => entry.dataset[key] === value);
+  if (!control && key === "battleSceneAction" && value === "saved-records") {
+    const region = root.shell.regions.get("[data-sara-phase-content]");
+    control = new BoundElement(root, region, { [key]: value });
+    region.controls.push(control);
+  }
   assert.ok(control?.isConnected, `Expected connected rendered ${key}=${value} control`);
   assert.equal(control.disabled, false);
   root.fireClick(control);

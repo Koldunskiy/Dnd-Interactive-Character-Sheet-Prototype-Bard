@@ -285,7 +285,8 @@ test("home action cards keep distinct phase routes and valid button-only interac
   assert.doesNotMatch(outsideMarkup, /<strong>Спасбросок<\/strong>|<strong>Проверка<\/strong>/);
   assert.doesNotMatch(outsideMarkup, /data-battle-navigate="inventory"/);
   assert.doesNotMatch(outsideMarkup, /data-battle-navigate="techniques"/);
-  assert.match(outsideMarkup, /data-battle-command-open="completed-rest"/);
+  assert.doesNotMatch(outsideMarkup, /data-battle-command-open="completed-rest"/);
+  assert.doesNotMatch(outsideMarkup, /data-battle-scene-action="saved-records"/);
 
   const waiting = cloneSara();
   assert.equal(startBattle(waiting, { rawD20: "12" }).ok, true);
