@@ -674,13 +674,13 @@ test("post-commit subscriber exception recovers a completed Seeking miss as appl
       }
     });
 
-    test("Seeking default mode stays aligned for advantage and disadvantage parents", () => {
+    test("Seeking default mode stays aligned for legacy advantage and disadvantage parents", () => {
       for (const rollMode of ["advantage", "disadvantage"]) {
         const { dialog, unsubscribe } = installWorkspaceFixture();
         try {
           openMissCheckpoint(dialog, { rollMode });
           beginSeeking(dialog);
-          assert.match(dialog.body.innerHTML, new RegExp(`value="${rollMode}"[^>]*selected`));
+          assert.match(dialog.body.innerHTML, new RegExp(`name="rollMode" value="${rollMode}"`));
           const formValues = {
             firstD20: rollMode === "advantage" ? "12" : "19",
             secondD20: rollMode === "advantage" ? "18" : "4",

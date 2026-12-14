@@ -25,7 +25,18 @@ import {
 import { recordAttackOutcome, startAttackSequence } from "../../scripts/actions/combat-actions.js";
 import { beginOwnTurn, startBattle } from "../../scripts/battle/transitions.js";
 
+function seedAttackAction() {
+  const recorded = recordAttackOutcome(getSessionContext(), "seed-attack-sequence", "seed-attack", {
+    kind: "attack-action", profileId: "unarmed", rollMode: "normal", firstD20: "2", dmHitResult: "miss",
+  }, "seed-attack-record");
+  assert.equal(recorded.status, "applied");
+}
+
+const bonusSequences = () => (getState().monk?.combatAssistant?.activeSequences ?? [])
+  .filter((sequence) => sequence.kind === "bonus-unarmed");
+
 function openCommand(dialog, kind) {
+  if (kind === "bonus-unarmed") seedAttackAction();
   assert.equal(openSaraBattleCommand(kind).ok, true);
   dialog.forms.command = new FixtureForm("command", kind === "flurry"
     ? { confirmed: true }
@@ -102,7 +113,7 @@ test("first completed bonus-unarmed miss pays bonus action only when the miss is
     const revision = getSessionContext().stateRevision;
     enterAttack(dialog, 1, "attack-miss");
     assert.equal(getSessionContext().stateRevision, revision + 1);
-    const sequence = getState().monk.combatAssistant.activeSequences[0];
+    const sequence = bonusSequences()[0];
     assert.equal(sequence.kind, "bonus-unarmed");
     assert.equal(sequence.resolvedAttacks[0].hitResult, "miss");
     assert.equal(sequence.resolvedAttacks[0].damageStatus, "not-applicable");
@@ -360,7 +371,7 @@ test("same-owner workspace replacement is not rendered over by the old bonus han
     let replacementMarkup;
     removeReplacement = subscribe(() => {
       disposeWorkspaceOwner(getSessionContext(), "replace-bonus-workspace");
-      openSaraBattleCommand("dash");
+      openSaraBattleCommand("character-roll");
       replacementId = getWorkspaceSessionForTests().workspaceSessionId;
       replacementMarkup = dialog.body.innerHTML;
     });
@@ -369,7 +380,7 @@ test("same-owner workspace replacement is not rendered over by the old bonus han
     removeReplacement = null;
     assert.equal(getWorkspaceSessionForTests().workspaceSessionId, replacementId);
     assert.equal(dialog.body.innerHTML, replacementMarkup);
-    assert.equal(getWorkspaceSessionForTests().scenarioId, "dash");
+    assert.equal(getWorkspaceSessionForTests().scenarioId, "character-roll");
   } finally {
     removeReplacement?.();
     unsubscribe();

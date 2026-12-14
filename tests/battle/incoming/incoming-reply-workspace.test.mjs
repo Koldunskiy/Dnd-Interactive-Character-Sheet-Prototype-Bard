@@ -240,11 +240,8 @@ test("reply numeric input preserves DOM identity and focus across typing, cleari
   assert.equal(firstD20.value, "19");
   assert.equal(getWorkspaceSessionForTests().incomingDraft.replyDraft.attack.firstD20, "19");
 
-  typeIncoming(dialog, "replyRollMode", "advantage");
-  const selectedSecond = typeIncoming(dialog, "replySecondD20", "19");
-  assert.equal(selectedSecond.checked, true);
-  assert.equal(globalThis.document.activeElement, selectedSecond);
-  assert.equal(selectedSecond.value, "19");
+  assert.equal(dialog.body.querySelector('[name="replySecondD20"]'), null);
+  assert.equal(dialog.body.querySelector('[name="replyRollMode"]').value, "normal");
 
   const armorClass = typeIncoming(dialog, "replyTargetArmorClass", "1");
   typeIncoming(dialog, "replyTargetArmorClass", "19");
@@ -252,11 +249,11 @@ test("reply numeric input preserves DOM identity and focus across typing, cleari
   assert.equal(armorClass.value, "19");
 
   typeIncoming(dialog, "replyFirstD20", "");
-  typeIncoming(dialog, "replyFirstD20", "2");
-  firstD20 = dialog.body.querySelector('[data-workspace-field][name="replyFirstD20"][value="2"]');
+  typeIncoming(dialog, "replyFirstD20", "18");
+  firstD20 = dialog.body.querySelector('[data-workspace-field][name="replyFirstD20"][value="18"]');
   assert.equal(firstD20.checked, true);
   assert.equal(globalThis.document.activeElement, firstD20);
-  assert.equal(firstD20.value, "2");
+  assert.equal(firstD20.value, "18");
 
   fireWorkspaceAction(dialog, "incoming-reply-hit");
   typeIncoming(dialog, "replyDamage1", "5");

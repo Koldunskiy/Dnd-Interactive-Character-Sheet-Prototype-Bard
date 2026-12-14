@@ -111,7 +111,7 @@ test("battle cards use compact reference composition and keep full spell details
   };
   const ownTurnMarkup = renderBattleConsole(ownTurn);
   assert.match(ownTurnMarkup, /aria-label="Бюджет хода"/);
-  assert.equal((ownTurnMarkup.match(/class="combat-budget__item /g) ?? []).length, 2);
+  assert.equal((ownTurnMarkup.match(/class="combat-budget__item /g) ?? []).length, 3);
   assert.doesNotMatch(ownTurnMarkup, /<strong>1<\/strong>|<strong>0<\/strong>/);
   const waiting = structuredClone(sara);
   assert.equal(startBattle(waiting, { rawD20: "10" }).ok, true);
@@ -325,9 +325,9 @@ test("combat entry templates keep physical inputs beside totals and preserve cri
     rollMode: "advantage", firstD20: "10", secondD20: "15",
   };
   const advantage = renderAttackWorkspace(attackSession, structuredClone(sara)).body;
-  assert.match(advantage, /data-die-picker="firstD20"[\s\S]*?data-die-picker="secondD20"[\s\S]*?data-attack-total/);
-  assert.match(advantage, /name="secondD20"/);
-  assert.match(advantage, /<input[^>]*name="secondD20"[^>]*required/);
+  assert.match(advantage, /data-die-picker="firstD20"[\s\S]*?data-attack-total/);
+  assert.doesNotMatch(advantage, /secondD20|attack-mode-/, "advantage and disadvantage are no longer chosen in the app");
+  assert.match(advantage, /<input type="hidden"[^>]*name="rollMode" value="normal">/);
 
   const damageSession = {
     currentStep: "damage-input",
@@ -420,8 +420,8 @@ test("new roll form omits DC and consequence inputs and renders a live total", (
   assert.doesNotMatch(markup, /Подтвердить и записать/);
   assert.match(markup, /data-roll-total/);
   assert.match(markup, /workspace-entry-core[\s\S]*?name="firstD20"[\s\S]*?data-roll-total/);
-  assert.match(markup, /data-roll-outcome="success"/);
-  assert.match(markup, /data-roll-outcome="failure"/);
+  assert.match(markup, /data-roll-outcome="unknown"/);
+  assert.doesNotMatch(markup, /data-roll-outcome="(?:success|failure)"|data-workspace-action="roll-mode-|Режим броска/);
 });
 
 test("late save-half profile can use the Evasion feature snapshot", () => {

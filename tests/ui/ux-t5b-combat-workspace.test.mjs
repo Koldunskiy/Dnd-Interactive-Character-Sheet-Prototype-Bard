@@ -213,7 +213,7 @@ test("T5B ability-check preset keeps change fields collapsed", () => {
   assert.doesNotMatch(view.body, /<input[^>]*name="firstD20"[^>]*data-number="true"/);
 });
 
-test("P3 character-roll advantage renders two d20 pickers", () => {
+test("P3 character-roll renders one d20 picker and no advantage controls", () => {
   const state = structuredClone(sara);
   const session = {
     scenarioId: "character-roll",
@@ -227,9 +227,9 @@ test("P3 character-roll advantage renders two d20 pickers", () => {
   };
   const view = renderCommandWorkspace(session, state);
   assert.match(view.body, /data-die-picker="firstD20"/);
-  assert.match(view.body, /data-die-picker="secondD20"/);
+  assert.doesNotMatch(view.body, /secondD20|data-workspace-action="roll-mode-/);
+  assert.match(view.body, /name="rollMode" value="normal"/);
   assert.doesNotMatch(view.body, /<input[^>]*name="firstD20"[^>]*data-number="true"/);
-  assert.doesNotMatch(view.body, /<input[^>]*name="secondD20"[^>]*data-number="true"/);
 });
 
 test("T5B racial spell summaries include DC and poison damage rule", () => {

@@ -259,9 +259,7 @@ test("finishing a completed opportunity restores the same permissible parent", (
     });
     fireWorkspaceActionStrict(dialog, "attack-miss", { apply: true });
     assert.equal(getWorkspaceSessionForTests().currentStep, "checkpoint");
-    fireWorkspaceActionStrict(dialog, "summary");
-    assert.equal(getWorkspaceSessionForTests().currentStep, "summary");
-    fireWorkspaceActionStrict(dialog, "finish-workspace");
+    fireWorkspaceActionStrict(dialog, "finish-attack");
     const restored = getWorkspaceSessionForTests();
     assert.equal(restored.workspaceSessionId, parentId);
     assert.equal(restored.currentStep, parentStep);
