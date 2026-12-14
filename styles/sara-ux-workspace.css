@@ -72,3 +72,8 @@ body.sara-ux.sara-ux.sara-ux .incoming-workspace[data-incoming-stage="outcome"]{
 body.sara-ux.sara-ux.sara-ux .incoming-workspace[data-incoming-stage="outcome"] .incoming-event__armor-class{margin:0;font-size:18px}
 body.sara-ux.sara-ux.sara-ux .incoming-workspace__actions .incoming-hit,
 body.sara-ux.sara-ux.sara-ux .incoming-workspace__actions .incoming-miss{min-height:52px}
+
+/* R3: кнопки футера рабочей панели в сетку, окно подтверждения над нижними панелями */
+body.sara-ux.sara-ux.sara-ux [data-workspace-footer] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+body.sara-ux.sara-ux.sara-ux .workspace-task-actions button { min-height: 48px; white-space: normal; overflow-wrap: normal; }
+body.sara-ux.sara-ux.sara-ux .confirm-sheet { z-index: 300; }
