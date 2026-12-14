@@ -378,3 +378,12 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-home-action { grid-template-columns:
 body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-home-action__meta { grid-column: 3; grid-row: 1; display: grid; gap: 2px; text-align: right; font-size: 12px; white-space: nowrap; }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row { grid-template-columns: var(--sx-icon-md) minmax(0, 1fr) auto; }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row > em { max-width: 120px; font-size: 12px; font-style: normal; line-height: 1.25; text-align: right; color: var(--sx-muted); }
+
+/* R3-W3: «Вне боя» и умения */
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-quick-rolls__title, body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-abilities h3, body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-racial h3 { margin: 14px 2px 8px; color: var(--sx-muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .combat-home-task h2 { margin: 0 2px 4px; font-size: 20px; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row { border-left: 3px solid var(--sx-accent); }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row:disabled { border-left-color: var(--sx-line); opacity: .6; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row > em { padding: 2px 8px; border: 1px solid var(--sx-line); border-radius: 8px; background: var(--sx-card2); }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-skill-chip { border-top: 2px solid var(--sx-accent); }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-skill-chip strong { color: var(--sx-accent2); }

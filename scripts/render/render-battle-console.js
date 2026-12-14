@@ -397,6 +397,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
         ${entry.availability.enabled ? "" : "disabled"}><span class="battle-command-row__icon">${icon("ki")}</span>
         <span>${escapeHtml(entry.titleRu)}${entry.availability.enabled ? "" : `<small>${escapeHtml(entry.availability.reasonRu ?? "")}</small>`}</span></button>`).join("");
     const home = `<h2>Вне боя</h2>
+    <h3 class="outside-quick-rolls__title">Быстрые проверки</h3>
     <section class="outside-quick-rolls" aria-label="Быстрые броски">
       <div class="outside-quick-rolls__strip">
         ${quickSkills.map(([id, label]) => `<button type="button" class="outside-skill-chip"
