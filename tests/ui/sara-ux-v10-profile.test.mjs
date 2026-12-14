@@ -51,7 +51,8 @@ test("S4: Sara profile tags, header, stats and ability table use target markup",
     const { root } = renderSara();
     assert.match(root.innerHTML, /<div class="head sara-tab-heading"/);
     assert.equal((root.innerHTML.match(/data-action="toggle-profile-edit"/g) ?? []).length, 1);
-    assert.equal((root.innerHTML.match(/<span class="tag">/g) ?? []).length, 4);
+    assert.equal((root.innerHTML.match(/<span class="tag">/g) ?? []).length, 0,
+      "profile tags moved to the pinned header");
     assert.equal((root.innerHTML.match(/<div class="hero-stat-card stat">/g) ?? []).length, 7);
     assert.match(root.innerHTML, /<thead><tr class="colh">/);
     assert.equal((root.innerHTML.match(/<tr class="profile-ability-row"/g) ?? []).length, 6);

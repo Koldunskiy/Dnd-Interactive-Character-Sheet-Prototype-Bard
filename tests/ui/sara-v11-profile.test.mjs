@@ -63,9 +63,7 @@ test("WP-B: roll hooks, proficiency indicator, level controls and portrait hook 
   assert.equal((html.match(/data-open-character-roll/g) ?? []).length, 30);
   assert.match(html, /data-roll-kind="ability-check"/);
   assert.match(html, /data-roll-kind="saving-throw"/);
-  assert.match(html, /button.ava|<button type="button" class="ava"/);
-  assert.match(html, /data-portrait-pick/);
-  assert.match(html, /portraitFileInput.*click/);
+  assert.doesNotMatch(html, /data-portrait-pick/, "portrait control moved to the pinned header");
   assert.match(html, /aria-label="Бросить спасбросок: Телосложение,[^"]*владение \(13 ур\.\)"/);
   assert.equal((html.match(/<span class="ability-card-stat-badge" aria-hidden="true"><\/span>/g) ?? []).length, 3);
   assert.doesNotMatch(html, />владение<\/small>/);

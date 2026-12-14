@@ -7,7 +7,6 @@ import {
 } from "../rules/reference.js";
 import { icon } from "./icons.js";
 import { setPanelMarkup } from "./sara-dom.js";
-import { applyAvatarMedia } from "../portrait-avatar.js";
 
 const ABILITY_META = {
   strength: { key: "str", short: "STR", label: "Сила" },
@@ -880,16 +879,16 @@ export function renderProfile(root, character, derived) {
   const saraStats = isSara ? `
     <div class="stats five">
       <div class="hero-stat-card stat level-stat-card">
-        <small>Уровень</small><b>${escapeHtml(profile.level ?? "—")}</b>
+        <span class="stat-icon" aria-hidden="true">${icon("flag")}</span><small>Уровень</small><b>${escapeHtml(profile.level ?? "—")}</b>
         ${editing ? `<div class="level-stat-row__controls">
           <button type="button" class="level-inline-btn" data-action="level-adjust" data-delta="-1" aria-label="Понизить уровень" title="Понизить уровень">${icon("minus", { size: "sm" })}</button>
           <button type="button" class="level-inline-btn" data-action="level-adjust" data-delta="1" aria-label="Повысить уровень" title="Повысить уровень">${icon("plus", { size: "sm" })}</button>
         </div>` : ""}
       </div>
-      <div class="hero-stat-card stat"><small>КД</small><b>${escapeHtml(derived?.armorClass ?? "—")}</b></div>
-      <div class="hero-stat-card stat"><small>Скорость</small><b aria-label="${escapeHtml(Number.isFinite(speedFeet) ? `${speedFeet} футов` : "Не указана")}">${escapeHtml(Number.isFinite(speedFeet) ? `${speedFeet}` : "—")}</b></div>
-      <div class="hero-stat-card stat"><small>Мастерство</small><b>${escapeHtml(formatSigned(derived?.proficiencyBonus))}</b></div>
-      <div class="hero-stat-card stat"><small>Инициатива</small><b>${escapeHtml(derived?.formattedInitiative ?? "—")}</b></div>
+      <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("shield")}</span><small>КД</small><b>${escapeHtml(derived?.armorClass ?? "—")}</b></div>
+      <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("wind")}</span><small>Скорость</small><b aria-label="${escapeHtml(Number.isFinite(speedFeet) ? `${speedFeet} футов` : "Не указана")}">${escapeHtml(Number.isFinite(speedFeet) ? `${speedFeet}` : "—")}</b></div>
+      <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("plus")}</span><small>Мастерство</small><b>${escapeHtml(formatSigned(derived?.proficiencyBonus))}</b></div>
+      <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("d20")}</span><small>Инициатива</small><b>${escapeHtml(derived?.formattedInitiative ?? "—")}</b></div>
     </div>
     <div class="profile-passives-heading">Пассивные чувства</div>
     <div class="stats three">
@@ -900,22 +899,14 @@ export function renderProfile(root, character, derived) {
 
   const markup = `
     ${isSara ? `<div class="head sara-tab-heading" data-sara-key="profile-heading">
-      <button type="button" class="ava" data-portrait-pick aria-label="Портрет: выбрать файл"
-        onclick="document.getElementById('portraitFileInput')?.click()">
-        <span class="ava-initial">${escapeHtml((profile.name ?? "С").trim().charAt(0).toLocaleUpperCase("ru-RU"))}</span>
-        <span class="cam">${icon("cam", { size: "sm" })}</span>
-      </button>
       <div class="sara-profile-heading-text">
-        <h2>${escapeHtml(profile.name ?? "Безымянный персонаж")}</h2>
+        <h2>Профиль</h2>
         <div class="sub">Монах ${escapeHtml(profile.level ?? "—")} · ${escapeHtml(profile.subclass ?? "Открытая ладонь")}</div>
       </div>
       <button type="button" class="btn profile-edit-toggle${editing ? " gold" : ""}" data-action="toggle-profile-edit">${editing ? "Готово" : "Править"}</button>
     </div>
     <div class="main">
       ${editing ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>Можно менять уровень, исходные значения характеристик, владение спасбросками и навыками; расчёты пересчитываются сразу.</div>` : ""}
-      <div class="tags profile-tags">
-        ${getSaraProfileTags(profile).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join("")}
-      </div>
       ${saraStats}
     ` : `<section class="panel-section panel-section--hero" data-sara-key="profile-summary">
       <div class="profile-hero">
@@ -959,7 +950,6 @@ export function renderProfile(root, character, derived) {
   `;
 
   setPanelMarkup(root, markup, characterId);
-  if (isSara) applyAvatarMedia(root);
   applyProfileDisclosureState(disclosureState, characterId);
 }
 

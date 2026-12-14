@@ -72,3 +72,15 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
+
+/* Пока app.js не выбрал экран, статичная разметка Аурелии не показывается. */
+.page:not([data-screen]) > .topbar,
+.page:not([data-screen]) > .app-layout,
+.page:not([data-screen]) > .sara-save-status {
+  visibility: hidden;
+  animation: page-boot-reveal 0s linear 8s forwards;
+}
+
+@keyframes page-boot-reveal {
+  to { visibility: visible; }
+}

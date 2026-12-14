@@ -1285,6 +1285,14 @@ function configureSaraPresentation(characterId) {
   const sidebar = document.querySelector(".sidebar");
   const mediaSlot = document.getElementById("saraProfileMediaSlot");
   const isSara = characterId === "sara-velaris";
+  const actionsTab = document.querySelector('.tab-btn[data-tab="melee"]');
+  if (actionsTab) {
+    const tabTitle = isSara ? "Действия" : "Бой";
+    const tabLabel = actionsTab.querySelector(".tab-btn__label");
+    if (tabLabel) tabLabel.textContent = tabTitle;
+    actionsTab.setAttribute("aria-label", tabTitle);
+    if (actionsTab.hasAttribute("data-tooltip")) actionsTab.setAttribute("data-tooltip", tabTitle);
+  }
   if (page) {
     if (characterId) page.dataset.characterId = characterId;
     else delete page.dataset.characterId;

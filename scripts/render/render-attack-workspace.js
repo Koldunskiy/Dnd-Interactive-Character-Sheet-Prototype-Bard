@@ -215,7 +215,7 @@ function renderDamageForm(session, state) {
       ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}
     </div>
     <details class="workspace-entry-details"><summary>Профиль и поправки цели</summary>
-      <p class="workspace-confirmed-hit">Попадание подтверждено · удар ${attackNumber(state, session)}</p>
+      <p class="workspace-confirmed-hit">Попадание подтверждено · удар ${attackNumberOrNext(state, session)}</p>
       ${attack.techniqueApplicationId ? "<p>К этому удару уже применена техника; повторная оплата не выполняется.</p>" : ""}
       <p>Профиль удара: ${escapeHtml(snapshot.damageDice)} ${formatSigned(snapshot.damageModifier)}. ${attack.critical ? "Критическое попадание: постоянный модификатор учитывается один раз." : ""}</p>
       <p>Урон до сопротивлений и других поправок цели.</p>
@@ -374,6 +374,14 @@ export function updateWorkspaceGentlingProjection(session, state) {
         : completed?.reason ?? "Укажите ХП цели и физическую сумму.";
   }
   return renderAttackWorkspace(session, state).footer;
+}
+
+function attackNumberOrNext(state, session) {
+  const known = attackNumber(state, session);
+  if (known != null) return known;
+  const sequence = (state.monk?.combatAssistant?.activeSequences ?? [])
+    .find((entry) => entry.id === session.sequenceId);
+  return getUsedAttackSlots(sequence) + 1;
 }
 
 function attackNumber(state, session) {
@@ -561,7 +569,7 @@ export function renderAttackWorkspace(session, state) {
   const attackCount = sequence?.maximumAttacks ?? getSaraAttackCount(state, session.sequenceKind);
   const currentAttackNumber = session.currentStep === "attack-input"
     ? getUsedAttackSlots(sequence) + 1
-    : attackNumber(state, session);
+    : attackNumberOrNext(state, session);
   const activeProfileId = session.rawInputsByStep?.[session.currentStepKey]?.profileId ?? "unarmed";
   const activeProfileName = derived.saraAttackProfiles?.[activeProfileId]?.name ??
     (activeProfileId === "unarmed" ? "безоружный" : activeProfileId);
