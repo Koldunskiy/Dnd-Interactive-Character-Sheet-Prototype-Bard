@@ -393,3 +393,22 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading .ava .ava-media {
 body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading .ava .cam {
   z-index: 1;
 }
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 4px 2px 0;
+  color: var(--sx-muted);
+  font-size: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--sx-accent);
+}
