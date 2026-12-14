@@ -67,6 +67,7 @@ test("S2 waiting and outside screens use Sara headers", () => {
   assert.match(waiting, /<h2>Пока не мой ход <span class="s">реакция готова<\/span><\/h2>/);
   const outside = structuredClone(sara);
   outside.battleConsole = { ...(outside.battleConsole ?? {}), current: null };
+  outside.monk = { ...(outside.monk ?? {}), functionalRuntime: { rest: null } };
   const exploration = markupFor(outside, owner);
   assert.match(exploration, /<h2>Вне боя<\/h2>/);
   for (const title of ["Восприятие", "Умения", "Расовые заклинания"]) {
@@ -87,6 +88,47 @@ test("S2 quick actions, end button and combat markup use Sara classes", () => {
   assert.match(markup, /<details class="battle-scene-menu">\s*<summary aria-label="Меню сцены"><\/summary>\s*<div class="battle-scene-menu__panel">/);
   assert.doesNotMatch(markup, /data-battle-scene-action="tools"/);
   assert.doesNotMatch(markup, /class="btn\b/);
+});
+
+test("Sara scene menu hides empty tools and keeps outside/combat items gated", () => {
+  setupBattle();
+  executeBattleCommand("begin-own-turn");
+  const outside = structuredClone(sara);
+  outside.battleConsole = { ...(outside.battleConsole ?? {}), current: null };
+  outside.monk = { ...(outside.monk ?? {}), functionalRuntime: { rest: null } };
+  const outsideMarkup = renderBattleConsole(outside, {
+    panel: "home",
+    ownerKey: '["sara-velaris",1]',
+  });
+  assert.doesNotMatch(outsideMarkup, /class="battle-scene-menu"/);
+
+  outside.monk.functionalRuntime.rest = { kind: "short", phase: "hit-dice", id: "rest-1" };
+  const restMarkup = renderBattleConsole(outside, {
+    panel: "home",
+    ownerKey: '["sara-velaris",1]',
+  });
+  assert.match(restMarkup, /class="battle-scene-menu"/);
+  assert.match(restMarkup, /data-battle-scene-action="tools"/);
+
+  const combat = structuredClone(getState());
+  const combatMarkup = renderBattleConsole(combat, {
+    panel: "home",
+    ownerKey: '["sara-velaris",1]',
+  });
+  assert.match(combatMarkup, /correct-initiative/);
+  assert.match(combatMarkup, /initiative-info/);
+  assert.doesNotMatch(combatMarkup, /data-battle-scene-action="tools"/);
+
+  const aurelia = structuredClone(sara);
+  aurelia.profile.id = "aurelia";
+  aurelia.profile.name = "Аурелия";
+  aurelia.battleConsole = { ...(aurelia.battleConsole ?? {}), current: null };
+  const aureliaMarkup = renderBattleConsole(aurelia, {
+    panel: "home",
+    ownerKey: '["aurelia",1]',
+  });
+  assert.doesNotMatch(aureliaMarkup, /outside-rest/);
+  assert.match(aureliaMarkup, /data-battle-scene-action="tools"/);
 });
 
 test("outside abilities use command rows and hide duplicated techniques", () => {
