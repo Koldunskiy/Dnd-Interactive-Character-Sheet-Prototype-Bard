@@ -159,3 +159,4 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 [data-workspace-form="command"] textarea{
   border:1px solid var(--sx-line);
   border-radius:12px;
 }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-deflect-reason { color: var(--sx-muted); font-size: 13px; }

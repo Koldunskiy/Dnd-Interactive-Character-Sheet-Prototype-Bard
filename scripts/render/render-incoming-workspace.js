@@ -278,6 +278,13 @@ export function renderIncomingWorkspace(session, state) {
     state.ui?.turn?.reactionUsed !== true &&
     selectedTechniques.has("base:ebb-and-flow") &&
     ["waiting", "own-turn"].includes(state.battleConsole?.current?.phase);
+  const deflectTechniqueSelected = draft.source === "projectile"
+    ? selectedTechniques.has("ll-monk:deflect-missile")
+    : selectedTechniques.has("ll-monk:deflect-strike");
+  const deflectReactionUsed = state.ui?.turn?.reactionUsed === true;
+  const deflectKiShort = draft.source === "melee" && Number(state.combat?.ki?.current) < 1;
+  const deflectReasonText = deflectReactionUsed
+    ? "Реакция уже использована в этом ходу." : "Недостаточно ци.";
   let body = "";
   let footer = "";
   if (draft.stage !== "verification" &&
@@ -302,7 +309,8 @@ export function renderIncomingWorkspace(session, state) {
         ${button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
       break;
     case "miss-response":
-      body = "<p>Промах не меняет ХП.</p>";
+      body = `<p>Промах не меняет ХП.</p>${draft.source === "melee" && ebbAvailable
+        ? '<p class="workspace-hint" role="note">Если цель крупнее вас, спасбросок Ловкости она совершает с преимуществом.</p>' : ""}`;
       footer = `${button("incoming-finish-miss", "Завершить событие")}
         ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-save", "Ответить на промах вблизи · спасбросок цели") : ""}
         ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}
@@ -313,8 +321,11 @@ export function renderIncomingWorkspace(session, state) {
         ${field("incomingDamage", "Полученный урон", draft.rawDamage, 'type="number" min="0" step="1" inputmode="numeric"')}
         <div data-incoming-preview>${renderIncomingPreview(session, state)}</div>`;
       footer = `${button("incoming-apply-damage", "Принять урон", 'class="btn btn--primary"')}
-        ${["melee", "projectile"].includes(draft.source) && deflectAvailable
-          ? button("incoming-open-deflect", "Отразить") : ""}
+        ${["melee", "projectile"].includes(draft.source) && deflectTechniqueSelected
+          ? (deflectAvailable && !deflectKiShort
+            ? button("incoming-open-deflect", "Отразить")
+            : `${button("incoming-open-deflect", "Отразить", "disabled")}<small class="incoming-deflect-reason">${deflectReasonText}</small>`)
+          : ""}
         ${draft.source === "spell" ? button("incoming-spell-save", "Пройти спасбросок") : ""}
         ${draft.source === "spell" ? button("incoming-spell-damage", "Получить урон") : ""}
         ${draft.mode === "direct-damage" ? "" : button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
