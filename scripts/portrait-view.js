@@ -6,7 +6,7 @@ function clamp(value, min, max) {
 }
 
 export function clampPortraitView(view, aspect = 1) {
-  const scale = clamp(Number(view?.scale) || 1, 1, 3);
+  const scale = clamp(Number(view?.scale) || 1, 0.5, 3);
   const normalizedAspect = Number.isFinite(Number(aspect)) && Number(aspect) > 0
     ? Number(aspect) : 1;
   const mediaWidthFactor = Math.max(normalizedAspect, 1) * scale;

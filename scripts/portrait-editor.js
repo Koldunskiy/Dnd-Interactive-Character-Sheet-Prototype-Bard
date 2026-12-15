@@ -17,7 +17,7 @@ export function openPortraitEditor(characterId, initial = "С") {
       <div class="portrait-editor__preview ava" data-portrait-pick><span class="ava-initial">${initial}</span></div>
       <p class="portrait-editor__hint">Перетащите изображение, чтобы выбрать положение.</p>
       <label class="portrait-editor__scale">Масштаб
-        <input type="range" min="100" max="300" step="5" value="100" data-portrait-editor-scale>
+        <input type="range" min="50" max="300" step="5" value="100" data-portrait-editor-scale>
       </label>
       <div class="portrait-editor__actions">
         <button type="button" class="btn" data-portrait-editor-pick>Выбрать файл</button>
