@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { openCharacterSession, getState, getSessionContext, subscribe, retryPersistedState } from "../../scripts/state.js";
 import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
 import { requestEndBattle } from "../../scripts/workspace/controller.js";
-import { renderBattleConsole } from "../../scripts/render/render-battle-console.js";
+import {
+  hideBattleBannerAfterContinue,
+  renderBattleConsole,
+} from "../../scripts/render/render-battle-console.js";
 
 function setup() {
   const storage = new Map();
@@ -113,6 +116,27 @@ test("battle heading renders exactly one end-battle control", () => {
     ownerKey: JSON.stringify([owner.characterId, owner.sessionGeneration]),
   });
   assert.equal((markup.match(/data-sara-end-battle/g) ?? []).length, 1);
+});
+
+test("after Continue, one end-battle control remains in the battle heading", () => {
+  const { owner } = setup();
+  const state = getState();
+  const ownerKey = JSON.stringify([owner.characterId, owner.sessionGeneration]);
+  const before = renderBattleConsole(state, { panel: "home", ownerKey });
+  assert.equal((before.match(/data-sara-end-battle/g) ?? []).length, 1);
+  assert.match(before, /battle-phase-banner/);
+  assert.doesNotMatch(before.slice(before.indexOf('<header'), before.indexOf('</header>') + 9),
+    /data-sara-end-battle/);
+
+  assert.equal(hideBattleBannerAfterContinue(state), true);
+  const after = renderBattleConsole(state, { panel: "home", ownerKey });
+  assert.doesNotMatch(after, /battle-phase-banner/);
+  assert.equal((after.match(/data-sara-end-battle/g) ?? []).length, 1);
+  assert.match(after, /sara-app-head[^]*data-sara-end-battle/s);
+
+  getState().battleConsole.current = null;
+  const outside = renderBattleConsole(getState(), { panel: "home", ownerKey });
+  assert.doesNotMatch(outside, /data-sara-end-battle/);
 });
 
 test("rejected battle end calls onSettled exactly once", () => {

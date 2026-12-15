@@ -79,6 +79,7 @@ export function applyPortraitView(element, view, mediaDims) {
   element.style.setProperty("--ava-scale", String(clean.scale));
   const media = element.querySelector?.(".ava-media");
   if (media?.style) {
+    media.style.borderRadius = "0";
     media.style.width = `${Math.max(aspect, 1) * clean.scale * 100}%`;
     media.style.height = `${Math.max(1 / aspect, 1) * clean.scale * 100}%`;
     media.style.left = `${50 + clean.x}%`;

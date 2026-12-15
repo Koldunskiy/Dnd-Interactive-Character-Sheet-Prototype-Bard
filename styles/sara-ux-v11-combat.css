@@ -1,5 +1,13 @@
 /* Sara UX v11 · combat shell */
 
+body.sara-ux.sara-ux.sara-ux.sx-v11 [data-sara-hud],
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-app-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--sx-card);
+}
+
 body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-combat-shell {
   color: var(--sx-text);
 }

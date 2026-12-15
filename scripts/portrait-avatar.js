@@ -1,3 +1,5 @@
+import { applyPortraitView } from "./portrait-view.js";
+
 let currentDisplayedMedia = null;
 
 export function getMediaKind(media) {
@@ -45,4 +47,6 @@ export function applyAvatarMedia(root = document) {
   avatar.prepend(element);
   avatar.classList.add("has-media");
   if (initial) initial.hidden = true;
+  element.style.borderRadius = "0";
+  applyPortraitView(avatar, avatar.portraitView ?? { x: 0, y: 0, scale: 1 });
 }

@@ -74,7 +74,7 @@ body.sara-ux.sara-ux.sara-ux .sara-head__ava { position: relative; flex: none; w
 body.sara-ux.sara-ux.sara-ux .sara-head__ava .ava-initial { display: grid; place-items: center; width: 100%; height: 100%; font-size: 28px; font-weight: 700; }
 body.sara-ux.sara-ux.sara-ux .sara-head__ava .ava-initial[hidden] { display: none; }
 body.sara-ux.sara-ux.sara-ux .sara-head__ava .cam { position: absolute; right: -4px; bottom: -4px; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--sx-line); border-radius: 50%; background: var(--sx-bg); }
-body.sara-ux.sara-ux.sara-ux .ava .ava-media { position: absolute; inset: auto; width: 100%; height: 100%; left: 50%; top: 50%; border-radius: 50%; object-fit: cover; transform: translate(-50%, -50%); transform-origin: center; }
+body.sara-ux.sara-ux.sara-ux .ava .ava-media { position: absolute; inset: auto; width: 100%; height: 100%; left: 50%; top: 50%; border-radius: 0; object-fit: cover; transform: translate(-50%, -50%); transform-origin: center; }
 body.sara-ux.sara-ux.sara-ux .sara-head__ava, body.sara-ux.sara-ux.sara-ux .portrait-editor__preview { overflow: hidden; }
 body.sara-ux.sara-ux.sara-ux .sara-head__ava .cam { overflow: visible; }
 body.sara-ux.sara-ux.sara-ux .sara-head__tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }

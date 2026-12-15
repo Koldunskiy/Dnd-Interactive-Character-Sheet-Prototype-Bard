@@ -42,6 +42,24 @@ export function renderSaraHead(state) {
   }
   const characterId = state.profile.id;
   const name = state.profile?.name ?? "Безымянный персонаж";
+  const heading = brand.querySelector("#heroName");
+  let gear = brand.querySelector("[data-sara-service-gear]");
+  if (!gear) {
+    gear = document.createElement("button");
+    gear.type = "button";
+    gear.className = "sara-head__gear";
+    gear.dataset.saraHead = "";
+    gear.dataset.saraServiceGear = "";
+    gear.setAttribute("aria-label", "Сервисное меню");
+    gear.textContent = "⚙";
+    gear.addEventListener("click", () => {
+      const menu = document.querySelector(".service-menu");
+      if (!menu) return;
+      menu.open = true;
+      menu.querySelector("summary")?.focus();
+    });
+    brand.append(gear);
+  }
   let avatar = brand.querySelector(".sara-head__ava");
   if (!avatar) {
     avatar = document.createElement("button");
@@ -56,7 +74,6 @@ export function renderSaraHead(state) {
   }
   const initial = avatar.querySelector(".ava-initial");
   if (initial) initial.textContent = name.trim().charAt(0).toLocaleUpperCase("ru-RU");
-  const heading = brand.querySelector("#heroName");
   let tags = brand.querySelector(".sara-head__tags");
   if (!tags && heading) {
     tags = document.createElement("div");
