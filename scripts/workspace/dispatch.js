@@ -170,10 +170,10 @@ function handleIncomingAction(action, button) {
     if (draft.appliedReceipt) return true;
     const previous = {
       source: "source",
-      damage: ["melee", "projectile", "melee-spell", "ranged-spell"].includes(draft.source) ? "outcome"
+      damage: ["melee", "projectile", "melee-spell", "ranged-spell"].includes(draft.source) ? "source"
         : draft.source === "spell" ? "spell-choice" : "source",
       outcome: "source",
-      "miss-response": "outcome",
+      "miss-response": "source",
       deflect: "damage",
       "spell-choice": "source",
       "save-input": "spell-choice",
@@ -552,6 +552,13 @@ function handleIncomingAction(action, button) {
     const returnStage = draft.stage;
     const request = action === "incoming-apply-save"
       ? incomingRequestForDraft({ ...draft, stage: "save-consequence" })
+      : action === "incoming-apply-damage" && draft.deflectEnabled ? {
+        kind: "deflection", damage: draft.rawDamage,
+        deflectRoll: draft.rawDeflectRoll, source: draft.source,
+        catchChoice: draft.catchChoice, battleId: draft.battleId,
+        eventId: draft.eventId, phaseAtOpen: draft.phaseAtOpen,
+        ownTurnIdAtOpen: draft.ownTurnIdAtOpen,
+      }
       : action === "incoming-apply-damage" ? {
         kind: "direct-damage", damage: draft.rawDamage,
         battleId: draft.battleId, eventId: draft.eventId,
@@ -611,7 +618,7 @@ export function openIncomingAttack(invoker = null, options = {}) {
     draft.stage = "save-input";
     draft.rollDraft = { ...draft.rollDraft, ...draft.saveDraft, kind: "saving-throw" };
   } else if (allowed.source) {
-    draft.stage = allowed.source === "spell" ? "spell-choice" : "outcome";
+    draft.stage = allowed.source === "spell" ? "spell-choice" : "damage";
   }
   setSession({
     workspaceSessionId: createId("incoming-event"),

@@ -72,18 +72,7 @@ export function executeBattleCommand(command, input = {}) {
   if (transitionResult && !transitionResult.ok) {
     return { status: "rejected", reason: transitionResult.reason };
   }
-  if (result.status === "applied" && Number.isSafeInteger(result.revision)) {
-    const latest = getState().battleConsole?.journal?.at(-1);
-    if (latest?.snapshot) latest.snapshot.__stateRevision = result.revision;
-  }
   if (result.status === "applied") {
-    const appliedState = getState();
-    if (journalSnapshot && appliedState.battleConsole?.journal) {
-      const latest = appliedState.battleConsole.journal.at(-1);
-      if (latest?.snapshot && Number.isSafeInteger(result.revision)) {
-        latest.snapshot.__stateRevision = result.revision;
-      }
-    }
     return { ...result, ...transitionResult };
   }
   return result;

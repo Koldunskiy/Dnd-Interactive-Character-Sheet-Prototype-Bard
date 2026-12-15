@@ -42,6 +42,26 @@ function startBattle() {
   return getState().battleConsole.current.id;
 }
 
+test("incoming damage and miss back return to source for melee and spell-melee", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    executeBattleCommand("start-battle", { rawD20: "12" });
+    assert.equal(openIncomingAttack(dialog, { source: "melee" }).ok, true);
+    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "damage");
+    fireWorkspaceAction(dialog, "incoming-back");
+    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "source");
+
+    fireWorkspaceAction(dialog, "incoming-source-melee-spell");
+    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "outcome");
+    fireWorkspaceAction(dialog, "incoming-miss");
+    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "miss-response");
+    fireWorkspaceAction(dialog, "incoming-back");
+    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "source");
+  } finally {
+    unsubscribe();
+  }
+});
+
 test("incoming cancel keeps state and Map storage unchanged and does not project a task", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   const battleId = startBattle();

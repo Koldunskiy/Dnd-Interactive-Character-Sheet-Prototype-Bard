@@ -195,10 +195,6 @@ function commitNewRoll(record, options, amendment = null) {
     },
   });
   if (result.status !== "applied") return { ...result, reason: reason ?? result.reason };
-  if (Number.isSafeInteger(result.revision)) {
-    const latest = getState().battleConsole?.journal?.at(-1);
-    if (latest?.snapshot) latest.snapshot.__stateRevision = result.revision;
-  }
   return { ...result, record: savedRecord };
 }
 

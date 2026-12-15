@@ -12,7 +12,6 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading .ava {
   height: 76px;
   border-radius: 50%;
   overflow: hidden;
-  clip-path: circle(50%);
   flex: none;
   border: 2px solid var(--sx-primary2);
   background: var(--sx-sel);

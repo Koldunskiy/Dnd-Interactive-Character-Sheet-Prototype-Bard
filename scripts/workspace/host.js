@@ -157,6 +157,7 @@ function bindHost(host) {
     if (event.key !== "Enter" || event.isComposing) return;
     const field = event.target.closest?.("[data-workspace-field]");
     if (!field || !host.contains(field)) return;
+    if (field.tagName === "TEXTAREA") return;
     event.preventDefault();
     const form = field.closest("[data-workspace-form]");
     if (form) callbacks?.onSubmit?.(form);

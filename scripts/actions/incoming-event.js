@@ -640,10 +640,6 @@ export function commitIncomingEvent(context, request, operationId) {
     operationId,
     metadata: { kind: "incoming-event-applied", eventId: request.eventId ?? null },
   });
-  if (result.status === "applied" && Number.isSafeInteger(result.revision)) {
-    const latest = getState().battleConsole?.journal?.at(-1);
-    if (latest?.snapshot) latest.snapshot.__stateRevision = result.revision;
-  }
   return result.status === "applied"
     ? { ...result, receipt: structuredClone(receipt) }
     : result;

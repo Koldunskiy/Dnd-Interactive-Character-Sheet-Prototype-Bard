@@ -579,7 +579,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       sequence.resolvedAttacks.length > 0 &&
       (!view.battle?.ownTurnId || sequence.ownTurnId === view.battle.ownTurnId));
     const endTurnConfirm = uiState.panel === "end-turn-confirm" && endTurnSequence ? `<section class="battle-end-turn-confirm" role="dialog" aria-modal="true" aria-labelledby="end-turn-confirm-title">
-      <h2 id="end-turn-confirm-title">Завершить ход?</h2>
+      <h2 id="end-turn-confirm-title">Закончить ход?</h2>
       <p>Серия не завершена: удар ${endTurnSequence.resolvedAttacks.length} из ${endTurnSequence.maximumAttacks}. Оставшиеся удары будут потеряны.</p>
       <div class="battle-end-turn-confirm__actions">
         <button type="button" class="secondary" data-battle-end-turn-confirm="cancel">Вернуться</button>
@@ -588,7 +588,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     </section>` : "";
     const home = renderSaraOwnTurnHome({ commands, view, derived, state });
     phaseBody = `${uiState.panel === "tools" ? toolsPanel : uiState.panel === "initiative-correct" ? initiativeForm("correct")
-      : uiState.panel === "end-turn-confirm" ? endTurnConfirm : uiState.panel === "home" ? home : panel}
+      : uiState.panel === "end-turn-confirm" && endTurnSequence ? endTurnConfirm : uiState.panel === "home" ? home : endTurnSequence ? panel : home}
       ${savedRecordsPanel}`;
     primaryFooter = ["initiative-correct", "end-turn-confirm"].includes(uiState.panel) ? "" : `<button type="button" class="primary"
       data-battle-command="end-own-turn">Закончить ход</button>`;

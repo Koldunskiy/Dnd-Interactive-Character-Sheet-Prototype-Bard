@@ -572,10 +572,6 @@ export function executeMonkTechnique(context, techniqueId, input = {}) {
       return previewResult.ok ? null : previewResult.reason;
     }
   });
-  if (result.status === "applied" && Number.isSafeInteger(result.revision)) {
-    const latest = getState().battleConsole?.journal?.at(-1);
-    if (latest?.snapshot) latest.snapshot.__stateRevision = result.revision;
-  }
   return result.status === "applied"
     ? { ...result, outcome }
     : result;

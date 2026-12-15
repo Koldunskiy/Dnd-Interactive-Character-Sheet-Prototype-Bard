@@ -128,7 +128,7 @@ test("a child workflow returns to its parent's preserved dirty attack draft", ()
     const kiBeforeDeflection = getState().combat.ki.current;
     const deflect = openSaraBattleCommand("deflect-missile");
     assert.equal(deflect.ok, true);
-    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "outcome");
+    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "damage");
     fireWorkspaceAction(fixture.dialog, "incoming-cancel");
     assert.equal(getState().combat.ki.current, kiBeforeDeflection);
     assert.equal(getState().ui.turn.reactionUsed, false);
