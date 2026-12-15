@@ -212,28 +212,34 @@ function commit(context, operationId, metadata, updater, validate) {
   if (!operationId) return reject("Для операции требуется стабильный идентификатор.");
   if (!isCurrentSession(context)) return reject("stale-session");
   let snapshot = null;
-  const textByKind = {
-    "sara-completed-normal-attack": "Атака действия записана",
-    "sara-completed-bonus-attack": "Бонусная атака записана",
-    "sara-completed-opportunity-attack": "Ответная атака записана",
-    "sara-completed-seeking-strike": "Атака записана",
-    "sara-completed-gentling-touch": "Gentling Touch записан",
-  };
   const wrappedUpdater = (draft) => {
     snapshot = structuredClone(draft);
     if (snapshot.battleConsole && typeof snapshot.battleConsole === "object") delete snapshot.battleConsole.journal;
     snapshot.__stateRevision = context.stateRevision;
     const next = updater(draft);
     if (next === false) return next;
-    const text = textByKind[metadata?.kind];
-    if (text) appendBattleJournalEntry(draft, { text, kind: "attack-series" }, snapshot);
+    if (next && typeof next === "object" && next !== draft) {
+      Object.assign(draft, next);
+    }
+    if (["sara-completed-normal-attack", "sara-completed-bonus-attack",
+      "sara-completed-opportunity-attack", "sara-completed-seeking-strike",
+      "sara-completed-gentling-touch"].includes(metadata?.kind)) {
+      const sequence = draft.monk?.combatAssistant?.activeSequences?.at(-1);
+      const attack = sequence?.resolvedAttacks?.at(-1);
+      const title = metadata.kind === "sara-completed-bonus-attack"
+        ? "Бонусный безоружный удар"
+        : metadata.kind === "sara-completed-opportunity-attack"
+          ? "Провоцированная атака"
+          : metadata.kind === "sara-completed-seeking-strike"
+            ? "Seeking Strike"
+            : "Атака";
+      const slot = Number(attack?.slotNumber ?? sequence?.resolvedAttacks?.length ?? 1);
+      const text = `${title} · удар ${slot}: ${attack?.hitResult === "miss" ? "промах" : "попадание"} · к20 ${attack?.chosenD20 ?? "—"}${attack?.hitResult === "hit" ? ` · урон ${attack.damageTotalBeforeTargetModifiers ?? "—"}` : ""}`;
+      appendBattleJournalEntry(draft, { text, kind: "attack-series" }, snapshot);
+    }
     return draft;
   };
   const result = updateSessionState(context, wrappedUpdater, { operationId, metadata, validate });
-  if (result.status === "applied" && snapshot) {
-    const latest = getState().battleConsole?.journal?.at(-1);
-    if (latest?.snapshot && Number.isSafeInteger(result.revision)) latest.snapshot.__stateRevision = result.revision;
-  }
   return result;
 }
 
@@ -685,6 +691,9 @@ export function recordAttackOutcome(context, actionId, attackId, input, operatio
       }
       if (getUsedAttackSlots(sequence) >= sequence.maximumAttacks) {
         throw new Error("В этой последовательности уже записано максимальное число атак.");
+      }
+      if (sequence.kind === "bonus-unarmed" && draft.ui?.turn?.bonusActionUsed === true) {
+        throw new Error("Бонусное действие уже потрачено.");
       }
       let returnToken = null;
       if (sequence.kind === "returned-projectile") {
@@ -1317,6 +1326,10 @@ export function commitCompletedBonusAttack(context, request, operationId) {
     if (sequence.resolvedAttacks.some((entry) => entry.id === input.attackId) ||
         getUsedAttackSlots(sequence) >= sequence.maximumAttacks) {
       throw new Error("Слот атаки уже занят или последовательность завершена.");
+    }
+    if (input.sequenceKind === "bonus-unarmed" &&
+        draft.ui?.turn?.bonusActionUsed === true) {
+      throw new Error("Бонусное действие уже потрачено.");
     }
     const attack = {
       id: input.attackId,

@@ -344,7 +344,6 @@ export function renderIncomingWorkspace(session, state) {
       footer = `${button("incoming-finish-miss", "Завершить событие")}
         ${["melee", "melee-spell"].includes(draft.source) && ebbAvailable ? button("incoming-ebb-save", "Ответить на промах вблизи · спасбросок цели") : ""}
         ${["melee", "melee-spell"].includes(draft.source) && ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}
-        ${draft.source === "melee-spell" ? button("incoming-open-counter", "Контратака отражения") : ""}
         ${button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
       break;
     case "damage":
@@ -352,6 +351,8 @@ export function renderIncomingWorkspace(session, state) {
         <p>Урон до сопротивлений</p>
         <p>КД <strong>${derived.armorClass}</strong></p>
         ${field("incomingDamage", "Полученный урон", draft.rawDamage, 'type="number" min="0" step="1" inputmode="numeric"')}
+        ${draft.deflectEnabled ? `<p>Отражение включено</p>
+          ${renderDiePicker({ name:"deflectRoll", label:"Кость Боевых искусств", sides:derived.monk.martialDieSides, value:draft.rawDeflectRoll ?? "" })}` : ""}
         <p class="workspace-hint" data-incoming-zero-value>Введите число больше 0</p>
         <p class="workspace-hint">Сопротивление ядом мастер применяет после отражения.</p>
         <div data-incoming-preview>${renderIncomingPreview(session, state)}</div>`;
