@@ -153,6 +153,14 @@ function bindHost(host) {
   };
   host.addEventListener("input", updateField);
   host.addEventListener("change", updateField);
+  host.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing) return;
+    const field = event.target.closest?.("[data-workspace-field]");
+    if (!field || !host.contains(field)) return;
+    event.preventDefault();
+    const form = field.closest("[data-workspace-form]");
+    if (form) callbacks?.onSubmit?.(form);
+  });
   host.addEventListener("submit", (event) => {
     const form = event.target.closest("[data-workspace-form]");
     if (!form || !host.contains(form)) return;

@@ -628,9 +628,9 @@ export function commitIncomingEvent(context, request, operationId) {
       id: receipt.id,
       kind: normalized.request.kind,
       text: normalized.request.kind === "direct-damage"
-        ? `Получен урон: ${normalized.request.damage}`
+        ? `Урон ${normalized.request.damage} · ХП ${hpBefore} → ${Number(draft.combat.hp.current)}`
         : normalized.request.kind === "deflection"
-          ? `Отражение: урон ${normalized.request.damage}`
+          ? `Попали (${normalized.request.source === "melee" ? "вблизи" : normalized.request.source === "projectile" ? "дальняя, оружие" : normalized.request.source === "melee-spell" ? "заклинание вблизи" : "заклинание дальнее"}): урон ${normalized.request.damage} · ХП ${hpBefore} → ${Number(draft.combat.hp.current)}`
           : normalized.request.kind === "completed-save"
             ? "Спасбросок цели записан"
             : "Ответ Ebb & Flow записан",
@@ -640,6 +640,10 @@ export function commitIncomingEvent(context, request, operationId) {
     operationId,
     metadata: { kind: "incoming-event-applied", eventId: request.eventId ?? null },
   });
+  if (result.status === "applied" && Number.isSafeInteger(result.revision)) {
+    const latest = getState().battleConsole?.journal?.at(-1);
+    if (latest?.snapshot) latest.snapshot.__stateRevision = result.revision;
+  }
   return result.status === "applied"
     ? { ...result, receipt: structuredClone(receipt) }
     : result;

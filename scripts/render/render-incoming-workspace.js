@@ -18,6 +18,23 @@ const ABILITIES = [
   ["intelligence", "Интеллект"], ["wisdom", "Мудрость"], ["charisma", "Харизма"],
 ];
 
+const INCOMING_SOURCE_LABELS = {
+  melee: "вблизи",
+  projectile: "дальняя, оружие",
+  "melee-spell": "заклинание вблизи",
+  "ranged-spell": "заклинание дальнее",
+};
+
+function incomingSourceCategory(label, source) {
+  return `<section class="incoming-source-category">
+    <strong>${label}</strong>
+    <div class="two">
+      ${button(`incoming-source-${source}`, "Попали", 'data-incoming-outcome="hit" class="btn btn--primary"')}
+      ${button(`incoming-source-${source}`, "Промах", 'data-incoming-outcome="miss"')}
+    </div>
+  </section>`;
+}
+
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -302,12 +319,15 @@ export function renderIncomingWorkspace(session, state) {
         ${button("incoming-miss", "Мимо")}`;
       break;
     case "source":
-      body = "<p>Какой источник атаки попал?</p>";
-      footer = `${button("incoming-source-melee", "Удар вблизи")}
-        ${button("incoming-source-projectile", "Дальнобойная атака снарядом")}
-        ${button("incoming-source-melee-spell", "Заклинание ближнего боя")}
-        ${button("incoming-source-ranged-spell", "Заклинание дальнего боя")}
-        ${button("incoming-source-spell", "Заклинание · спасбросок")}
+      body = `<p>Бросок атаки</p>
+        <div class="incoming-source-categories">
+          ${incomingSourceCategory("Вблизи: оружие или удар", "melee")}
+          ${incomingSourceCategory("Дальняя: оружие", "projectile")}
+          ${incomingSourceCategory("Заклинание вблизи", "melee-spell")}
+          ${incomingSourceCategory("Заклинание дальнее", "ranged-spell")}
+        </div>
+        <p>Эффект со спасброском</p>`;
+      footer = `${button("incoming-source-spell", "Бросить спасбросок", 'class="btn btn--primary"')}
         ${button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
       break;
     case "ebb-save":
@@ -324,10 +344,13 @@ export function renderIncomingWorkspace(session, state) {
       footer = `${button("incoming-finish-miss", "Завершить событие")}
         ${["melee", "melee-spell"].includes(draft.source) && ebbAvailable ? button("incoming-ebb-save", "Ответить на промах вблизи · спасбросок цели") : ""}
         ${["melee", "melee-spell"].includes(draft.source) && ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}
+        ${draft.source === "melee-spell" ? button("incoming-open-counter", "Контратака отражения") : ""}
         ${button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
       break;
     case "damage":
-      body = `<p>КД <strong>${derived.armorClass}</strong></p>
+      body = `<h2>Попали · ${escapeHtml(INCOMING_SOURCE_LABELS[draft.source] ?? draft.source)}</h2>
+        <p>Урон до сопротивлений</p>
+        <p>КД <strong>${derived.armorClass}</strong></p>
         ${field("incomingDamage", "Полученный урон", draft.rawDamage, 'type="number" min="0" step="1" inputmode="numeric"')}
         <p class="workspace-hint" data-incoming-zero-value>Введите число больше 0</p>
         <p class="workspace-hint">Сопротивление ядом мастер применяет после отражения.</p>
@@ -379,8 +402,8 @@ export function renderIncomingWorkspace(session, state) {
       const sourceFields = `${renderChoice({
         name: "saveSource",
         label: "Источник",
-        options: [["unknown", "Не указан"], ["other", "Другое"], ["spell", "Заклинание"]],
-        value: ["unknown", "other", "spell"].includes(save.source) ? save.source : "unknown",
+        options: [["spell", "Заклинание"], ["other", "Другой эффект"]],
+        value: ["spell", "other"].includes(save.source) ? save.source : "other",
         layout: "grid",
         columns: 3,
       })}

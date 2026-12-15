@@ -1,5 +1,4 @@
 import { escapeHtml } from "./shared/spell-card.js";
-import { askConfirmation } from "../ui/confirm-sheet.js";
 import { renderDiePicker } from "./workspace-inputs.js";
 import { icon } from "./icons.js";
 import { executeBattleCommand } from "../battle/battle-commands.js";
@@ -19,8 +18,21 @@ import {
 } from "../battle/command-registry.js";
 import { getDerivedStats } from "../derived-stats.js";
 import { buildRestHitDieCommandId, buildRestReplacementCommandId } from "../workspace/rest-command.js";
+import { ABILITY_KEYS, ABILITY_LABELS_RU, SKILL_ID_META } from "../rules/core.js";
+import { getSaraRollBreakdown } from "../rolls/providers/sara-roll-breakdown.js";
+import { getSaraAttackCount } from "../actions/combat-actions.js";
 
 const hiddenBattleBanners = new Set();
+
+export function hasRecordedOpenSequence(state) {
+  const battle = state?.battleConsole?.current;
+  return (state?.monk?.combatAssistant?.activeSequences ?? []).some((sequence) =>
+    sequence?.status === "open" &&
+    Array.isArray(sequence.resolvedAttacks) &&
+    sequence.resolvedAttacks.length > 0 &&
+    (!battle?.ownTurnId || sequence.ownTurnId === battle.ownTurnId) &&
+    Number(sequence.maximumAttacks ?? 0) > sequence.resolvedAttacks.length);
+}
 
 export function hideBattleBannerAfterContinue(state) {
   const battleId = state?.battleConsole?.current?.id;
@@ -214,20 +226,40 @@ function renderUnavailableRows(entries) {
     : "";
 }
 
-function renderSaraOwnTurnHome({ commands, view, derived }) {
+function pluralAttack(count) {
+  return count === 1 ? "удар" : count >= 2 && count <= 4 ? "удара" : "ударов";
+}
+
+function renderSaraOwnTurnHome({ commands, view, derived, state }) {
   const normalAttack = commands.find((entry) => entry.id === "normal-attack");
   const rowsFor = (group) => commands.filter((entry) =>
     entry.navigationGroups.includes(group) && entry.activationBudget !== "none" &&
     entry.id !== "normal-attack" && entry.id !== "movement-reference");
   const actionRows = splitByAvailability(rowsFor("action"));
   const bonusRows = splitByAvailability(rowsFor("bonus"));
+  const continuationCards = (view.continuations ?? []).map((task) => {
+    const sequence = (state.monk?.combatAssistant?.activeSequences ?? []).find((entry) =>
+      entry.id === task.sequenceId);
+    const maximum = Number(sequence?.maximumAttacks ?? 0);
+    const used = Array.isArray(sequence?.resolvedAttacks) ? sequence.resolvedAttacks.length : 0;
+    const title = task.kind === "flurry" ? "Шквал ударов"
+      : task.kind === "attack-action" ? "Атака"
+        : task.kind === "bonus-unarmed" ? "Бонусный удар"
+          : task.kind === "returned-projectile" ? "Возвращённый снаряд"
+            : "Ответный удар";
+    return `<article class="battle-continue-series" data-battle-resume-sequence="${escapeHtml(task.sequenceId)}">
+      <strong>Продолжить: ${escapeHtml(title)}</strong>
+      <small>удар ${used + 1} из ${maximum}</small>
+      <button type="button" data-battle-resume-sequence="${escapeHtml(task.sequenceId)}">Продолжить</button>
+    </article>`;
+  }).join("");
   return `
     <h2>Действие ${renderTurnStatus(view.budget?.actionAvailable !== false)}</h2>
     <div class="rows battle-quick-rolls">
       ${renderHomeActionCard({
         icon: "attack",
         title: "Атаковать",
-        description: normalAttack?.displaySummaryRu ?? normalAttack?.trigger ?? "Открыть обычную атаку.",
+        description: `${getSaraAttackCount(state)} ${pluralAttack(getSaraAttackCount(state))} · безоружная атака`,
         actionType: getCommandActionType(normalAttack),
         cost: getCommandCost(normalAttack),
         hook: 'data-battle-command-open="normal-attack"',
@@ -242,6 +274,11 @@ function renderSaraOwnTurnHome({ commands, view, derived }) {
     <h2>Бонусное ${renderTurnStatus(view.budget?.bonusActionAvailable !== false)}</h2>
     <div class="rows">${bonusRows.enabled.map(renderBattleCommandRow).join("")}</div>
     ${renderUnavailableRows(bonusRows.unavailable)}
+    <h2>Движение</h2>
+    <div class="rows"><p>Нет отдельной траты действия. Движение доступно по правилам хода.</p></div>
+    <h2>Реакции</h2>
+    <div class="rows"></div>
+    ${continuationCards ? `<section class="battle-continue-series-list" aria-label="Продолжение серии">${continuationCards}</section>` : ""}
     <div class="rows battle-quick-rolls battle-own-turn-links">
       ${renderHomeActionCard({ icon: "incoming", title: "По мне атакуют", description: "КД · отражение · спасбросок", actionType: "разбор", hook: 'data-battle-menu="incoming"' })}
       ${renderHomeActionCard({ icon: "roll", title: "Проверка или спасбросок", description: "без траты", actionType: "открыть", hook: 'data-battle-roll-shortcut="all" data-battle-roll-entry="quick"' })}
@@ -454,17 +491,31 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
         ${entry.availability.enabled ? "" : "disabled"}><span class="battle-command-row__icon">${icon("ki")}</span>
         <span>${escapeHtml(entry.titleRu)}${entry.availability.enabled ? "" : `<small>${escapeHtml(entry.availability.reasonRu ?? "")}</small>`}</span></button>`).join("");
     const abilityShown = splitByAvailability([...outsideMystic, ...outsideAbilities]);
+    const rollTiles = (tab, ids) => ids.map(([id, label]) => {
+      const breakdown = getSaraRollBreakdown(state, tab, id);
+      const modifier = breakdown.ok ? breakdown.totalModifier : 0;
+      return `<button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="${tab === "saving-throw" ? "saving-throw" : "ability-check"}"
+        data-battle-roll-entry="quick" data-roll-id="${escapeHtml(id)}"
+        aria-label="${escapeHtml(label)} ${formatCombatSigned(modifier)}">
+        <span>${escapeHtml(label)}</span><strong>${escapeHtml(formatCombatSigned(modifier))}</strong></button>`;
+    }).join("");
+    const skillTiles = rollTiles("ability-check", Object.entries(SKILL_ID_META).map(([id, meta]) => [id, meta.label]));
+    const abilityTiles = rollTiles("ability-check", ABILITY_KEYS.map((id) => [id, ABILITY_LABELS_RU[id]]));
+    const savingTiles = rollTiles("saving-throw", ABILITY_KEYS.map((id) => [id, ABILITY_LABELS_RU[id]]));
     const home = `<h2>Вне боя</h2>
     <h3 class="outside-quick-rolls__title">Быстрые проверки</h3>
     <section class="outside-quick-rolls" aria-label="Быстрые броски">
-      <div class="outside-quick-rolls__strip">
-        ${quickSkills.map(([id, label]) => `<button type="button" class="outside-skill-chip"
-          data-battle-roll-shortcut="ability-check" data-battle-roll-entry="quick" data-roll-id="${escapeHtml(id)}"
-          aria-label="Бросить проверку: ${escapeHtml(label)}, ${escapeHtml(formatCombatSigned(skillValues[id]))}">
-          <span>${escapeHtml(label)}</span><strong>${escapeHtml(formatCombatSigned(skillValues[id]))}</strong></button>`).join("")}
-        <button type="button" class="outside-skill-chip outside-skill-chip--other"
-          data-battle-roll-shortcut="all" data-battle-roll-entry="quick"><span>Другой бросок</span></button>
+      <div class="outside-quick-tabs" role="tablist" aria-label="Тип быстрой проверки">
+        <button type="button" role="tab" aria-selected="true" data-quick-check-tab="skills">Навыки</button>
+        <button type="button" role="tab" aria-selected="false" data-quick-check-tab="abilities">Характеристики</button>
+        <button type="button" role="tab" aria-selected="false" data-quick-check-tab="saves">Спасброски</button>
       </div>
+      <div class="outside-quick-rolls__strip" data-quick-check-panel="skills">${skillTiles}</div>
+      <div class="outside-quick-rolls__strip" data-quick-check-panel="abilities" hidden>${abilityTiles}</div>
+      <div class="outside-quick-rolls__strip" data-quick-check-panel="saves" hidden>${savingTiles}</div>
+      <button type="button" class="outside-skill-chip outside-skill-chip--other"
+        data-battle-roll-shortcut="all" data-battle-roll-entry="quick"><span>Другой бросок</span></button>
     </section>
     <section class="outside-abilities" aria-label="Способности">
       <h3>Способности</h3>
@@ -522,11 +573,24 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       <div class="battle-command-grid">${menuEntries.map(renderBattleCommandCard).join("") ||
         "<p>Нет доступных команд в этой категории.</p>"}</div>
       <button type="button" data-battle-menu="home">Назад к ходу</button></section>` : "";
-    const home = renderSaraOwnTurnHome({ commands, view, derived });
+    const endTurnSequence = (state.monk?.combatAssistant?.activeSequences ?? []).find((sequence) =>
+      sequence?.status === "open" &&
+      Array.isArray(sequence.resolvedAttacks) &&
+      sequence.resolvedAttacks.length > 0 &&
+      (!view.battle?.ownTurnId || sequence.ownTurnId === view.battle.ownTurnId));
+    const endTurnConfirm = uiState.panel === "end-turn-confirm" && endTurnSequence ? `<section class="battle-end-turn-confirm" role="dialog" aria-modal="true" aria-labelledby="end-turn-confirm-title">
+      <h2 id="end-turn-confirm-title">Завершить ход?</h2>
+      <p>Серия не завершена: удар ${endTurnSequence.resolvedAttacks.length} из ${endTurnSequence.maximumAttacks}. Оставшиеся удары будут потеряны.</p>
+      <div class="battle-end-turn-confirm__actions">
+        <button type="button" class="secondary" data-battle-end-turn-confirm="cancel">Вернуться</button>
+        <button type="button" class="primary" data-battle-end-turn-confirm="confirm">Потерять и закончить</button>
+      </div>
+    </section>` : "";
+    const home = renderSaraOwnTurnHome({ commands, view, derived, state });
     phaseBody = `${uiState.panel === "tools" ? toolsPanel : uiState.panel === "initiative-correct" ? initiativeForm("correct")
-      : uiState.panel === "home" ? home : panel}
+      : uiState.panel === "end-turn-confirm" ? endTurnConfirm : uiState.panel === "home" ? home : panel}
       ${savedRecordsPanel}`;
-    primaryFooter = uiState.panel === "initiative-correct" ? "" : `<button type="button" class="primary"
+    primaryFooter = ["initiative-correct", "end-turn-confirm"].includes(uiState.panel) ? "" : `<button type="button" class="primary"
       data-battle-command="end-own-turn">Закончить ход</button>`;
   } else {
     const resumable = ["waiting", "own-turn"].includes(view.battle?.phaseBeforePause);
@@ -566,6 +630,9 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
   const battleBanner = bannerVisible
     ? `<div class="battle-phase-banner" role="status">
         <strong>Бой продолжается</strong>
+        <small>${view.phase === "own-turn"
+          ? `Мой ход №${view.battle?.ownTurnNumber ?? "—"} · ХП ${derived.currentHitPoints}/${derived.maxHitPoints}`
+          : `Ожидание своего хода · ХП ${derived.currentHitPoints}/${derived.maxHitPoints}`}</small>
         <div class="battle-phase-banner__actions">
           <button type="button" class="secondary" data-battle-command="continue-battle-banner">Продолжить</button>
           ${renderSaraEndBattleButton(state, endBattleOwner)}
@@ -880,6 +947,14 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
   root.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
     if (!root.contains(event.target)) return;
+    const quickTab = event.target.closest("[data-quick-check-tab]");
+    if (quickTab) {
+      root.querySelectorAll("[data-quick-check-tab]").forEach((tab) =>
+        tab.setAttribute("aria-selected", tab === quickTab ? "true" : "false"));
+      root.querySelectorAll("[data-quick-check-panel]").forEach((panel) =>
+        panel.hidden = panel.dataset.quickCheckPanel !== quickTab.dataset.quickCheckTab);
+      return;
+    }
     const endButton = event.target.closest("[data-sara-end-battle]");
     if (endButton && root.contains(endButton)) {
       if (endButton.disabled || endButton.closest("[hidden]")) return;
@@ -1022,6 +1097,15 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
       changePanel(menuButton.dataset.battleMenu);
       return;
     }
+    const endTurnDecision = event.target.closest("[data-battle-end-turn-confirm]");
+    if (endTurnDecision && root.contains(endTurnDecision)) {
+      if (endTurnDecision.dataset.battleEndTurnConfirm === "confirm") {
+        runBattleCommand("end-own-turn");
+      } else {
+        changePanel("home");
+      }
+      return;
+    }
     const sceneAction = event.target.closest("[data-battle-scene-action]");
     if (sceneAction && root.contains(sceneAction) && !sceneAction.disabled) {
       const { owner, sceneKey } = context();
@@ -1085,24 +1169,12 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
     }
     if (event.target.closest("[data-battle-end-turn]")) {
       const state = getState();
-      const sequences = state.monk?.combatAssistant?.activeSequences ?? [];
-      const battle = state.battleConsole?.current;
-      const hasRecordedOpenSequence = sequences.some((sequence) =>
-        sequence?.status === "open" &&
-        Array.isArray(sequence.resolvedAttacks) &&
-        sequence.resolvedAttacks.length > 0 &&
-        (!battle?.ownTurnId || sequence.ownTurnId === battle.ownTurnId));
-      askConfirmation({
-        title: hasRecordedOpenSequence ? "Завершить ход с записанными атаками?" : "Завершить ход?",
-        message: hasRecordedOpenSequence
-          ? "Записанные результаты сохранятся. Незавершённая последовательность будет закрыта."
-          : "Незавершённый ввод не будет применён.",
-        confirmLabel: "Завершить ход",
-        cancelLabel: "Остаться",
-        tone: "danger",
-      }, (confirmed) => {
-        if (confirmed) runBattleCommand("end-own-turn");
-      });
+      const recordedOpenSequence = hasRecordedOpenSequence(state);
+      if (!recordedOpenSequence) {
+        runBattleCommand("end-own-turn");
+        return;
+      }
+      changePanel("end-turn-confirm");
       return;
     }
     const rollShortcut = event.target.closest("[data-battle-roll-shortcut]");
@@ -1181,24 +1253,12 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
       }
       if (button.dataset.battleCommand === "end-own-turn") {
         const state = getState();
-        const sequences = state.monk?.combatAssistant?.activeSequences ?? [];
-        const battle = state.battleConsole?.current;
-        const hasRecordedOpenSequence = sequences.some((sequence) =>
-          sequence?.status === "open" &&
-          Array.isArray(sequence.resolvedAttacks) &&
-          sequence.resolvedAttacks.length > 0 &&
-          (!battle?.ownTurnId || sequence.ownTurnId === battle.ownTurnId));
-        askConfirmation({
-          title: hasRecordedOpenSequence ? "Завершить ход с записанными атаками?" : "Завершить ход?",
-          message: hasRecordedOpenSequence
-            ? "Записанные результаты сохранятся. Незавершённая последовательность будет закрыта."
-            : "Незавершённый ввод не будет применён.",
-          confirmLabel: "Завершить ход",
-          cancelLabel: "Остаться",
-          tone: "danger",
-        }, (confirmed) => {
-          if (confirmed) runBattleCommand("end-own-turn");
-        });
+        const recordedOpenSequence = hasRecordedOpenSequence(state);
+        if (!recordedOpenSequence) {
+          runBattleCommand("end-own-turn");
+          return;
+        }
+        changePanel("end-turn-confirm");
         return;
       }
       runBattleCommand(button.dataset.battleCommand);

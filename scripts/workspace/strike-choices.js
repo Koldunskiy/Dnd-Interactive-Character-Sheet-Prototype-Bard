@@ -9,6 +9,7 @@ export function isPracticedStrikeEligible(technique, attack) {
 
 export function strikeChoices(state, attack = null) {
   const effective = getEffectiveSelectedTechniqueIds(state);
+  if (attack?.profileId === "returnedProjectile") return [];
   return MONK_TECHNIQUES.filter((entry) => entry.eligibleStrike && effective.has(entry.id) &&
     ["ll-monk:empowered-strike", "ll-monk:stunning-strike",
       "ll-monk:crippling-strike", "ll-monk:slowing-strike",

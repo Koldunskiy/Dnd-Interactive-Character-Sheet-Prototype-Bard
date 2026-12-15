@@ -1,5 +1,5 @@
 /* Бой: шапка и экраны (волна 5) -> styles/sara-ux-combat.css */
-body.sara-ux.sara-ux.sara-ux [data-sara-hud]{position:sticky;top:0;z-index:5;background:var(--sx-bg);padding:10px 12px 8px;border-bottom:1px solid var(--sx-line)}
+body.sara-ux.sara-ux.sara-ux [data-sara-hud]{position:sticky;top:var(--sx-head-h,0px);z-index:5;background:var(--sx-bg);padding:10px 12px 8px;border-bottom:1px solid var(--sx-line)}
 body.sara-ux.sara-ux.sara-ux [data-sara-hud-heading]{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 body.sara-ux.sara-ux.sara-ux .sara-app-head{flex:1;min-width:0}
 body.sara-ux.sara-ux.sara-ux .sara-app-head__title{display:flex;align-items:center;justify-content:space-between;gap:8px}

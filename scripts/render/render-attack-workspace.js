@@ -134,7 +134,11 @@ function renderDamageForm(session, state) {
   }
   const diceCount = attack.critical && attack.hitResult === "hit" ? 2 : 1;
   return `<form data-workspace-form="damage" novalidate>
-    <h3 class="sara-attack-section-title">Урон удара</h3>
+    <h3 class="sara-attack-section-title">Попали · ${escapeHtml(session.sequenceKind === "flurry" ? "Шквал ударов"
+      : session.sequenceKind === "bonus-unarmed" ? "Бонусный удар"
+      : session.sequenceKind === "returned-projectile" ? "Возвращённый снаряд"
+      : "Атака")}</h3>
+    <p class="workspace-hint">Урон удара</p>
     ${session.pendingSeekingIntent ? "<p>1 ци списывается только при записи замены вместе с уроном, не при открытии этой формы.</p>" : ""}
     <p class="workspace-damage-origin">Попадание: ${recordedAttackFormula(attack)}</p>
     <section class="workspace-entry-options" aria-label="Кости урона">
@@ -164,7 +168,7 @@ function renderDamageForm(session, state) {
       <p class="workspace-confirmed-hit">Попадание подтверждено · удар ${attackNumberOrNext(state, session)}</p>
       ${attack.techniqueApplicationId ? "<p>К этому удару уже применена техника; повторная оплата не выполняется.</p>" : ""}
       <p>Профиль удара: ${escapeHtml(snapshot.damageDice)} ${formatSigned(snapshot.damageModifier)}. ${attack.critical ? "Критическое попадание: постоянный модификатор учитывается один раз." : ""}</p>
-      <p>Урон до сопротивлений и других поправок цели.</p>
+      <p>Урон до сопротивлений.</p>
     </details>
   </form>`;
 }
@@ -662,7 +666,11 @@ export function renderAttackWorkspace(session, state) {
       <button type="button" data-workspace-action="cancel-contextual"
         ${session.submitting || session.appliedUnsaved || session.readOnly ? "disabled" : ""}>Отмена</button>`;
   } else if (session.currentStep === "strike-input") {
-    body = renderStrikeForm(session, state);
+    if (session.sequenceKind === "returned-projectile") {
+      body = `<h2>Бросок снаряда обратно</h2><p>Техники ударов для брошенного снаряда недоступны.</p>`;
+      footer = `<button type="button" class="primary" data-workspace-action="no-technique-continue">${session.capabilities.canContinueSequence ? "Следующий удар" : "Готово"}</button>`;
+    } else {
+      body = renderStrikeForm(session, state);
     const technique = MONK_TECHNIQUE_BY_ID.get(currentInputs(session).techniqueId);
     const strikeParent = getCurrentWorkspaceStrikeParent(
       state, session.strikeParent?.sequenceId, session.strikeParent?.attackId,
@@ -680,6 +688,7 @@ export function renderAttackWorkspace(session, state) {
       : technique?.payment.replaceAll("Ki", "ци") ?? "";
     footer = `<button type="button" class="btn btn--primary" data-workspace-action="no-technique-continue" ${session.submitting || session.appliedUnsaved ? "disabled" : ""}>Без техники → ${session.capabilities.canContinueSequence ? "следующий удар" : "завершить"}</button>
       <button type="button" class="btn btn--utility" data-workspace-action="apply-strike" ${session.submitting || session.appliedUnsaved || !canApplyStrike(session, state) ? "disabled" : ""}>${technique ? `Применить за ${escapeHtml(paymentLabel)}` : "Выберите технику"}</button>`;
+    }
   } else if (session.currentStep === "confirm-close") {
     const hasRemainder = !session.historicalOnly && sequence?.status === "open" &&
       getUsedAttackSlots(sequence) < sequence.maximumAttacks;

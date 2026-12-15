@@ -169,10 +169,11 @@ function handleIncomingAction(action, button) {
   if (action === "incoming-back") {
     if (draft.appliedReceipt) return true;
     const previous = {
-      source: "outcome",
-      damage: draft.source === "spell" ? "spell-choice"
-        : ["melee", "projectile"].includes(draft.source) ? "outcome" : "source",
+      source: "source",
+      damage: ["melee", "projectile", "melee-spell", "ranged-spell"].includes(draft.source) ? "outcome"
+        : draft.source === "spell" ? "spell-choice" : "source",
       outcome: "source",
+      "miss-response": "outcome",
       deflect: "damage",
       "spell-choice": "source",
       "save-input": "spell-choice",
@@ -498,7 +499,13 @@ function handleIncomingAction(action, button) {
     if (source === "spell") {
       draft.stage = "spell-choice";
     } else {
-      draft.stage = draft.outcome === "hit" ? "damage" : "outcome";
+      const outcome = button?.dataset?.incomingOutcome;
+      if (outcome === "hit" || outcome === "miss") {
+        draft.outcome = outcome;
+        draft.stage = outcome === "hit" ? "damage" : "miss-response";
+      } else {
+        draft.stage = "outcome";
+      }
     }
   } else if (action === "incoming-spell-damage") {
     draft.source = "spell";
@@ -578,7 +585,7 @@ export function openIncomingAttack(invoker = null, options = {}) {
     return { ok: false, reason: "Входящее событие недоступно в этой фазе боя." };
   }
   const allowed = {
-    source: ["melee", "projectile", "spell"].includes(options.source) ? options.source : null,
+    source: ["melee", "projectile", "melee-spell", "ranged-spell", "spell"].includes(options.source) ? options.source : null,
     mode: options.mode === "direct-damage" ? "direct-damage" : null,
     saveContext: options.saveContext ? {
       ability: options.saveContext.ability,
@@ -603,7 +610,9 @@ export function openIncomingAttack(invoker = null, options = {}) {
     draft.source = allowed.saveContext.source === "spell" ? "spell" : null;
     draft.stage = "save-input";
     draft.rollDraft = { ...draft.rollDraft, ...draft.saveDraft, kind: "saving-throw" };
-  } else if (allowed.source) draft.stage = "damage";
+  } else if (allowed.source) {
+    draft.stage = allowed.source === "spell" ? "spell-choice" : "outcome";
+  }
   setSession({
     workspaceSessionId: createId("incoming-event"),
     workspaceType: "incoming",

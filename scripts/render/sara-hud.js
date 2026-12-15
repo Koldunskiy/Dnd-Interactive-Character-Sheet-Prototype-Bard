@@ -20,7 +20,10 @@ export function getSaraHudModel(state, derived = getDerivedStats(state)) {
     ki: derived.ki,
     practiced: derived.practiced,
     speed: derived.monk?.speedFeet,
+    actionAvailable: budget.actionAvailable,
+    bonusActionAvailable: budget.bonusActionAvailable,
     reactionAvailable: budget.reactionAvailable,
+    battlePhase: state?.battleConsole?.current?.phase ?? null,
     concentration: concentrationLabelRu(state?.combat?.concentration),
     initiative: (() => {
       const battle = state?.battleConsole?.current;
@@ -95,7 +98,7 @@ export function renderSaraHud(model, {
         `<span class="${index < Math.min(current, maximum) ? "is-filled" : ""}"></span>`).join("")}</span>`
       : "";
     return `<article class="sara-hud__resource sara-hud__resource--${kind}">
-      <div class="sara-hud__resource-heading">${icon(kind === "hp" ? "heart" : "ki")}<span>${label}</span><strong>${kind === "hp" ? currentText : valueText}${temp}</strong></div>
+      <div class="sara-hud__resource-heading">${icon(kind === "hp" ? "heart" : "ki")}<span>${label}</span><strong>${kind === "hp" ? (current === 0 ? "0 ХП" : currentText) : valueText}${temp}</strong></div>
       <div class="sara-hud__track"${valid ? ` role="meter" aria-label="${label}" ${meterAttributes}` : ` aria-label="${label}: нет корректных данных"`} style="--sara-resource-fill:${percent}%">
         <span class="sara-hud__fill"></span>
         ${segments}
@@ -113,15 +116,21 @@ export function renderSaraHud(model, {
   const isHeader = layout === "header";
   const includeResources = section !== "status";
   const includeStatus = section !== "resources";
+  const battleChips = model.battlePhase === "own-turn"
+    ? `<div class="sara-hud__turn-chips" aria-label="Доступные типы действий">
+        <span class="chip ${model.actionAvailable ? "is-available" : "is-spent"}">Действие</span>
+        <span class="chip ${model.bonusActionAvailable ? "is-available" : "is-spent"}">Бонусное</span>
+      </div>` : "";
   const statusMarkup = !includeStatus
     ? ""
     : isHeader
       ? `<div class="sara-hud__secondary">
+          ${battleChips}
           <span>Отработано <strong>${format(model.practiced?.current)}/${format(model.practiced?.maximum)}</strong></span>
         </div>`
       : compact
         ? ""
-        : `<div class="sara-hud__secondary" aria-label="Показатели боя">
+        : `${battleChips}<div class="sara-hud__secondary" aria-label="Показатели боя">
             ${[
               ["КД", model.armorClass, "shield", ""],
               ["Приёмы", `${format(model.practiced?.current)}/${format(model.practiced?.maximum)}`, "fist", ""],

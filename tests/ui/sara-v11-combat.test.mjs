@@ -55,7 +55,7 @@ test("V11 outside console has skill chips, abilities, no rest cards or saved rec
     panel: "home",
     ownerKey: JSON.stringify([owner.characterId, owner.sessionGeneration]),
   });
-  assert.equal((markup.match(/data-battle-roll-shortcut="ability-check"/g) ?? []).length, 6);
+  assert.equal((markup.match(/data-battle-roll-shortcut="ability-check"/g) ?? []).length, 24);
   assert.doesNotMatch(markup, /outside-rest|data-rest-kind|saved-records/);
   assert.match(markup, /Способности/);
   assert.doesNotMatch(markup, /Расовые заклинания/);

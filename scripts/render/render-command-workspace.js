@@ -175,7 +175,7 @@ function renderCommandForm(session, state) {
     const rollSheetFields = `${renderChoice({
       name: "rollTab",
       label: "Что бросаем",
-      options: [["check", "Проверки"], ["save", "Спасброски"], ["skill", "Навыки"]],
+      options: [["check", "Характеристики"], ["save", "Спасброски"], ["skill", "Навыки"]],
       value: rollTab,
       layout: "grid",
       columns: 3,

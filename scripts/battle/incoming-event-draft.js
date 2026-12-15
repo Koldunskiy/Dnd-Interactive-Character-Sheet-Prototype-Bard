@@ -20,7 +20,9 @@ export function createIncomingEventDraft(state, owner, options = {}) {
     battleId: battle?.id ?? null,
     phaseAtOpen: battle?.phase ?? "outside",
     ownTurnIdAtOpen: battle?.ownTurnId ?? null,
-    stage: directDamage ? "damage" : options.saveContext ? "save-input" : source ? "outcome" : "source",
+    stage: directDamage ? "damage" : options.saveContext ? "save-input"
+      : source === "spell" ? "spell-choice"
+      : source ? "outcome" : "source",
     outcome: null,
     source: directDamage ? "direct" : source,
     mode: directDamage ? "direct-damage" : null,

@@ -74,6 +74,6 @@ test("P3a outside console has one abilities section", () => {
   const markup = consoleMarkup(() => {});
   assert.match(markup, /Способности/);
   assert.doesNotMatch(markup, /Расовые заклинания/);
-  assert.equal((markup.match(/data-battle-roll-shortcut="ability-check"/g) ?? []).length, 6);
+  assert.equal((markup.match(/data-battle-roll-shortcut="ability-check"/g) ?? []).length, 24);
   assert.doesNotMatch(markup, /undefined/);
 });

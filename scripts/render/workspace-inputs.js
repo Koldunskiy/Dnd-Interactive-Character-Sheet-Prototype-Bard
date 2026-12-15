@@ -35,7 +35,7 @@ export function renderDiePicker({ name, label, sides = 20, value = "", hint = ""
 export function renderNumericField({ name, label, value = "", min = 0, max = null, optional = false }) {
   const field = cleanName(name);
   return `<label class="workspace-field">${escapeAttribute(label)}
-    <input data-workspace-field name="${field}" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true"
+    <input data-workspace-field name="${field}" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true" autofocus
       autocomplete="off" autocapitalize="off" enterkeyhint="done" data-min="${Number(min)}"
       ${max == null ? "" : `data-max="${Number(max)}"`} value="${escapeAttribute(value)}"
       ${optional ? "" : "required"}></label>`;

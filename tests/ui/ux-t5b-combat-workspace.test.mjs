@@ -42,14 +42,14 @@ function incomingView(state, draft) {
 test("T5B save input presents compact save summary and optional DC", () => {
   const state = structuredClone(sara);
   const draft = createIncomingEventDraft(state, owner(), {
-    saveContext: { ability: "dexterity", source: "unknown", rollMode: "normal" },
+    saveContext: { ability: "dexterity", source: "other", rollMode: "normal" },
   });
   const markup = incomingView(state, draft);
   assert.match(markup, /Спасбросок:\s*Ловкость\s*\(\+10\)/);
   assert.match(markup, /<summary>Изменить<\/summary>/);
   assert.match(markup, /<details class="incoming-save-change" open>[\s\S]*data-choice-group="saveSource"[^>]*--choice-columns:3/);
   assert.match(markup, /<details class="incoming-save-change" open>[\s\S]*data-choice-group="saveAbility"[^>]*--choice-columns:3/);
-  assert.match(markup, /data-choice-group="saveSource"[\s\S]*name="saveSource"\s+value="unknown"/);
+  assert.match(markup, /data-choice-group="saveSource"[\s\S]*name="saveSource"\s+value="other"/);
   assert.doesNotMatch(markup, /<select[^>]*name="saveSource"|<select[^>]*name="saveAbility"/);
   assert.match(markup, /data-choice-group="rollMode"[^>]*--choice-columns:3/);
   assert.match(markup, /value="normal"[^>]*checked[^>]*>[\s\S]*Обычный/);
