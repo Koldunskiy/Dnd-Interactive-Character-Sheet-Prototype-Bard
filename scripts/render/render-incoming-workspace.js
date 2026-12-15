@@ -351,8 +351,6 @@ export function renderIncomingWorkspace(session, state) {
         <p>Урон до сопротивлений</p>
         <p>КД <strong>${derived.armorClass}</strong></p>
         ${field("incomingDamage", "Полученный урон", draft.rawDamage, 'type="number" min="0" step="1" inputmode="numeric"')}
-        ${draft.deflectEnabled ? `<p>Отражение включено</p>
-          ${renderDiePicker({ name:"deflectRoll", label:"Кость Боевых искусств", sides:derived.monk.martialDieSides, value:draft.rawDeflectRoll ?? "" })}` : ""}
         <p class="workspace-hint" data-incoming-zero-value>Введите число больше 0</p>
         <p class="workspace-hint">Сопротивление ядом мастер применяет после отражения.</p>
         <div data-incoming-preview>${renderIncomingPreview(session, state)}</div>`;

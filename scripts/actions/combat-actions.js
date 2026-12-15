@@ -224,9 +224,14 @@ function commit(context, operationId, metadata, updater, validate) {
     if (["sara-completed-normal-attack", "sara-completed-bonus-attack",
       "sara-completed-opportunity-attack", "sara-completed-seeking-strike",
       "sara-completed-gentling-touch"].includes(metadata?.kind)) {
-      const sequence = draft.monk?.combatAssistant?.activeSequences?.at(-1);
-      const attack = sequence?.resolvedAttacks?.at(-1);
-      const title = metadata.kind === "sara-completed-bonus-attack"
+      const sequenceId = metadata.sequenceId;
+      const attackId = metadata.attackId;
+      const sequence = (draft.monk?.combatAssistant?.activeSequences ?? [])
+        .find((entry) => entry.id === sequenceId);
+      const attack = sequence?.resolvedAttacks?.find((entry) => entry.id === attackId);
+      const title = sequence?.kind === "flurry"
+        ? "Шквал ударов"
+        : sequence?.kind === "bonus-unarmed"
         ? "Бонусный безоружный удар"
         : metadata.kind === "sara-completed-opportunity-attack"
           ? "Провоцированная атака"

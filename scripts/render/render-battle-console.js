@@ -189,11 +189,16 @@ function renderBattleJournal(state) {
   if (!entries.length) return `<section class="battle-journal" aria-label="Журнал боя">
     <h3>Журнал</h3><p>Пока пусто</p></section>`;
   const latest = entries[0];
+  const stateRevision = getSessionContext()?.stateRevision;
+  const undoAvailable = latest?.cancellable &&
+    latest.snapshot &&
+    (latest.snapshot.__stateRevision == null ||
+      latest.snapshot.__stateRevision === stateRevision);
   return `<section class="battle-journal" aria-label="Журнал боя">
     <h3>Журнал боя</h3>
     <ol>${entries.map((entry) => `<li>
       <span>${escapeHtml(entry.text)}</span>
-      ${entry === latest && entry.cancellable && entry.snapshot
+      ${entry === latest && undoAvailable
         ? '<button type="button" data-battle-journal-undo>Отменить последнюю запись</button>' : ""}
     </li>`).join("")}</ol>
   </section>`;
@@ -275,7 +280,6 @@ function renderSaraOwnTurnHome({ commands, view, derived, state }) {
     <div class="rows">${bonusRows.enabled.map(renderBattleCommandRow).join("")}</div>
     ${renderUnavailableRows(bonusRows.unavailable)}
     <h2>Движение</h2>
-    <div class="rows"><p>Нет отдельной траты действия. Движение доступно по правилам хода.</p></div>
     <h2>Реакции</h2>
     <div class="rows"></div>
     ${continuationCards ? `<section class="battle-continue-series-list" aria-label="Продолжение серии">${continuationCards}</section>` : ""}
@@ -573,11 +577,13 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       <div class="battle-command-grid">${menuEntries.map(renderBattleCommandCard).join("") ||
         "<p>Нет доступных команд в этой категории.</p>"}</div>
       <button type="button" data-battle-menu="home">Назад к ходу</button></section>` : "";
-    const endTurnSequence = (state.monk?.combatAssistant?.activeSequences ?? []).find((sequence) =>
-      sequence?.status === "open" &&
-      Array.isArray(sequence.resolvedAttacks) &&
-      sequence.resolvedAttacks.length > 0 &&
-      (!view.battle?.ownTurnId || sequence.ownTurnId === view.battle.ownTurnId));
+    const endTurnSequence = hasRecordedOpenSequence(state)
+      ? (state.monk?.combatAssistant?.activeSequences ?? []).find((sequence) =>
+        sequence?.status === "open" &&
+        Array.isArray(sequence.resolvedAttacks) &&
+        sequence.resolvedAttacks.length > 0 &&
+        (!view.battle?.ownTurnId || sequence.ownTurnId === view.battle.ownTurnId))
+      : null;
     const endTurnConfirm = uiState.panel === "end-turn-confirm" && endTurnSequence ? `<section class="battle-end-turn-confirm" role="dialog" aria-modal="true" aria-labelledby="end-turn-confirm-title">
       <h2 id="end-turn-confirm-title">Закончить ход?</h2>
       <p>Серия не завершена: удар ${endTurnSequence.resolvedAttacks.length} из ${endTurnSequence.maximumAttacks}. Оставшиеся удары будут потеряны.</p>
@@ -588,7 +594,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     </section>` : "";
     const home = renderSaraOwnTurnHome({ commands, view, derived, state });
     phaseBody = `${uiState.panel === "tools" ? toolsPanel : uiState.panel === "initiative-correct" ? initiativeForm("correct")
-      : uiState.panel === "end-turn-confirm" && endTurnSequence ? endTurnConfirm : uiState.panel === "home" ? home : endTurnSequence ? panel : home}
+      : uiState.panel === "end-turn-confirm" && endTurnSequence ? endTurnConfirm : uiState.panel === "end-turn-confirm" ? home : uiState.panel === "home" ? home : panel}
       ${savedRecordsPanel}`;
     primaryFooter = ["initiative-correct", "end-turn-confirm"].includes(uiState.panel) ? "" : `<button type="button" class="primary"
       data-battle-command="end-own-turn">Закончить ход</button>`;
@@ -1161,7 +1167,11 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
       updateSessionState(getSessionContext(), (draft) => {
         const context = getSessionContext();
         const result = undoLatestBattleJournalEntry(draft, context?.stateRevision);
-        if (!result.ok) throw new Error(result.reason);
+        if (!result.ok) {
+          reportFailure(result.reason === "stale-revision"
+            ? "Отменить эту запись больше нельзя." : result.reason);
+          return false;
+        }
         return result.restored;
       }, { operationId: `journal-undo-${Date.now()}` });
       rerender(true);

@@ -38,8 +38,10 @@ function commit(owner, request, kind, execute) {
       };
       const text = kind === "sara-external-healing"
         ? `Лечение ${Number(request.amount ?? 0)} · ХП ${hpBefore} → ${hpAfter}`
-        : kind === "complete-rest" || kind === "finish-short-rest"
-          ? `${abilityNames[kind]} выполнен`
+        : kind === "sara-rest"
+          ? `${request.kind === "long" ? "Долгий отдых выполнен" : "Короткий отдых выполнен"}`
+        : kind === "sara-finish-short-rest"
+          ? "Короткий отдых выполнен"
           : abilityNames[kind] ?? null;
       if (!text) return outcome;
       appendBattleJournalEntry(outcome.state, { text, kind }, snapshot);

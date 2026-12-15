@@ -255,7 +255,7 @@ test("R5 sticky and portrait use one top owner and clipped media", () => {
   assert.match(bridge, /clip-path:\s*circle\(50%\)/);
 });
 
-test("R5 end-turn branch requires recorded open sequence with unused slot", () => {
+test("R5 end-turn confirm panel falls back to home without a recorded open sequence", () => {
   const state = structuredClone(sara);
   state.battleConsole = { current: { id: "b", phase: "own-turn", ownTurnId: "t1" }, history: [] };
   state.monk ??= {};
