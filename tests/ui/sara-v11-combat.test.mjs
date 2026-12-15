@@ -57,8 +57,8 @@ test("V11 outside console has skill chips, abilities, no rest cards or saved rec
   });
   assert.equal((markup.match(/data-battle-roll-shortcut="ability-check"/g) ?? []).length, 6);
   assert.doesNotMatch(markup, /outside-rest|data-rest-kind|saved-records/);
-  assert.match(markup, /Расовые заклинания/);
-  assert.match(markup, /Умения/);
+  assert.match(markup, /Способности/);
+  assert.doesNotMatch(markup, /Расовые заклинания/);
   assert.doesNotMatch(markup, /Перемещение/);
   assert.doesNotMatch(markup, /undefined/);
 });

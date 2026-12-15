@@ -170,12 +170,28 @@ function renderTurnStatus(available) {
   return `<span class="s${available ? "" : " off"}">${available ? "доступно" : "потрачено"}</span>`;
 }
 
+function splitByAvailability(entries) {
+  const shown = entries.filter((entry) => entry.availability.reasonCode !== "not-selected");
+  return {
+    enabled: shown.filter((entry) => entry.availability.enabled),
+    unavailable: shown.filter((entry) => !entry.availability.enabled),
+  };
+}
+
+function renderUnavailableRows(entries) {
+  return entries.length
+    ? `<details class="battle-unavailable"><summary>Недоступные (${entries.length})</summary>
+      <div class="rows">${entries.map(renderBattleCommandRow).join("")}</div></details>`
+    : "";
+}
+
 function renderSaraOwnTurnHome({ commands, view, derived }) {
   const normalAttack = commands.find((entry) => entry.id === "normal-attack");
-  const opportunityAttack = commands.find((entry) => entry.id === "opportunity-unarmed");
   const rowsFor = (group) => commands.filter((entry) =>
     entry.navigationGroups.includes(group) && entry.activationBudget !== "none" &&
     entry.id !== "normal-attack" && entry.id !== "movement-reference");
+  const actionRows = splitByAvailability(rowsFor("action"));
+  const bonusRows = splitByAvailability(rowsFor("bonus"));
   return `
     <h2>Действие ${renderTurnStatus(view.budget?.actionAvailable !== false)}</h2>
     <div class="rows battle-quick-rolls">
@@ -191,24 +207,15 @@ function renderSaraOwnTurnHome({ commands, view, derived }) {
         warning: derived.currentHitPoints === 0 ? "0 ХП" : "",
         prominent: true,
       })}
-      ${rowsFor("action").map(renderBattleCommandRow).join("")}
+      ${actionRows.enabled.map(renderBattleCommandRow).join("")}
     </div>
+    ${renderUnavailableRows(actionRows.unavailable)}
     <h2>Бонусное ${renderTurnStatus(view.budget?.bonusActionAvailable !== false)}</h2>
-    <div class="rows">${rowsFor("bonus").map(renderBattleCommandRow).join("")}</div>
-    <h2>События</h2>
-    <div class="rows battle-quick-rolls">
+    <div class="rows">${bonusRows.enabled.map(renderBattleCommandRow).join("")}</div>
+    ${renderUnavailableRows(bonusRows.unavailable)}
+    <div class="rows battle-quick-rolls battle-own-turn-links">
       ${renderHomeActionCard({ icon: "incoming", title: "По мне атакуют", description: "КД · отражение · спасбросок", actionType: "разбор", hook: 'data-battle-menu="incoming"' })}
-      ${renderHomeActionCard({ icon: "roll", title: "Бросок", description: "спасбросок · проверка · навык", actionType: "открыть", hook: 'data-battle-roll-shortcut="all" data-battle-roll-entry="quick"' })}
-      ${renderHomeActionCard({
-        icon: "opportunity",
-        title: "Провоцированная атака",
-        description: opportunityAttack?.displaySummaryRu ?? opportunityAttack?.trigger ?? "Открыть форму реакции.",
-        actionType: "реакция",
-        cost: getCommandCost(opportunityAttack),
-        hook: 'data-battle-command-open="opportunity-unarmed"',
-        disabled: Boolean(opportunityAttack && !opportunityAttack.availability.enabled),
-        reason: opportunityAttack?.availability.reasonRu ?? "",
-      })}
+      ${renderHomeActionCard({ icon: "roll", title: "Проверка или спасбросок", description: "без траты", actionType: "открыть", hook: 'data-battle-roll-shortcut="all" data-battle-roll-entry="quick"' })}
     </div>`;
 }
 
@@ -351,7 +358,6 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     } else {
       sceneMenuItems = [
         `<button type="button" data-battle-scene-action="correct-initiative">Исправить инициативу</button>`,
-        `<button type="button" data-battle-scene-action="initiative-info">Инициатива</button>`,
         ...(restResumeId ? [`<button type="button" data-battle-scene-action="tools">Дополнительные инструменты</button>`] : []),
       ];
     }
@@ -389,7 +395,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     <button type="button" data-battle-menu="home">Отмена</button></div></form>`;
   const toolsPanel = uiState.panel === "tools" ? `<section class="battle-secondary-tools">
     <header><strong>Дополнительные инструменты</strong><button type="button" class="battle-secondary-tools__close" data-battle-menu="home" aria-label="Закрыть">${icon("close")}</button></header>
-    ${view.phase !== "outside" ? `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-scene-action="initiative-info"><span class="battle-home-action__icon">${icon("d20")}</span><span class="battle-home-action__content"><strong>Инициатива</strong></span></button>` : ""}
+    ${view.phase !== "outside" && state.profile?.id !== "sara-velaris" ? `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-scene-action="initiative-info"><span class="battle-home-action__icon">${icon("d20")}</span><span class="battle-home-action__content"><strong>Инициатива</strong></span></button>` : ""}
     ${restResumeId ? `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-command-open="${escapeHtml(restResumeId)}"><span class="battle-home-action__icon">${icon("moon")}</span><span class="battle-home-action__content"><strong>Продолжить восстановление</strong></span></button>` : ""}
     ${state.profile?.id === "sara-velaris" ? "" : `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-scene-action="saved-records"><span class="battle-home-action__icon">${icon("save")}</span><span class="battle-home-action__content"><strong>Сохранённые записи</strong></span></button>`}
   </section>` : "";
@@ -411,6 +417,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       `<button type="button" class="battle-command-row" data-battle-command-open="${escapeHtml(entry.id)}"
         ${entry.availability.enabled ? "" : "disabled"}><span class="battle-command-row__icon">${icon("ki")}</span>
         <span>${escapeHtml(entry.titleRu)}${entry.availability.enabled ? "" : `<small>${escapeHtml(entry.availability.reasonRu ?? "")}</small>`}</span></button>`).join("");
+    const abilityShown = splitByAvailability([...outsideMystic, ...outsideAbilities]);
     const home = `<h2>Вне боя</h2>
     <h3 class="outside-quick-rolls__title">Быстрые проверки</h3>
     <section class="outside-quick-rolls" aria-label="Быстрые броски">
@@ -423,13 +430,11 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
           data-battle-roll-shortcut="all" data-battle-roll-entry="quick"><span>Другой бросок</span></button>
       </div>
     </section>
-    <section class="outside-abilities" aria-label="Умения">
-      <h3>Умения</h3>
-      <div class="battle-command-grid">${outsideMystic.length ? abilityRows(outsideMystic) : "<p>Нет доступных умений.</p>"}</div>
-    </section>
-    <section class="outside-racial" aria-label="Расовые заклинания">
-      <h3>Расовые заклинания</h3>
-      <div class="battle-command-grid">${outsideAbilities.length ? abilityRows(outsideAbilities) : "<p>Нет доступных заклинаний.</p>"}</div>
+    <section class="outside-abilities" aria-label="Способности">
+      <h3>Способности</h3>
+      <div class="battle-command-grid">${abilityShown.enabled.length ? abilityRows(abilityShown.enabled) : "<p>Нет доступных способностей.</p>"}</div>
+      ${abilityShown.unavailable.length ? `<details class="battle-unavailable"><summary>Недоступные (${abilityShown.unavailable.length})</summary>
+        <div class="battle-command-grid">${abilityRows(abilityShown.unavailable)}</div></details>` : ""}
     </section>
     ${restResumeId ? `<div class="outside-secondary-actions">
       <button type="button" class="battle-home-action" data-battle-command-open="${escapeHtml(restResumeId)}"><span class="battle-home-action__icon">${icon("moon")}</span><span class="battle-home-action__content"><strong>Продолжить восстановление</strong></span></button>

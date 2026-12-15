@@ -248,11 +248,12 @@ test("the phase hub keeps turn actions hidden while waiting and exposes turn res
   assert.doesNotMatch(attackCard.slice(attackCard.indexOf(">") + 1), /<button\b/);
   assert.match(markup, /<h2>Действие/);
   assert.match(markup, /<h2>Бонусное/);
-  assert.match(markup, /<h2>События/);
+  assert.doesNotMatch(markup, /<h2>События/);
   assert.match(markup, /Атаковать/);
   assert.match(markup, /battle-command-row/);
   assert.match(markup, /По мне атакуют/);
-  assert.match(markup, /Провоцированная атака/);
+  assert.doesNotMatch(markup, /Провоцированная атака/);
+  assert.match(markup, /data-battle-roll-shortcut="all"/);
   assert.doesNotMatch(markup, /data-battle-menu="action"/);
   assert.doesNotMatch(markup, /data-battle-menu="bonus"/);
   assert.match(markup, /data-battle-command-open="flurry"/);
@@ -301,16 +302,17 @@ test("home action cards keep distinct phase routes and valid button-only interac
   for (const hook of [
     'data-battle-command-open="normal-attack"',
     'data-battle-menu="incoming"',
-    'data-battle-command-open="opportunity-unarmed"',
+    'data-battle-roll-shortcut="all"',
   ]) {
     assert.equal((ownTurnMarkup.match(new RegExp(hook, "g")) ?? []).length, 1, hook);
   }
+  assert.doesNotMatch(ownTurnMarkup, /data-battle-command-open="opportunity-unarmed"/);
   assert.match(ownTurnMarkup, /aria-label="Реакция: есть"/);
   assert.doesNotMatch(ownTurnMarkup, /data-battle-menu="action"/);
   assert.doesNotMatch(ownTurnMarkup, /data-battle-menu="bonus"/);
   assert.match(ownTurnMarkup, /<h2>Действие/);
   assert.match(ownTurnMarkup, /<h2>Бонусное/);
-  assert.match(ownTurnMarkup, /<h2>События/);
+  assert.doesNotMatch(ownTurnMarkup, /<h2>События/);
   for (const card of ownTurnMarkup.matchAll(/<button\b[^>]*class="battle-home-action[^"]*"[^>]*>[\s\S]*?<\/button>/g)) {
     assert.doesNotMatch(card[0].slice(card[0].indexOf(">") + 1), /<(?:button|a|input|select)\b/);
   }

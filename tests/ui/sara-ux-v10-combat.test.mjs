@@ -54,10 +54,9 @@ test("S2 own turn uses action and bonus command rows", () => {
   assert.match(markup, /<strong>Атаковать<\/strong>/);
   assert.match(markup, /battle-command-row/);
   assert.match(markup, /<h2>Бонусное <span class="s">доступно<\/span><\/h2>/);
-  assert.match(markup, /<h2>События<\/h2>/);
   assert.match(markup, /По мне атакуют/);
-  assert.match(markup, /<strong>Бросок<\/strong>/);
-  assert.match(markup, /Провоцированная атака/);
+  assert.match(markup, /<strong>Проверка или спасбросок<\/strong>/);
+  assert.doesNotMatch(markup, /Провоцированная атака/);
   assert.doesNotMatch(markup, /data-battle-menu="(?:action|bonus)"/);
 });
 
@@ -70,7 +69,7 @@ test("S2 waiting and outside screens use Sara headers", () => {
   outside.monk = { ...(outside.monk ?? {}), functionalRuntime: { rest: null } };
   const exploration = markupFor(outside, owner);
   assert.match(exploration, /<h2>Вне боя<\/h2>/);
-  for (const title of ["Восприятие", "Умения", "Расовые заклинания"]) {
+  for (const title of ["Восприятие", "Способности"]) {
     assert.match(exploration, new RegExp(title));
   }
   assert.doesNotMatch(exploration, /outside-rest|completed-rest|saved-records/);
@@ -116,7 +115,7 @@ test("Sara scene menu hides empty tools and keeps outside/combat items gated", (
     ownerKey: '["sara-velaris",1]',
   });
   assert.match(combatMarkup, /correct-initiative/);
-  assert.match(combatMarkup, /initiative-info/);
+  assert.doesNotMatch(combatMarkup, /initiative-info/);
   assert.doesNotMatch(combatMarkup, /data-battle-scene-action="tools"/);
 
   const aurelia = structuredClone(sara);

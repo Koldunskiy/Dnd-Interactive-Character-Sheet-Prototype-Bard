@@ -393,3 +393,5 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row:disabled { border-left-c
 body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row > em { padding: 2px 8px; border: 1px solid var(--sx-line); border-radius: 8px; background: var(--sx-card2); }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-skill-chip { border-top: 2px solid var(--sx-accent); }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-skill-chip strong { color: var(--sx-accent2); }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-unavailable { margin: 8px 0; }
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-unavailable > summary { min-height: 44px; display: flex; align-items: center; color: var(--sx-muted); cursor: pointer; }
