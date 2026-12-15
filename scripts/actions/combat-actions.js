@@ -203,6 +203,7 @@ export function getSaraAttackCount(character, kind = "attack-action") {
   const level = Number(character?.profile?.level ?? 1);
   if (kind === "attack-action") return level >= 5 ? 2 : 1;
   if (kind === "flurry") return level >= 17 ? 3 : 2;
+  if (kind === "reaction-unarmed") return level >= 17 ? 2 : 1;
   return 1;
 }
 
@@ -550,7 +551,10 @@ export function startAttackSequence(context, input, operationId) {
       if (input.parentFeature === "ebb-and-flow" && level < 6) {
         throw new Error("Прилив и отлив доступен с 6 уровня.");
       }
-      if (["flurry", "bonus-unarmed"].includes(kind) && turn.bonusActionUsed) {
+      if (kind === "flurry" && turn.bonusActionUsed) {
+        throw new Error("Бонусное действие уже использовано в этом ходу.");
+      }
+      if (kind === "bonus-unarmed" && turn.bonusActionUsed) {
         throw new Error("Бонусное действие уже использовано в этом ходу.");
       }
       if (kind === "reaction-unarmed" && turn.reactionUsed &&
@@ -579,8 +583,7 @@ export function startAttackSequence(context, input, operationId) {
       }
       const sequence = createSequenceRecord(draft, input.sequenceId, kind, input);
       if (kind === "bonus-unarmed") {
-        turn.bonusActionUsed = true;
-        sequence.actionFlagApplied = true;
+        sequence.actionFlagApplied = false;
       } else if (kind === "reaction-unarmed") {
         turn.reactionUsed = true;
         sequence.actionFlagApplied = true;
@@ -746,6 +749,11 @@ export function recordAttackOutcome(context, actionId, attackId, input, operatio
       closeRestWindow(draft, "recorded-attack");
       sequence.resolvedAttacks.push(attack);
       attack.slotNumber = getUsedAttackSlots(sequence);
+      const completedMartialArts = attack.profileId === "unarmed" ||
+        attack.profileSnapshot?.martialArtsEligible === true;
+      if (sequence.kind === "attack-action" && completedMartialArts) {
+        draft.ui.turn.martialArtsBonusEnabled = true;
+      }
       if (sequence.kind === "attack-action" && !sequence.actionFlagApplied) {
         draft.ui.turn.actionUsed = true;
         sequence.actionFlagApplied = true;
@@ -1240,7 +1248,9 @@ export function commitCompletedBonusAttack(context, request, operationId) {
           assistant.activeSequences.some((entry) => entry.status === "open" &&
             !mayRunAlongside(input.sequenceKind, entry.kind)) ||
           input.expectedUsedSlots !== 0 || level < 2 ||
-          draft.ui?.turn?.bonusActionUsed === true) {
+          (input.sequenceKind === "flurry"
+            ? draft.ui?.turn?.bonusActionUsed === true
+            : draft.ui?.turn?.bonusActionUsed === true)) {
         throw new Error("Нельзя начать новую бонусную последовательность.");
       }
       if (input.sequenceKind === "flurry") {
@@ -1257,9 +1267,9 @@ export function commitCompletedBonusAttack(context, request, operationId) {
         parentFeature: null,
       });
       sequence.resourcePaymentApplied = input.sequenceKind === "flurry";
-      sequence.actionFlagApplied = true;
+      sequence.actionFlagApplied = input.sequenceKind !== "bonus-unarmed";
       assistant.activeSequences.push(sequence);
-      draft.ui.turn.bonusActionUsed = true;
+      if (input.sequenceKind === "flurry") draft.ui.turn.bonusActionUsed = true;
     } else {
       if (sequence.kind !== input.sequenceKind || sequence.status !== "open" ||
           sequence.battleId !== input.battleId || sequence.ownTurnId !== input.ownTurnId ||
@@ -1309,6 +1319,9 @@ export function commitCompletedBonusAttack(context, request, operationId) {
     closeRestWindow(draft, "recorded-attack");
     sequence.resolvedAttacks.push(attack);
     attack.slotNumber = getUsedAttackSlots(sequence);
+    if (sequence.kind === "bonus-unarmed" || sequence.kind === "flurry") {
+      draft.ui.turn.bonusActionUsed = true;
+    }
     sequence.status = getUsedAttackSlots(sequence) >= sequence.maximumAttacks
       ? "complete" : "open";
     pruneCombatHistory(assistant, draft);
@@ -1470,8 +1483,17 @@ export function commitCompletedNormalAttack(context, request, operationId) {
     closeRestWindow(draft, "recorded-attack");
     sequence.resolvedAttacks.push(attack);
     attack.slotNumber = getUsedAttackSlots(sequence);
+    if (sequence.kind === "attack-action" &&
+        (attack.profileId === "unarmed" ||
+          attack.profileSnapshot?.martialArtsEligible === true)) {
+      draft.ui.turn.martialArtsBonusEnabled = true;
+    }
     if (!sequence.actionFlagApplied) {
-      draft.ui.turn.actionUsed = true;
+      if (sequence.kind === "bonus-unarmed" || sequence.kind === "flurry") {
+        draft.ui.turn.bonusActionUsed = true;
+      } else if (sequence.kind === "attack-action") {
+        draft.ui.turn.actionUsed = true;
+      }
       sequence.actionFlagApplied = true;
     }
     sequence.status = getUsedAttackSlots(sequence) >= sequence.maximumAttacks ? "complete" : "open";
@@ -2578,6 +2600,7 @@ export function recordBasicSaraAction(context, actionId, operationId) {
         throw new Error("Действие уже использовано в этом ходу.");
       }
       draft.ui.turn.actionUsed = true;
+      draft.ui.turn.martialArtsBonusEnabled = true;
       const assistant = ensureCombatAssistant(draft);
       rememberSummary(assistant, {
         id: operationId,

@@ -7,6 +7,7 @@ import {
   subscribe,
   updateState,
 } from "../../scripts/state.js";
+import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
 import {
   getWorkspaceSessionForTests,
   discardWorkspaceDraft,
@@ -55,6 +56,27 @@ function enterAttack(dialog, die, action) {
   });
   fireWorkspaceActionStrict(dialog, action, { apply: true });
 }
+
+test("bonus-unarmed draft cancellation leaves bonus action free", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture();
+  try {
+    executeBattleCommand("start-battle", { rawD20: "10" });
+    executeBattleCommand("begin-own-turn");
+    updateState((draft) => {
+      draft.ui.turn.martialArtsBonusEnabled = true;
+      return draft;
+    });
+    assert.equal(openSaraBattleCommand("bonus-unarmed").ok, true);
+    const before = structuredClone(getState());
+    const revision = getSessionContext().stateRevision;
+    disposeWorkspaceOwner(getSessionContext());
+    assert.deepEqual(getState(), before);
+    assert.equal(getSessionContext().stateRevision, revision);
+    assert.equal(getState().ui.turn.bonusActionUsed, false);
+  } finally {
+    unsubscribe();
+  }
+});
 
 test("flurry command prepares a free draft; canceling initial input leaves state and storage untouched", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture();

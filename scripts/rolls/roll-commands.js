@@ -114,6 +114,10 @@ function applyAmendmentToRecord(draft, record, techniqueId, {
     if (!Number.isInteger(level) || level < 1) {
       return { ok: false, reason: "Не удалось определить уровень персонажа." };
     }
+    const chosenD20 = Number(record.chosenD20) || 0;
+    if (chosenD20 >= level) {
+      return { ok: false, reason: "Мантия учтивости заменяет к20 только ниже уровня монаха." };
+    }
     record.chosenD20 = level;
   } else {
     const wisdom = Number(getDerivedStats(draft).abilityModifiers?.wisdom);

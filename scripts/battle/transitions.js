@@ -1,5 +1,5 @@
 import { parsePhysicalInteger } from "../combat/physical-input.js";
-import { BATTLE_HISTORY_LIMIT, getBattleConsole } from "./model.js";
+import { BATTLE_HISTORY_LIMIT, getBattleConsole, appendBattleJournalEntry } from "./model.js";
 import { getSaraInitiativeSnapshot } from "./providers/sara-initiative.js";
 import { getDerivedStats } from "../derived-stats.js";
 import { closeRestWindow } from "../functional-mutations.js";
@@ -126,6 +126,7 @@ export function beginOwnTurn(character, { now = new Date().toISOString(), id = n
   turn.actionUsed = false;
   turn.bonusActionUsed = false;
   turn.reactionUsed = false;
+  delete turn.martialArtsBonusEnabled;
   turn.turnNumber = battle.ownTurnNumber;
   for (const runtime of Object.values(character.monk?.techniqueRuntime ?? {})) {
     if (runtime && typeof runtime === "object") delete runtime.usedThisTurn;
@@ -153,6 +154,7 @@ export function endOwnTurn(character, { now = new Date().toISOString() } = {}) {
   battle.phase = "waiting";
   battle.ownTurnEndedAt = now;
   battle.ownTurnId = null;
+  if (character.ui?.turn) delete character.ui.turn.martialArtsBonusEnabled;
   return { ok: true };
 }
 
@@ -191,6 +193,7 @@ export function endBattle(character, reason = "manual") {
   character.ui.turn.actionUsed = true;
   character.ui.turn.bonusActionUsed = true;
   character.ui.turn.reactionUsed = true;
+  delete character.ui.turn.martialArtsBonusEnabled;
   archiveCurrent(character, reason);
   return { ok: true };
 }

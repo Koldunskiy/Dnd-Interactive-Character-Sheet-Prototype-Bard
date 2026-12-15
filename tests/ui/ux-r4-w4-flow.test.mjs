@@ -40,10 +40,15 @@ test("R4-W4 bonus unarmed strike requires a recorded Attack action this turn", (
   assert.match(before.availability.reasonRu, /Атака/);
   character.monk.combatAssistant ??= {};
   character.monk.combatAssistant.activeSequences = [{
-    id: "s1", kind: "attack-action", ownTurnId: "t1", turnMarker: 1, status: "closed", resolvedAttacks: [],
+    id: "s1", kind: "attack-action", ownTurnId: "t1", turnMarker: 1, status: "closed",
+    resolvedAttacks: [{ profileId: "unarmed", hitResult: "hit" }],
   }];
   assert.equal(find(character).availability.enabled, true);
   character.monk.combatAssistant.activeSequences[0].ownTurnId = "other-turn";
+  assert.equal(find(character).availability.enabled, false);
+  character.monk.combatAssistant.activeSequences[0].ownTurnId = "t1";
+  character.monk.combatAssistant.activeSequences[0].resolvedAttacks =
+    [{ profileId: "longsword", profileSnapshot: { martialArtsEligible: false }, hitResult: "hit" }];
   assert.equal(find(character).availability.enabled, false);
 });
 

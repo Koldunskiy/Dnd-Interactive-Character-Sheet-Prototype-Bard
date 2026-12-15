@@ -220,6 +220,7 @@ function handleLongRest(draft) {
     const derived = getDerivedStats(draft);
     turn.actionUsed = false;
     turn.bonusActionUsed = false;
+    delete turn.martialArtsBonusEnabled;
     turn.reactionUsed = false;
     combat.hp.current = derived.maxHitPoints;
     combat.hp.temp = 0;
@@ -602,6 +603,7 @@ function handleTurnEnd(draft) {
   const turn = ensureTurnState(draft);
   turn.actionUsed = false;
   turn.bonusActionUsed = false;
+  delete turn.martialArtsBonusEnabled;
   turn.reactionUsed = false;
   turn.turnNumber = Number(turn.turnNumber || 1) + 1;
   if (draft.profile?.id === "sara-velaris") {

@@ -451,6 +451,18 @@ export function renderWorkspaceRollPreview(session, state) {
   )) {
     button.disabled = !preview.ok || session.submitting || session.appliedUnsaved;
   }
+  const mantleButton = root.querySelector('[data-workspace-action="roll-amend-mantle-preview"]');
+  if (mantleButton) {
+    const ki = Number(state.combat?.ki?.current ?? 0);
+    mantleButton.disabled = !preview.ok || session.submitting || session.appliedUnsaved ||
+      !Number.isInteger(preview.chosenD20) || preview.chosenD20 >= Number(state.profile.level) ||
+      ki < 1;
+  }
+  const spiritButton = root.querySelector('[data-workspace-action="roll-amend-spirit-preview"]');
+  if (spiritButton) {
+    spiritButton.disabled = !preview.ok || session.submitting || session.appliedUnsaved ||
+      draft.timingConfirmed !== true || Number(state.combat?.ki?.current ?? 0) < 1;
+  }
 }
 
 export function renderRestReplacementSubchoices(session, state) {

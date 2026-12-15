@@ -33,6 +33,7 @@ import {
 import {
   recordAttackDamage,
   recordAttackOutcome,
+  recordBasicSaraAction,
   startAttackSequence,
 } from "../../scripts/actions/combat-actions.js";
 import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
@@ -147,6 +148,18 @@ test("Mantle and Indomitable Spirit amendments pay Ki and update only the record
   assert.equal(getState().combat.ki.current, startingKi - 2);
 });
 
+test("Mantle is unavailable when the selected d20 is at least the monk level", () => {
+  openCharacterSession("sara-velaris", () => ({ status: "missing" }));
+  const startingKi = getState().combat.ki.current;
+  const persuasion = recordCharacterRoll({
+    kind: "ability-check", id: "persuasion", rollMode: "normal", firstD20: "13", dc: "15",
+  });
+  assert.equal(persuasion.status, "applied");
+  const mantle = amendCharacterRoll(persuasion.record.id, "ll-monk:mantle-of-courtesy");
+  assert.equal(mantle.status, "unchanged");
+  assert.equal(getState().combat.ki.current, startingKi);
+});
+
 test("attack damage uses the profile snapshot from the recorded physical attack", () => {
   openCharacterSession("sara-velaris", () => ({ status: "missing" }));
   const started = startAttackSequence(getSessionContext(), {
@@ -188,6 +201,32 @@ test("attack damage uses the profile snapshot from the recorded physical attack"
       .resolvedAttacks[0].damageTotalBeforeTargetModifiers,
     9,
   );
+});
+
+test("martialArtsBonusEnabled is set only by dash/disengage or martial attack", () => {
+  openCharacterSession("sara-velaris", () => ({ status: "missing" }));
+  executeBattleCommand("start-battle", { rawD20: "10" });
+  beginOwnTurn(getState(), { id: "ma-test-turn" });
+
+  assert.equal(recordBasicSaraAction(
+    getSessionContext(), "dash", "ma-dash",
+  ).status, "applied");
+  assert.equal(getState().ui.turn.martialArtsBonusEnabled, true);
+
+  endOwnTurn(getState());
+  beginOwnTurn(getState(), { id: "ma-clear-turn" });
+  assert.equal(recordBasicSaraAction(
+    getSessionContext(), "disengage", "ma-disengage",
+  ).status, "applied");
+  assert.equal(getState().ui.turn.martialArtsBonusEnabled, true);
+
+  endOwnTurn(getState());
+  beginOwnTurn(getState(), { id: "ma-other-turn" });
+  const invalid = recordBasicSaraAction(
+    getSessionContext(), "patient-defense", "ma-other",
+  );
+  assert.equal(invalid.status, "rejected");
+  assert.equal(getState().ui.turn.martialArtsBonusEnabled, undefined);
 });
 
 test("Flurry is unavailable while waiting and atomically pays before its attacks", () => {

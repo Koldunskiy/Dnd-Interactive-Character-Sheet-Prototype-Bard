@@ -577,7 +577,7 @@ export function renderAttackWorkspace(session, state) {
       <button type="button" class="${naturalHit || naturalMiss ? "primary gold" : "primary"}" data-workspace-action="attack-${primaryOutcome}" data-workspace-attack-id="${escapeHtml(session.attackId)}" ${disabled ? "disabled" : ""}>${primaryText}</button>
       ${naturalHit || naturalMiss
         ? `<button type="button" class="workspace-natural-opposite" data-workspace-action="attack-${oppositeOutcome}" data-workspace-attack-id="${escapeHtml(session.attackId)}" ${disabled ? "disabled" : ""}>${oppositeText}</button>`
-        : `<button type="button" data-workspace-action="attack-miss" data-workspace-attack-id="${escapeHtml(session.attackId)}" ${disabled ? "disabled" : ""}>${session.confirmationRequired ? "Проверить и подтвердить: промах" : "Промах"}</button>`}
+        : `<button type="button" data-workspace-action="attack-miss" data-workspace-attack-id="${escapeHtml(session.attackId)}" ${disabled ? "disabled" : ""}>${session.confirmationRequired ? "Проверить и подтвердить: промах" : "Записать промах"}</button>`}
     </div>`;
     if ((["attack-action", "flurry", "bonus-unarmed"].includes(session.sequenceKind) ||
         session.opportunityIntent) &&

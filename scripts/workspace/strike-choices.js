@@ -18,6 +18,9 @@ export function strikeChoices(state, attack = null) {
 
 export function techniqueUnavailableReason(state, sequence, attack, technique, paymentMode = "ki") {
   const runtime = state.monk?.techniqueRuntime ?? {};
+  if (paymentMode === "ki" && sequence?.parentFeature === "deflect-counter") {
+    return "Контратака после отражения не предлагает техники за ци.";
+  }
   if (technique.limit === "once-per-turn" && runtime[technique.id]?.usedThisTurn) {
     return "Уже применена в этом ходу.";
   }

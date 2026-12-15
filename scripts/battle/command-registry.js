@@ -26,9 +26,12 @@ export function spellTitleRu(spellId) {
 }
 
 export function hasTakenAttackAction(state) {
+  if (state.ui?.turn?.martialArtsBonusEnabled === true) return true;
   const battle = getActiveBattle(state);
   const sequences = state.monk?.combatAssistant?.activeSequences ?? [];
   return sequences.some((sequence) => sequence.kind === "attack-action" &&
+    sequence.resolvedAttacks?.some((attack) =>
+      attack.profileId === "unarmed" || attack.profileSnapshot?.martialArtsEligible === true) &&
     (battle?.phase === "own-turn"
       ? sequence.ownTurnId === battle.ownTurnId
       : sequence.turnMarker === Number(state.ui?.turn?.turnNumber ?? 1)));
@@ -284,8 +287,8 @@ function getDefinitions(state, derived, effective, budget) {
       "Правило Open Hand · с 6 уровня",
       openReaction(level >= 6, level >= 6 ? "" : "Доступно с 6 уровня.")),
     command("opportunity-unarmed", "Провоцированная атака", ["reaction"], "reaction", "Без ци",
-      "Выбор команды означает подтверждение подходящего триггера игроком или ведущим.",
-      "Один ответный безоружный удар; не действие Attack.",
+      `Подтверждение триггера игроком или ведущим: ${getSaraAttackCount(state, "reaction-unarmed")} ${pluralAttack(getSaraAttackCount(state, "reaction-unarmed"))}.`,
+      "Ответный безоружный удар; не действие Attack.",
       openReaction(true)),
   ];
 }

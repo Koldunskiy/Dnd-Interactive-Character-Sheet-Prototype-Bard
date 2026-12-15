@@ -436,7 +436,7 @@ export function completeRest(s, request, derive, closeBattleBoundary) {
     if(third){third.awakenThirdEyePending=false;if(kind==='long')third.awakenThirdEyeActive=false;}
     const x=derive(d),level=integer(d.profile.level,1,20);
     d.combat.ki.current=integer(x.monk.kiMaximum);
-    const turn=d.ui.turn;turn.actionUsed=false;turn.bonusActionUsed=false;turn.reactionUsed=false;
+    const turn=d.ui.turn;turn.actionUsed=false;turn.bonusActionUsed=false;delete turn.martialArtsBonusEnabled;turn.reactionUsed=false;
     for(const v of Object.values(rt)) if(plain(v)){
       if(v.cooldown==='short-rest'||kind==='long'&&v.cooldown==='long-rest')v.used=false;
       delete v.usedUntilRest;
