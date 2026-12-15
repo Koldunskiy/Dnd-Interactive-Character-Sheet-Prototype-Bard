@@ -26,15 +26,23 @@ export function spellTitleRu(spellId) {
 }
 
 export function hasTakenAttackAction(state) {
-  if (state.ui?.turn?.martialArtsBonusEnabled === true) return true;
   const battle = getActiveBattle(state);
   const sequences = state.monk?.combatAssistant?.activeSequences ?? [];
-  return sequences.some((sequence) => sequence.kind === "attack-action" &&
+  const eligibleSequences = sequences.filter((sequence) => sequence.kind === "attack-action" &&
     sequence.resolvedAttacks?.some((attack) =>
       attack.profileId === "unarmed" || attack.profileSnapshot?.martialArtsEligible === true) &&
     (battle?.phase === "own-turn"
       ? sequence.ownTurnId === battle.ownTurnId
       : sequence.turnMarker === Number(state.ui?.turn?.turnNumber ?? 1)));
+  if (eligibleSequences.length) return true;
+  const hasOrdinarySequence = sequences.some((sequence) => sequence.kind === "attack-action" &&
+    sequence.resolvedAttacks?.some((attack) =>
+      attack.profileId !== "unarmed" && attack.profileSnapshot?.martialArtsEligible !== true) &&
+    (battle?.phase === "own-turn"
+      ? sequence.ownTurnId === battle.ownTurnId
+      : sequence.turnMarker === Number(state.ui?.turn?.turnNumber ?? 1)));
+  if (hasOrdinarySequence) return false;
+  return state.ui?.turn?.martialArtsBonusEnabled === true;
 }
 
 function isInOwnTurn(state) {

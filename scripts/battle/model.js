@@ -51,13 +51,19 @@ export function appendBattleJournalEntry(character, entry, snapshot = null) {
   return created;
 }
 
-export function undoLatestBattleJournalEntry(character) {
+export function undoLatestBattleJournalEntry(character, stateRevision = null) {
   const journal = ensureBattleJournal(character);
   const latest = journal.at(-1);
   if (!latest?.cancellable || latest.snapshot == null) {
     return { ok: false, reason: "Отменить можно только последнюю запись." };
   }
+  if (stateRevision != null &&
+      latest.snapshot?.__stateRevision != null &&
+      latest.snapshot.__stateRevision !== stateRevision) {
+    return { ok: false, reason: "stale-revision" };
+  }
   const restored = structuredClone(latest.snapshot);
+  delete restored.__stateRevision;
   journal.pop();
   restored.battleConsole ??= { current: null, history: [] };
   restored.battleConsole.journal = structuredClone(journal);

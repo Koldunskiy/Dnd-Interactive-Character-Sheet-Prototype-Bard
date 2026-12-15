@@ -1,4 +1,5 @@
 import { getSessionContext, getState, updateSessionState } from "../state.js";
+import { appendBattleJournalEntry } from "./model.js";
 import {
   beginOwnTurn,
   correctInitiative,
@@ -27,9 +28,29 @@ export function executeBattleCommand(command, input = {}) {
   if (!transition) return { status: "rejected", reason: "Неизвестная команда боя." };
   const context = getSessionContext();
   let transitionResult = null;
+  const journalLabels = {
+    "start-battle": "Начата сцена боя",
+    "correct-initiative": "Исправлена инициатива",
+    "begin-own-turn": "Начат ход персонажа",
+    "end-own-turn": "Завершён ход персонажа",
+    "resume-battle": "Бой продолжен",
+    "end-battle": "Бой завершён",
+  };
+  let journalSnapshot = null;
   const result = updateSessionState(context, (draft) => {
+    journalSnapshot = structuredClone(draft);
+    if (journalSnapshot.battleConsole && typeof journalSnapshot.battleConsole === "object") {
+      delete journalSnapshot.battleConsole.journal;
+    }
+    journalSnapshot.__stateRevision = context.stateRevision;
     transitionResult = transition(draft, input);
     if (!transitionResult.ok) return false;
+    if (journalLabels[command]) {
+      appendBattleJournalEntry(draft, {
+        text: journalLabels[command],
+        kind: "battle-command",
+      }, journalSnapshot);
+    }
     return draft;
   }, { metadata: { kind: "battle-command", command } });
   if (transitionResult && !transitionResult.ok) {

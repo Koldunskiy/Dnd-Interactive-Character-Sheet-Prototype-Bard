@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import { sara } from "../../data/sara.js";
 import {
@@ -194,4 +195,56 @@ test("R5 C-13 deflect-counter has no Ki-paid strike techniques", () => {
     "ki",
   );
   assert.match(reason, /контратака.*отражения.*ци/i);
+});
+
+test("R5 ordinary weapon resets stale Martial Arts bonus availability", () => {
+  const state = structuredClone(sara);
+  state.battleConsole = {
+    current: { id: "b", phase: "own-turn", ownTurnId: "t1", ownTurnNumber: 1 },
+    history: [],
+  };
+  state.ui.turn.martialArtsBonusEnabled = true;
+  state.monk ??= {};
+  state.monk.combatAssistant ??= {};
+  state.monk.combatAssistant.activeSequences = [{
+    id: "ordinary",
+    kind: "attack-action",
+    status: "open",
+    ownTurnId: "t1",
+    resolvedAttacks: [{
+      profileId: "longsword",
+      profileSnapshot: { martialArtsEligible: false },
+      hitResult: "hit",
+    }],
+  }];
+  const find = () => getSaraBattleCommandRegistry(state)
+    .find((entry) => entry.id === "bonus-unarmed");
+  assert.equal(find().availability.enabled, false);
+});
+
+test("R5 journal undo rejects a stale stateRevision", () => {
+  const state = structuredClone(sara);
+  const snapshot = structuredClone(state);
+  snapshot.__stateRevision = 7;
+  appendBattleJournalEntry(state, { text: "Атака" }, snapshot);
+  assert.equal(undoLatestBattleJournalEntry(state, 8).ok, false);
+  assert.equal(undoLatestBattleJournalEntry(state, 7).ok, true);
+});
+
+test("R5 end-turn uses a confirmation sheet and has recorded/open branches", () => {
+  const source = readFileSync("scripts/render/render-battle-console.js", "utf8");
+  assert.doesNotMatch(source, /window\.confirm\("Завершить ход\?"\)/);
+  assert.match(source, /askConfirmation\(\{/);
+  assert.match(source, /hasRecordedOpenSequence/);
+  assert.match(source, /Записанные результаты сохранятся/);
+});
+
+test("R5 sticky and portrait use one top owner and clipped media", () => {
+  const combat = readFileSync("styles/sara-ux-v11-combat.css", "utf8");
+  const bridge = readFileSync("styles/sara-ux-bridge.css", "utf8");
+  assert.match(combat, /\[data-sara-hud\][\s\S]*top:\s*var\(--sx-head-h/);
+  assert.doesNotMatch(combat, /\.sara-app-head[\s\S]*position:\s*sticky/);
+  assert.match(bridge, /\.topbar\s*\{[^}]*position:\s*sticky;\s*top:\s*0/s);
+  assert.match(bridge, /\.ava\s+\.ava-media/);
+  assert.match(bridge, /clip-path:\s*circle\(50%\)/);
 });

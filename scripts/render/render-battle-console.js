@@ -1,4 +1,5 @@
 import { escapeHtml } from "./shared/spell-card.js";
+import { askConfirmation } from "../ui/confirm-sheet.js";
 import { renderDiePicker } from "./workspace-inputs.js";
 import { icon } from "./icons.js";
 import { executeBattleCommand } from "../battle/battle-commands.js";
@@ -1074,7 +1075,8 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
     const journalUndo = event.target.closest("[data-battle-journal-undo]");
     if (journalUndo && root.contains(journalUndo)) {
       updateSessionState(getSessionContext(), (draft) => {
-        const result = undoLatestBattleJournalEntry(draft);
+        const context = getSessionContext();
+        const result = undoLatestBattleJournalEntry(draft, context?.stateRevision);
         if (!result.ok) throw new Error(result.reason);
         return result.restored;
       }, { operationId: `journal-undo-${Date.now()}` });
@@ -1082,7 +1084,25 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
       return;
     }
     if (event.target.closest("[data-battle-end-turn]")) {
-      runBattleCommand("end-own-turn");
+      const state = getState();
+      const sequences = state.monk?.combatAssistant?.activeSequences ?? [];
+      const battle = state.battleConsole?.current;
+      const hasRecordedOpenSequence = sequences.some((sequence) =>
+        sequence?.status === "open" &&
+        Array.isArray(sequence.resolvedAttacks) &&
+        sequence.resolvedAttacks.length > 0 &&
+        (!battle?.ownTurnId || sequence.ownTurnId === battle.ownTurnId));
+      askConfirmation({
+        title: hasRecordedOpenSequence ? "Завершить ход с записанными атаками?" : "Завершить ход?",
+        message: hasRecordedOpenSequence
+          ? "Записанные результаты сохранятся. Незавершённая последовательность будет закрыта."
+          : "Незавершённый ввод не будет применён.",
+        confirmLabel: "Завершить ход",
+        cancelLabel: "Остаться",
+        tone: "danger",
+      }, (confirmed) => {
+        if (confirmed) runBattleCommand("end-own-turn");
+      });
       return;
     }
     const rollShortcut = event.target.closest("[data-battle-roll-shortcut]");
@@ -1159,9 +1179,28 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
         }
         return;
       }
-      if (button.dataset.battleCommand === "end-own-turn" &&
-          typeof window.confirm === "function" &&
-          !window.confirm("Завершить ход?")) return;
+      if (button.dataset.battleCommand === "end-own-turn") {
+        const state = getState();
+        const sequences = state.monk?.combatAssistant?.activeSequences ?? [];
+        const battle = state.battleConsole?.current;
+        const hasRecordedOpenSequence = sequences.some((sequence) =>
+          sequence?.status === "open" &&
+          Array.isArray(sequence.resolvedAttacks) &&
+          sequence.resolvedAttacks.length > 0 &&
+          (!battle?.ownTurnId || sequence.ownTurnId === battle.ownTurnId));
+        askConfirmation({
+          title: hasRecordedOpenSequence ? "Завершить ход с записанными атаками?" : "Завершить ход?",
+          message: hasRecordedOpenSequence
+            ? "Записанные результаты сохранятся. Незавершённая последовательность будет закрыта."
+            : "Незавершённый ввод не будет применён.",
+          confirmLabel: "Завершить ход",
+          cancelLabel: "Остаться",
+          tone: "danger",
+        }, (confirmed) => {
+          if (confirmed) runBattleCommand("end-own-turn");
+        });
+        return;
+      }
       runBattleCommand(button.dataset.battleCommand);
     }
   });
