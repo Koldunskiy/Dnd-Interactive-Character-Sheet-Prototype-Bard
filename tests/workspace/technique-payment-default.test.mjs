@@ -31,7 +31,7 @@ test("WP-F integration defaults, manual payment and technique changes", () => {
       if (!turn.ok) throw new Error(turn.reason);
       draft.monk.selectedTechniqueIds = [
         "ll-monk:empowered-strike",
-        "ll-monk:crushing-strike",
+        "ll-monk:stunning-strike",
       ];
       return draft;
     });
@@ -48,7 +48,7 @@ test("WP-F integration defaults, manual payment and technique changes", () => {
     fireWorkspaceAction(fixture.dialog, "submit-damage");
     fireWorkspaceAction(fixture.dialog, "open-strike");
 
-    fireWorkspaceInput(fixture.dialog, "techniqueId", "ll-monk:crushing-strike", "text");
+    fireWorkspaceInput(fixture.dialog, "techniqueId", "ll-monk:stunning-strike", "text");
     let draft = getWorkspaceSessionForTests().rawInputsByStep[
       getWorkspaceSessionForTests().currentStepKey];
     assert.equal(draft.paymentMode, "practiced");
@@ -63,7 +63,7 @@ test("WP-F integration defaults, manual payment and technique changes", () => {
     fireWorkspaceInput(fixture.dialog, "techniqueId", "ll-monk:empowered-strike", "text");
     draft = getWorkspaceSessionForTests().rawInputsByStep[
       getWorkspaceSessionForTests().currentStepKey];
-    assert.equal(draft.paymentMode, "ki");
+    assert.equal(draft.paymentMode, "practiced");
     assert.equal(draft.paymentModeExplicit, false);
   } finally {
     disposeWorkspaceOwner(getSessionContext(), "test-cleanup");
@@ -80,7 +80,7 @@ test("WP-F reaction and projectile contexts default to Ki", () => {
     return draft;
   });
   const state = getState();
-  const technique = MONK_TECHNIQUE_BY_ID.get("ll-monk:crushing-strike");
+  const technique = MONK_TECHNIQUE_BY_ID.get("ll-monk:stunning-strike");
 
   assert.equal(getDefaultStrikePaymentMode({
     state,

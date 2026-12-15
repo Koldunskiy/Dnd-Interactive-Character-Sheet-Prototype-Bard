@@ -1,7 +1,4 @@
 import {
-  asFlag,
-} from "./flags.js";
-import {
   getWorkspaceAttackSequence,
   getCurrentWorkspaceStrikeParent,
   getWorkspaceAttackContext,
@@ -45,6 +42,7 @@ import { getRelevantFingerprint, getSequence, sequenceCurrentForAttack } from ".
 import { canOpenNewSequence } from "./session-queries.js";
 import { render, setStep } from "./view.js";
 import { parseForm } from "./session-input.js";
+import { isPracticedStrikeEligible } from "./strike-choices.js";
 
 export function operationId(intent) {
   session.operationIdsByIntent[intent] ??= createId(`workspace-${intent}`);
@@ -594,22 +592,21 @@ export function applyStrikeToCurrentHit() {
   const battle = state.battleConsole?.current;
   const ownTurn = !battle || battle.phase === "own-turn";
   const runtime = state.monk?.techniqueRuntime ?? {};
+  const { sequence, attack } = parent;
   if (paymentMode === "practiced" &&
-      (!technique.practicedStrikesEligible || !ownTurn ||
+      (!isPracticedStrikeEligible(technique, attack) || !ownTurn ||
        Number(state.combat?.practiced?.current) < 1 ||
-       runtime.practicedUsedThisTurn === true ||
-       values.practicedConditions !== true)) {
-    setError("Приёмы требуют подходящую технику, свой ход, доступный заряд и подтверждение безоружного попадания.");
+       runtime.practicedUsedThisTurn === true)) {
+    setError("Приёмы требуют подходящую технику, свой ход, доступный заряд и безоружное попадание.");
     render();
     return;
   }
-  const { sequence, attack } = parent;
   session.submitting = true;
   const result = applyTechniqueToHit(getWorkspaceAttackContext(), sequence.id, attack.id, values.techniqueId, {
     confirmed: true,
     paymentMode,
     ownTurnConfirmed: paymentMode === "practiced" && ownTurn,
-    unarmedHitConfirmed: paymentMode === "practiced" && asFlag(values.practicedConditions),
+    unarmedHitConfirmed: paymentMode === "practiced",
     effect: values.effect || undefined,
   }, operationId(`strike:${attack.id}`));
   session.submitting = false;

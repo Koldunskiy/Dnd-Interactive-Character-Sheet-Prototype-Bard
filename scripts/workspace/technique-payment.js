@@ -1,5 +1,7 @@
+import { isPracticedStrikeEligible } from "./strike-choices.js";
+
 export function getDefaultStrikePaymentMode({ state, sequence, attack, technique }) {
-  if (!technique?.practicedStrikesEligible) return "ki";
+  if (!isPracticedStrikeEligible(technique, attack)) return "ki";
   if (["reaction-unarmed", "returned-projectile"].includes(sequence?.kind)) return "ki";
   const battle = state?.battleConsole?.current;
   if (!battle || battle.phase !== "own-turn") return "ki";

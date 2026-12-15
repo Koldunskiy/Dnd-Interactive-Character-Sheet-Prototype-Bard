@@ -118,7 +118,7 @@ test("WP-C strike choices show SL, save ability, practiced reasons and no undefi
 });
 
 test("WP-F practiced strike payment defaults and negative guards", () => {
-  const technique = MONK_TECHNIQUE_BY_ID.get("ll-monk:crushing-strike");
+  const technique = MONK_TECHNIQUE_BY_ID.get("ll-monk:stunning-strike");
   const state = structuredClone(sara);
   state.battleConsole = { current: { phase: "own-turn" } };
   const base = {
@@ -129,6 +129,14 @@ test("WP-F practiced strike payment defaults and negative guards", () => {
   };
 
   assert.equal(getDefaultStrikePaymentMode(base), "practiced");
+  assert.equal(getDefaultStrikePaymentMode({
+    ...base,
+    technique: MONK_TECHNIQUE_BY_ID.get("ll-monk:crushing-strike"),
+  }), "ki");
+  assert.equal(getDefaultStrikePaymentMode({
+    ...base,
+    attack: { profileId: "weapon" },
+  }), "ki");
 
   const reaction = { ...base, sequence: { kind: "reaction-unarmed" } };
   assert.equal(getDefaultStrikePaymentMode(reaction), "ki");

@@ -18,7 +18,7 @@ import { getUsedAttackSlots } from "../actions/combat-actions.js";
 import { pendingSeeking, readSeekingHistory } from "../combat/seeking-history.js";
 import { renderDiePicker, renderNumericField, renderChoice } from "./workspace-inputs.js";
 import { getDefaultStrikePaymentMode } from "../workspace/technique-payment.js";
-import { strikeChoices, techniqueUnavailableReason } from "../workspace/strike-choices.js";
+import { isPracticedStrikeEligible, strikeChoices, techniqueUnavailableReason } from "../workspace/strike-choices.js";
 
 const STRIKE_SAVE_ABILITIES = Object.freeze({
   "ll-monk:empowered-strike": "Сила",
@@ -384,7 +384,8 @@ function renderStrikeForm(session, state) {
   const ability = STRIKE_SAVE_ABILITIES[selected?.id] ?? "";
   const payment = selected?.payment?.replaceAll("Ki", "ци") ?? "";
   const battle = state.battleConsole?.current;
-  const practicedAllowed = Boolean(selected?.practicedStrikesEligible &&
+  const practicedEligible = isPracticedStrikeEligible(selected, parent.attack);
+  const practicedAllowed = Boolean(practicedEligible &&
     (!battle || battle.phase === "own-turn"));
   const practicedUnavailable = selected
     ? techniqueUnavailableReason(state, parent.sequence, parent.attack, selected, "practiced")
@@ -429,7 +430,7 @@ function renderStrikeForm(session, state) {
         label: "Оплата",
         options: [
           ["ki", `Ци · ${payment}`],
-          ...(selected.practicedStrikesEligible ? [[
+          ...(practicedEligible ? [[
             "practiced",
             `Отработанный удар · 0 ци${practicedUnavailable ? ` · ${practicedUnavailable}` : ""}`,
             { disabled: !practicedAllowed || Boolean(practicedUnavailable) },
@@ -451,7 +452,7 @@ function renderStrikeForm(session, state) {
         layout: "grid",
         columns: 3,
       }) : ""}
-      ${effectivePaymentMode === "practiced" ? renderChoice({name:"practicedConditions", label:"Условия отработанного удара", options:[["true","Да"],["false","Нет"]], value:values.practicedConditions ? "true" : ""}) : ""}` : ""}
+      ` : ""}
     ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}
   </form>`;
 }
@@ -477,7 +478,7 @@ function canApplyStrike(session, state) {
   }
   if (technique.id === "ll-monk:crippling-strike" &&
       !["blinded", "deafened", "unable-to-speak"].includes(values.effect)) return false;
-  return paymentMode !== "practiced" || values.practicedConditions === true;
+  return true;
 }
 
 function renderAttackRecord(attack, state, attackIndex, maximumAttacks) {
