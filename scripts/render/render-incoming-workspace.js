@@ -271,18 +271,18 @@ export function renderIncomingWorkspace(session, state) {
   const title = "Входящее событие";
   const selectedTechniques = new Set(getEffectiveTechniqueIds(state));
   const deflectAvailable = state.ui?.turn?.reactionUsed !== true &&
-    (draft.source === "projectile"
+    (["projectile", "ranged-spell"].includes(draft.source)
       ? selectedTechniques.has("ll-monk:deflect-missile")
       : selectedTechniques.has("ll-monk:deflect-strike"));
   const ebbAvailable = Number(state.profile?.level) >= 6 &&
     state.ui?.turn?.reactionUsed !== true &&
     selectedTechniques.has("base:ebb-and-flow") &&
     ["waiting", "own-turn"].includes(state.battleConsole?.current?.phase);
-  const deflectTechniqueSelected = draft.source === "projectile"
+  const deflectTechniqueSelected = ["projectile", "ranged-spell"].includes(draft.source)
     ? selectedTechniques.has("ll-monk:deflect-missile")
     : selectedTechniques.has("ll-monk:deflect-strike");
   const deflectReactionUsed = state.ui?.turn?.reactionUsed === true;
-  const deflectKiShort = draft.source === "melee" && Number(state.combat?.ki?.current) < 1;
+  const deflectKiShort = draft.source !== "projectile" && Number(state.combat?.ki?.current) < 1;
   const deflectReasonText = deflectReactionUsed
     ? "Реакция уже использована в этом ходу." : "Недостаточно ци.";
   let body = "";
@@ -305,23 +305,35 @@ export function renderIncomingWorkspace(session, state) {
       body = "<p>Какой источник атаки попал?</p>";
       footer = `${button("incoming-source-melee", "Удар вблизи")}
         ${button("incoming-source-projectile", "Дальнобойная атака снарядом")}
-        ${button("incoming-source-spell", "Заклинание")}
+        ${button("incoming-source-melee-spell", "Заклинание ближнего боя")}
+        ${button("incoming-source-ranged-spell", "Заклинание дальнего боя")}
+        ${button("incoming-source-spell", "Заклинание · спасбросок")}
+        ${button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
+      break;
+    case "ebb-save":
+      body = `<p>Спасбросок Ловкости цели, СЛ ${derived.monk.techniqueSaveDc}.</p>
+        <p class="workspace-hint" role="note">Крупнее вас: преимущество.</p>`;
+      footer = `${button("incoming-ebb-save-outcome", "Успех", 'data-target-save-outcome="success"')}
+        ${button("incoming-ebb-save-outcome", "Провал", 'data-target-save-outcome="failure"')}
+        ${button("incoming-ebb-save-outcome", "Мастер не сказал", 'data-target-save-outcome="unknown"')}
         ${button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
       break;
     case "miss-response":
-      body = `<p>Промах не меняет ХП.</p>${draft.source === "melee" && ebbAvailable
+      body = `<p>Промах не меняет ХП.</p>${["melee", "melee-spell"].includes(draft.source) && ebbAvailable
         ? '<p class="workspace-hint" role="note">Если цель крупнее вас, спасбросок Ловкости она совершает с преимуществом.</p>' : ""}`;
       footer = `${button("incoming-finish-miss", "Завершить событие")}
-        ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-save", "Ответить на промах вблизи · спасбросок цели") : ""}
-        ${draft.source === "melee" && ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}
+        ${["melee", "melee-spell"].includes(draft.source) && ebbAvailable ? button("incoming-ebb-save", "Ответить на промах вблизи · спасбросок цели") : ""}
+        ${["melee", "melee-spell"].includes(draft.source) && ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}
         ${button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
       break;
     case "damage":
       body = `<p>КД <strong>${derived.armorClass}</strong></p>
         ${field("incomingDamage", "Полученный урон", draft.rawDamage, 'type="number" min="0" step="1" inputmode="numeric"')}
+        <p class="workspace-hint" data-incoming-zero-value>Введите число больше 0</p>
+        <p class="workspace-hint">Сопротивление ядом мастер применяет после отражения.</p>
         <div data-incoming-preview>${renderIncomingPreview(session, state)}</div>`;
       footer = `${button("incoming-apply-damage", "Принять урон", 'class="btn btn--primary"')}
-        ${["melee", "projectile"].includes(draft.source) && deflectTechniqueSelected
+        ${["melee", "projectile", "melee-spell", "ranged-spell"].includes(draft.source) && deflectTechniqueSelected
           ? (deflectAvailable && !deflectKiShort
             ? button("incoming-open-deflect", "Отразить")
             : `${button("incoming-open-deflect", "Отразить", "disabled")}<small class="incoming-deflect-reason">${deflectReasonText}</small>`)

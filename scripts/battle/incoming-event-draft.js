@@ -7,7 +7,7 @@ function createOperationId(prefix) {
 
 export function createIncomingEventDraft(state, owner, options = {}) {
   const battle = state.battleConsole?.current ?? null;
-  const source = ["melee", "projectile", "spell"].includes(options.source)
+  const source = ["melee", "projectile", "melee-spell", "ranged-spell", "spell"].includes(options.source)
     ? options.source : null;
   const directDamage = options.mode === "direct-damage";
   const eventId = createOperationId("incoming-event");

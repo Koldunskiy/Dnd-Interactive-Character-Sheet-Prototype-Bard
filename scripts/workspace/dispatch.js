@@ -100,7 +100,7 @@ const CONCENTRATION_CLEAR_ERRORS = {
   "duplicate-operation": "Действие уже выполнено.",
 };
 
-function handleIncomingAction(action) {
+function handleIncomingAction(action, button) {
   const active = session;
   const draft = active.incomingDraft;
   const state = getState();
@@ -366,13 +366,13 @@ function handleIncomingAction(action) {
   }
   else if (action === "incoming-hit") {
     if (draft.stage !== "outcome" ||
-        !["melee", "projectile"].includes(draft.source)) return true;
+        !["melee", "projectile", "melee-spell", "ranged-spell"].includes(draft.source)) return true;
     draft.outcome = "hit";
     draft.stage = "damage";
   }
   else if (action === "incoming-miss") {
     if (draft.stage !== "outcome" ||
-        !["melee", "projectile"].includes(draft.source)) return true;
+        !["melee", "projectile", "melee-spell", "ranged-spell"].includes(draft.source)) return true;
     draft.outcome = "miss";
     draft.stage = "miss-response";
   } else   if (action === "incoming-finish-miss") {
@@ -386,11 +386,28 @@ function handleIncomingAction(action) {
         !incomingContextIsCurrent(draft, state, liveOwner)) {
       draft.stage = "expired";
       draft.error = "Контекст боя изменился.";
+    } else if (Number(state.profile?.level) < 6) {
+      draft.stage = "miss-response";
+      draft.error = "Ebb & Flow доступна с 6 уровня.";
+    } else if (state.ui?.turn?.reactionUsed === true) {
+      draft.stage = "miss-response";
+      draft.error = "Реакция уже использована в этом ходу.";
     } else {
+      draft.stage = "ebb-save";
+      return true;
+    }
+  } else if (action === "incoming-ebb-save-outcome") {
+    const liveOwner = getSessionContext();
+    const outcome = button?.dataset?.targetSaveOutcome;
+    if (!["success", "failure", "unknown"].includes(outcome) ||
+        !isCurrentSession(active.owner) ||
+        !incomingContextIsCurrent(draft, state, liveOwner)) return true;
+    {
       const request = {
         kind: "ebb-and-flow",
         mode: "dexterity-save",
         triggerConfirmed: true,
+        targetSaveOutcome: outcome,
         battleId: draft.battleId,
         eventId: draft.eventId,
         phaseAtOpen: draft.phaseAtOpen,
@@ -476,7 +493,7 @@ function handleIncomingAction(action) {
   } else if (action.startsWith("incoming-source-")) {
     if (draft.stage !== "source") return true;
     const source = action.slice("incoming-source-".length);
-    if (!["melee", "projectile", "spell"].includes(source)) return true;
+    if (!["melee", "projectile", "melee-spell", "ranged-spell", "spell"].includes(source)) return true;
     draft.source = source;
     if (source === "spell") {
       draft.stage = "spell-choice";

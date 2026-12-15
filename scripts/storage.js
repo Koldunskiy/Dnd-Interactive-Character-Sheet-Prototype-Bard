@@ -312,6 +312,12 @@ export function mergeCharacterState(baseState, persistedState) {
 
 export function normalizeCharacterState(state) {
   const normalized = structuredClone(state);
+  if (normalized.battleConsole && typeof normalized.battleConsole === "object" &&
+      !Array.isArray(normalized.battleConsole) &&
+      Object.prototype.hasOwnProperty.call(normalized.battleConsole, "journal")) {
+    normalized.battleConsole.journal = Array.isArray(normalized.battleConsole.journal)
+      ? normalized.battleConsole.journal : [];
+  }
   if (Array.isArray(normalized.skills)) normalized.skills = normalizeSkills(normalized.skills);
   const migratedLore = migrateLoreNotes(normalized.lore);
   normalized.lore = migratedLore.lore;

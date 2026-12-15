@@ -4,6 +4,7 @@ import { getSessionContext, getState, updateSessionState } from "../../../script
 import { executeBattleCommand } from "../../../scripts/battle/battle-commands.js";
 import {
   commitIncomingEvent,
+  incomingEventRequestsMatch,
   previewIncomingEvent,
   readIncomingEventReceipt,
 } from "../../../scripts/actions/incoming-event.js";
@@ -206,6 +207,36 @@ test("explicit no damage is completed and request identities are validated befor
   unsubscribe();
 });
 
+test("commitIncomingEvent canonicalizes targetSaveOutcome for Ebb and Flow", () => {
+  const { unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  assert.equal(executeBattleCommand("start-battle", { rawD20: "12" }).status, "applied");
+  const identity = incomingIdentity("ebb-target-outcome");
+  for (const targetSaveOutcome of ["success", "failure", "unknown"]) {
+    updateSessionState(getSessionContext(), (draft) => {
+      draft.ui.turn.reactionUsed = false;
+      return draft;
+    });
+    const eventId = `ebb-${targetSaveOutcome}`;
+    const result = commitIncomingEvent(getSessionContext(), {
+      kind: "ebb-and-flow",
+      mode: "dexterity-save",
+      triggerConfirmed: true,
+      targetSaveOutcome,
+      battleId: identity.battleId,
+      eventId,
+      phaseAtOpen: identity.phaseAtOpen,
+      ownTurnIdAtOpen: identity.ownTurnIdAtOpen,
+    }, `ebb-operation-${targetSaveOutcome}`);
+    assert.equal(result.status, "applied");
+    const receipt = readIncomingEventReceipt(
+      getState(),
+      `ebb-operation-${targetSaveOutcome}`,
+    );
+    assert.equal(receipt.request.targetSaveOutcome, targetSaveOutcome);
+  }
+  unsubscribe();
+});
+
 test("incoming request rejects a changed turn in the same battle", () => {
   const { unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   assert.equal(executeBattleCommand("start-battle", { rawD20: "12" }).status, "applied");
@@ -219,6 +250,47 @@ test("incoming request rejects a changed turn in the same battle", () => {
     kind: "direct-damage", damage: "5", ...identity,
   }, "stale-turn-operation").status, "rejected");
   unsubscribe();
+});
+
+test("legacy deflection receipt without cost replays without operation collision", () => {
+  const legacy = {
+    kind: "deflection",
+    damage: 5,
+    deflectRoll: 3,
+    source: "melee",
+    catchChoice: null,
+    battleId: "battle-legacy",
+    eventId: "deflection-legacy",
+    phaseAtOpen: "waiting",
+    ownTurnIdAtOpen: null,
+  };
+  const normalized = { ...legacy, cost: 1 };
+  assert.equal(incomingEventRequestsMatch(legacy, normalized), true);
+  assert.equal(incomingEventRequestsMatch({
+    ...legacy,
+    cost: 0,
+  }, normalized), true);
+});
+
+test("legacy ebb-and-flow receipt without targetSaveOutcome replays its operation", () => {
+  const legacy = {
+    kind: "ebb-and-flow",
+    mode: "dexterity-save",
+    triggerConfirmed: true,
+    battleId: "battle-legacy",
+    eventId: "ebb-legacy",
+    phaseAtOpen: "waiting",
+    ownTurnIdAtOpen: null,
+  };
+  const normalized = {
+    ...legacy,
+    targetSaveOutcome: null,
+  };
+  assert.equal(incomingEventRequestsMatch(legacy, normalized), true);
+  assert.equal(incomingEventRequestsMatch({
+    ...legacy,
+    targetSaveOutcome: "failure",
+  }, normalized), false);
 });
 
 test("operation ID collision with another normalized request rejects without mutation", () => {

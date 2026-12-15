@@ -5,6 +5,7 @@ import { applyMonkTechnique } from "./monk.js";
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
 import { closeRestWindow } from "../functional-mutations.js";
 import { getSessionContext, getState, isCurrentSession, updateSessionState } from "../state.js";
+import { appendBattleJournalEntry } from "../battle/model.js";
 import { getSaraRollBreakdown } from "../rolls/providers/sara-roll-breakdown.js";
 import { calculateCharacterRoll } from "../rolls/character-roll.js";
 import { calculateRollConsequencePreview } from "../rolls/consequences.js";
@@ -46,12 +47,17 @@ export function normalizeIncomingEventRequest(request, state = getState()) {
     if (request.mode !== "dexterity-save" || request.triggerConfirmed !== true) {
       return { ok: false, reason: "Подтвердите допустимый ответ Ebb & Flow." };
     }
+    if (request.targetSaveOutcome != null &&
+        !["success", "failure", "unknown"].includes(request.targetSaveOutcome)) {
+      return { ok: false, reason: "Исход спасброска цели недопустим." };
+    }
     return {
       ok: true,
       request: {
         kind: "ebb-and-flow",
         mode: request.mode,
         triggerConfirmed: true,
+        targetSaveOutcome: request.targetSaveOutcome ?? null,
         battleId: request.battleId,
         eventId: request.eventId,
         phaseAtOpen: request.phaseAtOpen,
@@ -189,7 +195,7 @@ export function normalizeIncomingEventRequest(request, state = getState()) {
   const derived = getDerivedStats(state);
   const die = parsePhysicalInteger(request.deflectRoll, 1, derived.monk.martialDieSides, "Результат кости Боевых искусств");
   if (!die.ok) return die;
-  if (!["melee", "projectile"].includes(request.source)) {
+  if (!["melee", "projectile", "melee-spell", "ranged-spell"].includes(request.source)) {
     return { ok: false, reason: "Источник отражаемой атаки недопустим." };
   }
   const catchChoice = request.catchChoice ?? null;
@@ -216,10 +222,20 @@ export function incomingEventRequestsMatch(left, right) {
   const canonicalize = (value) => {
     if (Array.isArray(value)) return value.map(canonicalize);
     if (!value || typeof value !== "object") return value;
-    const request = value.kind === "completed-save" &&
-      !Object.prototype.hasOwnProperty.call(value, "amendment")
-      ? { ...value, amendment: null }
-      : value;
+    let request = value;
+    if (value.kind === "completed-save" &&
+        !Object.prototype.hasOwnProperty.call(value, "amendment")) {
+      request = { ...request, amendment: null };
+    }
+    if (value.kind === "ebb-and-flow" &&
+        !Object.prototype.hasOwnProperty.call(value, "targetSaveOutcome")) {
+      request = { ...request, targetSaveOutcome: null };
+    }
+    if (value.kind === "deflection" &&
+        Object.prototype.hasOwnProperty.call(request, "cost")) {
+      request = { ...request };
+      delete request.cost;
+    }
     return Object.fromEntries(Object.keys(request).sort()
       .map((key) => [key, canonicalize(request[key])]));
   };
@@ -283,10 +299,18 @@ export function previewIncomingEvent(state, request) {
 
 export function buildDeflectionParameters(request) {
   const projectile = request.source === "projectile";
+  const rangedSpell = request.source === "ranged-spell";
+  const meleeSpell = request.source === "melee-spell";
   const catching = projectile && request.catchChoice === "catch";
+  const cost = request.source === "projectile" ? 0 : 1;
   return {
-    kind: projectile ? "missile" : "strike",
-    mode: projectile ? "weapon" : "weapon-melee",
+    kind: projectile || rangedSpell ? "missile" : "strike",
+    mode: request.source === "melee" ? "weapon-melee"
+      : request.source === "melee-spell" ? "other-melee"
+        : request.source === "projectile" ? "weapon"
+          : "other-ranged",
+    source: request.source,
+    cost,
     incomingDamage: request.damage,
     deflectRoll: request.deflectRoll,
     applyDamageToSara: true,
@@ -333,6 +357,10 @@ export function commitIncomingEvent(context, request, operationId) {
   }
   let receipt = null;
   const result = updateSessionState(context, (draft) => {
+    const journalSnapshot = structuredClone(draft);
+    if (journalSnapshot.battleConsole && typeof journalSnapshot.battleConsole === "object") {
+      delete journalSnapshot.battleConsole.journal;
+    }
     const active = draft.battleConsole?.current ?? null;
     if ((active?.id ?? null) !== normalized.request.battleId ||
         active && (!["waiting", "own-turn"].includes(active.phase) ||
@@ -537,9 +565,10 @@ export function commitIncomingEvent(context, request, operationId) {
         kiSpent: 0,
         onFailedSave: "prone-and-speed-zero-until-end-of-target-turn",
         largerTargetHasAdvantage: true,
+        targetSaveOutcome: normalized.request.targetSaveOutcome,
       };
     } else {
-      const techniqueId = normalized.request.source === "projectile"
+      const techniqueId = ["projectile", "ranged-spell"].includes(normalized.request.source)
         ? "ll-monk:deflect-missile" : "ll-monk:deflect-strike";
       if (!getEffectiveSelectedTechniqueIds(draft).has(techniqueId)) {
         throw new Error("Техника отражения не выбрана или сейчас недоступна.");
@@ -554,6 +583,7 @@ export function commitIncomingEvent(context, request, operationId) {
         applyDamageToSara: true,
         incomingDamage: normalized.request.damage,
         deflectRoll: normalized.request.deflectRoll,
+        source: normalized.request.source,
         finalAdjustedDamage: preview.finalRemainder,
         mode: deflection.mode,
         freeHand: deflection.freeHand,
@@ -594,6 +624,17 @@ export function commitIncomingEvent(context, request, operationId) {
     };
     assistant.recentlyCompletedSummaries =
       [...assistant.recentlyCompletedSummaries, receipt].slice(-20);
+    appendBattleJournalEntry(draft, {
+      id: receipt.id,
+      kind: normalized.request.kind,
+      text: normalized.request.kind === "direct-damage"
+        ? `Получен урон: ${normalized.request.damage}`
+        : normalized.request.kind === "deflection"
+          ? `Отражение: урон ${normalized.request.damage}`
+          : normalized.request.kind === "completed-save"
+            ? "Спасбросок цели записан"
+            : "Ответ Ebb & Flow записан",
+    }, journalSnapshot);
     return draft;
   }, {
     operationId,

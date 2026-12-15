@@ -117,6 +117,9 @@ test("production Ebb handler keeps a post-commit exception visible", () => {
   });
   try {
     fireWorkspaceAction(dialog, "incoming-ebb-save");
+    fireWorkspaceAction(dialog, "incoming-ebb-save-outcome", {
+      targetSaveOutcome: "unknown",
+    });
   } finally {
     failAfterCommit();
   }
@@ -132,6 +135,7 @@ test("production Ebb handler keeps a post-commit exception visible", () => {
     kiSpent: 0,
     onFailedSave: "prone-and-speed-zero-until-end-of-target-turn",
     largerTargetHasAdvantage: true,
+    targetSaveOutcome: "unknown",
   });
   assert.equal(getState().ui.turn.reactionUsed, true);
   unsubscribe();

@@ -194,7 +194,9 @@ function applyToCharacter(character, techniqueId, input) {
       return { ok: false, reason: "Недостаточно применений Practiced." };
     }
   }
-  const costResult = usingPracticed ? 0 : parseKiCost(technique, { ...input, character });
+  const costResult = usingPracticed ? 0
+    : technique.id === "ll-monk:deflect-missile" && input.source === "ranged-spell" ? 1
+    : parseKiCost(technique, { ...input, character });
   if (typeof costResult === "object") return { ok: false, reason: costResult.reason };
   if (!Number.isInteger(currentKi) || currentKi < costResult) return { ok: false, reason: "Недостаточно ци." };
 
