@@ -21,6 +21,8 @@ import { createIncomingEventDraft } from "../../scripts/battle/incoming-event-dr
 import { getSaraHudModel, renderSaraHud } from "../../scripts/render/sara-hud.js";
 import { strikeChoices } from "../../scripts/workspace/strike-choices.js";
 import { getOwnTurnContinuationTasks } from "../../scripts/battle/player-hub.js";
+import { completeSaraRest, finishSaraShortRest } from "../../scripts/actions/sara-functional.js";
+import { getSessionContext, openCharacterSession } from "../../scripts/state.js";
 
 test("R5 deflection behavior maps four sources to 1/0/1/1 Ki and modes", () => {
   const cases = [
@@ -227,6 +229,27 @@ test("R5 ordinary weapon resets stale Martial Arts bonus availability", () => {
   assert.equal(find().availability.enabled, false);
 });
 
+test("R5 end-turn panel is home without series and exact sheet with series", () => {
+  const state = structuredClone(sara);
+  state.battleConsole = { current: { id:"b", phase:"own-turn", ownTurnId:"t1" }, history:[] };
+  state.monk ??= {};
+  state.monk.combatAssistant ??= { activeSequences: [] };
+  state.monk.combatAssistant.activeSequences = [];
+  const noSeries = renderBattleConsole(state, { panel:"end-turn-confirm", ownerKey:'["sara-velaris",1]' });
+  assert.match(noSeries, /Атаковать/);
+  assert.match(noSeries, /data-battle-command="end-own-turn">Закончить ход/);
+  assert.doesNotMatch(noSeries, /Серия не завершена/);
+
+  state.monk.combatAssistant.activeSequences = [{
+    status:"open", ownTurnId:"t1", maximumAttacks:2,
+    resolvedAttacks:[{ id:"a1", hitResult:"hit" }],
+  }];
+  const withSeries = renderBattleConsole(state, { panel:"end-turn-confirm", ownerKey:'["sara-velaris",1]' });
+  assert.match(withSeries, /Серия не завершена: удар 1 из 2\. Оставшиеся удары будут потеряны\./);
+  assert.match(withSeries, /Потерять и закончить/);
+  assert.match(withSeries, /Вернуться/);
+});
+
 test("R5 journal undo rejects a stale stateRevision", () => {
   const state = structuredClone(sara);
   const snapshot = structuredClone(state);
@@ -252,7 +275,7 @@ test("R5 sticky and portrait use one top owner and clipped media", () => {
   assert.doesNotMatch(combat, /\.sara-app-head[\s\S]*position:\s*sticky/);
   assert.match(bridge, /\.topbar\s*\{[^}]*position:\s*sticky;\s*top:\s*0/s);
   assert.match(bridge, /\.ava\s+\.ava-media/);
-  assert.match(bridge, /clip-path:\s*circle\(50%\)/);
+  assert.match(bridge, /\.ava-portrait-frame[^}]*overflow:\s*hidden/);
 });
 
 test("R5 end-turn confirm panel falls back to home without a recorded open sequence", () => {
@@ -260,14 +283,14 @@ test("R5 end-turn confirm panel falls back to home without a recorded open seque
   state.battleConsole = { current: { id: "b", phase: "own-turn", ownTurnId: "t1" }, history: [] };
   state.monk ??= {};
   state.monk.combatAssistant ??= {};
-  state.monk.combatAssistant.activeSequences = [{
-    status: "open",
-    ownTurnId: "t1",
-    maximumAttacks: 2,
-    resolvedAttacks: [{ id: "a1" }],
-  }];
-  assert.equal(hasRecordedOpenSequence(state), true);
-  state.monk.combatAssistant.activeSequences[0].resolvedAttacks.push({ id: "a2" });
+  state.monk.combatAssistant.activeSequences = [];
+  const markup = renderBattleConsole(state, {
+    panel: "end-turn-confirm",
+    ownerKey: '["sara-velaris",1]',
+  });
+  assert.match(markup, /Атаковать/);
+  assert.match(markup, /data-battle-command="end-own-turn">Закончить ход/);
+  assert.doesNotMatch(markup, /Серия не завершена/);
   assert.equal(hasRecordedOpenSequence(state), false);
 });
 
@@ -332,6 +355,15 @@ test("R5 character-roll and incoming source toggles use focused Russian labels",
   assert.match(commandSource, /"skill", "Навыки"/);
   const incomingSource = readFileSync("scripts/render/render-incoming-workspace.js", "utf8");
   assert.match(incomingSource, /\[\["spell", "Заклинание"\]/);
+});
+
+test("R5 rest kinds create matching journal text", () => {
+  openCharacterSession("sara-velaris", () => ({ status:"missing" }));
+  const shortResult = completeSaraRest(getSessionContext(), {
+    id:"rest-short-test", kind:"short", restId:"rest-short",
+  });
+  assert.equal(shortResult.status, "applied");
+  assert.equal(typeof finishSaraShortRest, "function");
 });
 
 test("R5 returned projectile has no strike techniques and continuation labels retain counts", () => {

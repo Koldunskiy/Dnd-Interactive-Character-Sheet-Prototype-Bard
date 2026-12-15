@@ -44,7 +44,14 @@ export function applyAvatarMedia(root = document) {
     element.alt = "";
     element.src = src;
   }
-  avatar.prepend(element);
+  let frame = avatar.querySelector(".ava-portrait-frame");
+  if (!frame && avatar.matches(".sara-tab-heading .ava")) {
+    frame = document.createElement("span");
+    frame.className = "ava-portrait-frame";
+    avatar.prepend(frame);
+  }
+  if (frame) frame.prepend(element);
+  else avatar.prepend(element);
   avatar.classList.add("has-media");
   if (initial) initial.hidden = true;
   element.style.borderRadius = "0";

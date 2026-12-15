@@ -426,6 +426,7 @@ function handleIncomingAction(action, button) {
     draft.replyDraft = {
       replyKind,
       parentOperationId,
+      parentSource: replyKind === "deflect-counter" ? draft.source : null,
       continuationId,
       trigger: replyKind === "ebb-unarmed" ? "melee-miss" : null,
       attack: {

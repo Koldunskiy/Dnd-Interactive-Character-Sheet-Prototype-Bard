@@ -23,6 +23,18 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading .ava {
   padding: 0;
 }
 
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading .ava .ava-portrait-frame,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading .ava {
+  border-radius:50%;
+  overflow:visible;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading .ava .ava-portrait-frame {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+}
+
 body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading .ava:active {
   transform: scale(.94);
 }
@@ -388,7 +400,6 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-tab-heading .ava .ava-media {
   width: 100%;
   height: 100%;
   border-radius: 0;
-  clip-path: circle(50%);
   object-fit: cover;
 }
 

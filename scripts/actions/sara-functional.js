@@ -33,8 +33,6 @@ function commit(owner, request, kind, execute) {
       const abilityNames = {
         "sara-dragonhide-belt": "Ци от Пояса из драконьей кожи",
         "sara-potion": "Зелье",
-        "complete-rest": "Восстановление",
-        "finish-short-rest": "Короткий отдых",
       };
       const text = kind === "sara-external-healing"
         ? `Лечение ${Number(request.amount ?? 0)} · ХП ${hpBefore} → ${hpAfter}`

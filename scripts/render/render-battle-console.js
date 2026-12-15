@@ -279,9 +279,6 @@ function renderSaraOwnTurnHome({ commands, view, derived, state }) {
     <h2>Бонусное ${renderTurnStatus(view.budget?.bonusActionAvailable !== false)}</h2>
     <div class="rows">${bonusRows.enabled.map(renderBattleCommandRow).join("")}</div>
     ${renderUnavailableRows(bonusRows.unavailable)}
-    <h2>Движение</h2>
-    <h2>Реакции</h2>
-    <div class="rows"></div>
     ${continuationCards ? `<section class="battle-continue-series-list" aria-label="Продолжение серии">${continuationCards}</section>` : ""}
     <div class="rows battle-quick-rolls battle-own-turn-links">
       ${renderHomeActionCard({ icon: "incoming", title: "По мне атакуют", description: "КД · отражение · спасбросок", actionType: "разбор", hook: 'data-battle-menu="incoming"' })}
@@ -596,7 +593,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     phaseBody = `${uiState.panel === "tools" ? toolsPanel : uiState.panel === "initiative-correct" ? initiativeForm("correct")
       : uiState.panel === "end-turn-confirm" && endTurnSequence ? endTurnConfirm : uiState.panel === "end-turn-confirm" ? home : uiState.panel === "home" ? home : panel}
       ${savedRecordsPanel}`;
-    primaryFooter = ["initiative-correct", "end-turn-confirm"].includes(uiState.panel) ? "" : `<button type="button" class="primary"
+    primaryFooter = ["initiative-correct"].includes(uiState.panel) || uiState.panel === "end-turn-confirm" && endTurnSequence ? "" : `<button type="button" class="primary"
       data-battle-command="end-own-turn">Закончить ход</button>`;
   } else {
     const resumable = ["waiting", "own-turn"].includes(view.battle?.phaseBeforePause);

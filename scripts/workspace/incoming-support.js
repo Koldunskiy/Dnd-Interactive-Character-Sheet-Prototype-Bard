@@ -101,6 +101,7 @@ export function incomingRequestForDraft(draft) {
       ...identity,
       replyKind: draft.replyDraft.replyKind,
       parentOperationId: draft.replyDraft.parentOperationId ?? null,
+      parentSource: draft.replyDraft.parentSource ?? null,
       continuationId: draft.replyDraft.continuationId ?? null,
       trigger: draft.replyDraft.trigger ?? null,
       attack: { ...draft.replyDraft.attack },

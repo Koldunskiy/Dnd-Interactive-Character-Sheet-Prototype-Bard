@@ -68,7 +68,7 @@ export function renderSaraHead(state) {
     avatar.dataset.portraitPick = "";
     avatar.dataset.saraHead = "";
     avatar.setAttribute("aria-label", "Портрет: изменить");
-    avatar.innerHTML = `<span class="ava-initial"></span><span class="cam">${icon("cam", { size: "sm" })}</span>`;
+    avatar.innerHTML = `<span class="ava-portrait-frame"><span class="ava-initial"></span><span class="ava-media-slot"></span></span><span class="cam">${icon("cam", { size: "sm" })}</span>`;
     avatar.addEventListener("click", () => openPortraitEditor(characterId, avatar.querySelector(".ava-initial")?.textContent ?? "С"));
     brand.prepend(avatar);
   }

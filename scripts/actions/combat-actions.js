@@ -224,7 +224,7 @@ function commit(context, operationId, metadata, updater, validate) {
     if (["sara-completed-normal-attack", "sara-completed-bonus-attack",
       "sara-completed-opportunity-attack", "sara-completed-seeking-strike",
       "sara-completed-gentling-touch"].includes(metadata?.kind)) {
-      const sequenceId = metadata.sequenceId;
+      const sequenceId = metadata.sequenceId ?? metadata.actionId;
       const attackId = metadata.attackId;
       const sequence = (draft.monk?.combatAssistant?.activeSequences ?? [])
         .find((entry) => entry.id === sequenceId);
@@ -277,6 +277,7 @@ function normalizeIncomingReplyRequest(request) {
     ownTurnIdAtOpen: request.ownTurnIdAtOpen?.trim() ?? null,
     replyKind: request.replyKind,
     parentOperationId: request.parentOperationId?.trim() ?? null,
+    parentSource: request.parentSource?.trim() ?? null,
     continuationId: request.continuationId?.trim() ?? null,
     trigger: request.trigger === "melee-miss" ? "melee-miss" : null,
     attack: {
@@ -313,7 +314,9 @@ function incomingReplyEvidence(state, request) {
       : { ok: true };
   }
   const parent = readIncomingEventReceipt(state, request.parentOperationId);
-  const expectedSource = request.replyKind === "missile-return" ? "projectile" : "melee";
+  const expectedSource = request.replyKind === "missile-return"
+    ? "projectile"
+    : request.parentSource === "melee-spell" ? "melee-spell" : "melee";
   const outcome = parent?.outcome?.effects;
   if (!parent || parent.kind !== "incoming-event" ||
       parent.request?.kind !== "deflection" ||
@@ -2390,6 +2393,7 @@ export function commitCompletedGentlingTouch(context, raw, operationId) {
   return commit(context, operationId, {
     kind: "sara-completed-gentling-touch",
     sequenceId: request.sequenceId,
+    attackId: request.attackId ?? null,
     expectedUsedSlots: request.expectedUsedSlots,
   }, (draft) => {
     const fresh = previewCompletedGentlingTouch(draft, request);
