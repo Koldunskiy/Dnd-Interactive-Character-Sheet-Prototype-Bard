@@ -6,6 +6,7 @@ import { calculateCharacterRoll } from "./character-roll.js";
 import { calculateRollConsequencePreview } from "./consequences.js";
 import { getSaraRollBreakdown } from "./providers/sara-roll-breakdown.js";
 import { closeRestWindow } from "../functional-mutations.js";
+import { appendBattleJournalEntry } from "../battle/model.js";
 
 const HISTORY_LIMIT = 50;
 const PENDING_CONSEQUENCE_LIMIT = 20;
@@ -163,6 +164,9 @@ function commitNewRoll(record, options, amendment = null) {
   let savedRecord = null;
   let reason = null;
   const result = updateSessionState(mutation.context, (draft) => {
+    const snapshot = structuredClone(draft);
+    if (snapshot.battleConsole && typeof snapshot.battleConsole === "object") delete snapshot.battleConsole.journal;
+    snapshot.__stateRevision = mutation.context.stateRevision;
     draft.characterRolls ??= { records: [] };
     const created = structuredClone(record);
     const records = Array.isArray(draft.characterRolls.records)
@@ -177,6 +181,10 @@ function commitNewRoll(record, options, amendment = null) {
     draft.characterRolls.records = [...records, created];
     trimRollHistory(draft);
     savedRecord = structuredClone(created);
+    appendBattleJournalEntry(draft, {
+      text: `${created.label ?? (record.kind === "saving-throw" ? "Спасбросок" : "Проверка")} · к20 ${created.chosenD20} ${created.totalModifier >= 0 ? "+" : "−"}${Math.abs(created.totalModifier)} = ${created.total}`,
+      kind: "character-roll",
+    }, snapshot);
     return draft;
   }, {
     operationId: options.operationId ?? null,
@@ -187,6 +195,10 @@ function commitNewRoll(record, options, amendment = null) {
     },
   });
   if (result.status !== "applied") return { ...result, reason: reason ?? result.reason };
+  if (Number.isSafeInteger(result.revision)) {
+    const latest = getState().battleConsole?.journal?.at(-1);
+    if (latest?.snapshot) latest.snapshot.__stateRevision = result.revision;
+  }
   return { ...result, record: savedRecord };
 }
 

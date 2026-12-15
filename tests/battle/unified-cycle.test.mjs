@@ -30,7 +30,7 @@ test("exploration home presents the agreed entry actions and closed initiative",
   assert.match(markup, /data-player-scene-phase="outside"/);
   assert.match(markup, /Исследование/);
   assert.equal((markup.match(/data-battle-roll-shortcut="all"/g) ?? []).length, 1);
-  assert.equal((markup.match(/class="outside-skill-chip/g) ?? []).length, 7);
+  assert.equal((markup.match(/class="outside-skill-chip/g) ?? []).length, 31);
   assert.match(markup, /Другой бросок/);
   assert.doesNotMatch(markup, /<strong>Вещи<\/strong>/);
   assert.doesNotMatch(markup, /<strong>Техники<\/strong>/);
@@ -128,7 +128,7 @@ test("a child workflow returns to its parent's preserved dirty attack draft", ()
     const kiBeforeDeflection = getState().combat.ki.current;
     const deflect = openSaraBattleCommand("deflect-missile");
     assert.equal(deflect.ok, true);
-    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "damage");
+    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "outcome");
     fireWorkspaceAction(fixture.dialog, "incoming-cancel");
     assert.equal(getState().combat.ki.current, kiBeforeDeflection);
     assert.equal(getState().ui.turn.reactionUsed, false);

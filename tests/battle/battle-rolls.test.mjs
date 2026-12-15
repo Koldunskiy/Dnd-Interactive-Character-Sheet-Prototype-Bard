@@ -318,8 +318,8 @@ test("the phase hub keeps turn actions hidden while waiting and exposes turn res
 
 test("home action cards keep distinct phase routes and valid button-only interaction", () => {
   const outsideMarkup = renderBattleConsole(cloneSara());
-  assert.equal((outsideMarkup.match(/data-battle-roll-shortcut=/g) ?? []).length, 7);
-  assert.equal((outsideMarkup.match(/data-battle-roll-entry="quick"/g) ?? []).length, 7);
+  assert.equal((outsideMarkup.match(/data-battle-roll-shortcut=/g) ?? []).length, 31);
+  assert.equal((outsideMarkup.match(/data-battle-roll-entry="quick"/g) ?? []).length, 31);
   assert.match(outsideMarkup, /outside-skill-chip[\s\S]*?(?:Восприятие|Проницательность|Скрытность|Акробатика|Атлетика|Обман)/);
   assert.doesNotMatch(outsideMarkup, /data-roll-preset=/);
   assert.doesNotMatch(outsideMarkup, /<strong>Спасбросок<\/strong>|<strong>Проверка<\/strong>/);

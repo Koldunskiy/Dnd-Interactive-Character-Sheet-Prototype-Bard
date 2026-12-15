@@ -46,8 +46,24 @@ export function executeBattleCommand(command, input = {}) {
     transitionResult = transition(draft, input);
     if (!transitionResult.ok) return false;
     if (journalLabels[command]) {
+      let text = journalLabels[command];
+      if (command === "start-battle" && draft.battleConsole?.current?.initiative?.total != null) {
+        text = `Бой начат · инициатива ${draft.battleConsole.current.initiative.total}`;
+      } else if (command === "correct-initiative" && draft.battleConsole?.current?.initiative?.total != null) {
+        text = `Инициатива исправлена: ${draft.battleConsole.current.initiative.total}`;
+      } else if (command === "begin-own-turn") {
+        const kiBefore = Number(journalSnapshot.combat?.ki?.current ?? draft.combat?.ki?.current);
+        const kiAfter = Number(draft.combat?.ki?.current);
+        text = `Мой ход №${draft.ui.turn.turnNumber}${kiAfter > kiBefore ? " · Воинский дух +1 ци" : ""}`;
+      } else if (command === "end-own-turn") {
+        text = "Ход закончен";
+      } else if (command === "resume-battle") {
+        text = "Бой продолжается";
+      } else if (command === "end-battle") {
+        text = "Бой завершён";
+      }
       appendBattleJournalEntry(draft, {
-        text: journalLabels[command],
+        text,
         kind: "battle-command",
       }, journalSnapshot);
     }
@@ -56,9 +72,21 @@ export function executeBattleCommand(command, input = {}) {
   if (transitionResult && !transitionResult.ok) {
     return { status: "rejected", reason: transitionResult.reason };
   }
-  return result.status === "applied"
-    ? { ...result, ...transitionResult }
-    : result;
+  if (result.status === "applied" && Number.isSafeInteger(result.revision)) {
+    const latest = getState().battleConsole?.journal?.at(-1);
+    if (latest?.snapshot) latest.snapshot.__stateRevision = result.revision;
+  }
+  if (result.status === "applied") {
+    const appliedState = getState();
+    if (journalSnapshot && appliedState.battleConsole?.journal) {
+      const latest = appliedState.battleConsole.journal.at(-1);
+      if (latest?.snapshot && Number.isSafeInteger(result.revision)) {
+        latest.snapshot.__stateRevision = result.revision;
+      }
+    }
+    return { ...result, ...transitionResult };
+  }
+  return result;
 }
 
 export function executeBattleBoundaryInDraft(character, reason) {

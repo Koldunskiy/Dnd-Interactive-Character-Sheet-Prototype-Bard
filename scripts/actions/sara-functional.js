@@ -14,16 +14,37 @@ import {
   useDragonhideBelt,
 } from "../functional-mutations.js";
 import { executeBattleBoundaryInDraft } from "../battle/battle-commands.js";
-import { commitFunctionalSessionOperation } from "../state.js";
+import { commitFunctionalSessionOperation, getState } from "../state.js";
+import { appendBattleJournalEntry } from "../battle/model.js";
 import {
   createTechniqueDraft,
   validateTechniqueDraft,
 } from "../technique-editor.js";
 
 function commit(owner, request, kind, execute) {
-  return commitFunctionalSessionOperation(owner, request.id, execute, {
+  const result = commitFunctionalSessionOperation(owner, request.id, (candidate) => {
+    const snapshot = structuredClone(candidate);
+    if (snapshot.battleConsole && typeof snapshot.battleConsole === "object") delete snapshot.battleConsole.journal;
+    snapshot.__stateRevision = owner.stateRevision;
+    const outcome = execute(candidate);
+    if (outcome?.state && kind !== "sara-canonical-item") {
+      const hpBefore = Number(snapshot.combat?.hp?.current ?? candidate.combat?.hp?.current);
+      const hpAfter = Number(outcome.state.combat?.hp?.current);
+      const text = kind === "sara-external-healing"
+        ? `Лечение ${Number(request.amount ?? 0)} · ХП ${hpBefore} → ${hpAfter}`
+        : kind === "complete-rest" || kind === "finish-short-rest" ? "Восстановление выполнено"
+        : "Способность Сары применена";
+      appendBattleJournalEntry(outcome.state, { text, kind }, snapshot);
+    }
+    return outcome;
+  }, {
     metadata: { kind, functionalOperationId: request.id },
   });
+  if (result.status === "applied" && Number.isSafeInteger(result.revision)) {
+    const latest = getState().battleConsole?.journal?.at(-1);
+    if (latest?.snapshot) latest.snapshot.__stateRevision = result.revision;
+  }
+  return result;
 }
 
 export function receiveSaraExternalHealing(owner, request) {

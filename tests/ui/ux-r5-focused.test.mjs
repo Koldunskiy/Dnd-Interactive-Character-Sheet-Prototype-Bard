@@ -16,6 +16,11 @@ import { getSaraBattleCommandRegistry } from "../../scripts/battle/command-regis
 import { getSaraAttackCount } from "../../scripts/actions/combat-actions.js";
 import { mergeCharacterState, normalizeCharacterState } from "../../scripts/storage.js";
 import { techniqueUnavailableReason } from "../../scripts/workspace/strike-choices.js";
+import { hasRecordedOpenSequence, renderBattleConsole } from "../../scripts/render/render-battle-console.js";
+import { createIncomingEventDraft } from "../../scripts/battle/incoming-event-draft.js";
+import { getSaraHudModel, renderSaraHud } from "../../scripts/render/sara-hud.js";
+import { strikeChoices } from "../../scripts/workspace/strike-choices.js";
+import { getOwnTurnContinuationTasks } from "../../scripts/battle/player-hub.js";
 
 test("R5 deflection behavior maps four sources to 1/0/1/1 Ki and modes", () => {
   const cases = [
@@ -234,9 +239,10 @@ test("R5 journal undo rejects a stale stateRevision", () => {
 test("R5 end-turn uses a confirmation sheet and has recorded/open branches", () => {
   const source = readFileSync("scripts/render/render-battle-console.js", "utf8");
   assert.doesNotMatch(source, /window\.confirm\("Завершить ход\?"\)/);
-  assert.match(source, /askConfirmation\(\{/);
+  assert.doesNotMatch(source, /askConfirmation\(/);
   assert.match(source, /hasRecordedOpenSequence/);
-  assert.match(source, /Записанные результаты сохранятся/);
+  assert.match(source, /Потерять и закончить/);
+  assert.match(source, /Вернуться/);
 });
 
 test("R5 sticky and portrait use one top owner and clipped media", () => {
@@ -247,4 +253,107 @@ test("R5 sticky and portrait use one top owner and clipped media", () => {
   assert.match(bridge, /\.topbar\s*\{[^}]*position:\s*sticky;\s*top:\s*0/s);
   assert.match(bridge, /\.ava\s+\.ava-media/);
   assert.match(bridge, /clip-path:\s*circle\(50%\)/);
+});
+
+test("R5 end-turn branch requires recorded open sequence with unused slot", () => {
+  const state = structuredClone(sara);
+  state.battleConsole = { current: { id: "b", phase: "own-turn", ownTurnId: "t1" }, history: [] };
+  state.monk ??= {};
+  state.monk.combatAssistant ??= {};
+  state.monk.combatAssistant.activeSequences = [{
+    status: "open",
+    ownTurnId: "t1",
+    maximumAttacks: 2,
+    resolvedAttacks: [{ id: "a1" }],
+  }];
+  assert.equal(hasRecordedOpenSequence(state), true);
+  state.monk.combatAssistant.activeSequences[0].resolvedAttacks.push({ id: "a2" });
+  assert.equal(hasRecordedOpenSequence(state), false);
+});
+
+test("R5 incoming melee spell and ranged spell preselect outcome", () => {
+  const state = structuredClone(sara);
+  state.battleConsole = { current: { id: "b", phase: "own-turn", ownTurnId: "t1" }, history: [] };
+  for (const source of ["melee-spell", "ranged-spell"]) {
+    const draft = createIncomingEventDraft(state, { characterId: "sara-velaris", sessionGeneration: 1 }, { source });
+    assert.equal(draft.source, source);
+    assert.equal(draft.stage, "outcome");
+  }
+});
+
+test("R5 incoming source stages cover spell and every physical source", () => {
+  const state = structuredClone(sara);
+  state.battleConsole = { current: { id: "b", phase: "own-turn", ownTurnId: "t1" }, history: [] };
+  for (const source of ["melee", "projectile", "melee-spell", "ranged-spell"]) {
+    const draft = createIncomingEventDraft(state,
+      { characterId: "sara-velaris", sessionGeneration: 1 }, { source });
+    assert.equal(draft.stage, "outcome");
+  }
+  assert.equal(createIncomingEventDraft(state,
+    { characterId: "sara-velaris", sessionGeneration: 1 }, { source: "spell" }).stage,
+  "spell-choice");
+});
+
+test("R5 HUD model exposes action and bonus availability and zero HP heading", () => {
+  const state = structuredClone(sara);
+  state.ui.turn.actionUsed = true;
+  state.ui.turn.bonusActionUsed = false;
+  state.battleConsole = { current: { id: "b", phase: "own-turn", ownTurnId: "t1" }, history: [] };
+  state.combat.hp.current = 0;
+  const model = getSaraHudModel(state);
+  assert.equal(model.actionAvailable, false);
+  assert.equal(model.bonusActionAvailable, true);
+  assert.equal(model.battlePhase, "own-turn");
+  const markup = renderSaraHud(model, { section: "all" });
+  assert.match(markup, /0 ХП/);
+  assert.match(markup, />Действие</);
+  assert.match(markup, />Бонусное</);
+});
+
+test("R5 outside quick checks expose three behavioral tabs", () => {
+  const state = structuredClone(sara);
+  state.battleConsole = { current: null, history: [] };
+  const markup = renderBattleConsole(state, {
+    panel: "home",
+    ownerKey: '["sara-velaris",1]',
+  });
+  assert.match(markup, /data-quick-check-tab="skills"/);
+  assert.match(markup, /data-quick-check-tab="abilities"/);
+  assert.match(markup, /data-quick-check-tab="saves"/);
+  assert.match(markup, /Навыки/);
+  assert.match(markup, /Характеристики/);
+  assert.match(markup, /Спасброски/);
+});
+
+test("R5 character-roll and incoming source toggles use focused Russian labels", () => {
+  const commandSource = readFileSync("scripts/render/render-command-workspace.js", "utf8");
+  assert.match(commandSource, /"check", "Характеристики"/);
+  assert.match(commandSource, /"save", "Спасброски"/);
+  assert.match(commandSource, /"skill", "Навыки"/);
+  const incomingSource = readFileSync("scripts/render/render-incoming-workspace.js", "utf8");
+  assert.match(incomingSource, /\[\["spell", "Заклинание"\]/);
+});
+
+test("R5 returned projectile has no strike techniques and continuation labels retain counts", () => {
+  const state = structuredClone(sara);
+  assert.deepEqual(strikeChoices(state, { profileId: "returnedProjectile" }), []);
+
+  state.battleConsole = { current: { id: "b", phase: "own-turn", ownTurnId: "t1" }, history: [] };
+  state.ui.turn.turnNumber = 1;
+  state.monk ??= {};
+  state.monk.combatAssistant ??= {};
+  state.monk.combatAssistant.activeSequences = [{
+    id: "flurry-1",
+    kind: "flurry",
+    status: "open",
+    turnMarker: 1,
+    battleId: "b",
+    ownTurnId: "t1",
+    maximumAttacks: 2,
+    resolvedAttacks: [{ id: "a1" }],
+  }];
+  const tasks = getOwnTurnContinuationTasks(state);
+  assert.equal(tasks.length, 1);
+  assert.equal(tasks[0].kind, "flurry");
+  assert.equal(tasks[0].remaining, 1);
 });

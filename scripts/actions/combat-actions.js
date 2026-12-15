@@ -22,6 +22,7 @@ import {
   writeSeekingHistory,
 } from "../combat/seeking-history.js";
 import { readIncomingEventReceipt } from "./incoming-event.js";
+import { appendBattleJournalEntry } from "../battle/model.js";
 
 const SAVE_ABILITIES = Object.freeze({
   "ll-monk:empowered-strike": "strength",
@@ -210,7 +211,30 @@ export function getSaraAttackCount(character, kind = "attack-action") {
 function commit(context, operationId, metadata, updater, validate) {
   if (!operationId) return reject("Для операции требуется стабильный идентификатор.");
   if (!isCurrentSession(context)) return reject("stale-session");
-  return updateSessionState(context, updater, { operationId, metadata, validate });
+  let snapshot = null;
+  const textByKind = {
+    "sara-completed-normal-attack": "Атака действия записана",
+    "sara-completed-bonus-attack": "Бонусная атака записана",
+    "sara-completed-opportunity-attack": "Ответная атака записана",
+    "sara-completed-seeking-strike": "Атака записана",
+    "sara-completed-gentling-touch": "Gentling Touch записан",
+  };
+  const wrappedUpdater = (draft) => {
+    snapshot = structuredClone(draft);
+    if (snapshot.battleConsole && typeof snapshot.battleConsole === "object") delete snapshot.battleConsole.journal;
+    snapshot.__stateRevision = context.stateRevision;
+    const next = updater(draft);
+    if (next === false) return next;
+    const text = textByKind[metadata?.kind];
+    if (text) appendBattleJournalEntry(draft, { text, kind: "attack-series" }, snapshot);
+    return draft;
+  };
+  const result = updateSessionState(context, wrappedUpdater, { operationId, metadata, validate });
+  if (result.status === "applied" && snapshot) {
+    const latest = getState().battleConsole?.journal?.at(-1);
+    if (latest?.snapshot && Number.isSafeInteger(result.revision)) latest.snapshot.__stateRevision = result.revision;
+  }
+  return result;
 }
 
 const INCOMING_REPLY_KINDS = new Set(["deflect-counter", "missile-return", "ebb-unarmed"]);
@@ -1244,6 +1268,10 @@ export function commitCompletedBonusAttack(context, request, operationId) {
     const first = !sequence;
     if (first) {
       const level = Number(draft.profile?.level);
+      if (draft.ui?.turn?.bonusActionUsed === true &&
+          (input.sequenceKind === "bonus-unarmed" || input.sequenceKind === "flurry")) {
+        throw new Error("Бонусное действие уже потрачено.");
+      }
       if (assistant.activeSequences.some((entry) => entry.id === input.sequenceId) ||
           assistant.activeSequences.some((entry) => entry.status === "open" &&
             !mayRunAlongside(input.sequenceKind, entry.kind)) ||
