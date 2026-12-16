@@ -286,6 +286,86 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .combat-budget__item { flex: 1 1 0; display:
 body.sara-ux.sara-ux.sara-ux.sx-v11 .combat-budget__item.is-spent { border-color: var(--sx-line); background: transparent; color: var(--sx-muted); font-weight: 500; text-decoration: line-through; opacity: .7; }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .workspace-hint { margin: 6px 0 0; padding: 8px 10px; border: 1px solid var(--sx-primary2); border-radius: 10px; background: var(--sx-sel); color: var(--sx-text); font-size: 13px; }
 
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-hud__turn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sx-s2);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-hud__turn-chips .chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid var(--sx-accent);
+  border-radius: var(--sx-radius-pill);
+  background: var(--sx-sel);
+  color: var(--sx-text);
+  font-size: var(--sx-fs-sm);
+  font-weight: 700;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-hud__turn-chips .chip.is-available {
+  border-color: var(--sx-accent);
+  background: var(--sx-sel);
+  color: var(--sx-text);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-hud__turn-chips .chip.is-spent {
+  border-color: var(--sx-line);
+  background: transparent;
+  color: var(--sx-muted);
+  text-decoration: line-through;
+  opacity: .7;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-end-turn-confirm {
+  display: grid;
+  gap: var(--sx-s2);
+  margin: var(--sx-s3) 0;
+  padding: var(--sx-s3);
+  border: 1px solid var(--accent-tertiary);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-danger-bg);
+  color: var(--sx-text);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-end-turn-confirm h2,
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-end-turn-confirm p {
+  margin: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-end-turn-confirm__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sx-s2);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-end-turn-confirm__actions button {
+  min-height: 44px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-continue-series-list {
+  display: grid;
+  gap: var(--sx-s2);
+  width: 100%;
+  min-width: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-continue-series {
+  display: grid;
+  gap: var(--sx-s1);
+  min-width: 0;
+  padding: var(--sx-s3);
+  border: 1px solid var(--sx-primary2);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-sel);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-continue-series button {
+  min-height: 44px;
+}
+
 body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-home-action,
 body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row {
   display: grid;
@@ -337,6 +417,11 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-quick-tabs [role="tab"] {
   width: 100%;
   min-width: 0;
   min-height: 44px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-quick-tabs [role="tab"][aria-selected="true"] {
+  border: 1px solid var(--sx-accent);
+  background: var(--sx-sel);
 }
 
 body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-skill-chip--other {

@@ -14,7 +14,7 @@ import {
   useDragonhideBelt,
 } from "../functional-mutations.js";
 import { executeBattleBoundaryInDraft } from "../battle/battle-commands.js";
-import { commitFunctionalSessionOperation, getState } from "../state.js";
+import { commitFunctionalSessionOperation } from "../state.js";
 import {
   createTechniqueDraft,
   validateTechniqueDraft,

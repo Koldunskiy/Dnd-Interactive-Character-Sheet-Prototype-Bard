@@ -190,13 +190,6 @@ body:has(.page[data-character-id="sara-velaris"][data-sara-theme="wine-gold"]) .
   cursor: pointer;
 }
 
-.page[data-character-id="sara-velaris"] .service-menu__summary::before {
-  content: "⚙";
-  font-size: 18px;
-  line-height: 1;
-  color: var(--sara-text);
-}
-
 .page[data-character-id="sara-velaris"] .service-menu__summary::-webkit-details-marker {
   display: none;
 }

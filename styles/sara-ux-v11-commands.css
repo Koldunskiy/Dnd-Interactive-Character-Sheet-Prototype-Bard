@@ -1,4 +1,11 @@
 /* Sara UX v11 · incoming attacks and command panels. */
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-source-categories{
+  display:grid;
+  gap:var(--sx-s2);
+  width:100%;
+  min-width:0;
+  overflow:visible;
+}
 body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-source-category{
   display:grid;
   width:100%;

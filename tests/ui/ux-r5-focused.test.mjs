@@ -338,6 +338,8 @@ test("R5 returned projectile has no strike techniques and continuation labels re
 test("3a character-roll has one nav control and close/back states", () => {
   const source = readFileSync("scripts/render/render-command-workspace.js", "utf8");
   assert.match(source, /session\.scenarioId === "character-roll"/);
+  assert.doesNotMatch(source, /characterRollBack/);
+  assert.doesNotMatch(source, /data-workspace-action="\$\{[^}]*back/);
 
   const state = structuredClone(sara);
   const navMarkup = (view) => {
@@ -366,8 +368,8 @@ test("3a character-roll has one nav control and close/back states", () => {
   }, state);
   const rollResultNav = navMarkup(rollResultView);
   assert.equal((rollResultNav.match(/<button\b/g) ?? []).length, 1);
-  assert.match(rollResultNav, /data-workspace-action="back"[^>]*>Назад<\/button>/);
-  assert.doesNotMatch(rollResultNav, /data-workspace-action="close"|Закрыть/);
+  assert.match(rollResultNav, /data-workspace-action="close"[^>]*>Закрыть<\/button>/);
+  assert.doesNotMatch(rollResultNav, /data-workspace-action="back"|Назад/);
 
   const returnedInputView = renderCommandWorkspace({
     workspaceType: "command",
@@ -408,6 +410,7 @@ test("3b service gear is native and Sara has exactly one opener", () => {
   const indexSource = readFileSync("index.html", "utf8");
   const headSource = readFileSync("scripts/render/sara-head.js", "utf8");
   const saraCss = readFileSync("styles/sara-ui.css", "utf8");
+  const bridgeCss = readFileSync("styles/sara-ux-bridge.css", "utf8");
   const profileCss = readFileSync("styles/sara-ux-v11-profile.css", "utf8");
 
   assert.equal((indexSource.match(/class="service-menu"/g) ?? []).length, 1);
@@ -416,14 +419,27 @@ test("3b service gear is native and Sara has exactly one opener", () => {
   assert.doesNotMatch(profileCss, /\.sara-head__gear/);
   assert.match(saraCss, /\.page\[data-character-id="sara-velaris"\] \.service-menu__summary/);
   assert.match(saraCss, /width:\s*44px[\s\S]*height:\s*44px/);
-  assert.match(saraCss, /content:\s*"⚙"/);
+  assert.doesNotMatch(saraCss, /content:\s*"⚙"/);
+  assert.doesNotMatch(saraCss, /\.page\[data-character-id="sara-velaris"\]\s+\.service-menu__summary::before/);
+  assert.match(bridgeCss, /\.service-menu__summary::before\s*\{[\s\S]*-webkit-mask:[\s\S]*data:image\/svg\+xml/);
+  assert.doesNotMatch(bridgeCss, /\.service-menu__summary::before[\s\S]*content:\s*"⚙"/);
+  assert.match(bridgeCss, /margin-top:\s*calc\(\(var\(--sx-ava,\s*72px\)\s*-\s*44px\)\s*\/\s*2\)/);
 });
 
 test("3c outside tabs are equal and incoming source categories are full 44px cards", () => {
   const combatCss = readFileSync("styles/sara-ux-v11-combat.css", "utf8");
   const incomingCss = readFileSync("styles/sara-ux-v11-commands.css", "utf8");
   assert.match(combatCss, /\.outside-quick-tabs\s*\{[\s\S]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(combatCss, /\.outside-quick-tabs\s+\[role="tab"\]\[aria-selected="true"\]\s*\{[\s\S]*border:\s*1px\s+solid\s+var\(--sx-accent\)[\s\S]*background:\s*var\(--sx-sel\)/);
   assert.match(combatCss, /\.outside-skill-chip--other\s*\{[\s\S]*width:\s*100%/);
+  assert.match(combatCss, /\.battle-end-turn-confirm\s*\{/);
+  assert.match(combatCss, /\.battle-end-turn-confirm__actions\s*\{/);
+  assert.match(combatCss, /\.sara-hud__turn-chips\s*\{/);
+  assert.match(combatCss, /\.sara-hud__turn-chips\s+\.chip\.is-available\s*\{/);
+  assert.match(combatCss, /\.sara-hud__turn-chips\s+\.chip\.is-spent\s*\{/);
+  assert.match(combatCss, /\.battle-continue-series-list\s*\{/);
+  assert.match(combatCss, /\.battle-continue-series\s*\{/);
+  assert.match(incomingCss, /\.incoming-source-categories\s*\{[\s\S]*display:grid[\s\S]*gap:var\(--sx-s2\)[\s\S]*overflow:visible/);
   assert.match(incomingCss, /\.incoming-source-category\s*\{[\s\S]*width:\s*100%[\s\S]*min-width:\s*0/);
   assert.match(incomingCss, /\.incoming-source-category button\s*\{[\s\S]*min-height:\s*44px/);
 });

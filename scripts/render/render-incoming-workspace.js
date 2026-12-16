@@ -108,7 +108,9 @@ function renderIncomingHeader(stage, draft) {
     } else {
       actions += button("incoming-cancel", "Отмена");
     }
-  } else if (stage === "outcome") {
+  } else if (["deflect", "spell-choice", "save-input", "save-consequence", "reply-input", "reply-damage"].includes(stage)) {
+    actions = `${button("incoming-back", "Назад")}${button("incoming-cancel", "Отмена")}`;
+  } else if (["outcome", "ebb-save"].includes(stage)) {
     actions = button("incoming-cancel", "Отмена");
   }
   return `<div class="incoming-workspace__heading">
@@ -123,13 +125,18 @@ export function renderIncomingSaveFooter(session, state) {
   if (draft.stage === "save-input") {
     const projection = projectSavingThrow(state, { ...save, amendment: null });
     const autoReady = projection.ok && projection.baseOutcome != null;
-    return `${save.baseOutcomeMode === "manual" ? `${button("incoming-save-success", "Успех")}
-      ${button("incoming-save-failure", "Провал")}${button("incoming-save-unknown", "Пока неизвестно")}
-      ${button("incoming-save-auto", "Вернуться к расчёту по СЛ")}` :
-      `${autoReady ? button("incoming-save-continue", "К последствиям", 'class="btn btn--primary"') :
-        `${button("incoming-save-success", "Успех")}${button("incoming-save-failure", "Провал")}${button("incoming-save-unknown", "Пока неизвестно")}`}
-      ${button("incoming-save-override", "Указать исход по решению ведущего")}`}
-      ${button("incoming-back", "Назад")}${button("incoming-cancel", "Отмена")}`;
+    if (save.baseOutcomeMode === "manual") {
+      return `${button("incoming-save-success", "Успех")}
+        ${button("incoming-save-failure", "Провал")}
+        ${button("incoming-save-unknown", "Пока неизвестно")}
+        ${button("incoming-save-auto", "Вернуться к расчёту по СЛ")}`;
+    }
+    return `${autoReady
+      ? button("incoming-save-continue", "К последствиям", 'class="btn btn--primary"')
+      : `${button("incoming-save-success", "Успех")}
+        ${button("incoming-save-failure", "Провал")}
+        ${button("incoming-save-unknown", "Пока неизвестно")}`}
+      ${button("incoming-save-override", "Указать исход по решению ведущего")}`;
   }
   if (draft.stage === "save-consequence") {
     const projection = projectSavingThrow(state, save);
@@ -141,8 +148,7 @@ export function renderIncomingSaveFooter(session, state) {
     return `${button("incoming-apply-save",
       amendmentSelected ? "Применить результат · 1 ци"
         : projection.ok && projection.finalOutcome === "unknown" ? "Записать без исхода" : "Применить результат",
-      `class="btn btn--primary"${!projection.ok || projection.canCommit !== true || needsFinalOutcome || amendmentUnavailable ? " disabled" : ""}`)}
-      ${button("incoming-back", "Назад")}${button("incoming-cancel", "Отмена")}`;
+    `class="btn btn--primary"${!projection.ok || projection.canCommit !== true || needsFinalOutcome || amendmentUnavailable ? " disabled" : ""}`)}`;
   }
   return "";
 }
@@ -328,23 +334,21 @@ export function renderIncomingWorkspace(session, state) {
         </div>
         <p>Эффект со спасброском</p>`;
       footer = `${button("incoming-source-spell", "Бросить спасбросок", 'class="btn btn--primary"')}
-        ${button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
+        `;
       break;
     case "ebb-save":
       body = `<p>Спасбросок Ловкости цели, СЛ ${derived.monk.techniqueSaveDc}.</p>
         <p class="workspace-hint" role="note">Крупнее вас: преимущество.</p>`;
       footer = `${button("incoming-ebb-save-outcome", "Успех", 'data-target-save-outcome="success"')}
         ${button("incoming-ebb-save-outcome", "Провал", 'data-target-save-outcome="failure"')}
-        ${button("incoming-ebb-save-outcome", "Мастер не сказал", 'data-target-save-outcome="unknown"')}
-        ${button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
+        ${button("incoming-ebb-save-outcome", "Мастер не сказал", 'data-target-save-outcome="unknown"')}`;
       break;
     case "miss-response":
       body = `<p>Промах не меняет ХП.</p>${["melee", "melee-spell"].includes(draft.source) && ebbAvailable
         ? '<p class="workspace-hint" role="note">Если цель крупнее вас, спасбросок Ловкости она совершает с преимуществом.</p>' : ""}`;
       footer = `${button("incoming-finish-miss", "Завершить событие")}
         ${["melee", "melee-spell"].includes(draft.source) && ebbAvailable ? button("incoming-ebb-save", "Ответить на промах вблизи · спасбросок цели") : ""}
-        ${["melee", "melee-spell"].includes(draft.source) && ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}
-        ${button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
+        ${["melee", "melee-spell"].includes(draft.source) && ebbAvailable ? button("incoming-ebb-unarmed", "Ответить на промах вблизи · безоружный удар") : ""}`;
       break;
     case "damage":
       body = `<h2>Попали · ${escapeHtml(INCOMING_SOURCE_LABELS[draft.source] ?? draft.source)}</h2>
@@ -361,8 +365,7 @@ export function renderIncomingWorkspace(session, state) {
             : `${button("incoming-open-deflect", "Отразить", "disabled")}<small class="incoming-deflect-reason">${deflectReasonText}</small>`)
           : ""}
         ${draft.source === "spell" ? button("incoming-spell-save", "Пройти спасбросок") : ""}
-        ${draft.source === "spell" ? button("incoming-spell-damage", "Получить урон") : ""}
-        ${draft.mode === "direct-damage" ? "" : button("incoming-cancel", "Отмена", 'class="btn btn--link"')}`;
+        ${draft.source === "spell" ? button("incoming-spell-damage", "Получить урон") : ""}`;
       break;
     case "deflect":
       body = `<p>КД ${derived.armorClass}</p>
@@ -373,13 +376,12 @@ export function renderIncomingWorkspace(session, state) {
         <div data-incoming-catch-controls>${renderIncomingCatchControls(session, state)}</div>
         <div data-incoming-preview>${renderIncomingPreview(session, state)}</div>`;
       footer = `${button("incoming-apply-deflection", "Применить отражение", 'class="btn btn--primary"')}
-        ${button("incoming-back", "Назад")}${button("incoming-cancel", "Отмена")}`;
+        `;
       break;
     case "spell-choice":
       body = "<p>Выберите, как разрешено заклинание.</p>";
       footer = `${button("incoming-spell-damage", "Получить урон")}
-        ${button("incoming-spell-save", "Пройти спасбросок")}
-        ${button("incoming-back", "Назад")}${button("incoming-cancel", "Отмена")}`;
+        ${button("incoming-spell-save", "Пройти спасбросок")}`;
       break;
     case "save-input":
       {
@@ -540,9 +542,7 @@ export function renderIncomingWorkspace(session, state) {
         </section>`;
       footer = `${button("incoming-reply-submit",
         reply.replyKind === "missile-return" ? "Вернуть снаряд · 1 ци" : "Записать ответный удар",
-        'class="btn btn--primary"')}
-        ${button("incoming-reply-back", "Назад")}
-        ${button("incoming-reply-cancel", "Отмена")}`;
+        'class="btn btn--primary"')}`;
       break;
     }
     case "reply-result": {

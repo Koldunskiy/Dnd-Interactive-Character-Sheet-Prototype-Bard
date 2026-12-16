@@ -210,15 +210,7 @@ export function getSaraAttackCount(character, kind = "attack-action") {
 function commit(context, operationId, metadata, updater, validate) {
   if (!operationId) return reject("Для операции требуется стабильный идентификатор.");
   if (!isCurrentSession(context)) return reject("stale-session");
-  const wrappedUpdater = (draft) => {
-    const next = updater(draft);
-    if (next === false) return next;
-    if (next && typeof next === "object" && next !== draft) {
-      Object.assign(draft, next);
-    }
-    return draft;
-  };
-  const result = updateSessionState(context, wrappedUpdater, { operationId, metadata, validate });
+  const result = updateSessionState(context, updater, { operationId, metadata, validate });
   return result;
 }
 

@@ -696,11 +696,8 @@ export function renderCommandWorkspace(session, state) {
   const unavailableReason = session.command?.availability?.enabled
     ? "" : session.command?.availability?.reasonRu ?? "Команда больше недоступна.";
   const isTechniqueApplication = session.scenarioId?.startsWith("monk-technique:");
-  const characterRollBack = session.scenarioId === "character-roll" &&
-    (session.currentStep === "roll-result" ||
-      (session.currentStep === "command-input" && session.returnStep === "command-input"));
   const navMarkup = session.scenarioId === "character-roll"
-    ? `<button type="button" class="btn btn--utility" data-workspace-action="${characterRollBack ? "back" : "close"}">${characterRollBack ? "Назад" : "Закрыть"}</button>`
+    ? `<button type="button" class="btn btn--utility" data-workspace-action="close">Закрыть</button>`
     : `<button type="button" class="btn btn--utility" data-workspace-action="back">Назад</button>
       <button type="button" class="btn btn--utility" data-workspace-action="close">Закрыть</button>`;
   const header = `<div class="workspace-nav">${navMarkup}</div>
