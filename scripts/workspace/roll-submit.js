@@ -47,6 +47,8 @@ function finishRollMutation(result) {
   session.appliedUnsaved = result.persistence?.ok === false;
   session.status = session.appliedUnsaved ? "Применено, но не сохранено." : "";
   session.error = "";
+  session.returnStep = "command-input";
+  session.returnStepKey = stepKey("command-input", session.scenarioId);
   session.currentStep = "roll-result";
   session.currentStepKey = stepKey("roll-result", session.scenarioId);
   session.stepLabel = "Результат броска · исход и последствие";

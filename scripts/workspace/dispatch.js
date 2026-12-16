@@ -1444,7 +1444,17 @@ function handleActionCore(action, button = null) {
   } else if (action === "back" &&
       !((session.pendingAttackIntent || session.pendingSeekingIntent) &&
         (session.readOnly || session.submitting || session.appliedUnsaved))) {
-    if (session.currentStep === "damage-input" && session.pendingSeekingIntent &&
+    if (session.workspaceType === "command" && session.scenarioId === "character-roll" &&
+        session.currentStep === "roll-result") {
+      session.currentStep = session.returnStep ?? "command-input";
+      session.currentStepKey = session.returnStepKey ??
+        stepKey("command-input", session.scenarioId);
+      session.returnStep = null;
+      session.returnStepKey = null;
+      session.rollRecord = null;
+      session.dirty = true;
+      render();
+    } else if (session.currentStep === "damage-input" && session.pendingSeekingIntent &&
         !session.readOnly && !session.submitting && !session.appliedUnsaved) {
       const intent = session.pendingSeekingIntent;
       session.pendingSeekingIntent = null;

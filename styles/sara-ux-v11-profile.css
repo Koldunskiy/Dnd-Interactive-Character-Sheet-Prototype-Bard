@@ -446,12 +446,3 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-name strong { margin-top: 2
 body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-roll, body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-row .save-toggle-btn { min-height: 44px; height: 44px; border: 1px solid var(--sx-line); border-radius: 12px; }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-roll b { font-size: 24px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .profile-ability-roll.prof { border-color: var(--sx-primary2); }
-body.sara-ux.sara-ux.sara-ux.sx-v11 .sara-head__gear {
-  width:44px;
-  min-height:44px;
-  border-radius:50%;
-  border:1px solid var(--sx-line);
-  background:var(--sx-card);
-  color:var(--sx-text);
-  padding:0;
-}

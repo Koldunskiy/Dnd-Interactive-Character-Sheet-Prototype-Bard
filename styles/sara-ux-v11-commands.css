@@ -1,4 +1,26 @@
 /* Sara UX v11 · incoming attacks and command panels. */
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-source-category{
+  display:grid;
+  width:100%;
+  min-width:0;
+  gap:8px;
+  padding:12px;
+  border:1px solid var(--sx-line);
+  border-radius:14px;
+  background:var(--sx-card);
+  box-sizing:border-box;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-source-category .two{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  width:100%;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-source-category button{
+  width:100%;
+  min-width:0;
+  min-height:44px;
+}
 body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-workspace__heading{
   display:flex;
   align-items:center;

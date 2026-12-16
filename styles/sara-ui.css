@@ -173,11 +173,28 @@ body:has(.page[data-character-id="sara-velaris"][data-sara-theme="wine-gold"]) .
 }
 
 .page[data-character-id="sara-velaris"] .service-menu__summary {
+  width: 44px;
+  height: 44px;
   min-width: 44px;
   min-height: 44px;
-  padding: 8px;
+  display: grid;
+  place-items: center;
+  padding: 0;
   list-style: none;
-  font-size: 13px;
+  border: 1px solid var(--sara-border);
+  border-radius: 50%;
+  background: var(--sara-card);
+  color: var(--sara-text);
+  font-size: 0;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.page[data-character-id="sara-velaris"] .service-menu__summary::before {
+  content: "⚙";
+  font-size: 18px;
+  line-height: 1;
+  color: var(--sara-text);
 }
 
 .page[data-character-id="sara-velaris"] .service-menu__summary::-webkit-details-marker {
