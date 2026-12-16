@@ -38,7 +38,8 @@ test("W6 unified roll sheet exposes three tabs and no legacy select controls", (
   assert.match(view.body, /value="check"/);
   assert.match(view.body, /value="save"/);
   assert.match(view.body, /value="skill"/);
-  assert.match(view.body, /data-choice-group="id"/);
+  assert.match(view.body, /roll-pick-options/);
+  assert.match(view.body, /data-workspace-action="roll-pick-select"/);
   assert.doesNotMatch(view.body, /<select[^>]*name="(?:kind|id)"/);
   assert.doesNotMatch(view.body, /<details class="roll-skill-picker"|class="workspace-roll-change"/);
 });
@@ -149,9 +150,10 @@ test("W6 opening character-roll without preset gives a non-empty id matching the
     assert.equal(session.fromPick, false);
     const draft = session.rawInputsByStep[session.currentStepKey];
     assert.ok(draft.id);
-    assert.match(dialog.body.innerHTML, /data-choice-group="id"/);
+    assert.doesNotMatch(dialog.body.innerHTML, /data-choice-group="id"/);
+    assert.match(dialog.body.innerHTML, /data-workspace-action="roll-pick-select"/);
     assert.doesNotMatch(dialog.body.innerHTML, /name="firstD20"/);
-    fireWorkspaceInput(dialog, "id", draft.id, "radio");
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: draft.id });
     const selected = getWorkspaceSessionForTests();
     assert.equal(selected.currentStep, "command-input");
     assert.equal(selected.fromPick, true);
@@ -167,7 +169,7 @@ test("W6 saving throw tab records one wisdom roll and stays in command session",
   try {
     assert.equal(openSaraBattleCommand("character-roll").ok, true);
     fireWorkspaceInput(dialog, "rollTab", "save", "radio");
-    fireWorkspaceInput(dialog, "id", "wisdom", "radio");
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "wisdom" });
     fireWorkspaceInput(dialog, "firstD20", "15");
     dialog.forms.command = new FixtureForm("command", {
       kind: "saving-throw",

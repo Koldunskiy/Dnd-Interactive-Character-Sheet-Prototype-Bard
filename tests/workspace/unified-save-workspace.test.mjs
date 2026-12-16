@@ -126,7 +126,7 @@ test("generic ability-check to save tab switch reuses the workspace without reco
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   assert.equal(openSaraBattleCommand("character-roll").ok, true);
   fireWorkspaceInput(dialog, "rollTab", "save");
-  fireWorkspaceInput(dialog, "id", "dexterity");
+  fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "dexterity" });
   fireWorkspacePick(dialog, "firstD20", "17");
   const session = getWorkspaceSessionForTests();
   assert.equal(session.workspaceType, "command");

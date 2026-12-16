@@ -27,11 +27,32 @@ test("A1 no preset opens character-roll roll-pick with only kind and id draft fi
     assert.deepEqual(Object.keys(session.rawInputsByStep[session.currentStepKey]).sort(), ["id", "kind"]);
     assert.doesNotMatch(JSON.stringify(session.rawInputsByStep), /rollTab/);
     assert.match(dialog.body.innerHTML, /data-choice-group="rollTab"/);
-    assert.match(dialog.body.innerHTML, /data-choice-group="id"/);
+    assert.doesNotMatch(dialog.body.innerHTML, /data-choice-group="id"/);
+    assert.match(dialog.body.innerHTML, /roll-pick-options/);
+    assert.match(dialog.body.innerHTML, /data-workspace-action="roll-pick-select"/);
     assert.doesNotMatch(dialog.body.innerHTML, /name="firstD20"/);
   } finally {
     unsubscribe();
   }
+});
+
+test("RED-W2B roll-pick id uses action button and selected strength is repeatable", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    assert.doesNotMatch(dialog.body.innerHTML, /data-choice-group="id"/);
+    assert.match(dialog.body.innerHTML, /data-workspace-action="roll-pick-select"/);
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "strength" });
+    assert.equal(getWorkspaceSessionForTests().currentStep, "command-input");
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("RED-W2B battle [data-roll-preset] emitter marks placeholder preset", async () => {
+  const source = await import("node:fs").then(({ readFileSync }) =>
+    readFileSync("scripts/render/render-battle-console.js", "utf8"));
+  assert.match(source, /rollPreset:\s*\{\s*kind,\s*id:\s*"strength",\s*placeholder:\s*true\s*\}/);
 });
 
 test("A2 real preset opens command-input without roll-pick lists and without Back", () => {
@@ -70,12 +91,11 @@ test("A3 preset.placeholder opens roll-pick and initializes save tab from kind",
   }
 });
 
-test("A4 options.placeholder opens roll-pick and maps kind to check or save", () => {
+test("A4 rollPreset.placeholder opens roll-pick and maps kind to check or save", () => {
   const checkFixture = installWorkspaceFixture({ embeddedHost: true });
   try {
     assert.equal(openSaraBattleCommand("character-roll", null, {
-      placeholder: true,
-      rollPreset: { kind: "ability-check", id: "strength" },
+      rollPreset: { kind: "ability-check", id: "strength", placeholder: true },
     }).ok, true);
     let session = getWorkspaceSessionForTests();
     assert.equal(session.currentStep, "roll-pick");
@@ -87,8 +107,7 @@ test("A4 options.placeholder opens roll-pick and maps kind to check or save", ()
   const saveFixture = installWorkspaceFixture({ embeddedHost: true });
   try {
     assert.equal(openSaraBattleCommand("character-roll", null, {
-      placeholder: true,
-      rollPreset: { kind: "saving-throw", id: "wisdom" },
+      rollPreset: { kind: "saving-throw", id: "wisdom", placeholder: true },
     }).ok, true);
     const session = getWorkspaceSessionForTests();
     assert.equal(session.currentStep, "roll-pick");
@@ -102,7 +121,7 @@ test("A5 tapping roll-pick id enters command-input with fromPick and kind/id", (
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   try {
     assert.equal(openSaraBattleCommand("character-roll").ok, true);
-    fireWorkspaceInput(dialog, "id", "strength", "radio");
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "strength" });
     const session = getWorkspaceSessionForTests();
     assert.equal(session.currentStep, "command-input");
     assert.equal(session.currentStepKey, "command-input:character-roll");
@@ -122,7 +141,7 @@ test("A6 Back from picked roll returns to roll-pick without state mutation and k
   try {
     assert.equal(openSaraBattleCommand("character-roll").ok, true);
     fireWorkspaceInput(dialog, "rollTab", "skill", "radio");
-    fireWorkspaceInput(dialog, "id", "athletics", "radio");
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "athletics" });
     const before = structuredClone(getState());
     fireWorkspaceAction(dialog, "back");
     const session = getWorkspaceSessionForTests();
@@ -139,7 +158,7 @@ test("A6 Back from picked roll returns to roll-pick without state mutation and k
   }
 });
 
-test("A7 navigation is roll-pick Close, from-pick Back+Close, preset Close, roll-result Close", () => {
+test("A7 navigation states use Close or Back plus Close by character-roll step", () => {
   const pickFixture = installWorkspaceFixture({ embeddedHost: true });
   try {
     assert.equal(openSaraBattleCommand("character-roll").ok, true);
@@ -152,7 +171,7 @@ test("A7 navigation is roll-pick Close, from-pick Back+Close, preset Close, roll
   const pickedFixture = installWorkspaceFixture({ embeddedHost: true });
   try {
     assert.equal(openSaraBattleCommand("character-roll").ok, true);
-    fireWorkspaceInput(pickedFixture.dialog, "id", "strength", "radio");
+    fireWorkspaceAction(pickedFixture.dialog, "roll-pick-select", { rollId: "strength" });
     assert.match(pickedFixture.dialog.header.innerHTML, /Назад/);
     assert.match(pickedFixture.dialog.header.innerHTML, /Закрыть/);
   } finally {
@@ -209,7 +228,7 @@ test("A8 existing roll-pick switches to command-input for real preset without du
   }
 });
 
-test("A9 existing command-input preserves duplicate-preset error and same preset resumes", () => {
+test("A9 duplicate preset existing command-input preserves error and same preset resumes", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   try {
     assert.equal(openSaraBattleCommand("character-roll", null, {
@@ -228,7 +247,7 @@ test("A9 existing command-input preserves duplicate-preset error and same preset
   }
 });
 
-test("A7 placeholder opening an existing roll-pick updates pickTab", () => {
+test("A7 existing roll-pick placeholder updates pickTab", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   try {
     assert.equal(openSaraBattleCommand("character-roll").ok, true);
@@ -243,7 +262,7 @@ test("A7 placeholder opening an existing roll-pick updates pickTab", () => {
   }
 });
 
-test("A9 roll-pick and picked command-input survive suspend and restore", () => {
+test("A9-suspend roll-pick and picked command-input survive suspend and restore", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   try {
     assert.equal(openSaraBattleCommand("character-roll").ok, true);
@@ -252,11 +271,41 @@ test("A9 roll-pick and picked command-input survive suspend and restore", () => 
     assert.equal(getWorkspaceSessionForTests().currentStep, "roll-pick");
 
     fireWorkspaceInput(dialog, "rollTab", "skill", "radio");
-    fireWorkspaceInput(dialog, "id", "acrobatics", "radio");
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "acrobatics" });
     assert.equal(getWorkspaceSessionForTests().currentStep, "command-input");
     assert.equal(suspendCurrentSession(), true);
     assert.equal(restoreParentSession(), true);
     assert.equal(getWorkspaceSessionForTests().currentStep, "command-input");
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("W2B first strength button and repeated selected button both enter command-input", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "strength" });
+    assert.equal(getWorkspaceSessionForTests().currentStep, "command-input");
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "strength" });
+    assert.equal(getWorkspaceSessionForTests().currentStep, "command-input");
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("W2B invalid id and repeated action on command-input are ignored", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    const beforeInvalid = structuredClone(getWorkspaceSessionForTests());
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "not-a-roll" });
+    assert.deepEqual(getWorkspaceSessionForTests(), beforeInvalid);
+
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "strength" });
+    const beforeRepeat = structuredClone(getWorkspaceSessionForTests());
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "dexterity" });
+    assert.deepEqual(getWorkspaceSessionForTests(), beforeRepeat);
   } finally {
     unsubscribe();
   }

@@ -80,7 +80,7 @@ test("external healing and currency apply buttons follow preview inputs", () => 
 test("P3 die pickers keep character-roll DOM identity and radio drafts", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture();
   assert.equal(openSaraBattleCommand("character-roll").ok, true);
-  fireWorkspacePick(dialog, "id", "strength");
+  fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "strength" });
   const first = dialog.body.querySelector('input[name="firstD20"]');
   assert.ok(first);
   assert.equal(first.type, "radio");
@@ -233,7 +233,7 @@ test("shared workspace applies battle commands, explicit roll outcomes, and save
   disposeWorkspaceOwner(getSessionContext(), "test-complete");
   assert.equal(openSaraBattleCommand("character-roll").ok, true);
   fireWorkspacePick(dialog, "rollTab", "save");
-  fireWorkspacePick(dialog, "id", "dexterity");
+  fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "dexterity" });
   dialog.forms.command = new FixtureForm("command", {
     kind: "saving-throw",
     id: "dexterity",

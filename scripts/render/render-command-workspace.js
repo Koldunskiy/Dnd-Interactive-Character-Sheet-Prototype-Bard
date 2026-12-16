@@ -174,9 +174,7 @@ function renderCommandForm(session, state) {
       const tabKind = pickTab === "save" ? "saving-throw" : "ability-check";
       const tabItems = pickTab === "skill"
         ? Object.entries(SKILL_ID_META).map(([itemId, meta]) => [itemId, meta.label])
-        : pickTab === "save"
-          ? ABILITY_KEYS.map((ability) => [ability, ABILITY_LABELS_RU[ability]])
-          : ABILITY_KEYS.map((ability) => [ability, ABILITY_LABELS_RU[ability]]);
+        : ABILITY_KEYS.map((ability) => [ability, ABILITY_LABELS_RU[ability]]);
       return `${renderChoice({
         name: "rollTab",
         label: "Что бросаем",
@@ -185,16 +183,16 @@ function renderCommandForm(session, state) {
         layout: "grid",
         columns: 3,
       })}
-      ${renderChoice({
-        name: "id",
-        label: pickTab === "save" ? "Спасбросок" : pickTab === "skill" ? "Навык" : "Проверка",
-        options: tabItems.map(([itemId, label]) => {
+      <div class="roll-pick-options" aria-label="${pickTab === "save" ? "Спасбросок" : pickTab === "skill" ? "Навык" : "Проверка"}">
+        ${tabItems.map(([itemId, label]) => {
           const item = getSaraRollBreakdown(state, tabKind, itemId);
-          return [itemId, item.ok ? `${label} ${signedModifier(item.totalModifier)}` : label];
-        }),
-        value: tabItems.some(([itemId]) => itemId === draft.id) ? draft.id : tabItems[0][0],
-        layout: "list",
-      })}`;
+          const text = item.ok ? `${label} ${signedModifier(item.totalModifier)}` : label;
+          const selected = draft.id === itemId;
+          return `<button type="button" class="roll-pick-option${selected ? " is-current" : ""}"
+            data-workspace-action="roll-pick-select" data-roll-id="${escapeHtml(itemId)}"
+            ${selected ? 'aria-current="true"' : ""}>${escapeHtml(text)}</button>`;
+        }).join("")}
+      </div>`;
     }
     const rollTypeLabel = kind === "saving-throw"
       ? "Спасбросок"

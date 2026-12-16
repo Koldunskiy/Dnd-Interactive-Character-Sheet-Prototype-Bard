@@ -545,6 +545,15 @@ export function openNormalAttack({ sequenceId = null, attackId = null, mode = "c
   return { ok: true, sessionId: session.workspaceSessionId };
 }
 
+function resolveCharacterRollPreset(options) {
+  const preset = options?.rollPreset ?? null;
+  const placeholder = preset?.placeholder === true;
+  const realPreset = !placeholder && preset != null &&
+    Object.prototype.hasOwnProperty.call(preset, "kind") &&
+    Object.prototype.hasOwnProperty.call(preset, "id");
+  return { placeholder, realPreset, preset };
+}
+
 export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
   if (commandId === "deflect-strike" || commandId === "deflect-missile") {
     return openIncomingAttack(invoker, {
@@ -567,12 +576,7 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
     : null;
   if (!command) return { ok: false, reason: "Неизвестная команда боевого пульта." };
   if (commandId === "character-roll" && options.rollPreset != null) {
-    const preset = options.rollPreset;
-    const placeholder = preset?.placeholder === true ||
-      options.placeholder === true || options.rollPresetPlaceholder === true;
-    const realPreset = !placeholder &&
-      Object.prototype.hasOwnProperty.call(preset, "kind") &&
-      Object.prototype.hasOwnProperty.call(preset, "id");
+    const { placeholder, realPreset, preset } = resolveCharacterRollPreset(options);
     if (realPreset && !getSaraRollBreakdown(
       state,
       preset.kind,
@@ -611,12 +615,7 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
     }
     if (session.workspaceType === "command" && session.scenarioId === commandId) {
       if (commandId === "character-roll") {
-        const preset = options.rollPreset;
-        const placeholder = preset?.placeholder === true ||
-          options.placeholder === true || options.rollPresetPlaceholder === true;
-        const realPreset = preset != null && !placeholder &&
-          Object.prototype.hasOwnProperty.call(preset, "kind") &&
-          Object.prototype.hasOwnProperty.call(preset, "id");
+        const { placeholder, realPreset, preset } = resolveCharacterRollPreset(options);
         if (realPreset) {
           const kind = preset.kind;
           const id = preset.id;
@@ -627,10 +626,8 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
             session.currentStep = "command-input";
             session.currentStepKey = stepKey("command-input", commandId);
             session.stepLabel = "Подтверждение условий и запись результата";
-            session.pickTab = placeholder
-              ? kind === "saving-throw" ? "save" : "check"
-              : kind === "saving-throw" ? "save"
-                : SKILL_ID_META[id] ? "skill" : "check";
+            session.pickTab = kind === "saving-throw" ? "save"
+              : SKILL_ID_META[id] ? "skill" : "check";
             session.fromPick = false;
             session.rollPresetLocked = true;
             session.error = "";
@@ -654,10 +651,8 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
             if (existing.kind !== kind || existing.id !== id) {
               return { ok: false, reason: "Уже открыт другой черновик проверки. Он сохранён; возобновите его или закройте перед сменой шаблона." };
             }
-            session.pickTab = placeholder
-              ? kind === "saving-throw" ? "save" : "check"
-              : kind === "saving-throw" ? "save"
-                : SKILL_ID_META[id] ? "skill" : "check";
+            session.pickTab = kind === "saving-throw" ? "save"
+              : SKILL_ID_META[id] ? "skill" : "check";
             session.fromPick = false;
             session.rollPresetLocked = true;
           }
@@ -723,14 +718,10 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
     status: "",
   });
   if (commandId === "character-roll") {
-    const preset = options.rollPreset ?? {};
-    const placeholder = preset.placeholder === true ||
-      options.placeholder === true || options.rollPresetPlaceholder === true;
-    const realPreset = !placeholder &&
-      Object.prototype.hasOwnProperty.call(preset, "kind") &&
-      Object.prototype.hasOwnProperty.call(preset, "id");
-    const kind = preset.kind ?? "ability-check";
-    const id = preset.id ?? "strength";
+    const { placeholder, realPreset, preset } = resolveCharacterRollPreset(options);
+    const resolvedPreset = preset ?? {};
+    const kind = resolvedPreset.kind ?? "ability-check";
+    const id = resolvedPreset.id ?? "strength";
     session.pickTab = placeholder
       ? kind === "saving-throw" ? "save" : "check"
       : kind === "saving-throw" ? "save"
