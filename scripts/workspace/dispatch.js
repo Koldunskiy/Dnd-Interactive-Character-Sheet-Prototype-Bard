@@ -1516,9 +1516,6 @@ function handleActionCore(action, button = null) {
       session.error = "";
       session.forceWorkspaceBodyRender = true;
       render();
-      const rollPickView = renderCommandWorkspace(session, getState());
-      const rollPickBody = getWorkspaceHost()?.querySelector("[data-workspace-body]");
-      if (rollPickBody) rollPickBody.innerHTML = rollPickView.body;
       getWorkspaceHost()?.querySelector("[data-workspace-title]")
         ?.focus({ preventScroll: true });
     } else if (session.currentStep === "damage-input" && session.pendingSeekingIntent &&
