@@ -14,8 +14,7 @@ import {
   useDragonhideBelt,
 } from "../functional-mutations.js";
 import { executeBattleBoundaryInDraft } from "../battle/battle-commands.js";
-import { commitFunctionalSessionOperation, getState } from "../state.js";
-import { appendBattleJournalEntry } from "../battle/model.js";
+import { commitFunctionalSessionOperation } from "../state.js";
 import {
   createTechniqueDraft,
   validateTechniqueDraft,
@@ -23,28 +22,7 @@ import {
 
 function commit(owner, request, kind, execute) {
   const result = commitFunctionalSessionOperation(owner, request.id, (candidate) => {
-    const snapshot = structuredClone(candidate);
-    if (snapshot.battleConsole && typeof snapshot.battleConsole === "object") delete snapshot.battleConsole.journal;
-    snapshot.__stateRevision = owner.stateRevision;
-    const outcome = execute(candidate);
-    if (outcome?.state && kind !== "sara-canonical-item") {
-      const hpBefore = Number(snapshot.combat?.hp?.current ?? candidate.combat?.hp?.current);
-      const hpAfter = Number(outcome.state.combat?.hp?.current);
-      const abilityNames = {
-        "sara-dragonhide-belt": "Ци от Пояса из драконьей кожи",
-        "sara-potion": "Зелье",
-      };
-      const text = kind === "sara-external-healing"
-        ? `Лечение ${Number(request.amount ?? 0)} · ХП ${hpBefore} → ${hpAfter}`
-        : kind === "sara-rest"
-          ? `${request.kind === "long" ? "Долгий отдых выполнен" : "Короткий отдых выполнен"}`
-        : kind === "sara-finish-short-rest"
-          ? "Короткий отдых выполнен"
-          : abilityNames[kind] ?? null;
-      if (!text) return outcome;
-      appendBattleJournalEntry(outcome.state, { text, kind }, snapshot);
-    }
-    return outcome;
+    return execute(candidate);
   }, {
     metadata: { kind, functionalOperationId: request.id },
   });

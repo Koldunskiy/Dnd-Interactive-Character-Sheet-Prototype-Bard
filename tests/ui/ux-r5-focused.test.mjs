@@ -7,11 +7,6 @@ import {
   buildDeflectionParameters,
   normalizeIncomingEventRequest,
 } from "../../scripts/actions/incoming-event.js";
-import {
-  appendBattleJournalEntry,
-  ensureBattleJournal,
-  undoLatestBattleJournalEntry,
-} from "../../scripts/battle/model.js";
 import { getSaraBattleCommandRegistry } from "../../scripts/battle/command-registry.js";
 import { getSaraAttackCount } from "../../scripts/actions/combat-actions.js";
 import { mergeCharacterState, normalizeCharacterState } from "../../scripts/storage.js";
@@ -22,7 +17,8 @@ import { getSaraHudModel, renderSaraHud } from "../../scripts/render/sara-hud.js
 import { strikeChoices } from "../../scripts/workspace/strike-choices.js";
 import { getOwnTurnContinuationTasks } from "../../scripts/battle/player-hub.js";
 import { completeSaraRest, finishSaraShortRest } from "../../scripts/actions/sara-functional.js";
-import { getSessionContext, openCharacterSession } from "../../scripts/state.js";
+import { getState, getSessionContext, openCharacterSession } from "../../scripts/state.js";
+import { renderCommandWorkspace } from "../../scripts/render/render-command-workspace.js";
 
 test("R5 deflection behavior maps four sources to 1/0/1/1 Ki and modes", () => {
   const cases = [
@@ -114,68 +110,25 @@ test("R5 ordinary weapon then unarmed sets the Martial Arts bonus flag", () => {
   assert.equal(available, true);
 });
 
-test("R5 journal is absent until a record exists and survives normalization/save merge", () => {
-  const state = structuredClone(sara);
-  assert.equal(
-    state.battleConsole == null ||
-      !Object.prototype.hasOwnProperty.call(state.battleConsole, "journal"),
-    true,
-  );
+test("D26 battle journal is silently deleted by normalization and merge", () => {
+  const persisted = structuredClone(sara);
+  persisted.battleConsole ??= { current: null, history: [] };
+  persisted.battleConsole.journal = [{ id: "legacy", text: "Старая запись" }];
 
-  const snapshot = structuredClone(state);
-  appendBattleJournalEntry(state, { text: "Атака записана" }, snapshot);
-  assert.equal(state.battleConsole.journal.length, 1);
-  assert.equal(state.battleConsole.journal[0].cancellable, true);
+  const normalized = normalizeCharacterState(persisted);
+  assert.equal(Object.prototype.hasOwnProperty.call(normalized.battleConsole, "journal"), false);
 
-  const normalized = normalizeCharacterState(structuredClone(state));
-  const merged = mergeCharacterState(sara, normalized);
-  assert.equal(Array.isArray(merged.battleConsole.journal), true);
-  assert.equal(merged.battleConsole.journal[0].text, "Атака записана");
-
-  appendBattleJournalEntry(state, { text: "Вторая запись" }, null);
-  assert.equal(state.battleConsole.journal.at(-1).snapshot, undefined);
-  assert.equal(state.battleConsole.journal.filter((entry) => entry.snapshot).length, 0);
-  const latest = state.battleConsole.journal.at(-1);
-  assert.equal(latest.cancellable, false);
-  assert.equal(undoLatestBattleJournalEntry(state).ok, false);
-
-  ensureBattleJournal(state);
+  const merged = mergeCharacterState(sara, persisted);
+  assert.equal(Object.prototype.hasOwnProperty.call(merged.battleConsole, "journal"), false);
 });
 
-test("R5 three journal operations retain exactly one snapshot without nested journal", () => {
-  const state = structuredClone(sara);
-  for (let index = 1; index <= 3; index += 1) {
-    const snapshot = structuredClone(state);
-    delete snapshot.battleConsole?.journal;
-    appendBattleJournalEntry(state, { text: `Операция ${index}` }, snapshot);
-  }
-
-  const serialized = JSON.stringify(state);
-  assert.equal((serialized.match(/"snapshot"/g) ?? []).length, 1);
-  const latest = state.battleConsole.journal.at(-1);
-  assert.equal(Object.prototype.hasOwnProperty.call(latest.snapshot, "battleConsole"), true);
-  assert.equal(
-    Object.prototype.hasOwnProperty.call(latest.snapshot.battleConsole, "journal"),
-    false,
-  );
-});
-
-test("R5 undo restores only the latest snapshot and removes no older snapshot", () => {
-  const state = structuredClone(sara);
-  const snapshotBefore = structuredClone(state);
-  appendBattleJournalEntry(state, { text: "Первая" }, snapshotBefore);
-  appendBattleJournalEntry(state, { text: "Вторая" }, null);
-
-  const latest = state.battleConsole.journal.at(-1);
-  assert.equal(latest.cancellable, false);
-  assert.equal(Object.prototype.hasOwnProperty.call(latest, "snapshot"), false);
-  assert.equal(undoLatestBattleJournalEntry(state).ok, false);
-
-  appendBattleJournalEntry(state, { text: "Третья" }, snapshotBefore);
-  const result = undoLatestBattleJournalEntry(state);
-  assert.equal(result.ok, true);
-  assert.equal(state.battleConsole.journal.length, 2);
-  assert.equal(result.restored.battleConsole.journal.length, 2);
+test("D26 battle journal code, UI and undo handlers are removed", () => {
+  const modelSource = readFileSync("scripts/battle/model.js", "utf8");
+  const consoleSource = readFileSync("scripts/render/render-battle-console.js", "utf8");
+  const storageSource = readFileSync("scripts/storage.js", "utf8");
+  assert.doesNotMatch(modelSource, /BATTLE_JOURNAL|ensureBattleJournal|appendBattleJournalEntry|undoLatestBattleJournalEntry/);
+  assert.doesNotMatch(consoleSource, /battle-journal|battle-journal-undo|renderBattleJournal/);
+  assert.match(storageSource, /delete normalized\.battleConsole\.journal/);
 });
 
 test("R5 attack counts stay at 2/1/1 and add reaction at 17", () => {
@@ -248,15 +201,6 @@ test("R5 end-turn panel is home without series and exact sheet with series", () 
   assert.match(withSeries, /Серия не завершена: удар 1 из 2\. Оставшиеся удары будут потеряны\./);
   assert.match(withSeries, /Потерять и закончить/);
   assert.match(withSeries, /Вернуться/);
-});
-
-test("R5 journal undo rejects a stale stateRevision", () => {
-  const state = structuredClone(sara);
-  const snapshot = structuredClone(state);
-  snapshot.__stateRevision = 7;
-  appendBattleJournalEntry(state, { text: "Атака" }, snapshot);
-  assert.equal(undoLatestBattleJournalEntry(state, 8).ok, false);
-  assert.equal(undoLatestBattleJournalEntry(state, 7).ok, true);
 });
 
 test("R5 end-turn uses a confirmation sheet and has recorded/open branches", () => {
@@ -357,13 +301,14 @@ test("R5 character-roll and incoming source toggles use focused Russian labels",
   assert.match(incomingSource, /\[\["spell", "Заклинание"\]/);
 });
 
-test("R5 rest kinds create matching journal text", () => {
+test("R5 rest kinds remain functional without journal text", () => {
   openCharacterSession("sara-velaris", () => ({ status:"missing" }));
   const shortResult = completeSaraRest(getSessionContext(), {
     id:"rest-short-test", kind:"short", restId:"rest-short",
   });
   assert.equal(shortResult.status, "applied");
   assert.equal(typeof finishSaraShortRest, "function");
+  assert.equal(Object.prototype.hasOwnProperty.call(getState().battleConsole ?? {}, "journal"), false);
 });
 
 test("R5 returned projectile has no strike techniques and continuation labels retain counts", () => {
@@ -388,4 +333,113 @@ test("R5 returned projectile has no strike techniques and continuation labels re
   assert.equal(tasks.length, 1);
   assert.equal(tasks[0].kind, "flurry");
   assert.equal(tasks[0].remaining, 1);
+});
+
+test("3a character-roll has one nav control and close/back states", () => {
+  const source = readFileSync("scripts/render/render-command-workspace.js", "utf8");
+  assert.match(source, /session\.scenarioId === "character-roll"/);
+  assert.doesNotMatch(source, /characterRollBack/);
+  assert.doesNotMatch(source, /data-workspace-action="\$\{[^}]*back/);
+
+  const state = structuredClone(sara);
+  const navMarkup = (view) => {
+    const match = view.header.match(/<div class="workspace-nav">([\s\S]*?)<\/div>/);
+    assert.ok(match, "workspace navigation should be rendered");
+    return match[1];
+  };
+
+  const rollResultView = renderCommandWorkspace({
+    workspaceType: "command",
+    scenarioId: "character-roll",
+    currentStep: "roll-result",
+    currentStepKey: "roll-result:character-roll",
+    returnStep: "command-input",
+    returnStepKey: "command-input:character-roll",
+    rollRecord: {
+      kind: "ability-check",
+      label: "Атлетика",
+      total: 14,
+      rawD20Rolls: [12],
+      chosenD20: 12,
+      rollMode: "normal",
+      totalModifier: 2,
+      dc: null,
+    },
+  }, state);
+  const rollResultNav = navMarkup(rollResultView);
+  assert.equal((rollResultNav.match(/<button\b/g) ?? []).length, 1);
+  assert.match(rollResultNav, /data-workspace-action="close"[^>]*>Закрыть<\/button>/);
+  assert.doesNotMatch(rollResultNav, /data-workspace-action="back"|Назад/);
+
+  const returnedInputView = renderCommandWorkspace({
+    workspaceType: "command",
+    scenarioId: "character-roll",
+    currentStep: "command-input",
+    currentStepKey: "command-input:character-roll",
+    returnStep: null,
+    returnStepKey: null,
+    rawInputsByStep: {
+      "command-input:character-roll": {
+        kind: "ability-check",
+        id: "athletics",
+        rollMode: "normal",
+      },
+    },
+  }, state);
+  const returnedInputNav = navMarkup(returnedInputView);
+  assert.equal((returnedInputNav.match(/<button\b/g) ?? []).length, 1);
+  assert.match(returnedInputNav, /data-workspace-action="close"[^>]*>Закрыть<\/button>/);
+  assert.doesNotMatch(returnedInputNav, /data-workspace-action="back"|>Назад</);
+
+  const confirmCloseView = renderCommandWorkspace({
+    workspaceType: "command",
+    scenarioId: "character-roll",
+    currentStep: "confirm-close",
+    currentStepKey: "confirm-close:character-roll",
+    returnStep: "command-input",
+    returnStepKey: "command-input:character-roll",
+    dirty: false,
+  }, state);
+  const confirmCloseNav = navMarkup(confirmCloseView);
+  assert.equal((confirmCloseNav.match(/<button\b/g) ?? []).length, 1);
+  assert.match(confirmCloseNav, /data-workspace-action="close"[^>]*>Закрыть<\/button>/);
+  assert.doesNotMatch(confirmCloseNav, /data-workspace-action="back"|>Назад/);
+});
+
+test("3b service gear is native and Sara has exactly one opener", () => {
+  const indexSource = readFileSync("index.html", "utf8");
+  const headSource = readFileSync("scripts/render/sara-head.js", "utf8");
+  const saraCss = readFileSync("styles/sara-ui.css", "utf8");
+  const bridgeCss = readFileSync("styles/sara-ux-bridge.css", "utf8");
+  const profileCss = readFileSync("styles/sara-ux-v11-profile.css", "utf8");
+
+  assert.equal((indexSource.match(/class="service-menu"/g) ?? []).length, 1);
+  assert.match(indexSource, /<summary[^>]*aria-label="Сервисное меню"/);
+  assert.doesNotMatch(headSource, /sara-head__gear|data-sara-service-gear/);
+  assert.doesNotMatch(profileCss, /\.sara-head__gear/);
+  assert.match(saraCss, /\.page\[data-character-id="sara-velaris"\] \.service-menu__summary/);
+  assert.match(saraCss, /width:\s*44px[\s\S]*height:\s*44px/);
+  assert.doesNotMatch(saraCss, /content:\s*"⚙"/);
+  assert.doesNotMatch(saraCss, /\.page\[data-character-id="sara-velaris"\]\s+\.service-menu__summary::before/);
+  assert.match(bridgeCss, /\.service-menu__summary::before\s*\{[\s\S]*-webkit-mask:[\s\S]*data:image\/svg\+xml/);
+  assert.doesNotMatch(bridgeCss, /\.service-menu__summary::before[\s\S]*content:\s*"⚙"/);
+  assert.match(bridgeCss, /margin-top:\s*calc\(\(var\(--sx-ava,\s*72px\)\s*-\s*44px\)\s*\/\s*2\)/);
+});
+
+test("3c outside tabs are equal and incoming source categories are full 44px cards", () => {
+  const combatCss = readFileSync("styles/sara-ux-v11-combat.css", "utf8");
+  const incomingCss = readFileSync("styles/sara-ux-v11-commands.css", "utf8");
+  assert.match(combatCss, /\.outside-quick-tabs\s*\{[\s\S]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(combatCss, /\.outside-quick-tabs\s+\[role="tab"\]\[aria-selected="true"\]\s*\{[\s\S]*border:\s*1px\s+solid\s+var\(--sx-accent\)[\s\S]*background:\s*var\(--sx-sel\)/);
+  assert.match(combatCss, /\.outside-skill-chip--other\s*\{[\s\S]*width:\s*100%/);
+  assert.match(combatCss, /\.battle-end-turn-confirm\s*\{/);
+  assert.match(combatCss, /\.battle-end-turn-confirm__actions\s*\{/);
+  assert.match(combatCss, /\.sara-hud__turn-chips\s*\{/);
+  assert.match(combatCss, /\.sara-hud__turn-chips\s+\.chip\.is-available\s*\{/);
+  assert.match(combatCss, /\.sara-hud__turn-chips\s+\.chip\.is-spent\s*\{/);
+  assert.match(combatCss, /\.battle-continue-series-list\s*\{/);
+  assert.match(combatCss, /\.battle-continue-series\s*\{/);
+  assert.match(incomingCss, /\.incoming-source-categories\s*\{[\s\S]*display:grid[\s\S]*gap:var\(--sx-s2\)[\s\S]*overflow:visible/);
+  assert.match(incomingCss, /\.incoming-source-category\s*\{[\s\S]*width:\s*100%[\s\S]*min-width:\s*0/);
+  assert.match(incomingCss, /\.incoming-source-category button\s*\{[\s\S]*min-height:\s*44px/);
 });

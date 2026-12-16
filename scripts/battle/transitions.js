@@ -1,5 +1,5 @@
 import { parsePhysicalInteger } from "../combat/physical-input.js";
-import { BATTLE_HISTORY_LIMIT, getBattleConsole, appendBattleJournalEntry } from "./model.js";
+import { BATTLE_HISTORY_LIMIT, getBattleConsole } from "./model.js";
 import { getSaraInitiativeSnapshot } from "./providers/sara-initiative.js";
 import { getDerivedStats } from "../derived-stats.js";
 import { closeRestWindow } from "../functional-mutations.js";

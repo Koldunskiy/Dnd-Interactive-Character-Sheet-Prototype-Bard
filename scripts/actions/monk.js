@@ -8,7 +8,6 @@ import { getSessionContext, getState, updateSessionState } from "../state.js";
 import { ALTERNATE_MONK_RULESET_ID } from "../rules/alternate-monk.js";
 import { MONK_RACIAL_SPELLS } from "../../data/monk-support-spells.js";
 import { applyDamagePools } from "../combat/damage-pools.js";
-import { appendBattleJournalEntry } from "../battle/model.js";
 import {
   calculateAttackDamage,
   parsePhysicalInteger
@@ -551,17 +550,8 @@ export function executeMonkTechnique(context, techniqueId, input = {}) {
     `monk-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   let outcome = null;
   const result = updateSessionState(context, (draft) => {
-    const snapshot = structuredClone(draft);
-    if (snapshot.battleConsole && typeof snapshot.battleConsole === "object") delete snapshot.battleConsole.journal;
-    snapshot.__stateRevision = context.stateRevision;
     outcome = applyToCharacter(draft, techniqueId, { ...input, operationId, confirmed: true, sessionGeneration: context.sessionGeneration });
     if (!outcome.ok) throw new Error(outcome.reason);
-    if (techniqueId === "ll-monk:step-of-the-wind") {
-      appendBattleJournalEntry(draft, {
-        text: "Шаг ветра · бонусное действие, 0 ци",
-        kind: "step-of-the-wind",
-      }, snapshot);
-    }
     return draft;
   }, {
     operationId,

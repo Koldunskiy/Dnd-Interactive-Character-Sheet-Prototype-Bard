@@ -696,10 +696,11 @@ export function renderCommandWorkspace(session, state) {
   const unavailableReason = session.command?.availability?.enabled
     ? "" : session.command?.availability?.reasonRu ?? "Команда больше недоступна.";
   const isTechniqueApplication = session.scenarioId?.startsWith("monk-technique:");
-  const header = `<div class="workspace-nav">
-      <button type="button" class="btn btn--utility" data-workspace-action="back">Назад</button>
-      <button type="button" class="btn btn--utility" data-workspace-action="close">Закрыть</button>
-    </div>
+  const navMarkup = session.scenarioId === "character-roll"
+    ? `<button type="button" class="btn btn--utility" data-workspace-action="close">Закрыть</button>`
+    : `<button type="button" class="btn btn--utility" data-workspace-action="back">Назад</button>
+      <button type="button" class="btn btn--utility" data-workspace-action="close">Закрыть</button>`;
+  const header = `<div class="workspace-nav">${navMarkup}</div>
     <div><h2 id="workspaceDialogTitle" tabindex="-1" data-workspace-title>${escapeHtml(title)}</h2>
       <p>${escapeHtml(session.stepLabel ?? "Подтверждение и ввод физических результатов")}</p></div>
     <div class="workspace-resources">

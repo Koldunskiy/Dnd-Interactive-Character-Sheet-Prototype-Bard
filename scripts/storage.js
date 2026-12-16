@@ -297,6 +297,10 @@ export function buildInitialState(baseState, descriptor = getCharacterDescriptor
 export function mergeCharacterState(baseState, persistedState) {
   const merged = deepMerge(structuredClone(baseState), persistedState);
   if (!isKnownStateShape(merged)) throw new Error("Merged character state has an invalid shape.");
+  if (merged.battleConsole && typeof merged.battleConsole === "object" &&
+      !Array.isArray(merged.battleConsole)) {
+    delete merged.battleConsole.journal;
+  }
   if (Array.isArray(merged.skills)) {
     merged.skills = normalizeSkills(merged.skills);
   }
@@ -313,10 +317,8 @@ export function mergeCharacterState(baseState, persistedState) {
 export function normalizeCharacterState(state) {
   const normalized = structuredClone(state);
   if (normalized.battleConsole && typeof normalized.battleConsole === "object" &&
-      !Array.isArray(normalized.battleConsole) &&
-      Object.prototype.hasOwnProperty.call(normalized.battleConsole, "journal")) {
-    normalized.battleConsole.journal = Array.isArray(normalized.battleConsole.journal)
-      ? normalized.battleConsole.journal : [];
+      !Array.isArray(normalized.battleConsole)) {
+    delete normalized.battleConsole.journal;
   }
   if (Array.isArray(normalized.skills)) normalized.skills = normalizeSkills(normalized.skills);
   const migratedLore = migrateLoreNotes(normalized.lore);

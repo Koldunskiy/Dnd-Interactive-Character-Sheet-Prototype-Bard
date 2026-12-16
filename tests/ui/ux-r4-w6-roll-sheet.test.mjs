@@ -41,6 +41,33 @@ test("W6 unified roll sheet exposes three tabs and no legacy select controls", (
   assert.doesNotMatch(view.body, /<details class="roll-skill-picker"|class="workspace-roll-change"/);
 });
 
+test("W6 rerenders check, save and skill lists with matching modifiers", () => {
+  const state = structuredClone(sara);
+  const checkView = renderCommandWorkspace(
+    rollSession("ability-check", "strength"),
+    state,
+  );
+  assert.match(checkView.body, /value="check"[^>]*checked/);
+  assert.match(checkView.body, /Проверка/);
+  assert.match(checkView.body, /Сила\s+[+−]\d/);
+
+  const saveView = renderCommandWorkspace(
+    rollSession("saving-throw", "wisdom"),
+    state,
+  );
+  assert.match(saveView.body, /value="save"[^>]*checked/);
+  assert.match(saveView.body, /Спасбросок/);
+  assert.match(saveView.body, /Мудрость\s+[+−]\d/);
+
+  const skillView = renderCommandWorkspace(
+    rollSession("ability-check", "acrobatics"),
+    state,
+  );
+  assert.match(skillView.body, /value="skill"[^>]*checked/);
+  assert.match(skillView.body, /Навык/);
+  assert.match(skillView.body, /Акробатика\s+[+−]\d/);
+});
+
 test("W6 saving preset stays in the command roll sheet instead of redirecting to incoming", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   try {

@@ -22,8 +22,6 @@ import { ABILITY_KEYS, ABILITY_LABELS_RU, SKILL_ID_META } from "../rules/core.js
 import { getSaraRollBreakdown } from "../rolls/providers/sara-roll-breakdown.js";
 import { getSaraAttackCount } from "../actions/combat-actions.js";
 
-const hiddenBattleBanners = new Set();
-
 export function hasRecordedOpenSequence(state) {
   const battle = state?.battleConsole?.current;
   return (state?.monk?.combatAssistant?.activeSequences ?? []).some((sequence) =>
@@ -33,15 +31,7 @@ export function hasRecordedOpenSequence(state) {
     (!battle?.ownTurnId || sequence.ownTurnId === battle.ownTurnId) &&
     Number(sequence.maximumAttacks ?? 0) > sequence.resolvedAttacks.length);
 }
-
-export function hideBattleBannerAfterContinue(state) {
-  const battleId = state?.battleConsole?.current?.id;
-  if (typeof battleId === "string" && battleId) {
-    hiddenBattleBanners.add(battleId);
-  }
-  return Boolean(battleId);
-}
-import { getState, getSessionContext, updateSessionState } from "../state.js";
+import { getState, getSessionContext } from "../state.js";
 import {
   getPlayerHubViewModel,
   getSavedPlayerRecords,
@@ -60,7 +50,6 @@ import {
   getSceneUiState,
   resetSceneUi,
 } from "../battle/scene-ui-state.js";
-import { BATTLE_JOURNAL_UI_LIMIT, undoLatestBattleJournalEntry } from "../battle/model.js";
 
 function renderInitiative(battle) {
   const initiative = battle?.initiative;
@@ -180,28 +169,6 @@ function formatCombatSigned(value) {
   const numeric = Number(value);
   if (!Number.isFinite(numeric)) return "—";
   return numeric >= 0 ? `+${numeric}` : String(numeric);
-}
-
-function renderBattleJournal(state) {
-  const entries = Array.isArray(state?.battleConsole?.journal)
-    ? state.battleConsole.journal.slice(-BATTLE_JOURNAL_UI_LIMIT).reverse()
-    : [];
-  if (!entries.length) return `<section class="battle-journal" aria-label="Журнал боя">
-    <h3>Журнал</h3><p>Пока пусто</p></section>`;
-  const latest = entries[0];
-  const stateRevision = getSessionContext()?.stateRevision;
-  const undoAvailable = latest?.cancellable &&
-    latest.snapshot &&
-    (latest.snapshot.__stateRevision == null ||
-      latest.snapshot.__stateRevision === stateRevision);
-  return `<section class="battle-journal" aria-label="Журнал боя">
-    <h3>Журнал боя</h3>
-    <ol>${entries.map((entry) => `<li>
-      <span>${escapeHtml(entry.text)}</span>
-      ${entry === latest && undoAvailable
-        ? '<button type="button" data-battle-journal-undo>Отменить последнюю запись</button>' : ""}
-    </li>`).join("")}</ol>
-  </section>`;
 }
 
 function renderBattleCommandRow(entry) {
@@ -361,14 +328,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
   const activeWorkspace = getActiveWorkspaceSession() ??
     null;
   const view = getPlayerHubViewModel(state);
-  const battleId = view.battle?.id ?? null;
-  const bannerApplicable = Boolean(endBattleOwner) &&
-    ["waiting", "own-turn", "paused"].includes(view.phase);
-  const bannerVisible = bannerApplicable && Boolean(battleId) &&
-    !hiddenBattleBanners.has(battleId);
-  const endBattleButton = !bannerVisible
-    ? renderSaraEndBattleButton(state, endBattleOwner)
-    : "";
+  const endBattleButton = renderSaraEndBattleButton(state, endBattleOwner);
   const derived = getDerivedStats(state);
   const commands = getSaraBattleCommandRegistry(state);
   const initiativeSnapshot = getSaraInitiativeSnapshot(state);
@@ -393,7 +353,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
   const phaseLabels = {
     outside: "Исследование",
     waiting: "Бой · Ожидание своего хода",
-    "own-turn": `Бой · Мой ход №${view.battle?.ownTurnNumber ?? "—"}`,
+    "own-turn": "Бой · Мой ход",
     paused: "Сцена приостановлена",
   };
   const budget = view.phase === "own-turn" && view.budget ? `<section class="combat-budget" aria-label="Бюджет хода">
@@ -610,7 +570,6 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       `;
   }
 
-  phaseBody = `${phaseBody}${renderBattleJournal(state)}`;
   const recoveries = getWorkspaceRecoverySessions()
     .filter((entry) => !(entry.workspaceSessionId === activeWorkspace?.workspaceSessionId &&
       (activeWorkspace.appliedUnsaved || activeWorkspace.verificationRequired)));
@@ -630,24 +589,13 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       <p data-workspace-status role="status" aria-live="polite"></p></footer>
   </div>`;
   const mainAction = activeWorkspace ? "" : primaryFooter;
-  const battleBanner = bannerVisible
-    ? `<div class="battle-phase-banner" role="status">
-        <strong>Бой продолжается</strong>
-        <small>${view.phase === "own-turn"
-          ? `Мой ход №${view.battle?.ownTurnNumber ?? "—"} · ХП ${derived.currentHitPoints}/${derived.maxHitPoints}`
-          : `Ожидание своего хода · ХП ${derived.currentHitPoints}/${derived.maxHitPoints}`}</small>
-        <div class="battle-phase-banner__actions">
-          <button type="button" class="secondary" data-battle-command="continue-battle-banner">Продолжить</button>
-          ${renderSaraEndBattleButton(state, endBattleOwner)}
-        </div>
-      </div>` : "";
   return {
     phase: view.phase,
     activeWorkspace: Boolean(activeWorkspace),
     hud: `<header class="sara-app-head">
       <div class="sara-app-head__title"><h2 id="battleConsoleTitle" tabindex="-1">
         ${escapeHtml(phaseLabels[view.phase])}</h2>${endBattleButton}</div>
-    </header>${sceneMenu}${battleBanner}`,
+    </header>${sceneMenu}`,
     metrics: saraHudResources,
     status: saraHudStatus,
     budget,
@@ -1159,21 +1107,6 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
       if (!result.ok) reportFailure(result.reason);
       return;
     }
-    const journalUndo = event.target.closest("[data-battle-journal-undo]");
-    if (journalUndo && root.contains(journalUndo)) {
-      updateSessionState(getSessionContext(), (draft) => {
-        const context = getSessionContext();
-        const result = undoLatestBattleJournalEntry(draft, context?.stateRevision);
-        if (!result.ok) {
-          reportFailure(result.reason === "stale-revision"
-            ? "Отменить эту запись больше нельзя." : result.reason);
-          return false;
-        }
-        return result.restored;
-      }, { operationId: `journal-undo-${Date.now()}` });
-      rerender(true);
-      return;
-    }
     if (event.target.closest("[data-battle-end-turn]")) {
       const state = getState();
       const recordedOpenSequence = hasRecordedOpenSequence(state);
@@ -1248,16 +1181,6 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
     }
     const button = event.target.closest("[data-battle-command]");
     if (button && root.contains(button) && !button.disabled) {
-      if (button.dataset.battleCommand === "continue-battle-banner") {
-        const state = getState();
-        hideBattleBannerAfterContinue(state);
-        if (state.battleConsole?.current?.phase === "paused") {
-          runBattleCommand("resume-battle");
-        } else {
-          rerender();
-        }
-        return;
-      }
       if (button.dataset.battleCommand === "end-own-turn") {
         const state = getState();
         const recordedOpenSequence = hasRecordedOpenSequence(state);

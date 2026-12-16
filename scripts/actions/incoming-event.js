@@ -5,7 +5,6 @@ import { applyMonkTechnique } from "./monk.js";
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
 import { closeRestWindow } from "../functional-mutations.js";
 import { getSessionContext, getState, isCurrentSession, updateSessionState } from "../state.js";
-import { appendBattleJournalEntry } from "../battle/model.js";
 import { getSaraRollBreakdown } from "../rolls/providers/sara-roll-breakdown.js";
 import { calculateCharacterRoll } from "../rolls/character-roll.js";
 import { calculateRollConsequencePreview } from "../rolls/consequences.js";
@@ -357,10 +356,6 @@ export function commitIncomingEvent(context, request, operationId) {
   }
   let receipt = null;
   const result = updateSessionState(context, (draft) => {
-    const journalSnapshot = structuredClone(draft);
-    if (journalSnapshot.battleConsole && typeof journalSnapshot.battleConsole === "object") {
-      delete journalSnapshot.battleConsole.journal;
-    }
     const active = draft.battleConsole?.current ?? null;
     if ((active?.id ?? null) !== normalized.request.battleId ||
         active && (!["waiting", "own-turn"].includes(active.phase) ||
@@ -624,17 +619,6 @@ export function commitIncomingEvent(context, request, operationId) {
     };
     assistant.recentlyCompletedSummaries =
       [...assistant.recentlyCompletedSummaries, receipt].slice(-20);
-    appendBattleJournalEntry(draft, {
-      id: receipt.id,
-      kind: normalized.request.kind,
-      text: normalized.request.kind === "direct-damage"
-        ? `Урон ${normalized.request.damage} · ХП ${hpBefore} → ${Number(draft.combat.hp.current)}`
-        : normalized.request.kind === "deflection"
-          ? `Попали (${normalized.request.source === "melee" ? "вблизи" : normalized.request.source === "projectile" ? "дальняя, оружие" : normalized.request.source === "melee-spell" ? "заклинание вблизи" : "заклинание дальнее"}): урон ${normalized.request.damage} · ХП ${hpBefore} → ${Number(draft.combat.hp.current)}`
-          : normalized.request.kind === "completed-save"
-            ? "Спасбросок цели записан"
-            : "Ответ Ebb & Flow записан",
-    }, journalSnapshot);
     return draft;
   }, {
     operationId,
