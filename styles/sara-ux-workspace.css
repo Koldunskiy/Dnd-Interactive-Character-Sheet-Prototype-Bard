@@ -30,6 +30,7 @@ body.sara-ux.sara-ux.sara-ux .choice-group__input:checked + .choice-group__face{
 body.sara-ux.sara-ux.sara-ux .choice-group--list .choice-group__row{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 body.sara-ux.sara-ux.sara-ux .choice-group--grid .choice-group__row{display:grid;grid-template-columns:repeat(var(--choice-columns,3),minmax(0,1fr));gap:6px}
 body.sara-ux.sara-ux.sara-ux .choice-group--list .choice-group__face,body.sara-ux.sara-ux.sara-ux .choice-group--grid .choice-group__face{width:100%;min-height:48px;white-space:normal;text-align:center}
+body.sara-ux.sara-ux.sara-ux [data-choice-group="rollTab"] .choice-group__face{padding-inline:4px;font-size:12px;white-space:nowrap;overflow-wrap:normal;word-break:normal;hyphens:none}
 body.sara-ux.sara-ux.sara-ux .choice-group--list .choice-group__face{text-align:left;padding:8px 12px}
 body.sara-ux.sara-ux.sara-ux .choice-group__input:disabled + .choice-group__face{opacity:.45}
 body.sara-ux.sara-ux.sara-ux .workspace-roll-mode{margin:8px 0;padding:0;border:0}

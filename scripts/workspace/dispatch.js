@@ -1074,7 +1074,10 @@ export function updateInput(field) {
     delete draft.rollTab;
     session.dirty = true;
     session.error = "";
+    session.forceWorkspaceBodyRender = true;
     render();
+    getWorkspaceHost()?.querySelector('[data-workspace-field][name="rollTab"]:checked')
+      ?.focus({ preventScroll: true });
     return;
   }
   session.dirty = true;
