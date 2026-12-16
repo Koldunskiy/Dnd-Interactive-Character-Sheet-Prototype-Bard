@@ -68,6 +68,33 @@ test("W6 rerenders check, save and skill lists with matching modifiers", () => {
   assert.match(skillView.body, /Акробатика\s+[+−]\d/);
 });
 
+test("W6 quick roll tab click rerenders skill, save and check id lists", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll", null, {
+      battleQuickEntry: true,
+    }).ok, true);
+
+    fireWorkspaceInput(dialog, "rollTab", "skill");
+    assert.match(dialog.body.innerHTML, /Акробатика\s+[+−]\d/);
+    assert.doesNotMatch(dialog.body.innerHTML, /Сила\s+[+−]\d/);
+
+    fireWorkspaceInput(dialog, "rollTab", "save");
+    assert.match(dialog.body.innerHTML, /Мудрость\s+[+−]\d/);
+    assert.doesNotMatch(dialog.body.innerHTML, /Акробатика\s+[+−]\d/);
+    assert.match(dialog.body.innerHTML, /value="save"[^>]*checked/);
+    assert.match(dialog.body.innerHTML, /Спасбросок/);
+
+    fireWorkspaceInput(dialog, "rollTab", "check");
+    assert.match(dialog.body.innerHTML, /Сила\s+[+−]\d/);
+    assert.doesNotMatch(dialog.body.innerHTML, /Акробатика\s+[+−]\d/);
+    assert.match(dialog.body.innerHTML, /value="check"[^>]*checked/);
+    assert.match(dialog.body.innerHTML, /Проверка/);
+  } finally {
+    unsubscribe();
+  }
+});
+
 test("W6 saving preset stays in the command roll sheet instead of redirecting to incoming", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   try {
