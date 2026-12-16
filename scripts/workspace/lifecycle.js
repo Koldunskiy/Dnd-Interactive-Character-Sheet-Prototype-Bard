@@ -661,6 +661,16 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
             session.fromPick = false;
             session.rollPresetLocked = true;
           }
+        } else if (placeholder) {
+          const kind = preset?.kind ?? options.kind;
+          if (session.currentStep === "roll-pick") {
+            session.pickTab = kind === "saving-throw" ? "save" : "check";
+            session.fromPick = false;
+            session.rollPresetLocked = false;
+            session.error = "";
+            session.forceWorkspaceBodyRender = true;
+            return resumeWorkspace(session.workspaceSessionId);
+          }
         }
       }
       return resumeWorkspace(session.workspaceSessionId);

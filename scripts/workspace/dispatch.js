@@ -1511,6 +1511,7 @@ function handleActionCore(action, button = null) {
         : kind === "saving-throw" ? "save"
           : SKILL_ID_META[id] ? "skill" : "check";
       session.rawInputsByStep[session.currentStepKey] = { kind, id };
+      session.fromPick = false;
       session.dirty = true;
       session.error = "";
       session.forceWorkspaceBodyRender = true;

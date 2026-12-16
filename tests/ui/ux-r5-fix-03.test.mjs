@@ -13,6 +13,8 @@ import {
   openSaraBattleCommand,
 } from "../../scripts/workspace/controller.js";
 import { getState } from "../../scripts/state.js";
+import { suspendCurrentSession } from "../../scripts/workspace/session-helpers.js";
+import { restoreParentSession } from "../../scripts/workspace/view.js";
 
 test("A1 no preset opens character-roll roll-pick with only kind and id draft fields", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
@@ -126,6 +128,7 @@ test("A6 Back from picked roll returns to roll-pick without state mutation and k
     const session = getWorkspaceSessionForTests();
     assert.equal(session.currentStep, "roll-pick");
     assert.equal(session.pickTab, "skill");
+    assert.equal(session.fromPick, false);
     assert.equal(session.dirty, true);
     assert.equal(session.rawInputsByStep[session.currentStepKey].kind, "ability-check");
     assert.equal(session.rawInputsByStep[session.currentStepKey].id, "athletics");
@@ -220,6 +223,40 @@ test("A9 existing command-input preserves duplicate-preset error and same preset
     });
     assert.equal(result.ok, false);
     assert.match(result.reason, /другой черновик проверки/);
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("A7 placeholder opening an existing roll-pick updates pickTab", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    assert.equal(openSaraBattleCommand("character-roll", null, {
+      rollPreset: { placeholder: true, kind: "saving-throw", id: "strength" },
+    }).ok, true);
+    const session = getWorkspaceSessionForTests();
+    assert.equal(session.currentStep, "roll-pick");
+    assert.equal(session.pickTab, "save");
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("A9 roll-pick and picked command-input survive suspend and restore", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    assert.equal(suspendCurrentSession(), true);
+    assert.equal(restoreParentSession(), true);
+    assert.equal(getWorkspaceSessionForTests().currentStep, "roll-pick");
+
+    fireWorkspaceInput(dialog, "rollTab", "skill", "radio");
+    fireWorkspaceInput(dialog, "id", "acrobatics", "radio");
+    assert.equal(getWorkspaceSessionForTests().currentStep, "command-input");
+    assert.equal(suspendCurrentSession(), true);
+    assert.equal(restoreParentSession(), true);
+    assert.equal(getWorkspaceSessionForTests().currentStep, "command-input");
   } finally {
     unsubscribe();
   }
