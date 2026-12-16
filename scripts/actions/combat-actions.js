@@ -22,7 +22,6 @@ import {
   writeSeekingHistory,
 } from "../combat/seeking-history.js";
 import { readIncomingEventReceipt } from "./incoming-event.js";
-import { appendBattleJournalEntry } from "../battle/model.js";
 
 const SAVE_ABILITIES = Object.freeze({
   "ll-monk:empowered-strike": "strength",
@@ -211,36 +210,11 @@ export function getSaraAttackCount(character, kind = "attack-action") {
 function commit(context, operationId, metadata, updater, validate) {
   if (!operationId) return reject("Для операции требуется стабильный идентификатор.");
   if (!isCurrentSession(context)) return reject("stale-session");
-  let snapshot = null;
   const wrappedUpdater = (draft) => {
-    snapshot = structuredClone(draft);
-    if (snapshot.battleConsole && typeof snapshot.battleConsole === "object") delete snapshot.battleConsole.journal;
-    snapshot.__stateRevision = context.stateRevision;
     const next = updater(draft);
     if (next === false) return next;
     if (next && typeof next === "object" && next !== draft) {
       Object.assign(draft, next);
-    }
-    if (["sara-completed-normal-attack", "sara-completed-bonus-attack",
-      "sara-completed-opportunity-attack", "sara-completed-seeking-strike",
-      "sara-completed-gentling-touch"].includes(metadata?.kind)) {
-      const sequenceId = metadata.sequenceId ?? metadata.actionId;
-      const attackId = metadata.attackId;
-      const sequence = (draft.monk?.combatAssistant?.activeSequences ?? [])
-        .find((entry) => entry.id === sequenceId);
-      const attack = sequence?.resolvedAttacks?.find((entry) => entry.id === attackId);
-      const title = sequence?.kind === "flurry"
-        ? "Шквал ударов"
-        : sequence?.kind === "bonus-unarmed"
-        ? "Бонусный безоружный удар"
-        : metadata.kind === "sara-completed-opportunity-attack"
-          ? "Провоцированная атака"
-          : metadata.kind === "sara-completed-seeking-strike"
-            ? "Seeking Strike"
-            : "Атака";
-      const slot = Number(attack?.slotNumber ?? sequence?.resolvedAttacks?.length ?? 1);
-      const text = `${title} · удар ${slot}: ${attack?.hitResult === "miss" ? "промах" : "попадание"} · к20 ${attack?.chosenD20 ?? "—"}${attack?.hitResult === "hit" ? ` · урон ${attack.damageTotalBeforeTargetModifiers ?? "—"}` : ""}`;
-      appendBattleJournalEntry(draft, { text, kind: "attack-series" }, snapshot);
     }
     return draft;
   };

@@ -70,18 +70,8 @@ function commit(nextState, metadata = null) {
       derived.monk.practicedMaximum
     );
   }
-  const oldLatest = state?.battleConsole?.journal?.at(-1);
   state = nextState;
   stateRevision += 1;
-  const newLatest = state?.battleConsole?.journal?.at(-1);
-  if (newLatest?.snapshot) {
-    if (oldLatest?.id === newLatest.id) {
-      delete newLatest.snapshot;
-      newLatest.cancellable = false;
-    } else {
-      newLatest.snapshot.__stateRevision = stateRevision;
-    }
-  }
   const persistenceResult = saveCharacterState(state, getCharacterDescriptor(activeCharacterId));
   notify(metadata, persistenceResult);
   return persistenceResult;

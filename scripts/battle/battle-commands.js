@@ -1,5 +1,4 @@
 import { getSessionContext, getState, updateSessionState } from "../state.js";
-import { appendBattleJournalEntry } from "./model.js";
 import {
   beginOwnTurn,
   correctInitiative,
@@ -22,51 +21,15 @@ const transitions = {
 export function executeBattleCommand(command, input = {}) {
   const character = getState();
   if (character?.profile?.id !== "sara-velaris") {
-    return { status: "rejected", reason: "Боевой журнал для этого персонажа не подключён." };
+    return { status: "rejected", reason: "Боевые команды для этого персонажа не подключены." };
   }
   const transition = transitions[command];
   if (!transition) return { status: "rejected", reason: "Неизвестная команда боя." };
   const context = getSessionContext();
   let transitionResult = null;
-  const journalLabels = {
-    "start-battle": "Начата сцена боя",
-    "correct-initiative": "Исправлена инициатива",
-    "begin-own-turn": "Начат ход персонажа",
-    "end-own-turn": "Завершён ход персонажа",
-    "resume-battle": "Бой продолжен",
-    "end-battle": "Бой завершён",
-  };
-  let journalSnapshot = null;
   const result = updateSessionState(context, (draft) => {
-    journalSnapshot = structuredClone(draft);
-    if (journalSnapshot.battleConsole && typeof journalSnapshot.battleConsole === "object") {
-      delete journalSnapshot.battleConsole.journal;
-    }
-    journalSnapshot.__stateRevision = context.stateRevision;
     transitionResult = transition(draft, input);
     if (!transitionResult.ok) return false;
-    if (journalLabels[command]) {
-      let text = journalLabels[command];
-      if (command === "start-battle" && draft.battleConsole?.current?.initiative?.total != null) {
-        text = `Бой начат · инициатива ${draft.battleConsole.current.initiative.total}`;
-      } else if (command === "correct-initiative" && draft.battleConsole?.current?.initiative?.total != null) {
-        text = `Инициатива исправлена: ${draft.battleConsole.current.initiative.total}`;
-      } else if (command === "begin-own-turn") {
-        const kiBefore = Number(journalSnapshot.combat?.ki?.current ?? draft.combat?.ki?.current);
-        const kiAfter = Number(draft.combat?.ki?.current);
-        text = `Мой ход №${draft.ui.turn.turnNumber}${kiAfter > kiBefore ? " · Воинский дух +1 ци" : ""}`;
-      } else if (command === "end-own-turn") {
-        text = "Ход закончен";
-      } else if (command === "resume-battle") {
-        text = "Бой продолжается";
-      } else if (command === "end-battle") {
-        text = "Бой завершён";
-      }
-      appendBattleJournalEntry(draft, {
-        text,
-        kind: "battle-command",
-      }, journalSnapshot);
-    }
     return draft;
   }, { metadata: { kind: "battle-command", command } });
   if (transitionResult && !transitionResult.ok) {
