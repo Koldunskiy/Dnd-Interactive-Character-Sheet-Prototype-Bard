@@ -144,7 +144,7 @@ export function render() {
           session.incomingDraft.saveDraft.finalManualOutcome, session.incomingDraft.saveDraft.damageBasis,
           session.incomingDraft.saveDraft.effectProfile, session.incomingDraft.saveDraft.hasDamage] : null,
       session.workspaceType === "command" && session.scenarioId === "character-roll"
-        ? [session.pickTab ?? null, session.fromPick === true,
+        ? [session.pickTab ?? null, session.fromPick === true, session.pickedId ?? null,
           session.rawInputsByStep?.[session.currentStepKey]?.kind ?? null,
           session.rawInputsByStep?.[session.currentStepKey]?.id ?? null] : null,
     ]),

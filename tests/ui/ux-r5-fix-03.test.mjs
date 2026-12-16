@@ -15,6 +15,7 @@ import {
 import { getState } from "../../scripts/state.js";
 import { suspendCurrentSession } from "../../scripts/workspace/session-helpers.js";
 import { restoreParentSession } from "../../scripts/workspace/view.js";
+import { renderCommandWorkspace } from "../../scripts/render/render-command-workspace.js";
 
 test("A1 no preset opens character-roll roll-pick with only kind and id draft fields", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
@@ -36,7 +37,85 @@ test("A1 no preset opens character-roll roll-pick with only kind and id draft fi
   }
 });
 
-test("RED-W2B roll-pick id uses action button and selected strength is repeatable", () => {
+test("RED-W2V first roll-pick has no picked highlight", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    assert.equal(dialog.body.querySelectorAll('[aria-current="true"]').length, 0);
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("RED-W2V tab change clears picked highlight", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    fireWorkspaceInput(dialog, "rollTab", "save", "radio");
+    assert.equal(dialog.body.querySelectorAll('[aria-current="true"]').length, 0);
+    fireWorkspaceInput(dialog, "rollTab", "skill", "radio");
+    assert.equal(dialog.body.querySelectorAll('[aria-current="true"]').length, 0);
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("RED-W2V back restores highlight only for selected pickedId", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "strength" });
+    fireWorkspaceAction(dialog, "back");
+    assert.equal(getWorkspaceSessionForTests().pickedId, "strength");
+    assert.match(renderCommandWorkspace(getWorkspaceSessionForTests(), getState()).body,
+      /aria-current="true"/);
+    assert.match(renderCommandWorkspace(getWorkspaceSessionForTests(), getState()).body,
+      /data-roll-id="strength"[^>]*aria-current="true"|aria-current="true"[^>]*data-roll-id="strength"/);
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "strength" });
+    assert.equal(getWorkspaceSessionForTests().currentStep, "command-input");
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("W2V different pick after Back changes highlight and tab change clears it", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "strength" });
+    fireWorkspaceAction(dialog, "back");
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "dexterity" });
+    fireWorkspaceAction(dialog, "back");
+    const highlighted = renderCommandWorkspace(getWorkspaceSessionForTests(), getState()).body;
+    assert.equal((highlighted.match(/aria-current="true"/g) ?? []).length, 1);
+    assert.match(highlighted, /data-roll-id="dexterity"[^>]*aria-current="true"/);
+
+    fireWorkspaceInput(dialog, "rollTab", "save", "radio");
+    assert.doesNotMatch(renderCommandWorkspace(getWorkspaceSessionForTests(), getState()).body,
+      /aria-current="true"/);
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("W2V Wisdom highlight does not appear on check tab", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    fireWorkspaceInput(dialog, "rollTab", "save", "radio");
+    fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "wisdom" });
+    fireWorkspaceAction(dialog, "back");
+    const saveBody = renderCommandWorkspace(getWorkspaceSessionForTests(), getState()).body;
+    assert.match(saveBody, /data-roll-id="wisdom"[^>]*aria-current="true"/);
+    fireWorkspaceInput(dialog, "rollTab", "check", "radio");
+    assert.doesNotMatch(renderCommandWorkspace(getWorkspaceSessionForTests(), getState()).body,
+      /aria-current="true"/);
+  } finally {
+    unsubscribe();
+  }
+});
+
+test("RED-W2B roll-pick uses action button and first Strength click enters input", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   try {
     assert.equal(openSaraBattleCommand("character-roll").ok, true);
@@ -49,7 +128,7 @@ test("RED-W2B roll-pick id uses action button and selected strength is repeatabl
   }
 });
 
-test("RED-W2B battle [data-roll-preset] emitter marks placeholder preset", async () => {
+test("source guard: battle [data-roll-preset] emitter marks placeholder preset", async () => {
   const source = await import("node:fs").then(({ readFileSync }) =>
     readFileSync("scripts/render/render-battle-console.js", "utf8"));
   assert.match(source, /rollPreset:\s*\{\s*kind,\s*id:\s*"strength",\s*placeholder:\s*true\s*\}/);
@@ -281,7 +360,7 @@ test("A9-suspend roll-pick and picked command-input survive suspend and restore"
   }
 });
 
-test("W2B first strength button and repeated selected button both enter command-input", () => {
+test("W2B first Strength click enters command-input and repeat action on command-input is ignored", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   try {
     assert.equal(openSaraBattleCommand("character-roll").ok, true);

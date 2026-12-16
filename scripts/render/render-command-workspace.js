@@ -187,7 +187,10 @@ function renderCommandForm(session, state) {
         ${tabItems.map(([itemId, label]) => {
           const item = getSaraRollBreakdown(state, tabKind, itemId);
           const text = item.ok ? `${label} ${signedModifier(item.totalModifier)}` : label;
-          const selected = draft.id === itemId;
+          const validItem = pickTab === "skill"
+            ? SKILL_ID_META[itemId]
+            : ABILITY_KEYS.includes(itemId);
+          const selected = validItem && session.pickedId === itemId;
           return `<button type="button" class="roll-pick-option${selected ? " is-current" : ""}"
             data-workspace-action="roll-pick-select" data-roll-id="${escapeHtml(itemId)}"
             ${selected ? 'aria-current="true"' : ""}>${escapeHtml(text)}</button>`;

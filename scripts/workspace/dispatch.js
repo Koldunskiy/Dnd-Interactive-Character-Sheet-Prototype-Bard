@@ -991,10 +991,10 @@ export function updateInput(field) {
   }
   const draft = getStepDraft();
   const previousValue = draft[field.name];
-  const previousId = draft.id;
   if (session.workspaceType === "command" && session.scenarioId === "character-roll" &&
       session.currentStep === "roll-pick" && field.name === "rollTab") {
     session.pickTab = ["check", "save", "skill"].includes(field.value) ? field.value : "check";
+    session.pickedId = null;
     draft.kind = session.pickTab === "save" ? "saving-throw" : "ability-check";
     draft.id = session.pickTab === "skill"
       ? Object.keys(SKILL_ID_META)[0] ?? "athletics"
@@ -1081,20 +1081,6 @@ export function updateInput(field) {
       field.name === "spellSaveSource" && field.value === "spell" && field.checked) {
     draft.kind = "saving-throw";
     draft.rollMode = "advantage";
-  }
-  if (session.workspaceType === "command" && session.scenarioId === "character-roll" &&
-      field.name === "rollTab") {
-    draft.kind = field.value === "save" ? "saving-throw" : "ability-check";
-    draft.id = field.value === "skill" ? Object.keys(SKILL_ID_META)[0]
-      : ABILITY_KEYS.includes(previousId) ? previousId : "strength";
-    delete draft.rollTab;
-    session.dirty = true;
-    session.error = "";
-    session.forceWorkspaceBodyRender = true;
-    render();
-    getWorkspaceHost()?.querySelector('[data-workspace-field][name="rollTab"]:checked')
-      ?.focus({ preventScroll: true });
-    return;
   }
   session.dirty = true;
   session.error = "";
@@ -1218,6 +1204,7 @@ function handleActionCore(action, button = null) {
     session.stepLabel = "Подтверждение условий и запись результата";
     session.fromPick = true;
     session.rollPresetLocked = false;
+    session.pickedId = id;
     session.dirty = true;
     session.error = "";
     session.forceWorkspaceBodyRender = true;
@@ -1519,10 +1506,19 @@ function handleActionCore(action, button = null) {
           : SKILL_ID_META[id] ? "skill" : "check";
       session.rawInputsByStep[session.currentStepKey] = { kind, id };
       session.fromPick = false;
+      const validPickedId = session.pickTab === "skill"
+        ? Object.prototype.hasOwnProperty.call(SKILL_ID_META, id)
+        : session.pickTab === "save" || session.pickTab === "check"
+          ? ABILITY_KEYS.includes(id)
+          : false;
+      session.pickedId = validPickedId ? id : null;
       session.dirty = true;
       session.error = "";
       session.forceWorkspaceBodyRender = true;
       render();
+      const rollPickView = renderCommandWorkspace(session, getState());
+      const rollPickBody = getWorkspaceHost()?.querySelector("[data-workspace-body]");
+      if (rollPickBody) rollPickBody.innerHTML = rollPickView.body;
       getWorkspaceHost()?.querySelector("[data-workspace-title]")
         ?.focus({ preventScroll: true });
     } else if (session.currentStep === "damage-input" && session.pendingSeekingIntent &&

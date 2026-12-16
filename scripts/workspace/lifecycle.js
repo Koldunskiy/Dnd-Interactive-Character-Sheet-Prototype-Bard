@@ -630,6 +630,7 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
               : SKILL_ID_META[id] ? "skill" : "check";
             session.fromPick = false;
             session.rollPresetLocked = true;
+            session.pickedId = null;
             session.error = "";
             session.dirty = false;
             session.rawInputsByStep[session.currentStepKey] = {
@@ -662,6 +663,7 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
             session.pickTab = kind === "saving-throw" ? "save" : "check";
             session.fromPick = false;
             session.rollPresetLocked = false;
+            session.pickedId = null;
             session.error = "";
             session.forceWorkspaceBodyRender = true;
             return resumeWorkspace(session.workspaceSessionId);
@@ -726,6 +728,7 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
       ? kind === "saving-throw" ? "save" : "check"
       : kind === "saving-throw" ? "save"
         : SKILL_ID_META[id] ? "skill" : "check";
+    session.pickedId = null;
     session.fromPick = false;
     session.battleQuickRollEntry = options.battleQuickEntry === true ||
       invoker?.dataset?.battleRollEntry === "quick" ||
