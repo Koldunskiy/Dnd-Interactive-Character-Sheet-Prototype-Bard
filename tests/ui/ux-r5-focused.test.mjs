@@ -415,12 +415,16 @@ test("3b service gear is native and Sara has exactly one opener", () => {
 
   assert.equal((indexSource.match(/class="service-menu"/g) ?? []).length, 1);
   assert.match(indexSource, /<summary[^>]*aria-label="Сервисное меню"/);
+  assert.match(indexSource, /<summary[^>]*><span>Сервис<\/span><\/summary>/);
   assert.doesNotMatch(headSource, /sara-head__gear|data-sara-service-gear/);
   assert.doesNotMatch(profileCss, /\.sara-head__gear/);
   assert.match(saraCss, /\.page\[data-character-id="sara-velaris"\] \.service-menu__summary/);
   assert.match(saraCss, /width:\s*44px[\s\S]*height:\s*44px/);
   assert.doesNotMatch(saraCss, /content:\s*"⚙"/);
   assert.doesNotMatch(saraCss, /\.page\[data-character-id="sara-velaris"\]\s+\.service-menu__summary::before/);
+  assert.match(bridgeCss, /\.service-menu__summary\s*\{[^}]*display:\s*flex[^}]*align-items:\s*center[^}]*justify-content:\s*center/);
+  assert.doesNotMatch(bridgeCss, /\.service-menu__summary\s*\{[^}]*display:\s*grid/);
+  assert.match(bridgeCss, /\.service-menu__summary > span\s*\{[^}]*position:\s*absolute/);
   assert.match(bridgeCss, /\.service-menu__summary::before\s*\{[\s\S]*-webkit-mask:[\s\S]*data:image\/svg\+xml/);
   assert.doesNotMatch(bridgeCss, /\.service-menu__summary::before[\s\S]*content:\s*"⚙"/);
   assert.match(bridgeCss, /margin-top:\s*calc\(\(var\(--sx-ava,\s*72px\)\s*-\s*44px\)\s*\/\s*2\)/);
@@ -432,6 +436,10 @@ test("3c outside tabs are equal and incoming source categories are full 44px car
   assert.match(combatCss, /\.outside-quick-tabs\s*\{[\s\S]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(combatCss, /\.outside-quick-tabs\s+\[role="tab"\]\[aria-selected="true"\]\s*\{[\s\S]*border:\s*1px\s+solid\s+var\(--sx-accent\)[\s\S]*background:\s*var\(--sx-sel\)/);
   assert.match(combatCss, /\.outside-skill-chip--other\s*\{[\s\S]*width:\s*100%/);
+  assert.match(combatCss, /\.outside-quick-tabs \[role="tab"\]\s*\{[^}]*font-size:\s*13px[^}]*white-space:\s*nowrap[^}]*overflow-wrap:\s*normal[^}]*word-break:\s*normal[^}]*hyphens:\s*none/);
+  assert.match(combatCss, /\.outside-quick-tabs \+ \.outside-quick-rolls__strip\s*\{[^}]*margin-top:\s*var\(--sx-s2\)/);
+  assert.match(combatCss, /\.sara-combat-shell\[data-player-scene-phase="outside"\]\s*\{[^}]*padding-bottom:\s*calc\(124px/);
+  assert.match(readFileSync("styles/sara-ux-workspace.css", "utf8"), /\[data-choice-group="rollTab"\].*font-size:\s*13px[\s\S]*white-space:\s*nowrap[\s\S]*overflow-wrap:\s*normal/);
   assert.match(combatCss, /\.battle-end-turn-confirm\s*\{/);
   assert.match(combatCss, /\.battle-end-turn-confirm__actions\s*\{/);
   assert.match(combatCss, /\.sara-hud__turn-chips\s*\{/);
