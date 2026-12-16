@@ -1102,7 +1102,7 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
     if (rollPresetButton && root.contains(rollPresetButton) && !rollPresetButton.disabled) {
       const kind = rollPresetButton.dataset.rollPreset;
       const result = openSaraBattleCommand("character-roll", rollPresetButton, {
-        rollPreset: { kind, id: "strength" },
+        rollPreset: { kind, id: "strength", placeholder: true },
       });
       if (!result.ok) reportFailure(result.reason);
       return;

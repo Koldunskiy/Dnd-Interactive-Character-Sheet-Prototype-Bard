@@ -1,5 +1,6 @@
 import { getWorkspaceAttackContext, getNormalAttackFingerprint } from "./attack-adapter.js";
 import { getSaraRollBreakdown } from "../rolls/providers/sara-roll-breakdown.js";
+import { SKILL_ID_META } from "../rules/core.js";
 import { openWorkspaceHost } from "./host.js";
 import { createId } from "./session-store.js";
 import { suspendCurrentSession } from "./session-helpers.js";
@@ -209,6 +210,10 @@ export function isWorkspaceOpen() {
 function getWorkspaceSessionLabel(entry) {
   if (entry.appliedUnsaved) return "Сохранить применённый результат";
   if (entry.readOnly) return "Устаревшая рабочая панель · только просмотр";
+  if (entry.workspaceType === "command" && entry.scenarioId === "character-roll" &&
+      entry.currentStep === "roll-pick") {
+    return "Выбрать бросок";
+  }
   if (entry.currentStep === "attack-input" && entry.sequenceId) {
     const sequence = getWorkspaceAttackSequence(getState(), entry.sequenceId);
     if (sequence) {
@@ -231,6 +236,8 @@ function getAllWorkspaceSessions() {
 function isUnrecordedWorkspaceDraft(entry) {
   if (entry.workspaceType === "incoming" || entry.submitting ||
       entry.appliedUnsaved || hasExplicitWorkspaceVerification(entry)) return false;
+  if (entry.workspaceType === "command" && entry.scenarioId === "character-roll" &&
+      entry.currentStep === "roll-pick") return false;
   return entry.dirty === true && !entry.appliedUnsaved && !entry.submitting &&
     ["attack-input", "damage-input", "command-input", "strike-input",
       "seeking-input", "gentling-input"].includes(entry.currentStep);
@@ -538,6 +545,15 @@ export function openNormalAttack({ sequenceId = null, attackId = null, mode = "c
   return { ok: true, sessionId: session.workspaceSessionId };
 }
 
+function resolveCharacterRollPreset(options) {
+  const preset = options?.rollPreset ?? null;
+  const placeholder = preset?.placeholder === true;
+  const realPreset = !placeholder && preset != null &&
+    Object.prototype.hasOwnProperty.call(preset, "kind") &&
+    Object.prototype.hasOwnProperty.call(preset, "id");
+  return { placeholder, realPreset, preset };
+}
+
 export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
   if (commandId === "deflect-strike" || commandId === "deflect-missile") {
     return openIncomingAttack(invoker, {
@@ -560,11 +576,11 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
     : null;
   if (!command) return { ok: false, reason: "Неизвестная команда боевого пульта." };
   if (commandId === "character-roll" && options.rollPreset != null) {
-    const preset = options.rollPreset;
-    if (!getSaraRollBreakdown(
+    const { placeholder, realPreset, preset } = resolveCharacterRollPreset(options);
+    if (realPreset && !getSaraRollBreakdown(
       state,
-      preset.kind ?? "ability-check",
-      preset.id ?? "strength",
+      preset.kind,
+      preset.id,
     ).ok) {
       return { ok: false, reason: "Выбранный шаблон проверки недоступен." };
     }
@@ -598,16 +614,60 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
       return { ok: false, reason: "Сначала завершите сохранение или проверку текущей операции." };
     }
     if (session.workspaceType === "command" && session.scenarioId === commandId) {
-      if (commandId === "character-roll" && options.rollPreset != null) {
-        const preset = options.rollPreset;
-        const existing = session.rawInputsByStep?.[session.currentStepKey] ?? {};
-        const kind = preset.kind ?? "ability-check";
-        const id = preset.id ?? "strength";
-        if (!getSaraRollBreakdown(state, kind, id).ok) {
-          return { ok: false, reason: "Выбранный шаблон проверки недоступен." };
-        }
-        if (existing.kind !== kind || existing.id !== id) {
-          return { ok: false, reason: "Уже открыт другой черновик проверки. Он сохранён; возобновите его или закройте перед сменой шаблона." };
+      if (commandId === "character-roll") {
+        const { placeholder, realPreset, preset } = resolveCharacterRollPreset(options);
+        if (realPreset) {
+          const kind = preset.kind;
+          const id = preset.id;
+          if (!getSaraRollBreakdown(state, kind, id).ok) {
+            return { ok: false, reason: "Выбранный шаблон проверки недоступен." };
+          }
+          if (session.currentStep === "roll-pick") {
+            session.currentStep = "command-input";
+            session.currentStepKey = stepKey("command-input", commandId);
+            session.stepLabel = "Подтверждение условий и запись результата";
+            session.pickTab = kind === "saving-throw" ? "save"
+              : SKILL_ID_META[id] ? "skill" : "check";
+            session.fromPick = false;
+            session.rollPresetLocked = true;
+            session.pickedId = null;
+            session.error = "";
+            session.dirty = false;
+            session.rawInputsByStep[session.currentStepKey] = {
+              kind,
+              id,
+              d20InputMode: "selected",
+              rollMode: "preselected",
+              firstD20: "",
+              secondD20: "",
+              spellSaveSource: false,
+              advantageReason: "",
+              disadvantageReason: "",
+              timingConfirmed: false,
+            };
+            return resumeWorkspace(session.workspaceSessionId);
+          }
+          if (session.currentStep === "command-input") {
+            const existing = session.rawInputsByStep?.[session.currentStepKey] ?? {};
+            if (existing.kind !== kind || existing.id !== id) {
+              return { ok: false, reason: "Уже открыт другой черновик проверки. Он сохранён; возобновите его или закройте перед сменой шаблона." };
+            }
+            session.pickTab = kind === "saving-throw" ? "save"
+              : SKILL_ID_META[id] ? "skill" : "check";
+            session.fromPick = false;
+            session.rollPresetLocked = true;
+          }
+        } else if (placeholder) {
+          const kind = preset?.kind ?? options.kind;
+          if (session.currentStep === "roll-pick") {
+            session.pickTab = kind === "saving-throw" ? "save" : "check";
+            session.fromPick = false;
+            session.rollPresetLocked = false;
+            session.pickedId = null;
+            session.error = "";
+            session.forceWorkspaceBodyRender = true;
+            return resumeWorkspace(session.workspaceSessionId);
+          }
         }
       }
       return resumeWorkspace(session.workspaceSessionId);
@@ -633,8 +693,10 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
     sequenceId: createId(`sara-${commandId}`),
     sequenceKind: commandId,
     attackId: createId("sara-attack"),
-    currentStep: pendingRollRecord ? "roll-result" : "command-input",
-    currentStepKey: stepKey(pendingRollRecord ? "roll-result" : "command-input", commandId),
+    currentStep: pendingRollRecord ? "roll-result"
+      : commandId === "character-roll" ? "roll-pick" : "command-input",
+    currentStepKey: stepKey(pendingRollRecord ? "roll-result"
+      : commandId === "character-roll" ? "roll-pick" : "command-input", commandId),
     rawInputsByStep: {},
     operationIdsByIntent: {},
     relevantPreviewFingerprint: "",
@@ -658,25 +720,44 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
     status: "",
   });
   if (commandId === "character-roll") {
-    const preset = options.rollPreset ?? {};
+    const { placeholder, realPreset, preset } = resolveCharacterRollPreset(options);
+    const resolvedPreset = preset ?? {};
+    const kind = resolvedPreset.kind ?? "ability-check";
+    const id = resolvedPreset.id ?? "strength";
+    session.pickTab = placeholder
+      ? kind === "saving-throw" ? "save" : "check"
+      : kind === "saving-throw" ? "save"
+        : SKILL_ID_META[id] ? "skill" : "check";
+    session.pickedId = null;
+    session.fromPick = false;
     session.battleQuickRollEntry = options.battleQuickEntry === true ||
       invoker?.dataset?.battleRollEntry === "quick" ||
       invoker?.dataset?.battleRollShortcut === "all";
-    session.rollPresetLocked = options.rollPreset != null &&
-      Object.prototype.hasOwnProperty.call(preset, "kind") &&
-      Object.prototype.hasOwnProperty.call(preset, "id");
-    session.rawInputsByStep[session.currentStepKey] = {
-      kind: preset.kind ?? "ability-check",
-      id: preset.id ?? "strength",
-      d20InputMode: "selected",
-      rollMode: "preselected",
-      firstD20: "",
-      secondD20: "",
-      spellSaveSource: false,
-      advantageReason: "",
-      disadvantageReason: "",
-      timingConfirmed: false,
-    };
+    session.rollPresetLocked = realPreset;
+    if (pendingRollRecord) {
+      session.rawInputsByStep[session.currentStepKey] = {};
+    } else if (realPreset) {
+      session.currentStep = "command-input";
+      session.currentStepKey = stepKey("command-input", commandId);
+      session.stepLabel = "Подтверждение условий и запись результата";
+      session.rawInputsByStep[session.currentStepKey] = {
+        kind,
+        id,
+        d20InputMode: "selected",
+        rollMode: "preselected",
+        firstD20: "",
+        secondD20: "",
+        spellSaveSource: false,
+        advantageReason: "",
+        disadvantageReason: "",
+        timingConfirmed: false,
+      };
+    } else {
+      session.currentStep = "roll-pick";
+      session.currentStepKey = stepKey("roll-pick", commandId);
+      session.stepLabel = "Выберите проверку или спасбросок";
+      session.rawInputsByStep[session.currentStepKey] = { kind, id };
+    }
   }
   if (commandId === "currency-editor") {
     const inventory = state.inventory ?? {};

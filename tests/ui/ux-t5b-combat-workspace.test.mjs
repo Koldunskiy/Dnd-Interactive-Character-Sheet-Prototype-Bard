@@ -207,8 +207,8 @@ test("T5B ability-check preset uses the unified roll sheet", () => {
     rollPresetLocked: true,
   };
   const view = renderCommandWorkspace(session, state);
-  assert.match(view.body, /data-choice-group="rollTab"/);
-  assert.match(view.body, /data-choice-group="id"/);
+  assert.doesNotMatch(view.body, /data-choice-group="rollTab"|data-choice-group="id"/);
+  assert.match(view.body, /Убеждение/);
   assert.match(view.body, /data-die-picker="firstD20"/);
   assert.doesNotMatch(view.body, /<input[^>]*name="firstD20"[^>]*data-number="true"/);
 });

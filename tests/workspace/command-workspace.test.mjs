@@ -80,6 +80,7 @@ test("external healing and currency apply buttons follow preview inputs", () => 
 test("P3 die pickers keep character-roll DOM identity and radio drafts", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture();
   assert.equal(openSaraBattleCommand("character-roll").ok, true);
+  fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "strength" });
   const first = dialog.body.querySelector('input[name="firstD20"]');
   assert.ok(first);
   assert.equal(first.type, "radio");
@@ -103,6 +104,7 @@ test("P5 battle quick Roll uses one unified roll sheet for every preset", () => 
     battleQuickEntry: true,
   }).ok, true);
   assert.equal(getWorkspaceSessionForTests().battleQuickRollEntry, true);
+  assert.equal(getWorkspaceSessionForTests().currentStep, "roll-pick");
   assert.match(dialog.body.innerHTML, /data-choice-group="rollTab"/);
   assert.match(dialog.body.innerHTML, /Что бросаем/);
   assert.doesNotMatch(dialog.body.innerHTML, /<details class="roll-skill-picker"|<select[^>]*name="(?:kind|id)"/);
@@ -111,7 +113,8 @@ test("P5 battle quick Roll uses one unified roll sheet for every preset", () => 
   assert.equal(openSaraBattleCommand("character-roll", null, {
     rollPreset: { kind: "ability-check", id: "persuasion" },
   }).ok, true);
-  assert.match(dialog.body.innerHTML, /data-choice-group="rollTab"/);
+  assert.doesNotMatch(dialog.body.innerHTML, /data-choice-group="rollTab"|data-choice-group="id"/);
+  assert.match(dialog.body.innerHTML, /Убеждение/);
   assert.doesNotMatch(dialog.body.innerHTML, /<details class="workspace-roll-change"|<select[^>]*name="(?:kind|id)"/);
 
   disposeWorkspaceOwner(getSessionContext(), "test-complete");
@@ -201,7 +204,9 @@ test("shared workspace applies battle commands, explicit roll outcomes, and save
   assert.match(getWorkspaceSessionForTests().resultMessage, /Ци:/);
   disposeWorkspaceOwner(getSessionContext(), "test-complete");
 
-  const roll = openSaraBattleCommand("character-roll");
+  const roll = openSaraBattleCommand("character-roll", null, {
+    rollPreset: { kind: "ability-check", id: "athletics" },
+  });
   assert.equal(roll.ok, true);
   dialog.forms.command = new FixtureForm("command", {
     kind: "ability-check",
@@ -227,6 +232,8 @@ test("shared workspace applies battle commands, explicit roll outcomes, and save
 
   disposeWorkspaceOwner(getSessionContext(), "test-complete");
   assert.equal(openSaraBattleCommand("character-roll").ok, true);
+  fireWorkspacePick(dialog, "rollTab", "save");
+  fireWorkspaceAction(dialog, "roll-pick-select", { rollId: "dexterity" });
   dialog.forms.command = new FixtureForm("command", {
     kind: "saving-throw",
     id: "dexterity",

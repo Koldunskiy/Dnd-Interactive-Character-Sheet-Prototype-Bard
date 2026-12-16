@@ -991,7 +991,23 @@ export function updateInput(field) {
   }
   const draft = getStepDraft();
   const previousValue = draft[field.name];
-  const previousId = draft.id;
+  if (session.workspaceType === "command" && session.scenarioId === "character-roll" &&
+      session.currentStep === "roll-pick" && field.name === "rollTab") {
+    session.pickTab = ["check", "save", "skill"].includes(field.value) ? field.value : "check";
+    session.pickedId = null;
+    draft.kind = session.pickTab === "save" ? "saving-throw" : "ability-check";
+    draft.id = session.pickTab === "skill"
+      ? Object.keys(SKILL_ID_META)[0] ?? "athletics"
+      : "strength";
+    delete draft.rollTab;
+    session.dirty = true;
+    session.error = "";
+    session.forceWorkspaceBodyRender = true;
+    render();
+    getWorkspaceHost()?.querySelector('[data-workspace-field][name="rollTab"]:checked')
+      ?.focus({ preventScroll: true });
+    return;
+  }
   draft[field.name] = field.value;
   if (session.scenarioId === "currency-editor" && /^amount-(cp|sp|ep|gp|pp)$/.test(field.name)) {
     session.currencyDrafts ??= {};
@@ -1065,20 +1081,6 @@ export function updateInput(field) {
       field.name === "spellSaveSource" && field.value === "spell" && field.checked) {
     draft.kind = "saving-throw";
     draft.rollMode = "advantage";
-  }
-  if (session.workspaceType === "command" && session.scenarioId === "character-roll" &&
-      field.name === "rollTab") {
-    draft.kind = field.value === "save" ? "saving-throw" : "ability-check";
-    draft.id = field.value === "skill" ? Object.keys(SKILL_ID_META)[0]
-      : ABILITY_KEYS.includes(previousId) ? previousId : "strength";
-    delete draft.rollTab;
-    session.dirty = true;
-    session.error = "";
-    session.forceWorkspaceBodyRender = true;
-    render();
-    getWorkspaceHost()?.querySelector('[data-workspace-field][name="rollTab"]:checked')
-      ?.focus({ preventScroll: true });
-    return;
   }
   session.dirty = true;
   session.error = "";
@@ -1183,6 +1185,47 @@ function handleSubmitCore(form) {
 }
 
 function handleActionCore(action, button = null) {
+  if (action === "roll-pick-select") {
+    if (!session || session.submitting ||
+        session.workspaceType !== "command" ||
+        session.scenarioId !== "character-roll" ||
+        session.currentStep !== "roll-pick") return;
+    const id = button?.dataset.rollId;
+    const valid = session.pickTab === "skill"
+      ? Object.prototype.hasOwnProperty.call(SKILL_ID_META, id)
+      : session.pickTab === "save" || session.pickTab === "check"
+        ? ABILITY_KEYS.includes(id)
+        : false;
+    if (!valid) return;
+    const kind = session.pickTab === "save" ? "saving-throw" : "ability-check";
+    const rollPickKey = session.currentStepKey;
+    session.currentStep = "command-input";
+    session.currentStepKey = stepKey("command-input", session.scenarioId);
+    session.stepLabel = "Подтверждение условий и запись результата";
+    session.fromPick = true;
+    session.rollPresetLocked = false;
+    session.pickedId = id;
+    session.dirty = true;
+    session.error = "";
+    session.forceWorkspaceBodyRender = true;
+    session.rawInputsByStep[session.currentStepKey] = {
+      kind,
+      id,
+      d20InputMode: "selected",
+      rollMode: "preselected",
+      firstD20: "",
+      secondD20: "",
+      spellSaveSource: false,
+      advantageReason: "",
+      disadvantageReason: "",
+      timingConfirmed: false,
+    };
+    delete session.rawInputsByStep[rollPickKey];
+    render();
+    getWorkspaceHost()?.querySelector("[data-workspace-title]")
+      ?.focus({ preventScroll: true });
+    return;
+  }
   if (action === "end-battle") {
     let owner;
     try {
@@ -1447,7 +1490,35 @@ function handleActionCore(action, button = null) {
   } else if (action === "back" &&
       !((session.pendingAttackIntent || session.pendingSeekingIntent) &&
         (session.readOnly || session.submitting || session.appliedUnsaved))) {
-    if (session.currentStep === "damage-input" && session.pendingSeekingIntent &&
+    if (session.workspaceType === "command" && session.scenarioId === "character-roll" &&
+        session.currentStep === "command-input" && session.fromPick === true &&
+        !session.submitting && !session.appliedUnsaved) {
+      const draft = session.rawInputsByStep?.[session.currentStepKey] ?? {};
+      const kind = draft.kind === "saving-throw" ? "saving-throw" : "ability-check";
+      const id = draft.id ?? "strength";
+      delete session.rawInputsByStep[session.currentStepKey];
+      session.currentStep = "roll-pick";
+      session.currentStepKey = stepKey("roll-pick", session.scenarioId);
+      session.stepLabel = "Выберите проверку, спасбросок или навык";
+      session.pickTab = session.pickTab === "save" || session.pickTab === "skill"
+        ? session.pickTab
+        : kind === "saving-throw" ? "save"
+          : SKILL_ID_META[id] ? "skill" : "check";
+      session.rawInputsByStep[session.currentStepKey] = { kind, id };
+      session.fromPick = false;
+      const validPickedId = session.pickTab === "skill"
+        ? Object.prototype.hasOwnProperty.call(SKILL_ID_META, id)
+        : session.pickTab === "save" || session.pickTab === "check"
+          ? ABILITY_KEYS.includes(id)
+          : false;
+      session.pickedId = validPickedId ? id : null;
+      session.dirty = true;
+      session.error = "";
+      session.forceWorkspaceBodyRender = true;
+      render();
+      getWorkspaceHost()?.querySelector("[data-workspace-title]")
+        ?.focus({ preventScroll: true });
+    } else if (session.currentStep === "damage-input" && session.pendingSeekingIntent &&
         !session.readOnly && !session.submitting && !session.appliedUnsaved) {
       const intent = session.pendingSeekingIntent;
       session.pendingSeekingIntent = null;

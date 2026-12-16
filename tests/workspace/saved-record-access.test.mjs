@@ -612,7 +612,9 @@ test("external history routing preserves applied-unsaved recovery and its retry 
     const historicalControl = [...root.shell.regions.values()].flatMap((region) => region.controls)
       .find((entry) => entry.dataset.savedDamageSequence === "sequence-two");
     assert.ok(historicalControl?.isConnected);
-    assert.equal(openSaraBattleCommand("character-roll").ok, true);
+    assert.equal(openSaraBattleCommand("character-roll", null, {
+      rollPreset: { kind: "ability-check", id: "athletics" },
+    }).ok, true);
     dialog.forms.command = new FixtureForm("command", {
       kind: "ability-check",
       id: "athletics",
