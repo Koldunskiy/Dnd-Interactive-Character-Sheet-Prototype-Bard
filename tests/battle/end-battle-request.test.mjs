@@ -4,7 +4,6 @@ import { openCharacterSession, getState, getSessionContext, subscribe, retryPers
 import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
 import { requestEndBattle } from "../../scripts/workspace/controller.js";
 import {
-  hideBattleBannerAfterContinue,
   renderBattleConsole,
 } from "../../scripts/render/render-battle-console.js";
 
@@ -109,34 +108,34 @@ test("interactive rendering requires an explicit matching owner and presents a n
   assert.match(markup, /data-battle-owner=/);
 });
 
-test("battle heading renders exactly one end-battle control", () => {
-  const { owner } = setup();
-  const markup = renderBattleConsole(getState(), {
+test("waiting, own-turn, and paused render one end-battle control in the heading without a banner", () => {
+  for (const phase of ["waiting", "own-turn", "paused"]) {
+    const { owner } = setup();
+    if (phase === "own-turn") {
+      executeBattleCommand("begin-own-turn");
+    } else if (phase === "paused") {
+      getState().battleConsole.current.phaseBeforePause = "waiting";
+      getState().battleConsole.current.phase = "paused";
+    }
+    const markup = renderBattleConsole(getState(), {
+      panel: "home",
+      ownerKey: JSON.stringify([owner.characterId, owner.sessionGeneration]),
+    });
+    assert.equal((markup.match(/data-sara-end-battle/g) ?? []).length, 1);
+    assert.match(markup, /<header class="sara-app-head">[\s\S]*<div class="sara-app-head__title">[\s\S]*data-sara-end-battle[\s\S]*<\/div>\s*<\/header>/);
+    assert.doesNotMatch(markup, /Мой ход №|Бой продолжается|Ожидание своего хода · ХП|Продолжить<\/button>/);
+    if (phase === "paused") {
+      assert.match(markup, /data-battle-command="resume-battle"/);
+    }
+  }
+
+  const outsideOwner = setup().owner;
+  const outside = structuredClone(getState());
+  outside.battleConsole.current = null;
+  assert.doesNotMatch(renderBattleConsole(outside, {
     panel: "home",
-    ownerKey: JSON.stringify([owner.characterId, owner.sessionGeneration]),
-  });
-  assert.equal((markup.match(/data-sara-end-battle/g) ?? []).length, 1);
-});
-
-test("after Continue, one end-battle control remains in the battle heading", () => {
-  const { owner } = setup();
-  const state = getState();
-  const ownerKey = JSON.stringify([owner.characterId, owner.sessionGeneration]);
-  const before = renderBattleConsole(state, { panel: "home", ownerKey });
-  assert.equal((before.match(/data-sara-end-battle/g) ?? []).length, 1);
-  assert.match(before, /battle-phase-banner/);
-  assert.doesNotMatch(before.slice(before.indexOf('<header'), before.indexOf('</header>') + 9),
-    /data-sara-end-battle/);
-
-  assert.equal(hideBattleBannerAfterContinue(state), true);
-  const after = renderBattleConsole(state, { panel: "home", ownerKey });
-  assert.doesNotMatch(after, /battle-phase-banner/);
-  assert.equal((after.match(/data-sara-end-battle/g) ?? []).length, 1);
-  assert.match(after, /sara-app-head[^]*data-sara-end-battle/s);
-
-  getState().battleConsole.current = null;
-  const outside = renderBattleConsole(getState(), { panel: "home", ownerKey });
-  assert.doesNotMatch(outside, /data-sara-end-battle/);
+    ownerKey: JSON.stringify([outsideOwner.characterId, outsideOwner.sessionGeneration]),
+  }), /data-sara-end-battle/);
 });
 
 test("rejected battle end calls onSettled exactly once", () => {
