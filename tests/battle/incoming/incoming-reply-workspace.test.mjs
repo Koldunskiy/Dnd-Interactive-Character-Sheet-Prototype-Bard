@@ -89,6 +89,59 @@ function startCaughtProjectile(dialog) {
   };
 }
 
+function startDeflectedMeleeSpell(dialog) {
+  assert.equal(executeBattleCommand("start-battle", { rawD20: "12" }).status, "applied");
+  assert.equal(executeBattleCommand("begin-own-turn").status, "applied");
+  updateSessionState(getSessionContext(), (draft) => {
+    if (!draft.monk.ordinaryTechniqueIds.includes("ll-monk:deflect-strike")) {
+      draft.monk.ordinaryTechniqueIds.push("ll-monk:deflect-strike");
+    }
+    return draft;
+  });
+  assert.equal(openIncomingAttack().ok, true);
+  fireWorkspaceAction(dialog, "incoming-source-melee-spell");
+  fireWorkspaceAction(dialog, "incoming-hit");
+  typeIncoming(dialog, "incomingDamage", "0");
+  fireWorkspaceAction(dialog, "incoming-open-deflect");
+  typeIncoming(dialog, "incomingDamage", "0");
+  typeIncoming(dialog, "deflectRoll", "1");
+  fireWorkspaceAction(dialog, "incoming-apply-deflection");
+  return getWorkspaceSessionForTests().incomingDraft;
+}
+
+test("reply header back and cancel use reply actions after melee-spell deflection", () => {
+  const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
+  try {
+    const initial = startDeflectedMeleeSpell(dialog);
+    assert.equal(initial.stage, "result");
+    assert.ok(initial.appliedReceipt);
+    assert.match(dialog.footer.innerHTML, /incoming-open-counter/);
+
+    fireWorkspaceAction(dialog, "incoming-open-counter");
+    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "reply-input");
+    assert.match(dialog.header.innerHTML, /data-workspace-action="incoming-reply-back"[^>]*>Назад/);
+    assert.match(dialog.header.innerHTML, /data-workspace-action="incoming-reply-cancel"[^>]*>Отмена/);
+    assert.doesNotMatch(dialog.header.innerHTML, /data-workspace-action="incoming-back"/);
+
+    fireWorkspaceAction(dialog, "incoming-reply-back");
+    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "result");
+    assert.ok(getWorkspaceSessionForTests().incomingDraft.appliedReceipt);
+
+    fireWorkspaceAction(dialog, "incoming-open-counter");
+    typeIncoming(dialog, "replyFirstD20", "20");
+    typeIncoming(dialog, "replyTargetArmorClass", "15");
+    fireWorkspaceAction(dialog, "incoming-reply-submit");
+    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "reply-damage");
+    assert.match(dialog.header.innerHTML, /data-workspace-action="incoming-reply-back"[^>]*>Назад/);
+    assert.match(dialog.header.innerHTML, /data-workspace-action="incoming-reply-cancel"[^>]*>Отмена/);
+
+    fireWorkspaceAction(dialog, "incoming-reply-back");
+    assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "reply-input");
+  } finally {
+    unsubscribe();
+  }
+});
+
 test("production incoming handler completes a caught projectile return atomically", () => {
   const { dialog, unsubscribe } = installWorkspaceFixture({ embeddedHost: true });
   startCaughtProjectile(dialog);

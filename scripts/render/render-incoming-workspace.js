@@ -108,8 +108,10 @@ function renderIncomingHeader(stage, draft) {
     } else {
       actions += button("incoming-cancel", "Отмена");
     }
-  } else if (["deflect", "spell-choice", "save-input", "save-consequence", "reply-input", "reply-damage"].includes(stage)) {
+  } else if (["deflect", "spell-choice", "save-input", "save-consequence"].includes(stage)) {
     actions = `${button("incoming-back", "Назад")}${button("incoming-cancel", "Отмена")}`;
+  } else if (["reply-input", "reply-damage"].includes(stage)) {
+    actions = `${button("incoming-reply-back", "Назад")}${button("incoming-reply-cancel", "Отмена")}`;
   } else if (["outcome", "ebb-save"].includes(stage)) {
     actions = button("incoming-cancel", "Отмена");
   }
