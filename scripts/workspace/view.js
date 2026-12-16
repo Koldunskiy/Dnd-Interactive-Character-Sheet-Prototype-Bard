@@ -86,6 +86,7 @@ export function setStep(step, attackId = session.attackId, customKey = null) {
   session.stepLabel = ({
     "attack-input": "Физический бросок · проверка попадания",
     "damage-input": "Физические кости урона",
+    "roll-pick": "Выберите проверку, спасбросок или навык",
     checkpoint: "Результат записан · выберите продолжение",
     "strike-input": "Необязательная техника после записанного урона",
     summary: "Записанные удары и оставшиеся задачи",
@@ -142,6 +143,10 @@ export function render() {
           session.incomingDraft.saveDraft.baseManualOutcome, session.incomingDraft.saveDraft.finalOutcomeMode,
           session.incomingDraft.saveDraft.finalManualOutcome, session.incomingDraft.saveDraft.damageBasis,
           session.incomingDraft.saveDraft.effectProfile, session.incomingDraft.saveDraft.hasDamage] : null,
+      session.workspaceType === "command" && session.scenarioId === "character-roll"
+        ? [session.pickTab ?? null, session.fromPick === true,
+          session.rawInputsByStep?.[session.currentStepKey]?.kind ?? null,
+          session.rawInputsByStep?.[session.currentStepKey]?.id ?? null] : null,
     ]),
   });
   session.forceWorkspaceBodyRender = false;

@@ -116,7 +116,8 @@ test("saving preset stays in the unified roll sheet and does not redirect to inc
   assert.equal(session.incomingDraft, undefined);
   assert.equal(session.rawInputsByStep[session.currentStepKey].kind, "saving-throw");
   assert.equal(session.rawInputsByStep[session.currentStepKey].id, "wisdom");
-  assert.match(dialog.body.innerHTML, /data-choice-group="rollTab"/);
+  assert.doesNotMatch(dialog.body.innerHTML, /data-choice-group="rollTab"|data-choice-group="id"/);
+  assert.match(dialog.body.innerHTML, /Мудрость/);
   assert.doesNotMatch(dialog.body.innerHTML, /name="dc"|name="incomingDamage"/);
   unsubscribe();
 });

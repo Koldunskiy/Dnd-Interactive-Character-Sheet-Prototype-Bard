@@ -165,34 +165,47 @@ function renderCommandForm(session, state) {
     const effective = getEffectiveSelectedTechniqueIds(state);
     const rollBreakdown = getSaraRollBreakdown(state, kind, draft.id);
     const selectedLabel = rollBreakdown.ok ? rollBreakdown.label.toLocaleUpperCase("ru-RU") : "ФИЗИЧЕСКИЙ БРОСОК";
-    const rollTab = kind === "saving-throw" ? "save"
-      : draft.id && SKILL_ID_META[draft.id] ? "skill" : "check";
-    const tabItems = rollTab === "skill"
-      ? Object.entries(SKILL_ID_META).map(([skill, meta]) => [skill, meta.label])
-      : ABILITY_KEYS.map((ability) => [ability, ABILITY_LABELS_RU[ability]]);
-    const tabKind = rollTab === "save" ? "saving-throw" : "ability-check";
     const signedModifier = (value) => (Number(value) < 0 ? `−${Math.abs(Number(value))}` : `+${Number(value)}`);
-    const rollSheetFields = `${renderChoice({
-      name: "rollTab",
-      label: "Что бросаем",
-      options: [["check", "Характеристики"], ["save", "Спасброски"], ["skill", "Навыки"]],
-      value: rollTab,
-      layout: "grid",
-      columns: 3,
-    })}
-    <input type="hidden" data-workspace-field name="kind" value="${tabKind}">
-    ${renderChoice({
-      name: "id",
-      label: rollTab === "save" ? "Спасбросок" : rollTab === "skill" ? "Навык" : "Проверка",
-      options: tabItems.map(([itemId, label]) => {
-        const item = getSaraRollBreakdown(state, tabKind, itemId);
-        return [itemId, item.ok ? `${label} ${signedModifier(item.totalModifier)}` : label];
-      }),
-      value: tabItems.some(([itemId]) => itemId === draft.id) ? draft.id : tabItems[0][0],
-      layout: "grid",
-      columns: rollTab === "skill" ? 2 : 3,
-    })}`;
-    return `${rollSheetFields}
+    if (session.currentStep === "roll-pick") {
+      const pickTab = ["check", "save", "skill"].includes(session.pickTab)
+        ? session.pickTab
+        : kind === "saving-throw" ? "save"
+          : draft.id && SKILL_ID_META[draft.id] ? "skill" : "check";
+      const tabKind = pickTab === "save" ? "saving-throw" : "ability-check";
+      const tabItems = pickTab === "skill"
+        ? Object.entries(SKILL_ID_META).map(([itemId, meta]) => [itemId, meta.label])
+        : pickTab === "save"
+          ? ABILITY_KEYS.map((ability) => [ability, ABILITY_LABELS_RU[ability]])
+          : ABILITY_KEYS.map((ability) => [ability, ABILITY_LABELS_RU[ability]]);
+      return `${renderChoice({
+        name: "rollTab",
+        label: "Что бросаем",
+        options: [["check", "Характеристики"], ["save", "Спасброски"], ["skill", "Навыки"]],
+        value: pickTab,
+        layout: "grid",
+        columns: 3,
+      })}
+      ${renderChoice({
+        name: "id",
+        label: pickTab === "save" ? "Спасбросок" : pickTab === "skill" ? "Навык" : "Проверка",
+        options: tabItems.map(([itemId, label]) => {
+          const item = getSaraRollBreakdown(state, tabKind, itemId);
+          return [itemId, item.ok ? `${label} ${signedModifier(item.totalModifier)}` : label];
+        }),
+        value: tabItems.some(([itemId]) => itemId === draft.id) ? draft.id : tabItems[0][0],
+        layout: "list",
+      })}`;
+    }
+    const rollTypeLabel = kind === "saving-throw"
+      ? "Спасбросок"
+      : draft.id && SKILL_ID_META[draft.id] ? "Навык" : "Проверка";
+    const rollName = rollBreakdown.ok ? rollBreakdown.label : selectedLabel;
+    const rollModifier = rollBreakdown.ok ? signedModifier(rollBreakdown.totalModifier) : "";
+    return `<p class="workspace-roll-selected-label">
+      <strong>${escapeHtml(rollName)}</strong> · ${escapeHtml(rollTypeLabel)}${rollModifier ? ` · ${escapeHtml(rollModifier)}` : ""}
+    </p>
+    <input type="hidden" data-workspace-field name="kind" value="${kind}">
+    <input type="hidden" data-workspace-field name="id" value="${escapeHtml(draft.id ?? "")}">
     ${selectedD20
       ? `${kind === "saving-throw"
           ? `<p class="workspace-hint" role="note">Преимущество у вас на спасброски против заклинаний («Сопротивление магии») и против состояния «Отравлен»: бросьте два к20 и введите больший.</p>`
@@ -692,17 +705,39 @@ function renderConsequenceInput(record, state, session) {
 export function renderCommandWorkspace(session, state) {
   const derived = getDerivedStats(state);
   const canSpend = session.command?.availability?.canSpend === true;
-  const title = session.command?.titleRu ?? "Боевое действие";
+  let title = session.command?.titleRu ?? "Боевое действие";
+  let stepLabel = session.stepLabel ?? "Подтверждение и ввод физических результатов";
+  if (session.workspaceType === "command" && session.scenarioId === "character-roll") {
+    if (session.currentStep === "roll-pick") {
+      title = "Бросок персонажа";
+      stepLabel = "Выберите проверку, спасбросок или навык";
+    } else if (session.currentStep === "command-input") {
+      const draft = session.rawInputsByStep?.[session.currentStepKey] ?? {};
+      const kind = draft.kind === "saving-throw" ? "saving-throw" : "ability-check";
+      const breakdown = getSaraRollBreakdown(state, kind, draft.id);
+      const rollName = breakdown.ok ? breakdown.label : "Физический бросок";
+      const rollType = kind === "saving-throw"
+        ? "Спасбросок"
+        : draft.id && SKILL_ID_META[draft.id] ? "Навык" : "Проверка";
+      const modifier = (value) => (Number(value) < 0
+        ? `−${Math.abs(Number(value))}` : `+${Number(value)}`);
+      title = rollName;
+      stepLabel = `${rollType}${breakdown.ok ? ` · модификатор ${modifier(breakdown.totalModifier)}` : ""}`;
+    }
+  }
   const unavailableReason = session.command?.availability?.enabled
     ? "" : session.command?.availability?.reasonRu ?? "Команда больше недоступна.";
   const isTechniqueApplication = session.scenarioId?.startsWith("monk-technique:");
   const navMarkup = session.scenarioId === "character-roll"
-    ? `<button type="button" class="btn btn--utility" data-workspace-action="close">Закрыть</button>`
+    ? session.currentStep === "command-input" && session.fromPick === true
+      ? `<button type="button" class="btn btn--utility" data-workspace-action="back">Назад</button>
+        <button type="button" class="btn btn--utility" data-workspace-action="close">Закрыть</button>`
+      : `<button type="button" class="btn btn--utility" data-workspace-action="close">Закрыть</button>`
     : `<button type="button" class="btn btn--utility" data-workspace-action="back">Назад</button>
       <button type="button" class="btn btn--utility" data-workspace-action="close">Закрыть</button>`;
   const header = `<div class="workspace-nav">${navMarkup}</div>
     <div><h2 id="workspaceDialogTitle" tabindex="-1" data-workspace-title>${escapeHtml(title)}</h2>
-      <p>${escapeHtml(session.stepLabel ?? "Подтверждение и ввод физических результатов")}</p></div>
+      <p>${escapeHtml(stepLabel)}</p></div>
     <div class="workspace-resources">
       <span>ХП <b data-workspace-hp>${state.combat?.hp?.current ?? "—"}/${derived.maxHitPoints}</b></span>
       <span>Ци <b data-workspace-ki>${state.combat?.ki?.current ?? "—"}</b></span>
@@ -714,6 +749,10 @@ export function renderCommandWorkspace(session, state) {
           : "Закрыть рабочую панель?"}</p>
         ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}
       </section>`
+    : session.currentStep === "roll-pick" && session.scenarioId === "character-roll"
+      ? `<form data-workspace-form="roll-pick" novalidate>${renderCommandForm(session, state)}
+          ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}
+        </form>`
     : session.currentStep === "command-input"
     ? `<form data-workspace-form="command" novalidate>${renderCommandForm(session, state)}
         ${unavailableReason ? `<p class="workspace-error" role="status">${escapeHtml(unavailableReason)}</p>` : ""}
@@ -727,7 +766,9 @@ export function renderCommandWorkspace(session, state) {
       ? renderRollResult(session, state)
     : `<p role="status">${escapeHtml(session.resultMessage ?? "Результат записан.")}</p>
       ${session.error ? `<p class="workspace-error" role="alert">${escapeHtml(session.error)}</p>` : ""}`;
-  const footer = session.currentStep === "confirm-close"
+  const footer = session.currentStep === "roll-pick" && session.scenarioId === "character-roll"
+    ? ""
+    : session.currentStep === "confirm-close"
     ? `<button type="button" class="btn btn--utility" data-workspace-action="stay">Остаться</button>
       <button type="button" class="btn btn--primary" data-workspace-action="confirm-close"
         ${session.appliedUnsaved ? "disabled" : ""}>${session.dirty ? "Закрыть без применения" : "Закрыть"}</button>`

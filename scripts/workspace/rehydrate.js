@@ -26,6 +26,7 @@ export function findInvoker(key) {
 
 export function rehydrateFromState(state) {
   if (!session) return;
+  if (session.workspaceType === "command") return;
   if (session.gentlingRecovery && session.appliedUnsaved) return;
   if (session.opportunityIntent) {
     const intent = session.opportunityIntent;
