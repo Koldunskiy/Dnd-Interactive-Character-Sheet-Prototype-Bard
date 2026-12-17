@@ -26,7 +26,7 @@ function parseRuleBlocks(source) {
   return blocks;
 }
 
-test("RED-D01 HUD quick-action gold and labels keep separate rule blocks", () => {
+test("source guard: HUD quick-action gold and labels keep separate rule blocks", () => {
   const blocks = parseRuleBlocks(css);
   const gold = blocks.filter(({ prelude }) =>
     prelude.includes(".sara-hud__resource .qbtn.heal.gold"));
@@ -39,7 +39,7 @@ test("RED-D01 HUD quick-action gold and labels keep separate rule blocks", () =>
   assert.doesNotMatch(labels[0].body, /background\s*:/);
 });
 
-test("RED-D04 disclosed profile blocks keep 12px horizontal padding", () => {
+test("source guard: disclosed profile blocks keep 12px horizontal padding", () => {
   const blocks = parseRuleBlocks(css);
   const disclosure = blocks.filter(({ prelude }) =>
     prelude.includes(".fold > :not(summary)") &&

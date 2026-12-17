@@ -5,6 +5,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 {
   --sx-v12-touch: 44px;
   --sx-v12-icon: 22px;
   --sx-v12-nav-height: 60px;
+  --die-picker-columns: 5;
   overflow-anchor: none;
 }
 
@@ -1812,7 +1813,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .die-picker__g
   min-width: 0;
   max-width: 100%;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--die-picker-columns, 5), minmax(0, 1fr));
   gap: 6px;
 }
 
@@ -1964,7 +1965,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-end-turn-confirm__actions but
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .die-picker__grid {
-    grid-template-columns: repeat(5, minmax(44px, 1fr));
+    grid-template-columns: repeat(var(--die-picker-columns, 5), minmax(44px, 1fr));
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .die-picker__face {

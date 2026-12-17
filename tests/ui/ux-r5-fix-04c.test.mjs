@@ -12,12 +12,14 @@ import {
   saraSkillsUiState,
   toggleProfileEditing,
 } from "../../scripts/render/render-profile.js";
-import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
+import {
+  applySaraUxV12,
+  setSaraUxV12,
+} from "../../scripts/render/shared/sara-ux-flag.js";
 import {
   handleLegacySkillSearchInput,
   applyLegacySkillSearchOnRender,
 } from "../../scripts/render/shared/sara-skill-search-legacy.js";
-import { applySaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 
 function withSaraDom(fn) {
   const oldDocument = globalThis.document;
@@ -94,8 +96,11 @@ test("C-04 buildSaraSkillsContent filters by skill name and edits explicitly", (
   });
   assert.match(acro, /data-sara-skill="acrobatics"/);
   assert.doesNotMatch(acro.match(/<button[^>]*data-sara-skill="acrobatics"/)?.[0] ?? "", /\ hidden/);
-  assert.match(acro, /Athletics|Ловкость/i);
-  assert.equal((acro.match(/<button[^>]* hidden[^>]*data-sara-skill=/g) ?? []).length >= 17, true);
+  const acroCards = acro.match(/<(?:button|div)[^>]*data-sara-skill=/g) ?? [];
+  const acroHiddenCards = acro.match(/<(?:button|div)[^>]* hidden[^>]*data-sara-skill=/g) ?? [];
+  assert.equal(acroCards.length, 18);
+  assert.equal(acroHiddenCards.length, 17);
+  assert.equal((acro.match(/<section class="profile-skill-group" hidden/g) ?? []).length, 4);
 
   const владение = buildSaraSkillsContent({
     character: structuredClone(sara),
@@ -118,19 +123,22 @@ test("C-04 buildSaraSkillsContent filters by skill name and edits explicitly", (
 });
 
 test("C-04/D-02 fake-root disclosure click and editing rerender stay delegated", () => {
-  setSaraUxV12(true);
-  resetProfileEditing("sara-velaris");
-  saraSkillsUiState.set("sara-velaris", { expanded: false, query: "" });
-  const derived = getDerivedStats(sara);
-  const initial = buildSaraSkillsContent({
-    character: structuredClone(sara),
-    derived,
-    editing: false,
-    expanded: false,
-    query: "",
-  });
-  const { root, input, toggle, content } = fakeProfileRoot(initial);
-  bindSaraV12SkillDisclosure(root, structuredClone(sara), derived);
+  try {
+    setSaraUxV12(true);
+    resetProfileEditing("sara-velaris");
+    saraSkillsUiState.set("sara-velaris", { expanded: false, query: "" });
+    const saraClone = structuredClone(sara);
+    saraClone.ui = { ...(saraClone.ui ?? {}), abilitiesEditable: true };
+    const derived = getDerivedStats(saraClone);
+    const initial = buildSaraSkillsContent({
+      character: saraClone,
+      derived,
+      editing: false,
+      expanded: false,
+      query: "",
+    });
+    const { root, input, toggle, content } = fakeProfileRoot(initial);
+    bindSaraV12SkillDisclosure(root, saraClone, derived);
   root.listeners.click({
     target: {
       closest: (selector) => selector === "[data-sara-skills-toggle]" ? toggle : null,
@@ -169,14 +177,46 @@ test("C-04/D-02 fake-root disclosure click and editing rerender stay delegated",
   assert.equal(toggle.attrs["aria-expanded"], "false");
   assert.equal(toggle.textContent, "Показать все 18");
 
-  toggleProfileEditing("sara-velaris");
-  bindSaraV12SkillDisclosure(root, structuredClone(sara), derived);
-  assert.equal(root.listeners.click !== undefined, true);
-  toggleProfileEditing("sara-velaris");
-  bindSaraV12SkillDisclosure(root, structuredClone(sara), derived);
-  assert.equal(root.listeners.click !== undefined, true);
-  setSaraUxV12(false);
-  saraSkillsUiState.clear();
+    toggleProfileEditing("sara-velaris");
+    bindSaraV12SkillDisclosure(root, saraClone, derived);
+    input.value = "акро";
+    root.listeners.input({
+      target: {
+        closest: (selector) => selector === "[data-sara-skill-search]" ? input : null,
+      },
+    });
+    assert.equal((content.innerHTML.match(/profile-skill-card--editing/g) ?? []).length, 18);
+    assert.equal((content.innerHTML.match(/class="skill-toggle-btn(?: |")/g) ?? []).length, 36);
+    assert.match(content.innerHTML, /data-sara-skill="acrobatics"/);
+    assert.equal((content.innerHTML.match(/profile-skill-card--editing" hidden/g) ?? []).length, 17);
+
+    const newToggle = {
+      textContent: "Показать все 18",
+      attrs: {},
+      closest: (selector) => selector === "[data-sara-skills-toggle]" ? newToggle : null,
+      setAttribute(name, value) { this.attrs[name] = String(value); },
+    };
+    root.querySelector = (selector) => {
+      if (selector === "[data-sara-skill-search]") return input;
+      if (selector === "[data-sara-skills-toggle]") return newToggle;
+      if (selector === "[data-sara-skills-content]") return content;
+      return null;
+    };
+    toggleProfileEditing("sara-velaris");
+    bindSaraV12SkillDisclosure(root, saraClone, derived);
+    input.value = "";
+    saraSkillsUiState.set("sara-velaris", { expanded: false, query: "" });
+    root.listeners.click({
+      target: {
+        closest: (selector) => selector === "[data-sara-skills-toggle]" ? newToggle : null,
+      },
+    });
+    assert.equal(newToggle.attrs["aria-expanded"], "true");
+  } finally {
+    setSaraUxV12(false);
+    resetProfileEditing("sara-velaris");
+    saraSkillsUiState.clear();
+  }
 });
 
 test("C-05 renderProfile preserves query and editing skill markup", () => {
