@@ -1,0 +1,264 @@
+<section class="sara-combat-shell combat-turn-card panel-section"
+      data-player-scene-phase="outside"
+      data-battle-render-context="[null,&quot;outside&quot;,null]"
+    data-battle-owner=""
+    aria-labelledby="battleConsoleTitle">
+    <div data-sara-hud>
+      <div data-sara-hud-heading><header class="sara-app-head">
+      <div class="sara-app-head__title"><h2 id="battleConsoleTitle" tabindex="-1">
+        Исследование</h2></div>
+    </header></div>
+      <div data-sara-home-hud><section class="sara-hud sara-hud--scene" aria-label="Показатели Сары">
+    
+    <div class="sara-hud__primary"><article class="sara-hud__resource sara-hud__resource--hp">
+      <div class="sara-hud__resource-heading"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><span>ХП</span><strong>134</strong></div>
+      <div class="sara-hud__track" role="meter" aria-label="ХП" aria-valuemin="0" aria-valuemax="134" aria-valuenow="134" style="--sara-resource-fill:100%">
+        <span class="sara-hud__fill"></span>
+        
+      </div>
+      
+      <div class="sara-quick-actions" role="group" aria-label="Быстрые действия с ХП">
+    <button type="button" class="qbtn dmg sara-quick-actions__damage" data-battle-incoming-direct aria-label="Получить урон"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg><span aria-hidden="true">Урон</span></button>
+    <button type="button" class="qbtn heal sara-quick-actions__heal" data-battle-command-open="external-healing" aria-label="Получить лечение"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span aria-hidden="true">Лечение</span></button>
+  </div>
+    </article>
+      <article class="sara-hud__resource sara-hud__resource--ki">
+      <div class="sara-hud__resource-heading"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c3 3 5 5.2 5 8.5a5 5 0 0 1-10 0C7 9 8.5 7.5 9.5 6c.7 1.3 1.5 2 2.5 2 0-2 0-3.2 0-5z"/></svg><span>Ци</span><strong>17 / 17</strong></div>
+      <div class="sara-hud__track" role="meter" aria-label="Ци" aria-valuemin="0" aria-valuemax="17" aria-valuenow="17" style="--sara-resource-fill:100%">
+        <span class="sara-hud__fill"></span>
+        <span class="sara-hud__segments" aria-hidden="true" style="--sara-segment-count:17"><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span><span class="is-filled"></span></span>
+      </div>
+      
+      
+    </article></div>
+    
+  </section></div>
+    </div>
+    <div data-sara-budget ></div>
+    <div data-sara-navigation ></div>
+    <aside data-sara-combat-status aria-label="Состояние персонажа"><section class="sara-hud sara-hud--scene" aria-label="Показатели Сары">
+    
+    
+    <div class="sara-hud__secondary" aria-label="Показатели боя">
+            <article class="sara-hud__tile " aria-label="КД: 19">
+                <svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6l-7-3z"/></svg>
+                <span>КД</span>
+                <strong>19</strong>
+              </article><article class="sara-hud__tile " aria-label="Приёмы: 4/4">
+                <svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 11V7a1.5 1.5 0 0 1 3 0v3m0-2a1.5 1.5 0 0 1 3 0v2m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2-3a1.6 1.6 0 0 1 2.6-1.8L7 14"/></svg>
+                <span>Приёмы</span>
+                <strong>4/4</strong>
+              </article><article class="sara-hud__tile sara-hud__tile--speed" aria-label="Скорость: 50 фт">
+                <svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg>
+                <span>Скорость</span>
+                <strong>50</strong>
+              </article><article class="sara-hud__tile sara-hud__tile--muted" aria-label="Иниц.: -">
+                <svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5zM3 7l9 5 9-5M12 12v10M3 17l9-5 9 5"/></svg>
+                <span>Иниц.</span>
+                <strong>-</strong>
+              </article><article class="sara-hud__tile " aria-label="Реакция: есть">
+                <svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>
+                <span>Реакция</span>
+                <strong>есть</strong>
+              </article>
+          </div>
+          
+          
+  </section></aside>
+    <div data-sara-task-region data-combat-task-region
+      class="combat-home-task">
+      <div data-sara-idle-content >
+        <div data-sara-phase-content><h2>Вне боя</h2>
+    <h3 class="outside-quick-rolls__title">Быстрые проверки</h3>
+    <section class="outside-quick-rolls" aria-label="Быстрые броски">
+      <div class="outside-quick-tabs" role="tablist" aria-label="Тип быстрой проверки">
+        <button type="button" role="tab" aria-selected="true" data-quick-check-tab="skills">Навыки</button>
+        <button type="button" role="tab" aria-selected="false" data-quick-check-tab="abilities">Характеристики</button>
+        <button type="button" role="tab" aria-selected="false" data-quick-check-tab="saves">Спасброски</button>
+      </div>
+      <div class="outside-quick-rolls__strip" data-quick-check-panel="skills"><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="athletics"
+        
+        aria-label="Атлетика -1">
+        <span>Атлетика</span><strong>-1</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="acrobatics"
+        
+        aria-label="Акробатика +10">
+        <span>Акробатика</span><strong>+10</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="sleightOfHand"
+        
+        aria-label="Ловкость рук +5">
+        <span>Ловкость рук</span><strong>+5</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="stealth"
+        
+        aria-label="Скрытность +10">
+        <span>Скрытность</span><strong>+10</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="arcana"
+        
+        aria-label="Магия -1">
+        <span>Магия</span><strong>-1</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="history"
+        
+        aria-label="История -1">
+        <span>История</span><strong>-1</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="investigation"
+        
+        aria-label="Расследование -1">
+        <span>Расследование</span><strong>-1</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="nature"
+        
+        aria-label="Природа -1">
+        <span>Природа</span><strong>-1</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="religion"
+        
+        aria-label="Религия -1">
+        <span>Религия</span><strong>-1</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="animalHandling"
+        
+        aria-label="Уход за животными +4">
+        <span>Уход за животными</span><strong>+4</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="insight"
+        
+        aria-label="Проницательность +9">
+        <span>Проницательность</span><strong>+9</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="medicine"
+        
+        aria-label="Медицина +4">
+        <span>Медицина</span><strong>+4</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="perception"
+        
+        aria-label="Восприятие +4">
+        <span>Восприятие</span><strong>+4</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="survival"
+        
+        aria-label="Выживание +4">
+        <span>Выживание</span><strong>+4</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="deception"
+        
+        aria-label="Обман +6">
+        <span>Обман</span><strong>+6</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="intimidation"
+        
+        aria-label="Запугивание +1">
+        <span>Запугивание</span><strong>+1</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="performance"
+        
+        aria-label="Выступление +1">
+        <span>Выступление</span><strong>+1</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="persuasion"
+        
+        aria-label="Убеждение +9">
+        <span>Убеждение</span><strong>+9</strong></button></div>
+      <div class="outside-quick-rolls__strip" data-quick-check-panel="abilities" hidden><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="strength"
+        
+        aria-label="Сила -1">
+        <span>Сила</span><strong>-1</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="dexterity"
+        
+        aria-label="Ловкость +5">
+        <span>Ловкость</span><strong>+5</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="constitution"
+        
+        aria-label="Телосложение +4">
+        <span>Телосложение</span><strong>+4</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="intelligence"
+        
+        aria-label="Интеллект -1">
+        <span>Интеллект</span><strong>-1</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="wisdom"
+        
+        aria-label="Мудрость +4">
+        <span>Мудрость</span><strong>+4</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="ability-check"
+        data-battle-roll-entry="quick" data-roll-id="charisma"
+        
+        aria-label="Харизма +1">
+        <span>Харизма</span><strong>+1</strong></button></div>
+      <div class="outside-quick-rolls__strip" data-quick-check-panel="saves" hidden><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="saving-throw"
+        data-battle-roll-entry="quick" data-roll-id="strength"
+        
+        aria-label="Сила +4">
+        <span>Сила</span><strong>+4</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="saving-throw"
+        data-battle-roll-entry="quick" data-roll-id="dexterity"
+        
+        aria-label="Ловкость +10">
+        <span>Ловкость</span><strong>+10</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="saving-throw"
+        data-battle-roll-entry="quick" data-roll-id="constitution"
+        
+        aria-label="Телосложение +9">
+        <span>Телосложение</span><strong>+9</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="saving-throw"
+        data-battle-roll-entry="quick" data-roll-id="intelligence"
+        
+        aria-label="Интеллект -1">
+        <span>Интеллект</span><strong>-1</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="saving-throw"
+        data-battle-roll-entry="quick" data-roll-id="wisdom"
+        
+        aria-label="Мудрость +4">
+        <span>Мудрость</span><strong>+4</strong></button><button type="button" class="outside-skill-chip"
+        data-battle-roll-shortcut="saving-throw"
+        data-battle-roll-entry="quick" data-roll-id="charisma"
+        
+        aria-label="Харизма +1">
+        <span>Харизма</span><strong>+1</strong></button></div>
+      <button type="button" class="outside-skill-chip outside-skill-chip--other"
+        data-battle-roll-shortcut="all" data-battle-roll-entry="quick"><span>Другой бросок</span></button>
+    </section>
+    <section class="outside-abilities" aria-label="Способности">
+      <h3>Способности</h3>
+      <div class="battle-command-grid"><button type="button" class="battle-command-row" data-battle-command-open="mystic-regeneration"
+        ><span class="battle-command-row__icon"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c3 3 5 5.2 5 8.5a5 5 0 0 1-10 0C7 9 8.5 7.5 9.5 6c.7 1.3 1.5 2 2.5 2 0-2 0-3.2 0-5z"/></svg></span>
+        <span>Мистическая регенерация</span></button><button type="button" class="battle-command-row" data-battle-command-open="racial-spell:poison-spray-2014"
+        ><span class="battle-command-row__icon"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c3 3 5 5.2 5 8.5a5 5 0 0 1-10 0C7 9 8.5 7.5 9.5 6c.7 1.3 1.5 2 2.5 2 0-2 0-3.2 0-5z"/></svg></span>
+        <span>Ядовитые брызги</span></button><button type="button" class="battle-command-row" data-battle-command-open="racial-spell:animal-friendship-2014"
+        ><span class="battle-command-row__icon"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c3 3 5 5.2 5 8.5a5 5 0 0 1-10 0C7 9 8.5 7.5 9.5 6c.7 1.3 1.5 2 2.5 2 0-2 0-3.2 0-5z"/></svg></span>
+        <span>Дружба с животными</span></button><button type="button" class="battle-command-row" data-battle-command-open="racial-spell:suggestion-2014"
+        ><span class="battle-command-row__icon"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c3 3 5 5.2 5 8.5a5 5 0 0 1-10 0C7 9 8.5 7.5 9.5 6c.7 1.3 1.5 2 2.5 2 0-2 0-3.2 0-5z"/></svg></span>
+        <span>Внушение</span></button></div>
+      
+    </section>
+    
+      </div>
+      </div>
+      <div class="combat-workspace-host" data-combat-workspace-root
+      role="region" aria-label="Активная рабочая панель" hidden>
+    <header class="action-workspace__header"><div data-workspace-header></div></header>
+    <p class="workspace-live-error" data-workspace-error role="alert" hidden></p>
+    <section class="action-workspace__body" data-workspace-body aria-label="Текущий этап"></section>
+    <footer class="action-workspace__footer"><div data-workspace-footer></div>
+      <p data-workspace-status role="status" aria-live="polite"></p></footer>
+  </div>
+    </div>
+    <div data-sara-pending-work></div>
+    <div data-sara-turn-controls ><footer class="combat-primary-footer"><button type="button" class="primary"
+      data-battle-scene-action="initiative">Начать бой</button></footer>
+      <p class="battle-console-status" data-battle-status role="status"></p></div>
+  </section>

@@ -1,30 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { parseRuleBlocks } from "../helpers/css-blocks.mjs";
 
 const cssPath = "styles/sara-ux-v12.css";
 const css = fs.readFileSync(cssPath, "utf8");
 
-function parseRuleBlocks(source) {
-  const blocks = [];
-  let index = 0;
-  while (index < source.length) {
-    const brace = source.indexOf("{", index);
-    if (brace === -1) break;
-    let depth = 1;
-    let end = brace + 1;
-    while (end < source.length && depth > 0) {
-      if (source[end] === "{") depth += 1;
-      if (source[end] === "}") depth -= 1;
-      end += 1;
-    }
-    const prelude = source.slice(index, brace).trim();
-    const body = source.slice(brace + 1, end - 1).trim();
-    blocks.push({ prelude, body });
-    index = end;
-  }
-  return blocks;
-}
 
 test("source guard: HUD quick-action gold and labels keep separate rule blocks", () => {
   const blocks = parseRuleBlocks(css);

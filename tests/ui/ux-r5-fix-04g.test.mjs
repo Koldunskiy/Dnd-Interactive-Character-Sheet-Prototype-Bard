@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { findBlocks, parseRuleBlocks } from "../helpers/css-blocks.mjs";
 
 import { sara } from "../../data/sara.js";
 import { getDerivedStats } from "../../scripts/derived-stats.js";
@@ -15,40 +16,7 @@ import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 const css = fs.readFileSync("styles/sara-ux-v12.css", "utf8");
 const prefix = "body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 ";
 
-function parseRuleBlocks(source) {
-  const blocks = [];
-  let index = 0;
-  while (index < source.length) {
-    const brace = source.indexOf("{", index);
-    if (brace === -1) break;
-    let depth = 1;
-    let end = brace + 1;
-    while (end < source.length && depth > 0) {
-      if (source[end] === "{") depth += 1;
-      if (source[end] === "}") depth -= 1;
-      end += 1;
-    }
-    blocks.push({
-      prelude: source.slice(index, brace).trim(),
-      body: source.slice(brace + 1, end - 1).trim(),
-    });
-    index = end;
-  }
-  return blocks;
-}
-
-function findBlocks(expectedSelectors) {
-  const expected = new Set(expectedSelectors);
-  return parseRuleBlocks(css).filter(({ prelude }) => {
-    const selectors = prelude.split(",").map((selector) => {
-      const trimmed = selector.trim();
-      return trimmed.startsWith(prefix) ? trimmed.slice(prefix.length) : trimmed;
-    });
-    return selectors.length === expected.size &&
-      new Set(selectors).size === expected.size &&
-      selectors.every((selector) => expected.has(selector));
-  });
-}
+const findCssBlocks = (expectedSelectors) => findBlocks(css, expectedSelectors, prefix);
 
 function withSaraDom(fn) {
   const oldDocument = globalThis.document;
@@ -78,33 +46,33 @@ function withSaraDom(fn) {
 }
 
 test("profile source guards keep five tiles and full skill groups", () => {
-  const baseTile = findBlocks([".hero-stat-card.stat"]);
+  const baseTile = findCssBlocks([".hero-stat-card.stat"]);
   assert.equal(baseTile.length, 1);
   assert.match(baseTile[0].body, /min-height:\s*88px/);
   assert.match(baseTile[0].body, /gap:\s*4px/);
   assert.doesNotMatch(baseTile[0].body, /padding\s*:/);
 
-  const five = findBlocks([".stats.five"]);
+  const five = findCssBlocks([".stats.five"]);
   assert.equal(five.length, 1);
   assert.match(five[0].body, /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(five[0].body, /gap:\s*3px/);
 
-  const three = findBlocks([".stats", ".stats.three"]);
+  const three = findCssBlocks([".stats", ".stats.three"]);
   assert.equal(three.length, 1);
   assert.match(three[0].body, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
   assert.doesNotMatch(three[0].body, /\.stats\.five/);
 
-  const editing = findBlocks([".stats.five.stats--editing"]);
+  const editing = findCssBlocks([".stats.five.stats--editing"]);
   assert.equal(editing.length, 1);
   assert.match(editing[0].body, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
 
-  const compactTile = findBlocks([".stats.five:not(.stats--editing) .hero-stat-card.stat"]);
+  const compactTile = findCssBlocks([".stats.five:not(.stats--editing) .hero-stat-card.stat"]);
   assert.equal(compactTile.length, 1);
   assert.match(compactTile[0].body, /min-height:\s*64px/);
   assert.match(compactTile[0].body, /padding:\s*6px 0/);
   assert.match(compactTile[0].body, /gap:\s*2px/);
 
-  const compactIcons = findBlocks([
+  const compactIcons = findCssBlocks([
     ".stats.five:not(.stats--editing) .hero-stat-card.stat .stat-icon",
     ".stats.five:not(.stats--editing) .hero-stat-card.stat .stat-icon svg",
     ".stats.five:not(.stats--editing) .hero-stat-card.stat .stat-icon .i",
@@ -113,14 +81,14 @@ test("profile source guards keep five tiles and full skill groups", () => {
   assert.match(compactIcons[0].body, /width:\s*16px/);
   assert.match(compactIcons[0].body, /height:\s*16px/);
 
-  assert.equal(findBlocks([".stats.five .hero-stat-card.stat"]).length, 0);
+  assert.equal(findCssBlocks([".stats.five .hero-stat-card.stat"]).length, 0);
 
-  const labels = findBlocks([".stats.five .hero-stat-card.stat small"]);
+  const labels = findCssBlocks([".stats.five .hero-stat-card.stat small"]);
   assert.equal(labels.length, 1);
   assert.match(labels[0].body, /font-size:\s*11px/);
   assert.match(labels[0].body, /white-space:\s*nowrap/);
 
-  const skillGrid = findBlocks([".profile-skill-grid"]);
+  const skillGrid = findCssBlocks([".profile-skill-grid"]);
   assert.equal(skillGrid.length, 1);
   assert.match(skillGrid[0].body, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.doesNotMatch(css, /profile-skill-grid--collapsed|profile-skills-toggle|Показать все 18|Свернуть/);
