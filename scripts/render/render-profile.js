@@ -7,7 +7,7 @@ import {
 } from "../rules/reference.js";
 import { icon } from "./icons.js";
 import { setPanelMarkup } from "./sara-dom.js";
-import { getSaraSkillDisplayOrder, SKILL_GROUPS } from "./shared/sara-skills.js";
+import { SKILL_GROUPS } from "./shared/sara-skills.js";
 import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
 
 const ABILITY_META = {
@@ -292,19 +292,13 @@ function renderSaraSkillsSection(character, derived) {
   const editing = getProfilePresentationEditing(character);
   const uiState = saraSkillsUiState.get(character.profile?.id ?? "sara-velaris");
   const query = uiState?.query ?? "";
-  const expanded = editing || uiState?.expanded === true || String(query).trim().length > 0;
   return `
     <section class="panel-section profile-skills-panel" data-sara-key="profile-skills">
       <h2>Навыки</h2>
       <input type="search" data-sara-skill-search value="${escapeHtml(query)}" placeholder="Поиск навыка" aria-label="Поиск навыка">
       <div class="profile-skill-groups" id="saraSkillsContent" data-sara-skills-content>
-        ${buildSaraSkillsContent({ character, derived, editing, expanded, query })}
+        ${buildSaraSkillsContent({ character, derived, editing, query })}
       </div>
-      ${editing ? "" : `
-      <button type="button" class="profile-skills-toggle" data-sara-skills-toggle
-        aria-expanded="${expanded ? "true" : "false"}" aria-controls="saraSkillsContent">
-        ${expanded ? "Свернуть" : "Показать все 18"}
-      </button>`}
     </section>`;
 }
 
@@ -497,20 +491,6 @@ export function buildSaraSkillsContent(characterOrContext, derivedArg, optionsAr
   const editing = Boolean(context.editing);
   const query = String(context.query ?? "");
   const normalized = query.trim().toLocaleLowerCase("ru");
-  const expanded = Boolean(context.expanded) || Boolean(normalized);
-
-  if (!expanded) {
-    const skillValues = getDerivedSkillMap(derived);
-    const collapsedIds = getSaraSkillDisplayOrder(character.skills ?? [], skillValues).slice(0, 8);
-    return `
-    <div class="profile-skill-grid profile-skill-grid--collapsed">
-      ${collapsedIds.map((skillId) => {
-        const label = SKILL_LABELS[skillId] ?? "";
-        const hidden = Boolean(normalized) && !label.toLocaleLowerCase("ru").includes(normalized);
-        return renderSkillCard(skillId, character, derived, editing, hidden);
-      }).join("")}
-    </div>`;
-  }
 
   return SKILL_GROUPS.map(([id, label, skillIds]) => {
     const cards = skillIds.map((skillId) => {
@@ -544,82 +524,28 @@ export function bindSaraV12SkillDisclosure(root, character, derived) {
       const id = context.character.profile?.id ?? "sara-velaris";
       const query = input.value.trim();
       if (context.editing) {
-        saraSkillsUiState.set(id, {
-          expanded: saraSkillsUiState.get(id)?.expanded === true,
-          query,
-        });
+        saraSkillsUiState.set(id, { query });
         const content = root.querySelector("[data-sara-skills-content]");
         if (content) {
           content.innerHTML = buildSaraSkillsContent({
             character: context.character,
             derived: context.derived,
             editing: true,
-            expanded: true,
             query,
           });
         }
         return;
       }
-      saraSkillsUiState.set(id, {
-        expanded: saraSkillsUiState.get(id)?.expanded === true,
-        query,
-      });
+      saraSkillsUiState.set(id, { query });
       const content = root.querySelector("[data-sara-skills-content]");
       if (content) {
         content.innerHTML = buildSaraSkillsContent({
           character: context.character,
           derived: context.derived,
           editing: false,
-          expanded: query ? true : saraSkillsUiState.get(id)?.expanded === true,
           query,
         });
       }
-      const toggle = root.querySelector("[data-sara-skills-toggle]");
-      if (toggle) {
-        const expanded = query ? true : saraSkillsUiState.get(id)?.expanded === true;
-        toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
-        toggle.textContent = expanded ? "Свернуть" : "Показать все 18";
-      }
-    });
-    root.addEventListener("click", (event) => {
-      const toggle = event.target?.closest?.("[data-sara-skills-toggle]");
-      if (!toggle || !root.contains(toggle)) return;
-      const context = saraSkillsRootContext.get(root);
-      if (!context) return;
-      const id = context.character.profile?.id ?? "sara-velaris";
-      const input = root.querySelector("[data-sara-skill-search]");
-      const current = saraSkillsUiState.get(id) ?? { expanded: false, query: "" };
-      if (input?.value.trim()) {
-        input.value = "";
-        saraSkillsUiState.set(id, { expanded: false, query: "" });
-        const content = root.querySelector("[data-sara-skills-content]");
-        if (content) {
-          content.innerHTML = buildSaraSkillsContent({
-            character: context.character,
-            derived: context.derived,
-            editing: false,
-            expanded: false,
-            query: "",
-          });
-        }
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.textContent = "Показать все 18";
-        return;
-      }
-      const expanded = !current.expanded;
-      saraSkillsUiState.set(id, { expanded, query: "" });
-      const content = root.querySelector("[data-sara-skills-content]");
-      if (content) {
-        content.innerHTML = buildSaraSkillsContent({
-          character: context.character,
-          derived: context.derived,
-          editing: false,
-          expanded,
-          query: "",
-        });
-      }
-      toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
-      toggle.textContent = expanded ? "Свернуть" : "Показать все 18";
     });
   }
 
@@ -1038,7 +964,7 @@ export function renderProfile(root, character, derived) {
   ]).filter(Boolean);
 
   const saraStats = isSara ? `
-    <div class="stats five">
+    <div class="stats five${isSara && isSaraUxV12() && editing ? " stats--editing" : ""}">
       <div class="hero-stat-card stat level-stat-card">
         <span class="stat-icon" aria-hidden="true">${icon("flag")}</span><small>Уровень</small><b>${escapeHtml(profile.level ?? "—")}</b>
         ${editing ? `<div class="level-stat-row__controls">

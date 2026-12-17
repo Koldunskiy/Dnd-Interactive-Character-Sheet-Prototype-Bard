@@ -36,7 +36,7 @@ function withSaraDom(fn) {
   }
 }
 
-test("V12 profile uses compact ability and skill disclosure markup", () => {
+test("V12 profile uses full ability and skill markup", () => {
   setSaraUxV12(true);
   resetProfileEditing("sara-velaris");
   const root = { innerHTML: "", dataset: {}, querySelector: () => null };
@@ -47,25 +47,22 @@ test("V12 profile uses compact ability and skill disclosure markup", () => {
     assert.equal((root.innerHTML.match(/role="rowheader"/g) ?? []).length, 6);
     assert.equal((root.innerHTML.match(/role="columnheader"/g) ?? []).length, 3);
     assert.equal((root.innerHTML.match(/role="cell"/g) ?? []).length, 12);
-    assert.equal((root.innerHTML.match(/data-sara-skill=/g) ?? []).length, 8);
-    assert.match(root.innerHTML, /Показать все 18/);
-    assert.match(root.innerHTML, /aria-expanded="false"/);
-    assert.match(root.innerHTML, /aria-controls="saraSkillsContent"/);
+    assert.equal((root.innerHTML.match(/data-sara-skill=/g) ?? []).length, 18);
+    assert.doesNotMatch(root.innerHTML, /Показать все 18|Свернуть|data-sara-skills-toggle|profile-skills-toggle/);
+    assert.match(root.innerHTML, /class="stats five"/);
   } finally {
     setSaraUxV12(false);
   }
 });
 
-test("D-01 Sara skill UI state is modular and escaped query markup is v12-only", () => {
+test("V12 Sara skill UI state keeps escaped query markup", () => {
   setSaraUxV12(true);
-  saraSkillsUiState.set("sara-velaris", { expanded: false, query: "<b>Вос" });
+  saraSkillsUiState.set("sara-velaris", { query: "<b>Вос" });
   resetProfileEditing("sara-velaris");
   const root = { innerHTML: "", dataset: {}, querySelector: () => null };
   withSaraDom(() => renderProfile(root, structuredClone(sara), getDerivedStats(sara)));
-  assert.match(root.innerHTML, /Свернуть/);
-  assert.match(root.innerHTML, /aria-expanded="true"/);
   assert.match(root.innerHTML, /value="&lt;b&gt;Вос"/);
-  assert.equal(saraSkillsUiState.get("sara-velaris").expanded, false);
+  assert.equal(saraSkillsUiState.get("sara-velaris").expanded, undefined);
   setSaraUxV12(false);
   saraSkillsUiState.clear();
 });
