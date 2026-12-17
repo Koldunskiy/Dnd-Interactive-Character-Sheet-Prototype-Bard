@@ -15,7 +15,7 @@ import {
 import { getSaraRollBreakdown } from "../../scripts/rolls/providers/sara-roll-breakdown.js";
 import { calculateCharacterRoll } from "../../scripts/rolls/character-roll.js";
 import { getDerivedStats } from "../../scripts/derived-stats.js";
-import { renderBattleConsole } from "../../scripts/render/render-battle-console.js";
+import { bindBattleConsole, renderBattleConsole } from "../../scripts/render/render-battle-console.js";
 import { dispatchSceneUi } from "../../scripts/battle/scene-ui-state.js";
 import { getSaraBattleCommandRegistry } from "../../scripts/battle/command-registry.js";
 import {
@@ -37,6 +37,7 @@ import {
   startAttackSequence,
 } from "../../scripts/actions/combat-actions.js";
 import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
+import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 
 const cloneSara = () => structuredClone(sara);
 
@@ -314,6 +315,80 @@ test("the phase hub keeps turn actions hidden while waiting and exposes turn res
   });
   markup = renderBattleConsole(character, incoming);
   assert.doesNotMatch(markup, /data-battle-command-open="incoming-damage"/);
+});
+
+test("D-02 no-flag quick tabs keep legacy markup and 18 SKILL_ID_META order", () => {
+  setSaraUxV12(false);
+  const markup = renderBattleConsole(cloneSara());
+  assert.match(markup, /outside-quick-tabs" role="tablist" aria-label="Тип быстрой проверки"/);
+  assert.equal((markup.match(/role="tab"/g) ?? []).length, 3);
+  assert.match(markup, /role="tab" aria-selected="true"/);
+  assert.doesNotMatch(markup, /outside-quick-tabs[\s\S]*?tabindex=/);
+  assert.doesNotMatch(markup, /role="tabpanel"/);
+  assert.doesNotMatch(markup, /saraQuick(?:Skills|Abilities|Saves)(?:Tab|Panel)/);
+  assert.doesNotMatch(markup, /aria-controls="saraQuick/);
+  assert.doesNotMatch(markup, /outside-skill-toggle/);
+  assert.equal((markup.match(/data-battle-roll-shortcut=/g) ?? []).length, 31);
+  setSaraUxV12(true);
+  const v12 = renderBattleConsole(cloneSara());
+  assert.match(v12, /id="saraQuickSkillsTab"/);
+  assert.match(v12, /<div[^>]*id="saraQuickSkillsPanel"[^>]*role="tabpanel"/);
+  assert.equal((v12.match(/data-battle-roll-shortcut=/g) ?? []).length, 31);
+  const quickTabs = v12.match(/<div class="outside-quick-tabs"[\s\S]*?<\/div>/)?.[0] ?? "";
+  assert.doesNotMatch(quickTabs, /tabindex=/);
+  const skillPanel = v12.match(/<div class="outside-quick-rolls__strip" id="saraQuickSkillsPanel"[^>]*>([\s\S]*?)<\/div>\s*<div class="outside-quick-rolls__strip" id="saraQuickAbilitiesPanel"/)?.[1] ?? "";
+  assert.equal((skillPanel.match(/class="outside-skill-chip"/g) ?? []).length, 18);
+  assert.equal((skillPanel.match(/ hidden/g) ?? []).length, 10);
+  assert.match(skillPanel, /data-sara-quick-skills-toggle[\s\S]*aria-controls="saraQuickSkillsPanel"/);
+  setSaraUxV12(false);
+});
+
+test("C-07 quick-check tab click updates selected and panel hidden in both modes", () => {
+  const previousElement = globalThis.Element;
+  class FakeElement {}
+  globalThis.Element = FakeElement;
+  try {
+    for (const enabled of [false, true]) {
+      setSaraUxV12(enabled);
+      let listener;
+      const tabs = ["skills", "abilities", "saves"].map((id, index) => ({
+        dataset: { quickCheckTab: id },
+        attrs: { "aria-selected": index === 0 ? "true" : "false" },
+        setAttribute(name, value) { this.attrs[name] = String(value); },
+      }));
+      const panels = ["skills", "abilities", "saves"].map((id, index) => ({
+        dataset: { quickCheckPanel: id },
+        hidden: index !== 0,
+      }));
+      const target = Object.assign(new FakeElement(), {
+        dataset: { quickCheckTab: "abilities" },
+        closest: (selector) => selector === "[data-quick-check-tab]" ? tabs[1] : null,
+      });
+      const root = {
+        dataset: {},
+        addEventListener(type, handler) { if (type === "click") listener = handler; },
+        contains() { return true; },
+        querySelector() { return null; },
+        querySelectorAll(selector) {
+          if (selector === "[data-quick-check-tab]") return tabs;
+          if (selector === "[data-quick-check-panel]") return panels;
+          return [];
+        },
+      };
+      bindBattleConsole(root);
+      listener({ target });
+      assert.equal(tabs[0].attrs["aria-selected"], "false");
+      assert.equal(tabs[1].attrs["aria-selected"], "true");
+      assert.equal(tabs[2].attrs["aria-selected"], "false");
+      assert.equal(panels[0].hidden, true);
+      assert.equal(panels[1].hidden, false);
+      assert.equal(panels[2].hidden, true);
+    }
+  } finally {
+    setSaraUxV12(false);
+    if (previousElement === undefined) delete globalThis.Element;
+    else globalThis.Element = previousElement;
+  }
 });
 
 test("home action cards keep distinct phase routes and valid button-only interaction", () => {

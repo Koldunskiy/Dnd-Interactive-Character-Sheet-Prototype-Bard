@@ -21,6 +21,8 @@ import { buildRestHitDieCommandId, buildRestReplacementCommandId } from "../work
 import { ABILITY_KEYS, ABILITY_LABELS_RU, SKILL_ID_META } from "../rules/core.js";
 import { getSaraRollBreakdown } from "../rolls/providers/sara-roll-breakdown.js";
 import { getSaraAttackCount } from "../actions/combat-actions.js";
+import { getSaraSkillDisplayOrder } from "./shared/sara-skills.js";
+import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
 
 export function hasRecordedOpenSequence(state) {
   const battle = state?.battleConsole?.current;
@@ -435,14 +437,6 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
   </section>` : "";
   if (view.phase === "outside") {
     const skillValues = derived?.skillValues ?? derived?.skills ?? derived?.skillMap ?? derived?.derivedSkills ?? {};
-    const quickSkills = [
-      ["perception", "Восприятие"],
-      ["insight", "Проницательность"],
-      ["stealth", "Скрытность"],
-      ["acrobatics", "Акробатика"],
-      ["athletics", "Атлетика"],
-      ["deception", "Обман"],
-    ];
     const outsideAbilities = commands.filter((entry) =>
       entry.id.startsWith("racial-spell:"));
     const outsideMystic = commands.filter((entry) =>
@@ -452,29 +446,58 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
         ${entry.availability.enabled ? "" : "disabled"}><span class="battle-command-row__icon">${icon("ki")}</span>
         <span>${escapeHtml(entry.titleRu)}${entry.availability.enabled ? "" : `<small>${escapeHtml(entry.availability.reasonRu ?? "")}</small>`}</span></button>`).join("");
     const abilityShown = splitByAvailability([...outsideMystic, ...outsideAbilities]);
-    const rollTiles = (tab, ids) => ids.map(([id, label]) => {
+    const rollTiles = (tab, ids, hiddenIds = new Set()) => ids.map(([id, label], index) => {
       const breakdown = getSaraRollBreakdown(state, tab, id);
       const modifier = breakdown.ok ? breakdown.totalModifier : 0;
       return `<button type="button" class="outside-skill-chip"
         data-battle-roll-shortcut="${tab === "saving-throw" ? "saving-throw" : "ability-check"}"
         data-battle-roll-entry="quick" data-roll-id="${escapeHtml(id)}"
+        ${hiddenIds.has(id) ? "hidden" : ""}
         aria-label="${escapeHtml(label)} ${formatCombatSigned(modifier)}">
         <span>${escapeHtml(label)}</span><strong>${escapeHtml(formatCombatSigned(modifier))}</strong></button>`;
     }).join("");
-    const skillTiles = rollTiles("ability-check", Object.entries(SKILL_ID_META).map(([id, meta]) => [id, meta.label]));
+    const v12QuickSkills = isSaraUxV12();
+    const orderedSkillIds = v12QuickSkills
+      ? getSaraSkillDisplayOrder(state.skills ?? [], skillValues)
+      : Object.keys(SKILL_ID_META);
+    const collapsedSkillIds = v12QuickSkills
+      ? new Set(orderedSkillIds.slice(8))
+      : new Set();
+    const skillExpanded = v12QuickSkills &&
+      battleQuickDisclosureStates.get(state.profile?.id ?? "sara-velaris")?.get("sara-quick-skills-expanded") === true;
+    const skillTiles = rollTiles(
+      "ability-check",
+      orderedSkillIds.map((id) => [id, SKILL_ID_META[id]?.label]),
+      skillExpanded ? new Set() : collapsedSkillIds,
+    );
     const abilityTiles = rollTiles("ability-check", ABILITY_KEYS.map((id) => [id, ABILITY_LABELS_RU[id]]));
     const savingTiles = rollTiles("saving-throw", ABILITY_KEYS.map((id) => [id, ABILITY_LABELS_RU[id]]));
-    const home = `<h2>Вне боя</h2>
-    <h3 class="outside-quick-rolls__title">Быстрые проверки</h3>
-    <section class="outside-quick-rolls" aria-label="Быстрые броски">
-      <div class="outside-quick-tabs" role="tablist" aria-label="Тип быстрой проверки">
+    const quickTabsMarkup = v12QuickSkills
+      ? `<div class="outside-quick-tabs" role="tablist" aria-label="Тип быстрой проверки">
+        <button type="button" role="tab" id="saraQuickSkillsTab" aria-controls="saraQuickSkillsPanel" aria-selected="true" data-quick-check-tab="skills">Навыки</button>
+        <button type="button" role="tab" id="saraQuickAbilitiesTab" aria-controls="saraQuickAbilitiesPanel" aria-selected="false" data-quick-check-tab="abilities">Характеристики</button>
+        <button type="button" role="tab" id="saraQuickSavesTab" aria-controls="saraQuickSavesPanel" aria-selected="false" data-quick-check-tab="saves">Спасброски</button>
+      </div>`
+      : `<div class="outside-quick-tabs" role="tablist" aria-label="Тип быстрой проверки">
         <button type="button" role="tab" aria-selected="true" data-quick-check-tab="skills">Навыки</button>
         <button type="button" role="tab" aria-selected="false" data-quick-check-tab="abilities">Характеристики</button>
         <button type="button" role="tab" aria-selected="false" data-quick-check-tab="saves">Спасброски</button>
-      </div>
-      <div class="outside-quick-rolls__strip" data-quick-check-panel="skills">${skillTiles}</div>
+      </div>`;
+    const quickPanelsMarkup = v12QuickSkills
+      ? `<div class="outside-quick-rolls__strip" id="saraQuickSkillsPanel" role="tabpanel" aria-labelledby="saraQuickSkillsTab" data-quick-check-panel="skills">${skillTiles}
+        <button type="button" class="outside-skill-toggle" data-sara-quick-skills-toggle
+          aria-expanded="${skillExpanded ? "true" : "false"}" aria-controls="saraQuickSkillsPanel">
+          ${skillExpanded ? "Свернуть" : "Показать все 18"}</button></div>
+      <div class="outside-quick-rolls__strip" id="saraQuickAbilitiesPanel" role="tabpanel" aria-labelledby="saraQuickAbilitiesTab" data-quick-check-panel="abilities" hidden>${abilityTiles}</div>
+      <div class="outside-quick-rolls__strip" id="saraQuickSavesPanel" role="tabpanel" aria-labelledby="saraQuickSavesTab" data-quick-check-panel="saves" hidden>${savingTiles}</div>`
+      : `<div class="outside-quick-rolls__strip" data-quick-check-panel="skills">${skillTiles}</div>
       <div class="outside-quick-rolls__strip" data-quick-check-panel="abilities" hidden>${abilityTiles}</div>
-      <div class="outside-quick-rolls__strip" data-quick-check-panel="saves" hidden>${savingTiles}</div>
+      <div class="outside-quick-rolls__strip" data-quick-check-panel="saves" hidden>${savingTiles}</div>`;
+    const home = `<h2>Вне боя</h2>
+    <h3 class="outside-quick-rolls__title">Быстрые проверки</h3>
+    <section class="outside-quick-rolls" aria-label="Быстрые броски">
+      ${quickTabsMarkup}
+      ${quickPanelsMarkup}
       <button type="button" class="outside-skill-chip outside-skill-chip--other"
         data-battle-roll-shortcut="all" data-battle-roll-entry="quick"><span>Другой бросок</span></button>
     </section>
@@ -769,6 +792,7 @@ export function battleContextKey(state) {
 }
 
 const deferredBattleRegionMarkup = new Map();
+const battleQuickDisclosureStates = new Map();
 const navigationCallbacks = new WeakMap();
 const initiativePresentationCleanup = new WeakMap();
 
@@ -898,10 +922,30 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
   root.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
     if (!root.contains(event.target)) return;
+    const skillToggle = event.target.closest("[data-sara-quick-skills-toggle]");
+    if (skillToggle) {
+      const characterId = context().owner.characterId;
+      const state = battleQuickDisclosureStates.get(characterId) ?? new Map();
+      const expanded = state.get("sara-quick-skills-expanded") === true;
+      const next = !expanded;
+      state.set("sara-quick-skills-expanded", next);
+      battleQuickDisclosureStates.set(characterId, state);
+      const panel = root.querySelector("#saraQuickSkillsPanel");
+      if (panel) {
+        [...panel.querySelectorAll("[data-roll-id]")].forEach((chip, index) => {
+          chip.hidden = next ? false : index >= 8;
+        });
+      }
+      skillToggle.setAttribute("aria-expanded", next ? "true" : "false");
+      skillToggle.textContent = next ? "Свернуть" : "Показать все 18";
+      return;
+    }
     const quickTab = event.target.closest("[data-quick-check-tab]");
     if (quickTab) {
-      root.querySelectorAll("[data-quick-check-tab]").forEach((tab) =>
-        tab.setAttribute("aria-selected", tab === quickTab ? "true" : "false"));
+      root.querySelectorAll("[data-quick-check-tab]").forEach((tab) => {
+        const selected = tab === quickTab;
+        tab.setAttribute("aria-selected", selected ? "true" : "false");
+      });
       root.querySelectorAll("[data-quick-check-panel]").forEach((panel) =>
         panel.hidden = panel.dataset.quickCheckPanel !== quickTab.dataset.quickCheckTab);
       return;
