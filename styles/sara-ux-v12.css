@@ -40,7 +40,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar {
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-compact] {
   --sx-ava: var(--sx-v12-compact);
-  min-height: var(--sx-v12-compact);
+  min-height: calc(38.4px + 12px);
   padding-top: 6px;
   padding-bottom: 6px;
   row-gap: 0;
@@ -73,8 +73,12 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .sara-head__ava .ava-initial 
   background: var(--sx-card);
 }
 
-body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .brand > div {
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .brand > div:not(.sigil) {
   display: contents;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .brand > .sigil {
+  display: none;
 }
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-compact] .sara-head__ava {
@@ -96,6 +100,9 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar #heroName {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
   overflow: hidden;
 }
 
@@ -236,10 +243,81 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-sara-home-hud] .sara-hud {
   overflow: visible;
 }
 
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-sara-hud] {
+  position: static;
+}
+
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--scene,
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--header,
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--task {
   font-variant-numeric: tabular-nums;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--scene .sara-hud__primary,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--task .sara-hud__primary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--scene .sara-hud__resource,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--task .sara-hud__resource {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-card);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--scene .sara-hud__resource {
+  padding: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--task .sara-hud__resource,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--compact .sara-hud__resource {
+  padding: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--scene .sara-hud__resource--ki,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--task .sara-hud__resource--ki {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--scene .sara-hud__resource-heading,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--task .sara-hud__resource-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--scene .sara-hud__resource-heading > span:not(.sara-hud__temp),
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--task .sara-hud__resource-heading > span:not(.sara-hud__temp) {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  color: var(--sx-muted);
+  font-size: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--scene .sara-hud__track,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--task .sara-hud__track {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  flex: none;
+  grid-column: 1 / -1;
 }
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--scene .sara-hud__resource-heading strong {
@@ -311,7 +389,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__segments {
   inset: 0;
   display: grid;
   grid-template-columns: repeat(var(--sara-segment-count, 20), minmax(0, 1fr));
-  gap: 3px;
+  gap: 2px;
   background: transparent;
 }
 
@@ -342,6 +420,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__temp {
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__invalid {
   display: block;
   min-height: 20px;
+  grid-column: 1 / -1;
   color: var(--sx-danger-text);
   background: var(--sx-danger-bg);
   font-size: 12px;
@@ -363,32 +442,33 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__zero {
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource .sara-quick-actions {
   display: flex;
   flex: none;
-  flex-wrap: wrap;
-  width: 100%;
-  grid-column: 1 / -1;
-  gap: 6px;
-  margin-top: 8px;
+  flex-wrap: nowrap;
+  width: auto;
+  grid-column: 2;
+  grid-row: 1;
+  gap: 8px;
+  margin: 0;
 }
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource .qbtn,
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource .qbtn.dmg,
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource .qbtn.heal {
-  width: auto;
+  width: 44px;
   min-width: 44px;
-  height: auto;
+  height: 44px;
   min-height: 44px;
-  flex: 1 1 auto;
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 0 10px;
+  gap: 0;
+  padding: 0;
   border: 1px solid var(--sx-line);
   border-radius: var(--sx-radius-md);
   background: var(--sx-card2);
   color: var(--sx-text);
-  white-space: nowrap;
-  font-size: 13px;
+  white-space: normal;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -412,11 +492,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource .qbtn.heal.gold {
 }
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource .qbtn span {
-  display: inline;
-  min-width: 0;
-  font-size: 13px;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
+  display: none;
 }
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__secondary {
