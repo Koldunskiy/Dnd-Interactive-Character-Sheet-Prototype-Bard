@@ -128,7 +128,9 @@ function syncSaraUxClass() {
   const isSara = Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris";
   document.body.classList.toggle("sx-v12", isSara);
   setSaraUxV12(isSara);
-  document.documentElement.style.overflowAnchor = isSara ? "none" : "";
+  if (document.documentElement?.style) {
+    document.documentElement.style.overflowAnchor = isSara ? "none" : "";
+  }
   if (page) page.style.overflowAnchor = isSara ? "none" : "";
 }
 

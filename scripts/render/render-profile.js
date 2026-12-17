@@ -7,7 +7,8 @@ import {
 } from "../rules/reference.js";
 import { icon } from "./icons.js";
 import { setPanelMarkup } from "./sara-dom.js";
-import { SKILL_GROUPS } from "./shared/sara-skills.js";
+import { getSaraSkillDisplayOrder, SKILL_GROUPS } from "./shared/sara-skills.js";
+import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
 
 const ABILITY_META = {
   strength: { key: "str", short: "STR", label: "Сила" },
@@ -53,6 +54,14 @@ let currentDisclosureCharacterId = null;
 const profileDisclosureStates = new Map();
 const profileEditingModes = new Map();
 const boundProfileDisclosures = new WeakSet();
+
+function getSaraProfileState(characterId) {
+  const existing = profileDisclosureStates.get(characterId);
+  if (existing instanceof Map) return existing;
+  const next = new Map();
+  profileDisclosureStates.set(characterId, next);
+  return next;
+}
 
 export function toggleProfileEditing(characterId) {
   if (!characterId) return false;
@@ -114,6 +123,7 @@ function applyProfileDisclosureState(previousState, characterId) {
 
   const useDefaults = !profileDisclosureStates.has(characterId);
   const defaultOpen = characterId === "sara-velaris" ? false : !profileDisclosureMediaQuery.matches;
+  const existingState = profileDisclosureStates.get(characterId);
   getProfileDisclosureNodes(characterId).forEach((details) => {
       const key = details.dataset.profileDisclosure;
       details.open =
@@ -121,16 +131,29 @@ function applyProfileDisclosureState(previousState, characterId) {
           ? previousState.get(key)
           : defaultOpen;
     });
-  profileDisclosureStates.set(characterId, new Map(
+  const nextState = new Map(
     getProfileDisclosureNodes(characterId).map((details) =>
       [details.dataset.profileDisclosure, details.open]),
-  ));
+  );
+  if (existingState instanceof Map) {
+    for (const [key, value] of existingState) {
+      if (!nextState.has(key)) nextState.set(key, value);
+    }
+  }
+  profileDisclosureStates.set(characterId, nextState);
   currentDisclosureCharacterId = characterId;
   for (const details of getProfileDisclosureNodes(characterId)) {
     if (boundProfileDisclosures.has(details)) continue;
     details.addEventListener("toggle", () => {
       const currentCharacterId = document.querySelector(".page")?.dataset.characterId ?? characterId;
-      profileDisclosureStates.set(currentCharacterId, getProfileDisclosureState(currentCharacterId));
+      const nextState = getProfileDisclosureState(currentCharacterId);
+      const existing = profileDisclosureStates.get(currentCharacterId);
+      if (existing instanceof Map) {
+        for (const [key, value] of existing) {
+          if (!nextState.has(key)) nextState.set(key, value);
+        }
+      }
+      profileDisclosureStates.set(currentCharacterId, nextState);
     });
     boundProfileDisclosures.add(details);
   }
@@ -215,6 +238,7 @@ function renderSaraAbilityRollButton(card, kind, value, extraClass = "", badge =
 }
 
 function renderSaraAbilityRow(card) {
+  const v12 = isSaraUxV12();
   const isConstitution = card.id === "constitution";
   const canEdit = card.profileEditing && card.editable && isConstitution;
   const canToggleSave = card.profileEditing && card.editable;
@@ -225,8 +249,8 @@ function renderSaraAbilityRow(card) {
   const badge = saveProficient
     ? `<span class="ability-card-stat-badge" aria-hidden="true"></span>` : "";
   return `
-    <tr class="profile-ability-row" data-sara-ability="${escapeHtml(card.id)}">
-      <th scope="row" class="profile-ability-name">
+    <tr class="profile-ability-row" data-sara-ability="${escapeHtml(card.id)}"${v12 ? ' role="row"' : ""}>
+      <th scope="row" class="profile-ability-name"${v12 ? ' role="rowheader"' : ""}>
         <span>${escapeHtml(card.label)}</span>
         <strong class="ability-card-score" title="${card.effectiveScore !== card.score ? `Базовое значение: ${escapeHtml(card.score)}` : ""}">
           ${escapeHtml(card.effectiveScore)} · ${escapeHtml(formatSigned(card.mod))}
@@ -239,8 +263,8 @@ function renderSaraAbilityRow(card) {
           </div>
         </details>` : ""}
       </th>
-      <td>${renderSaraAbilityRollButton(card, "ability-check", card.checkValue)}</td>
-      <td>${canToggleSave ? `
+      <td${v12 ? ' role="cell"' : ""}>${renderSaraAbilityRollButton(card, "ability-check", card.checkValue)}</td>
+      <td${v12 ? ' role="cell"' : ""}>${canToggleSave ? `
         <button type="button" class="save-toggle-btn${card.saveProficient ? " save-toggle-btn--active prof" : ""}"
           data-action="saving-throw-toggle" data-ability-id="${escapeHtml(card.id)}"
           aria-pressed="${card.saveProficient ? "true" : "false"}"
@@ -253,19 +277,21 @@ function renderSaraAbilityRow(card) {
 }
 
 function renderSaraAbilitiesSection(cards, proficiencyBonus) {
+  const v12 = isSaraUxV12();
   return `
     <section class="panel-section" data-sara-key="profile-abilities">
       <h2>Характеристики <span class="sara-hint">нажми значение, чтобы бросить</span></h2>
-      <table class="profile-ability-table">
-        <thead><tr class="colh"><th>Характеристика</th><th>Проверка</th><th>Спасбросок</th></tr></thead>
-        <tbody>${cards.map(renderSaraAbilityRow).join("")}</tbody>
+      <table class="profile-ability-table"${v12 ? ' role="table"' : ""}>
+        <thead${v12 ? ' role="rowgroup"' : ""}><tr class="colh"${v12 ? ' role="row"' : ""}><th${v12 ? ' role="columnheader"' : ""}>Характеристика</th><th${v12 ? ' role="columnheader"' : ""}>Проверка</th><th${v12 ? ' role="columnheader"' : ""}>Спасбросок</th></tr></thead>
+        <tbody${v12 ? ' role="rowgroup"' : ""}>${cards.map(renderSaraAbilityRow).join("")}</tbody>
       </table>
       <div class="legend"><span><i></i>владение спасброском</span><span>Мастерство ${escapeHtml(formatSigned(proficiencyBonus))}</span></div>
     </section>`;
 }
 
 function renderSaraSkillsSection(character, derived) {
-  return `
+  if (!isSaraUxV12()) {
+    return `
     <section class="panel-section profile-skills-panel" data-sara-key="profile-skills">
       <h2>Навыки</h2>
       <input type="search" data-sara-skill-search placeholder="Поиск навыка" aria-label="Поиск навыка">
@@ -276,6 +302,45 @@ function renderSaraSkillsSection(character, derived) {
             <div class="profile-skill-grid">${skillIds.map((skillId) => renderSkillCard(skillId, character, derived)).join("")}</div>
           </section>`).join("")}
       </div>
+    </section>`;
+  }
+
+  const editing = getProfilePresentationEditing(character);
+  const skillValues = getDerivedSkillMap(derived);
+  const allGroupsMarkup = SKILL_GROUPS.map(([id, label, skillIds]) => `
+    <section class="profile-skill-group" aria-labelledby="skill-group-${id}">
+      <h3 id="skill-group-${id}">${label}</h3>
+      <div class="profile-skill-grid">${skillIds.map((skillId) => renderSkillCard(skillId, character, derived)).join("")}</div>
+    </section>`).join("");
+  if (editing) {
+    return `
+    <section class="panel-section profile-skills-panel" data-sara-key="profile-skills">
+      <h2>Навыки</h2>
+      <input type="search" data-sara-skill-search placeholder="Поиск навыка" aria-label="Поиск навыка">
+      <div class="profile-skill-groups" id="saraSkillsContent" data-sara-skills-content>
+        ${allGroupsMarkup}
+      </div>
+    </section>`;
+  }
+
+  const state = profileDisclosureStates.get(character.profile?.id ?? "sara-velaris");
+  const expanded = state instanceof Map && state.get("sara-skills-expanded") === true;
+  const collapsedIds = getSaraSkillDisplayOrder(character.skills ?? [], skillValues).slice(0, 8);
+  const collapsedMarkup = `
+    <div class="profile-skill-grid profile-skill-grid--collapsed">
+      ${collapsedIds.map((skillId) => renderSkillCard(skillId, character, derived)).join("")}
+    </div>`;
+  return `
+    <section class="panel-section profile-skills-panel" data-sara-key="profile-skills">
+      <h2>Навыки</h2>
+      <input type="search" data-sara-skill-search placeholder="Поиск навыка" aria-label="Поиск навыка">
+      <div class="profile-skill-groups" id="saraSkillsContent" data-sara-skills-content>
+        ${expanded ? allGroupsMarkup : collapsedMarkup}
+      </div>
+      <button type="button" class="profile-skills-toggle" data-sara-skills-toggle
+        aria-expanded="${expanded ? "true" : "false"}" aria-controls="saraSkillsContent">
+        ${expanded ? "Свернуть" : "Показать все 18"}
+      </button>
     </section>`;
 }
 
@@ -455,6 +520,87 @@ function renderSkillCard(skillId, character, derived) {
       ` : ""}
     </article>
   `;
+}
+
+function bindSaraV12SkillDisclosure(root, character, derived) {
+  if (!root) return;
+  const characterId = character.profile?.id ?? "sara-velaris";
+  const editing = getProfilePresentationEditing(character);
+  if (editing) return;
+
+  const skillValues = getDerivedSkillMap(derived);
+  const allGroupsMarkup = SKILL_GROUPS.map(([id, label, skillIds]) => `
+    <section class="profile-skill-group" aria-labelledby="skill-group-${id}">
+      <h3 id="skill-group-${id}">${label}</h3>
+      <div class="profile-skill-grid">${skillIds.map((skillId) => renderSkillCard(skillId, character, derived)).join("")}</div>
+    </section>`).join("");
+  const collapsedIds = getSaraSkillDisplayOrder(character.skills ?? [], skillValues).slice(0, 8);
+  const collapsedMarkup = `
+    <div class="profile-skill-grid profile-skill-grid--collapsed">
+      ${collapsedIds.map((skillId) => renderSkillCard(skillId, character, derived)).join("")}
+    </div>`;
+  const state = getSaraProfileState(characterId);
+  state.set("sara-skills-all-markup", allGroupsMarkup);
+  state.set("sara-skills-collapsed-markup", collapsedMarkup);
+  if (root.dataset.saraSkillsV12Bound === "true") return;
+  root.dataset.saraSkillsV12Bound = "true";
+  const content = root.querySelector("[data-sara-skills-content]");
+  const toggle = root.querySelector("[data-sara-skills-toggle]");
+  const input = root.querySelector("[data-sara-skill-search]");
+  if (!content || !toggle || !input) return;
+
+  const getState = () => {
+    const state = profileDisclosureStates.get(characterId);
+    return state instanceof Map ? state : new Map();
+  };
+  const setExpanded = (expanded) => {
+    const state = getState();
+    state.set("sara-skills-expanded", expanded);
+    profileDisclosureStates.set(characterId, state);
+  };
+  const applyMode = (expanded) => {
+    const state = getState();
+    content.innerHTML = expanded
+      ? (state.get("sara-skills-all-markup") ?? allGroupsMarkup)
+      : (state.get("sara-skills-collapsed-markup") ?? collapsedMarkup);
+    toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+    toggle.textContent = expanded ? "Свернуть" : "Показать все 18";
+  };
+
+  input.addEventListener("input", () => {
+    const query = input.value.trim().toLocaleLowerCase("ru");
+    const state = getState();
+    state.set("sara-skills-search", query);
+    if (query) {
+      applyMode(true);
+      content.querySelectorAll("[data-sara-skill]").forEach((card) => {
+        card.hidden = !card.textContent.toLocaleLowerCase("ru").includes(query);
+      });
+      content.querySelectorAll(".profile-skill-group").forEach((group) => {
+        const visibleCard = [...group.querySelectorAll("[data-sara-skill]")]
+          .some((card) => !card.hidden);
+        group.hidden = !visibleCard;
+      });
+    } else {
+      const expanded = state.get("sara-skills-expanded") === true;
+      applyMode(expanded);
+    }
+  });
+
+  toggle.addEventListener("click", () => {
+    const state = getState();
+    if (input.value.trim()) {
+      input.value = "";
+      state.set("sara-skills-search", "");
+      setExpanded(false);
+      applyMode(false);
+      return;
+    }
+    const expanded = state.get("sara-skills-expanded") === true;
+    const next = !expanded;
+    setExpanded(next);
+    applyMode(next);
+  });
 }
 
 function renderSkillsSection(character, derived) {
@@ -944,6 +1090,9 @@ export function renderProfile(root, character, derived) {
 
   setPanelMarkup(root, markup, characterId);
   applyProfileDisclosureState(disclosureState, characterId);
+  if (isSara && isSaraUxV12()) {
+    bindSaraV12SkillDisclosure(root, character, derived);
+  }
 }
 
 export { renderBackgroundDetails };
