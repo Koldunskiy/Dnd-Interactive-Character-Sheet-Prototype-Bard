@@ -645,3 +645,156 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .background-card {
   margin-bottom: 6px;
   padding: 8px;
 }
+
+/* Battle console: compact outside quick checks */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .outside-quick-rolls {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .outside-quick-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .outside-quick-tabs [role="tab"] {
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card);
+  color: var(--sx-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .outside-quick-tabs [role="tab"][aria-selected="true"] {
+  border-color: var(--sx-accent);
+  background: var(--sx-sel);
+  color: var(--sx-accent2);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .outside-quick-rolls__strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .outside-skill-chip,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .outside-skill-toggle {
+  min-width: 0;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card);
+  color: var(--text-strong);
+  text-align: left;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .outside-skill-chip strong {
+  color: var(--sx-accent2);
+  font-variant-numeric: tabular-nums;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .outside-skill-toggle {
+  width: 100%;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  border-color: var(--sx-accent);
+  background: var(--sx-sel);
+  color: var(--sx-accent2);
+  text-align: center;
+  font-weight: 800;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .outside-skill-chip--other {
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  background: var(--sx-card2);
+  text-align: center;
+  font-weight: 700;
+}
+
+/* Battle console: titles, command cards, incoming, end turn and series */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-app-head__title h2,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-sara-phase-content] > h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-command-card,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-command-row,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-home-action {
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-card);
+  box-shadow: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-command-card__title,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-command-row,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-home-action strong {
+  color: var(--text-strong);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-command-card__chip {
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-pill);
+  background: var(--sx-card2);
+  color: var(--sx-muted);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-battle-menu="incoming"],
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-battle-incoming-direct] {
+  border-color: var(--sx-danger-line);
+  background: var(--sx-danger-bg);
+  color: var(--sx-danger-text);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-end-turn-confirm {
+  padding: 12px;
+  border: 1px solid var(--sx-accent);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-card);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-end-turn-confirm__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-end-turn-confirm__actions button {
+  min-height: 44px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-continue-series {
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--sx-accent);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-sel);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-continue-series button {
+  min-height: 44px;
+  border: 1px solid var(--sx-accent);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-accent);
+  color: var(--sx-on-accent);
+}

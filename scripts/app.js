@@ -131,7 +131,7 @@ function syncSaraUxClass() {
   if (document.documentElement?.style) {
     document.documentElement.style.overflowAnchor = isSara ? "none" : "";
   }
-  if (page) page.style.overflowAnchor = isSara ? "none" : "";
+  if (page?.style) page.style.overflowAnchor = isSara ? "none" : "";
 }
 
 function showPersistenceWarning(message = "") {
