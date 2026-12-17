@@ -253,7 +253,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource--hp .sara-hud__fi
   display: block;
   height: 100%;
   width: var(--sara-resource-fill);
-  border-radius: inherit;
+  border-radius: var(--sx-radius-md);
   background: var(--sx-hp);
   background: linear-gradient(90deg, var(--sx-hp), color-mix(in srgb, var(--sx-hp) 72%, black));
   transition: width var(--sx-t3) var(--sx-ease);
@@ -283,7 +283,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__segments {
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__segments span {
   min-width: 2px;
   border: 1px solid var(--sx-line);
-  border-radius: 3px;
+  border-radius: var(--sx-radius-md);
   background: var(--sx-field);
   background: color-mix(in srgb, var(--sx-field) 92%, var(--bg-deep));
   transition: background var(--sx-t2) var(--sx-ease), border-color var(--sx-t2) var(--sx-ease);
@@ -797,4 +797,977 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-continue-series button {
   border-radius: var(--sx-radius-md);
   background: var(--sx-accent);
   color: var(--sx-on-accent);
+}
+
+/* Techniques: focused chips, cards and preparation states */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .technique-controls.chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 8px 0;
+  padding-bottom: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .technique-controls.chips::-webkit-scrollbar {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .technique-controls.chips button,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .technique-controls.chips .sara-chip {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-pill);
+  background: var(--sx-card);
+  color: var(--sx-muted);
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .technique-controls.chips button.sel,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .technique-controls.chips .sara-chip.sel {
+  border-color: var(--sx-accent);
+  background: var(--sx-sel);
+  color: var(--sx-accent2);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-technique-hud .chip.gold {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--sx-accent2);
+  border-radius: var(--sx-radius-pill);
+  background: var(--sx-sel);
+  color: var(--sx-accent2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard.mine {
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 8px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-card);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard.mine {
+  border-color: var(--sx-primary2);
+  box-shadow: inset 3px 0 0 var(--sx-primary2);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard .r,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard .technique-row__toggle {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px;
+  align-items: start;
+  gap: 6px 10px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--sx-radius-lg);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard .tt,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard .sub {
+  min-width: 0;
+  max-width: 100%;
+  grid-column: 1;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard .tt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard .sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .technique-row__title,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard .tt b {
+  min-width: 0;
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard .sum,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .technique-row__essence,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .essence {
+  grid-column: 1;
+  min-width: 0;
+  margin-top: 2px;
+  color: var(--sx-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard .det {
+  padding: 0 12px 12px;
+  color: var(--sx-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard .technique-row__toggle::after {
+  content: "";
+  grid-column: 2;
+  grid-row: 1;
+  width: 8px;
+  height: 8px;
+  margin: 4px 4px 0 0;
+  justify-self: end;
+  border-right: 2px solid var(--sx-muted);
+  border-bottom: 2px solid var(--sx-muted);
+  transform: rotate(45deg);
+  transition: transform var(--sx-t2) var(--sx-ease);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tcard .technique-row__toggle[aria-expanded="true"]::after {
+  transform: rotate(225deg);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .cntbox {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-card);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .cntbox b {
+  color: var(--text-strong);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tbanner {
+  min-height: 44px;
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--sx-primary2);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-sel);
+  color: var(--sx-text);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-empty-state {
+  min-height: 44px;
+  margin: 10px 2px;
+  padding: 12px;
+  border: 1px dashed var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-card);
+  color: var(--sx-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* Inventory and lore: compact, safe-width stage */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #inventoryPanel,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #lorePanel {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-main,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-sara-lore-main] {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-right: max(12px, env(safe-area-inset-right));
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-summary-row,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-stat {
+  min-width: 0;
+  max-width: 100%;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-summary-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-stat {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-sara-inventory-search],
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-lore-search],
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-input,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-textarea,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-editor input,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-editor textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-sara-inventory-search],
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-lore-search] {
+  display: block;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-card);
+  color: var(--sx-text);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-filters,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .chips.sara-inventory-filters {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 8px 0;
+  padding-bottom: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-filters::-webkit-scrollbar {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-filters button,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-filters .sara-chip {
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-pill);
+  background: var(--sx-card);
+  color: var(--sx-muted);
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-filters button.sel,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-filters .sara-chip.sel {
+  border-color: var(--sx-accent);
+  background: var(--sx-sel);
+  color: var(--sx-accent2);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #inventoryPanel button,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #lorePanel button,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #lorePanel summary {
+  min-height: 44px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-list {
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-card);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-main {
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  padding: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-toggle,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-main__title-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-toggle {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 6px 2px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: left;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-title,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-summary,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-effect,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-badges,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-expandable {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-title {
+  display: block;
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-summary {
+  display: block;
+  margin-top: 2px;
+  color: var(--sx-muted);
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 1;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-main-control,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-main-control button,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-stepper,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-equip-toggle {
+  min-width: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-main-control {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-main-control button,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-equip-toggle,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-actions button,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-stat button,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-footer > button {
+  min-height: 44px;
+  border-radius: var(--sx-radius-md);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-stepper {
+  display: grid;
+  grid-template-columns: 44px minmax(28px, 44px) 44px;
+  align-items: center;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card);
+  overflow: hidden;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-stepper button {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-stepper output {
+  min-width: 28px;
+  text-align: center;
+  color: var(--text-strong);
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-expandable {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 0 0;
+  overflow: hidden;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-edit__fields,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-edit-field {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-textarea,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-editor textarea {
+  min-height: 96px;
+  resize: vertical;
+  padding: 10px 12px;
+  line-height: 1.45;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-actions,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-actions {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-inventory-search-empty],
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-notes-empty,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-notes-issue {
+  min-height: 44px;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .cntbox {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-sara-lore-hud],
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-sara-lore-main],
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-lore-cards,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-biography,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-notes,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-cards,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-biography {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-biography details,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-biography details > summary,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-details > summary,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-card > .ntop {
+  min-height: 44px;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-lore-text,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-lore-group__body,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-editor,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-preview,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .ntop__text {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-card > .ntop {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 12px 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-editor[hidden] {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-editor input,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-editor textarea,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-edit-field input,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-edit-field textarea {
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card);
+  color: var(--sx-text);
+  font-size: 16px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-notes > h2 button,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-actions button,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-footer button {
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 360px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-main,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 [data-sara-lore-main] {
+    padding-right: max(8px, env(safe-area-inset-right));
+    padding-left: max(8px, env(safe-area-inset-left));
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-inventory-summary-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-item-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-main-control {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .inventory-stepper {
+    max-width: 116px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .lore-note-actions button {
+    width: 100%;
+  }
+}
+
+/* Workspace R5-FIX-04 G: compact action, incoming and end-turn surfaces */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .action-workspace__header {
+  min-height: 64px;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    8px
+    max(12px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--sx-line);
+  background: var(--sx-bg);
+  overflow: hidden;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .action-workspace__body {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding:
+    12px
+    max(12px, env(safe-area-inset-right))
+    12px
+    max(12px, env(safe-area-inset-left));
+  background: var(--sx-bg);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .action-workspace__footer {
+  min-height: 64px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding:
+    8px
+    max(12px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  border-top: 1px solid var(--sx-line);
+  background: var(--sx-bg);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .workspace-nav {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .workspace-nav::-webkit-scrollbar {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .workspace-nav button {
+  min-width: 44px;
+  min-height: 44px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  border-radius: var(--sx-radius-md);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .workspace-resources {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 6px 0 0;
+  color: var(--sx-muted);
+  overflow-wrap: anywhere;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .workspace-resources span,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .workspace-resources b {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .workspace-hint,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .workspace-warning,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .workspace-error,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host [data-incoming-preview] {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .workspace-hint {
+  min-height: 44px;
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-primary2);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-sel);
+  color: var(--sx-text);
+  line-height: 1.35;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .workspace-error {
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-danger-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-danger-bg);
+  color: var(--sx-danger-text);
+  line-height: 1.35;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host [role="status"]:empty,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host [data-workspace-status]:empty {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .action-workspace__footer .btn,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .action-workspace__footer button {
+  min-height: 52px;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: var(--sx-radius-md);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .choice-group,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .die-picker {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0;
+  padding: 0;
+  border: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .choice-group__legend,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .die-picker__legend {
+  max-width: 100%;
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--sx-muted);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .choice-group__row {
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--choice-columns, 1), minmax(0, 1fr));
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .choice-group__option,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .die-picker__option {
+  min-width: 0;
+  max-width: 100%;
+  display: block;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .choice-group__input,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .die-picker__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .choice-group__face {
+  min-height: 52px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card);
+  color: var(--sx-text);
+  text-align: center;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .choice-group__input:checked + .choice-group__face {
+  border-color: var(--sx-accent);
+  background: var(--sx-sel);
+  color: var(--sx-accent2);
+  font-weight: 800;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .die-picker__grid {
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .die-picker__face {
+  width: 100%;
+  min-width: 44px;
+  min-height: 52px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: 6px 2px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card);
+  color: var(--sx-text);
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .die-picker__input:checked + .die-picker__face {
+  border-color: var(--sx-accent);
+  background: var(--sx-accent);
+  color: var(--sx-on-accent);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .incoming-source-categories {
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  overflow: visible;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .incoming-source-category {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-card);
+  overflow-wrap: anywhere;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .incoming-source-category .two {
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .incoming-source-category button,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .incoming-verdict {
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .incoming-verdict {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-card);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .incoming-verdict--hit,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host [data-incoming-outcome="hit"] {
+  border-color: var(--sx-accent);
+  background: var(--sx-sel);
+  color: var(--sx-accent2);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .incoming-verdict--miss,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host [data-incoming-outcome="miss"] {
+  border-color: var(--sx-danger-line);
+  background: var(--sx-danger-bg);
+  color: var(--sx-danger-text);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-end-turn-confirm {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid var(--sx-danger-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-danger-bg);
+  color: var(--sx-text);
+  overflow-wrap: anywhere;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-end-turn-confirm h2,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-end-turn-confirm p {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-end-turn-confirm__actions {
+  min-width: 0;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-end-turn-confirm__actions button {
+  min-width: 44px;
+  min-height: 52px;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 360px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .action-workspace__header,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .action-workspace__body,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .action-workspace__footer {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .action-workspace__body {
+    padding-right: max(8px, env(safe-area-inset-right));
+    padding-left: max(8px, env(safe-area-inset-left));
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .choice-group__row,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .die-picker__grid,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .incoming-source-category .two,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-end-turn-confirm__actions {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .die-picker__grid {
+    grid-template-columns: repeat(5, minmax(44px, 1fr));
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-workspace-host .die-picker__face {
+    min-width: 44px;
+  }
 }
