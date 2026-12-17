@@ -126,7 +126,7 @@ test("C-04/D-02 fake-root disclosure click and editing rerender stay delegated",
   try {
     setSaraUxV12(true);
     resetProfileEditing("sara-velaris");
-    saraSkillsUiState.set("sara-velaris", { expanded: false, query: "" });
+    saraSkillsUiState.set("sara-velaris", { query: "" });
     const saraClone = structuredClone(sara);
     saraClone.ui = { ...(saraClone.ui ?? {}), abilitiesEditable: true };
     const derived = getDerivedStats(saraClone);
@@ -134,48 +134,26 @@ test("C-04/D-02 fake-root disclosure click and editing rerender stay delegated",
       character: saraClone,
       derived,
       editing: false,
-      expanded: false,
       query: "",
     });
-    const { root, input, toggle, content } = fakeProfileRoot(initial);
+    const { root, input, content } = fakeProfileRoot(initial);
     bindSaraV12SkillDisclosure(root, saraClone, derived);
-  root.listeners.click({
-    target: {
-      closest: (selector) => selector === "[data-sara-skills-toggle]" ? toggle : null,
-    },
-  });
-  assert.equal(toggle.attrs["aria-expanded"], "true");
-  assert.equal(toggle.textContent, "Свернуть");
-  assert.equal((content.innerHTML.match(/<section class="profile-skill-group"/g) ?? []).length, 5);
-  root.listeners.click({
-    target: {
-      closest: (selector) => selector === "[data-sara-skills-toggle]" ? toggle : null,
-    },
-  });
-  assert.equal(toggle.attrs["aria-expanded"], "false");
-  assert.equal(toggle.textContent, "Показать все 18");
+    assert.equal((content.innerHTML.match(/<section class="profile-skill-group"/g) ?? []).length, 5);
+    assert.equal((content.innerHTML.match(/data-sara-skill=/g) ?? []).length, 18);
 
-  input.value = "акро";
-  root.listeners.input({
-    target: {
-      closest: (selector) => selector === "[data-sara-skill-search]" ? input : null,
-    },
-  });
-  assert.equal(saraSkillsUiState.get("sara-velaris").query, "акро");
-  assert.match(content.innerHTML, /data-sara-skill="acrobatics"/);
-  assert.doesNotMatch(content.innerHTML, /profile-skill-card--editing/);
-
-  toggle.attrs["aria-expanded"] = "false";
-  toggle.textContent = "Показать все 18";
-  root.listeners.click({
-    target: {
-      closest: (selector) => selector === "[data-sara-skills-toggle]" ? toggle : null,
-    },
-  });
-  assert.equal(input.value, "");
-  assert.equal(saraSkillsUiState.get("sara-velaris").query, "");
-  assert.equal(toggle.attrs["aria-expanded"], "false");
-  assert.equal(toggle.textContent, "Показать все 18");
+    input.value = "акро";
+    root.listeners.input({
+      target: {
+        closest: (selector) => selector === "[data-sara-skill-search]" ? input : null,
+      },
+    });
+    assert.equal(saraSkillsUiState.get("sara-velaris").query, "акро");
+    assert.equal(saraSkillsUiState.get("sara-velaris").expanded, undefined);
+    assert.equal((content.innerHTML.match(/data-sara-skill=/g) ?? []).length, 18);
+    assert.equal((content.innerHTML.match(/<button[^>]* hidden[^>]*data-sara-skill=/g) ?? []).length, 17);
+    assert.equal((content.innerHTML.match(/<section class="profile-skill-group" hidden/g) ?? []).length, 4);
+    assert.match(content.innerHTML, /data-sara-skill="acrobatics"/);
+    assert.doesNotMatch(content.innerHTML, /profile-skill-card--editing/);
 
     toggleProfileEditing("sara-velaris");
     bindSaraV12SkillDisclosure(root, saraClone, derived);
@@ -189,29 +167,7 @@ test("C-04/D-02 fake-root disclosure click and editing rerender stay delegated",
     assert.equal((content.innerHTML.match(/class="skill-toggle-btn(?: |")/g) ?? []).length, 36);
     assert.match(content.innerHTML, /data-sara-skill="acrobatics"/);
     assert.equal((content.innerHTML.match(/profile-skill-card--editing" hidden/g) ?? []).length, 17);
-
-    const newToggle = {
-      textContent: "Показать все 18",
-      attrs: {},
-      closest: (selector) => selector === "[data-sara-skills-toggle]" ? newToggle : null,
-      setAttribute(name, value) { this.attrs[name] = String(value); },
-    };
-    root.querySelector = (selector) => {
-      if (selector === "[data-sara-skill-search]") return input;
-      if (selector === "[data-sara-skills-toggle]") return newToggle;
-      if (selector === "[data-sara-skills-content]") return content;
-      return null;
-    };
-    toggleProfileEditing("sara-velaris");
-    bindSaraV12SkillDisclosure(root, saraClone, derived);
-    input.value = "";
-    saraSkillsUiState.set("sara-velaris", { expanded: false, query: "" });
-    root.listeners.click({
-      target: {
-        closest: (selector) => selector === "[data-sara-skills-toggle]" ? newToggle : null,
-      },
-    });
-    assert.equal(newToggle.attrs["aria-expanded"], "true");
+    assert.doesNotMatch(content.innerHTML, /Показать все 18|Свернуть|profile-skills-toggle/);
   } finally {
     setSaraUxV12(false);
     resetProfileEditing("sara-velaris");
@@ -221,7 +177,7 @@ test("C-04/D-02 fake-root disclosure click and editing rerender stay delegated",
 
 test("C-05 renderProfile preserves query and editing skill markup", () => {
   setSaraUxV12(true);
-  saraSkillsUiState.set("sara-velaris", { expanded: false, query: "акро" });
+  saraSkillsUiState.set("sara-velaris", { query: "акро" });
   resetProfileEditing("sara-velaris");
   withSaraDom(() => {
     const derived = getDerivedStats(sara);
@@ -232,7 +188,7 @@ test("C-05 renderProfile preserves query and editing skill markup", () => {
   });
 
   toggleProfileEditing("sara-velaris");
-  saraSkillsUiState.set("sara-velaris", { expanded: false, query: "акро" });
+  saraSkillsUiState.set("sara-velaris", { query: "акро" });
   withSaraDom(() => {
     const derived = getDerivedStats(sara);
     const root = { innerHTML: "", dataset: {}, querySelector: () => null };
@@ -300,7 +256,8 @@ test("C02/C03/C07/C08/C09/C10 source guards", () => {
   assert.match(css, /\.sara-hud__tile--muted\s*\{[^}]*opacity:\s*0\.62[^}]*border-radius:\s*var\(--sx-radius-lg\)/);
   assert.match(css, /\.outside-skill-toggle\s*\{[^}]*width:\s*100%/);
   assert.match(css, /\.outside-skill-toggle\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/);
-  assert.match(css, /\.profile-skill-grid--collapsed\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.match(css, /\.profile-skill-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.doesNotMatch(css, /profile-skill-grid--collapsed|profile-skills-toggle|Показать все 18|Свернуть/);
   assert.match(css, /\.fold\s*>\s*:not\(summary\)/);
   assert.match(css, /\.fold \.f p/);
   assert.match(css, /\.feature-card \.feature-text/);

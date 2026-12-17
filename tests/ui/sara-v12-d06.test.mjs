@@ -79,9 +79,10 @@ test("D-06c source guard: profile markup differs only under V12", () => {
     resetProfileEditing("sara-velaris");
     const v12 = { innerHTML: "", dataset: {}, querySelector: () => null };
     renderProfile(v12, structuredClone(sara), getDerivedStats(sara));
-    assert.match(v12.innerHTML, /Показать все 18/);
-    assert.match(v12.innerHTML, /aria-expanded="false"/);
-    assert.match(v12.innerHTML, /aria-controls="saraSkillsContent"/);
+    assert.equal((v12.innerHTML.match(/data-sara-skill=/g) ?? []).length, 18);
+    assert.doesNotMatch(v12.innerHTML, /Показать все 18|Свернуть|data-sara-skills-toggle|profile-skills-toggle/);
+    assert.match(v12.innerHTML, /role="table"/);
+    assert.match(v12.innerHTML, /class="stats five"/);
 
     setSaraUxV12(false);
     saraSkillsUiState.set("sara-velaris", { expanded: true, query: "акро" });

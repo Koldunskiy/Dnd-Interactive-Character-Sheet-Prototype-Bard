@@ -755,9 +755,19 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .legend {
 }
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats,
-body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five,
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.three {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five.stats--editing {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
@@ -790,6 +800,33 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-stat-card.stat small {
   font-size: 12px;
 }
 
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five:not(.stats--editing) .hero-stat-card.stat {
+  min-height: 64px;
+  min-width: 0;
+  padding: 6px 0;
+  gap: 2px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five:not(.stats--editing) .hero-stat-card.stat .stat-icon,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five:not(.stats--editing) .hero-stat-card.stat .stat-icon svg,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five:not(.stats--editing) .hero-stat-card.stat .stat-icon .i {
+  width: 16px;
+  height: 16px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five .hero-stat-card.stat small {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five.stats--editing .hero-stat-card.stat small {
+  font-size: 12px;
+}
+
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-stat-card.stat .level-stat-row__controls {
   order: 3;
   margin-top: 4px;
@@ -812,15 +849,10 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-groups {
   gap: 8px;
 }
 
-body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-grid,
-body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-grid--collapsed {
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
-}
-
-body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-grid--collapsed {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-card--button,
@@ -847,16 +879,6 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-value {
   font-variant-numeric: tabular-nums;
 }
 
-body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skills-toggle {
-  min-height: 44px;
-  width: 100%;
-  margin-top: 8px;
-  border: 1px solid var(--sx-line);
-  border-radius: var(--sx-radius-md);
-  background: var(--sx-card2);
-  color: var(--text-strong);
-  font-weight: 700;
-}
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-controls {
   grid-column: 1 / -1;

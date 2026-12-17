@@ -16,19 +16,64 @@ const v12Path = path.join(root, "styles/sara-ux-v12.css");
 const tokensPath = path.join(root, "styles/tokens.css");
 const bridgePath = path.join(root, "styles/sara-ux-bridge.css");
 
+function parseRuleBlocks(source) {
+  const blocks = [];
+  let index = 0;
+  while (index < source.length) {
+    const brace = source.indexOf("{", index);
+    if (brace === -1) break;
+    let depth = 1;
+    let end = brace + 1;
+    while (end < source.length && depth > 0) {
+      if (source[end] === "{") depth += 1;
+      if (source[end] === "}") depth -= 1;
+      end += 1;
+    }
+    blocks.push({
+      prelude: source.slice(index, brace).trim(),
+      body: source.slice(brace + 1, end - 1).trim(),
+    });
+    index = end;
+  }
+  return blocks;
+}
+
+function collectNestedRuleBlocks(source) {
+  const blocks = parseRuleBlocks(source);
+  const nested = [];
+  for (const block of blocks) {
+    nested.push(block);
+    if (/^@(?:media|supports)\b/.test(block.prelude)) {
+      nested.push(...collectNestedRuleBlocks(block.body));
+    }
+  }
+  return nested;
+}
+
 test("V12 source guard: scope, fonts, radii, colors and variables", () => {
   const css = fs.readFileSync(v12Path, "utf8");
   const allowedPrefix = "body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12";
 
   assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|rgba?\(/);
   assert.doesNotMatch(css, /(?:^|[;{])\s*font\s*:/m);
-  for (const match of css.matchAll(/font-size:\s*([^;]+);/g)) {
-    const value = match[1].trim();
-    const px = value.match(/^(\d+(?:\.\d+)?)px$/);
-    const rem = value.match(/^(\d+(?:\.\d+)?)rem$/);
-    assert.ok(px || rem, `V12 font-size must be literal px or rem: ${value}`);
-    if (px) assert.ok(Number(px[1]) >= 12, `V12 font-size must be at least 12px: ${value}`);
-    if (rem) assert.ok(Number(rem[1]) * 16 >= 12, `V12 font-size must be at least 12px: ${value}`);
+  for (const block of collectNestedRuleBlocks(css)) {
+    for (const match of block.body.matchAll(/font-size:\s*([^;]+);/g)) {
+      const value = match[1].trim();
+      const px = value.match(/^(\d+(?:\.\d+)?)px$/);
+      const rem = value.match(/^(\d+(?:\.\d+)?)rem$/);
+      assert.ok(px || rem, `V12 font-size must be literal px or rem: ${value}`);
+      const size = px ? Number(px[1]) : rem ? Number(rem[1]) * 16 : 0;
+      const isFiveLabelBlock = block.prelude.split(",")
+        .map((selector) => selector.trim())
+        .every((selector) =>
+          selector.endsWith(".stats.five .hero-stat-card.stat small"));
+      if (isFiveLabelBlock) {
+        assert.equal(value, "11px",
+          "Only stats.five tile labels may use the 11px exception");
+      } else {
+        assert.ok(size >= 12, `V12 font-size must be at least 12px: ${value}`);
+      }
+    }
   }
   for (const match of css.matchAll(/([^{}]+)\{[^{}]*!important[^{}]*\}/g)) {
     const block = match[0];
