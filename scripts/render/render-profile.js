@@ -7,6 +7,7 @@ import {
 } from "../rules/reference.js";
 import { icon } from "./icons.js";
 import { setPanelMarkup } from "./sara-dom.js";
+import { SKILL_GROUPS } from "./shared/sara-skills.js";
 
 const ABILITY_META = {
   strength: { key: "str", short: "STR", label: "Сила" },
@@ -408,14 +409,6 @@ function renderAbilitiesSection(character, derived) {
     </section>
   `;
 }
-
-const SKILL_GROUPS = [
-  ["strength", "Сила", ["athletics"]],
-  ["dexterity", "Ловкость", ["acrobatics", "sleightOfHand", "stealth"]],
-  ["intelligence", "Интеллект", ["arcana", "history", "investigation", "nature", "religion"]],
-  ["wisdom", "Мудрость", ["animalHandling", "insight", "medicine", "perception", "survival"]],
-  ["charisma", "Харизма", ["deception", "intimidation", "performance", "persuasion"]],
-];
 
 function renderSkillCard(skillId, character, derived) {
   const skill = (character.skills ?? []).find((entry) => entry.id === skillId) ?? {};

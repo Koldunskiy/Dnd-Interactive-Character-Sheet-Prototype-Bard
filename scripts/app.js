@@ -92,6 +92,7 @@ import {
   ensureEffectsState,
   ensureInventoryState,
 } from "./state-helpers.js";
+import { setSaraUxV12 } from "./render/shared/sara-ux-flag.js";
 
 const actionHandlers = createActionHandlers({ resetState });
 let spellLibraryDirty = true;
@@ -124,6 +125,11 @@ function syncSaraUxClass() {
   const page = document.querySelector(".page");
   document.body.classList.toggle("sara-ux", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
   document.body.classList.toggle("sx-v11", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
+  const isSara = Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris";
+  document.body.classList.toggle("sx-v12", isSara);
+  setSaraUxV12(isSara);
+  document.documentElement.style.overflowAnchor = isSara ? "none" : "";
+  if (page) page.style.overflowAnchor = isSara ? "none" : "";
 }
 
 function showPersistenceWarning(message = "") {

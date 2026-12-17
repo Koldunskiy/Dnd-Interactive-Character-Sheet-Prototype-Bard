@@ -6,6 +6,14 @@ import { applyPortraitView, readPortraitViewRaw } from "../portrait-view.js";
 
 let compactBound = false;
 
+export function nextCompactState(current, y) {
+  const scrollY = Number(y);
+  if (!Number.isFinite(scrollY)) return Boolean(current);
+  if (scrollY >= 121) return true;
+  if (scrollY <= 15) return false;
+  return Boolean(current);
+}
+
 function syncHeadHeight(topbar) {
   document.documentElement.style.setProperty("--sx-head-h", `${topbar.offsetHeight}px`);
 }
@@ -18,8 +26,7 @@ function bindCompactHeader() {
     const topbar = document.querySelector(".topbar");
     if (!topbar) return;
     const y = window.scrollY ?? 0;
-    if (!compact && y > 60) compact = true;
-    else if (compact && y < 20) compact = false;
+    compact = nextCompactState(compact, y);
     topbar.toggleAttribute("data-compact", compact);
   };
   window.addEventListener("scroll", update, { passive: true });
