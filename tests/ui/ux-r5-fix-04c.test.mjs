@@ -305,7 +305,7 @@ test("C02/C03/C07/C08/C09/C10 source guards", () => {
   assert.match(css, /\.fold \.f p/);
   assert.match(css, /\.feature-card \.feature-text/);
   assert.equal((css.match(/die-picker__input:focus-visible/g) ?? []).length, 1);
-  assert.match(css, /\.qbtn span\s*\{[^}]*display:\s*inline[^}]*font-size:\s*13px/);
+  assert.match(css, /\.sara-hud__resource \.qbtn span\s*\{[^}]*display:\s*none/);
   assert.doesNotMatch(css, /allowedD05b|D05b/);
   assert.match(css, /\.hero-stat-card\.stat \.stat-icon\s*\{[^}]*order:\s*0/);
   assert.match(css, /\.hero-stat-card\.stat b\s*\{[^}]*order:\s*1/);
