@@ -439,7 +439,7 @@ function renderAbilitiesSection(character, derived) {
   `;
 }
 
-function renderSkillCard(skillId, character, derived, editingOverride = null) {
+function renderSkillCard(skillId, character, derived, editingOverride = null, hidden = false) {
   const skill = (character.skills ?? []).find((entry) => entry.id === skillId) ?? {};
   const skillValues = getDerivedSkillMap(derived);
   const value = skillValues[skillId] ?? skillValues[SKILL_LABELS[skillId]] ?? 0;
@@ -451,7 +451,7 @@ function renderSkillCard(skillId, character, derived, editingOverride = null) {
   const status = skill.expertise ? "Экспертность" : skill.proficient ? "Владение" : "";
   if (character.profile?.id === "sara-velaris" && canEdit) {
     return `
-      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="${escapeHtml(skillId)}">
+      <div class="profile-skill-card profile-skill-card--editing"${hidden ? " hidden" : ""} data-sara-skill="${escapeHtml(skillId)}">
         <span class="profile-skill-name">${escapeHtml(SKILL_LABELS[skillId])}</span>
         <strong class="profile-skill-value">${escapeHtml(formatSigned(value))}</strong>
         <div class="profile-skill-controls">
@@ -462,7 +462,7 @@ function renderSkillCard(skillId, character, derived, editingOverride = null) {
   }
   if (character.profile?.id === "sara-velaris") {
     return `
-      <button type="button" class="profile-skill-card profile-skill-card--button"
+      <button type="button" class="profile-skill-card profile-skill-card--button"${hidden ? " hidden" : ""}
         data-open-character-roll data-roll-kind="ability-check" data-roll-id="${escapeHtml(skillId)}"
         aria-label="Бросить проверку: ${escapeHtml(SKILL_LABELS[skillId])}, ${escapeHtml(formatSigned(value))}"
         data-sara-skill="${escapeHtml(skillId)}">
@@ -507,10 +507,7 @@ export function buildSaraSkillsContent(characterOrContext, derivedArg, optionsAr
       ${collapsedIds.map((skillId) => {
         const label = SKILL_LABELS[skillId] ?? "";
         const hidden = Boolean(normalized) && !label.toLocaleLowerCase("ru").includes(normalized);
-        return renderSkillCard(skillId, character, derived, editing).replace(
-          "data-sara-skill=",
-          `${hidden ? "hidden " : ""}data-sara-skill=`,
-        );
+        return renderSkillCard(skillId, character, derived, editing, hidden);
       }).join("")}
     </div>`;
   }
@@ -519,10 +516,7 @@ export function buildSaraSkillsContent(characterOrContext, derivedArg, optionsAr
     const cards = skillIds.map((skillId) => {
       const skillLabel = SKILL_LABELS[skillId] ?? "";
       const hidden = Boolean(normalized) && !skillLabel.toLocaleLowerCase("ru").includes(normalized);
-      return renderSkillCard(skillId, character, derived, editing).replace(
-        "data-sara-skill=",
-        `${hidden ? "hidden " : ""}data-sara-skill=`,
-      );
+      return renderSkillCard(skillId, character, derived, editing, hidden);
     }).join("");
     const visible = skillIds.some((skillId) =>
       !normalized ||
@@ -535,9 +529,8 @@ export function buildSaraSkillsContent(characterOrContext, derivedArg, optionsAr
   }).join("");
 }
 
-function bindSaraV12SkillDisclosure(root, character, derived) {
+export function bindSaraV12SkillDisclosure(root, character, derived) {
   if (!root) return;
-  const characterId = character.profile?.id ?? "sara-velaris";
   const editing = getProfilePresentationEditing(character);
   saraSkillsRootContext.set(root, { character, derived, editing });
 

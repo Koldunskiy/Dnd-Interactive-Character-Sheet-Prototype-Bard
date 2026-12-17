@@ -407,6 +407,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource .qbtn.heal.gold {
   border-color: var(--sx-accent2);
   background: var(--sx-accent);
   color: var(--sx-on-accent);
+  background: color-mix(in srgb, var(--sx-accent) 78%, var(--sx-accent2));
 }
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource .qbtn span {
@@ -415,7 +416,6 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource .qbtn span {
   font-size: 13px;
   line-height: 1.2;
   overflow-wrap: anywhere;
-  background: color-mix(in srgb, var(--sx-accent) 78%, var(--sx-accent2));
 }
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__secondary {
@@ -813,9 +813,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .feature-card > :not(summary),
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .race-card > :not(summary),
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .background-card > :not(summary) {
   margin: 0;
-  padding-left: 0;
-  padding-right: 0;
-  padding-bottom: 12px;
+  padding: 0 12px 12px;
 }
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .fold .f p,

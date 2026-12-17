@@ -92,7 +92,7 @@ import {
   ensureEffectsState,
   ensureInventoryState,
 } from "./state-helpers.js";
-import { applySaraUxV12, isSaraUxV12 } from "./render/shared/sara-ux-flag.js";
+import { applySaraUxV12 } from "./render/shared/sara-ux-flag.js";
 import {
   handleLegacySkillSearchInput,
   applyLegacySkillSearchOnRender,

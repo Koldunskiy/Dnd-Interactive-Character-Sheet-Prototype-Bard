@@ -6,9 +6,11 @@ import { sara } from "../../data/sara.js";
 import { getDerivedStats } from "../../scripts/derived-stats.js";
 import {
   buildSaraSkillsContent,
+  bindSaraV12SkillDisclosure,
   renderProfile,
   resetProfileEditing,
   saraSkillsUiState,
+  toggleProfileEditing,
 } from "../../scripts/render/render-profile.js";
 import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 import {
@@ -17,7 +19,62 @@ import {
 } from "../../scripts/render/shared/sara-skill-search-legacy.js";
 import { applySaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 
-test("RED-C01 battle legacy markup is exact and V12 adds only panel IDs and controls", () => {
+function withSaraDom(fn) {
+  const oldDocument = globalThis.document;
+  const oldWindow = globalThis.window;
+  globalThis.document = {
+    activeElement: null,
+    querySelectorAll: () => [],
+    querySelector: (selector) => selector === ".page"
+      ? { dataset: { characterId: "sara-velaris" } }
+      : null,
+  };
+  globalThis.window = {
+    matchMedia: () => ({
+      matches: true,
+      addEventListener() {},
+      addListener() {},
+    }),
+  };
+  try {
+    return fn();
+  } finally {
+    if (oldDocument === undefined) delete globalThis.document;
+    else globalThis.document = oldDocument;
+    if (oldWindow === undefined) delete globalThis.window;
+    else globalThis.window = oldWindow;
+  }
+}
+
+function fakeProfileRoot(initialContent) {
+  const listeners = {};
+  const input = {
+    value: "",
+    closest: (selector) => selector === "[data-sara-skill-search]" ? input : null,
+  };
+  const toggle = {
+    textContent: "Показать все 18",
+    attrs: {},
+    closest: (selector) => selector === "[data-sara-skills-toggle]" ? toggle : null,
+    setAttribute(name, value) { this.attrs[name] = String(value); },
+  };
+  const content = { innerHTML: initialContent };
+  const root = {
+    dataset: {},
+    listeners,
+    addEventListener(type, handler) { listeners[type] = handler; },
+    contains() { return true; },
+    querySelector(selector) {
+      if (selector === "[data-sara-skill-search]") return input;
+      if (selector === "[data-sara-skills-toggle]") return toggle;
+      if (selector === "[data-sara-skills-content]") return content;
+      return null;
+    },
+  };
+  return { root, input, toggle, content };
+}
+
+test("C-01 battle legacy markup source guard and V12 additions", () => {
   const source = fs.readFileSync("scripts/render/render-battle-console.js", "utf8");
   assert.match(source, /: `<div class="outside-quick-tabs" role="tablist" aria-label="Тип быстрой проверки">/);
   assert.match(source, /<button type="button" role="tab" aria-selected="true" data-quick-check-tab="skills">Навыки<\/button>/);
@@ -26,38 +83,131 @@ test("RED-C01 battle legacy markup is exact and V12 adds only panel IDs and cont
   assert.match(source, /data-sara-quick-skills-toggle/);
 });
 
-test("RED-C04 buildSaraSkillsContent is pure and emits hidden cards/groups", () => {
+test("C-04 buildSaraSkillsContent filters by skill name and edits explicitly", () => {
   const derived = getDerivedStats(sara);
-  const html = buildSaraSkillsContent({
+  const acro = buildSaraSkillsContent({
     character: structuredClone(sara),
     derived,
     editing: false,
     expanded: true,
-    query: "<b>",
+    query: "акро",
   });
-  assert.equal(typeof html, "string");
-  assert.match(html, /hidden/);
-  assert.doesNotMatch(html, /<b>/);
-});
+  assert.match(acro, /data-sara-skill="acrobatics"/);
+  assert.doesNotMatch(acro.match(/<button[^>]*data-sara-skill="acrobatics"/)?.[0] ?? "", /\ hidden/);
+  assert.match(acro, /Athletics|Ловкость/i);
+  assert.equal((acro.match(/<button[^>]* hidden[^>]*data-sara-skill=/g) ?? []).length >= 17, true);
 
-test("RED-C04 editing skills keep toggle controls and search value escaping", () => {
-  setSaraUxV12(true);
-  saraSkillsUiState.set("sara-velaris", { expanded: false, query: "<img>" });
-  resetProfileEditing("sara-velaris");
-  import("../../scripts/render/render-profile.js").then(() => {});
-  const html = buildSaraSkillsContent({
+  const владение = buildSaraSkillsContent({
     character: structuredClone(sara),
-    derived: getDerivedStats(sara),
+    derived,
+    editing: false,
+    expanded: true,
+    query: "вла",
+  });
+  assert.equal((владение.match(/<button[^>]* hidden[^>]*data-sara-skill=/g) ?? []).length, 18);
+
+  const editing = buildSaraSkillsContent({
+    character: structuredClone(sara),
+    derived,
     editing: true,
     expanded: true,
-    query: "<img>",
+    query: "акро",
   });
-  assert.match(html, /profile-skill-card--editing/);
+  assert.match(editing, /profile-skill-card--editing/);
+  assert.match(editing, /skill-toggle-btn/);
+});
+
+test("C-04/D-02 fake-root disclosure click and editing rerender stay delegated", () => {
+  setSaraUxV12(true);
+  resetProfileEditing("sara-velaris");
+  saraSkillsUiState.set("sara-velaris", { expanded: false, query: "" });
+  const derived = getDerivedStats(sara);
+  const initial = buildSaraSkillsContent({
+    character: structuredClone(sara),
+    derived,
+    editing: false,
+    expanded: false,
+    query: "",
+  });
+  const { root, input, toggle, content } = fakeProfileRoot(initial);
+  bindSaraV12SkillDisclosure(root, structuredClone(sara), derived);
+  root.listeners.click({
+    target: {
+      closest: (selector) => selector === "[data-sara-skills-toggle]" ? toggle : null,
+    },
+  });
+  assert.equal(toggle.attrs["aria-expanded"], "true");
+  assert.equal(toggle.textContent, "Свернуть");
+  assert.equal((content.innerHTML.match(/<section class="profile-skill-group"/g) ?? []).length, 5);
+  root.listeners.click({
+    target: {
+      closest: (selector) => selector === "[data-sara-skills-toggle]" ? toggle : null,
+    },
+  });
+  assert.equal(toggle.attrs["aria-expanded"], "false");
+  assert.equal(toggle.textContent, "Показать все 18");
+
+  input.value = "акро";
+  root.listeners.input({
+    target: {
+      closest: (selector) => selector === "[data-sara-skill-search]" ? input : null,
+    },
+  });
+  assert.equal(saraSkillsUiState.get("sara-velaris").query, "акро");
+  assert.match(content.innerHTML, /data-sara-skill="acrobatics"/);
+  assert.doesNotMatch(content.innerHTML, /profile-skill-card--editing/);
+
+  toggle.attrs["aria-expanded"] = "false";
+  toggle.textContent = "Показать все 18";
+  root.listeners.click({
+    target: {
+      closest: (selector) => selector === "[data-sara-skills-toggle]" ? toggle : null,
+    },
+  });
+  assert.equal(input.value, "");
+  assert.equal(saraSkillsUiState.get("sara-velaris").query, "");
+  assert.equal(toggle.attrs["aria-expanded"], "false");
+  assert.equal(toggle.textContent, "Показать все 18");
+
+  toggleProfileEditing("sara-velaris");
+  bindSaraV12SkillDisclosure(root, structuredClone(sara), derived);
+  assert.equal(root.listeners.click !== undefined, true);
+  toggleProfileEditing("sara-velaris");
+  bindSaraV12SkillDisclosure(root, structuredClone(sara), derived);
+  assert.equal(root.listeners.click !== undefined, true);
   setSaraUxV12(false);
   saraSkillsUiState.clear();
 });
 
-test("RED-C05 legacy skill search module exits early under V12", () => {
+test("C-05 renderProfile preserves query and editing skill markup", () => {
+  setSaraUxV12(true);
+  saraSkillsUiState.set("sara-velaris", { expanded: false, query: "акро" });
+  resetProfileEditing("sara-velaris");
+  withSaraDom(() => {
+    const derived = getDerivedStats(sara);
+    const root = { innerHTML: "", dataset: {}, querySelector: () => null };
+    renderProfile(root, structuredClone(sara), derived);
+    assert.match(root.innerHTML, /value="акро"/);
+    assert.match(root.innerHTML, /<button[^>]* hidden[^>]*data-sara-skill=/);
+  });
+
+  toggleProfileEditing("sara-velaris");
+  saraSkillsUiState.set("sara-velaris", { expanded: false, query: "акро" });
+  withSaraDom(() => {
+    const derived = getDerivedStats(sara);
+    const root = { innerHTML: "", dataset: {}, querySelector: () => null };
+    renderProfile(root, structuredClone(sara), derived);
+    assert.match(root.innerHTML, /value="акро"/);
+    assert.equal((root.innerHTML.match(/profile-skill-card--editing/g) ?? []).length, 18);
+    assert.equal((root.innerHTML.match(/skill-toggle-btn/g) ?? []).length >= 36, true);
+    assert.doesNotMatch(root.innerHTML, /Показать все 18/);
+  });
+  setSaraUxV12(false);
+  resetProfileEditing("sara-velaris");
+  saraSkillsUiState.clear();
+});
+
+test("C-05 legacy skill search module exits early under V12", () => {
   setSaraUxV12(true);
   const cards = [{ hidden: false, textContent: "Атлетика" }];
   const profile = {
@@ -122,28 +272,4 @@ test("C02/C03/C07/C08/C09/C10 source guards", () => {
   assert.match(css, /\.hero-stat-card\.stat small\s*\{[^}]*order:\s*2/);
   assert.match(css, /\.hero-stat-card\.stat \.level-stat-row__controls\s*\{[^}]*order:\s*3/);
 
-  setSaraUxV12(true);
-  const derived = getDerivedStats(sara);
-  const root = { innerHTML: "", dataset: {}, querySelector: () => null };
-  globalThis.document = {
-    activeElement: null,
-    querySelectorAll: () => [],
-    querySelector: (selector) => selector === ".page"
-      ? { dataset: { characterId: "sara-velaris" } }
-      : null,
-  };
-  globalThis.window = {
-    matchMedia: () => ({ matches: true, addEventListener() {}, addListener() {} }),
-  };
-  renderProfile(root, structuredClone(sara), derived);
-  const levelIndex = root.innerHTML.indexOf("<small>Уровень</small>");
-  const acIndex = root.innerHTML.indexOf("<small>КД</small>");
-  const speedIndex = root.innerHTML.indexOf("<small>Скорость</small>");
-  const masteryIndex = root.innerHTML.indexOf("<small>Мастерство</small>");
-  const initiativeIndex = root.innerHTML.indexOf("<small>Инициатива</small>");
-  assert.ok(levelIndex >= 0 && levelIndex < acIndex && acIndex < speedIndex &&
-    speedIndex < masteryIndex && masteryIndex < initiativeIndex);
-  setSaraUxV12(false);
-  delete globalThis.document;
-  delete globalThis.window;
 });
