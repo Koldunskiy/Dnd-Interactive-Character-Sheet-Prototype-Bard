@@ -1,5 +1,6 @@
 import { getDerivedStats } from "../derived-stats.js";
 import { getEffectiveTechniqueIds } from "../selectors/techniques.js";
+import { getClassModule } from "../characters.js";
 
 export const SPIRIT_OF_TRANQUILITY_ID = "base:spirit-of-tranquility";
 
@@ -51,7 +52,7 @@ export function previewIncomingSaveAmendment(state, baseRecord, selection = null
     .includes(SPIRIT_OF_TRANQUILITY_ID);
   const recordBaseOutcome = record.baseOutcome ?? record.manualOutcome ?? null;
   let availabilityReason = null;
-  if (state?.profile?.id !== "sara-velaris") {
+  if (getClassModule(state?.profile?.id) !== "alternate-monk") {
     availabilityReason = "Дух спокойствия доступен только Саре.";
   } else if (!Number.isInteger(level) || level < 9 || !hasFeature) {
     availabilityReason = "Дух спокойствия доступен монаху Сары с 9 уровня.";

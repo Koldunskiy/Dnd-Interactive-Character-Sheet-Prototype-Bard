@@ -3,6 +3,7 @@ import { getSaraProfileTags } from "./render-profile.js";
 import { applyAvatarMedia } from "../portrait-avatar.js";
 import { openPortraitEditor } from "../portrait-editor.js";
 import { applyPortraitView, readPortraitViewRaw } from "../portrait-view.js";
+import { hasCapability } from "../characters.js";
 
 let compactBound = false;
 
@@ -41,7 +42,7 @@ export function renderSaraHead(state) {
   const brand = globalThis.document?.querySelector?.(".topbar .brand");
   if (!brand) return;
   const topbar = brand.closest(".topbar");
-  if (state.profile?.id !== "sara-velaris") {
+  if (!hasCapability(state.profile?.id, "alternateMonk")) {
     topbar.querySelectorAll("[data-sara-head]").forEach((node) => node.remove());
     topbar.removeAttribute("data-compact");
     document.documentElement.style.removeProperty("--sx-head-h");

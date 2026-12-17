@@ -19,7 +19,12 @@ import {
   retryPersistedState,
   resetState
 } from "./state.js";
-import { CHARACTER_DESCRIPTORS } from "./characters.js";
+import {
+  CHARACTER_DESCRIPTORS,
+  getCharacterDescriptor,
+  hasCapability,
+  usesSheetShell,
+} from "./characters.js";
 import { loadCharacterState } from "./storage.js";
 import { getDerivedStats } from "./derived-stats.js";
 import { renderPortraitMedia, initPortraitControls, resetPortraitForCharacter } from "./media.js";
@@ -132,8 +137,10 @@ function syncSaraUxClass() {
     body: document.body,
     root: document.documentElement,
   });
-  document.body.classList.toggle("sara-ux", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
-  document.body.classList.toggle("sx-v11", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
+  const saraUxEnabled = Boolean(page) && page.dataset.screen === "sheet" &&
+    hasCapability(page.dataset.characterId, "saraUx");
+  document.body.classList.toggle("sara-ux", saraUxEnabled);
+  document.body.classList.toggle("sx-v11", saraUxEnabled);
 }
 
 function showPersistenceWarning(message = "") {
@@ -145,7 +152,7 @@ function showPersistenceWarning(message = "") {
     node.setAttribute("aria-live", "polite");
   }
   const page = document.querySelector(".page");
-  const region = page?.dataset.characterId === "sara-velaris"
+  const region = hasCapability(page?.dataset.characterId, "saraUx")
     ? document.getElementById("saraSaveStatus")
     : document.querySelector(".topbar");
   region?.append(node);
@@ -196,7 +203,7 @@ function parseInputValue(input) {
 }
 
 function getSaraBoundValueError(character, path, value) {
-  if (character.profile?.id !== "sara-velaris") return null;
+  if (!hasCapability(character.profile?.id, "alternateMonk")) return null;
   const derived = getDerivedStats(character);
   const finiteInteger = Number.isInteger(value);
   if (path === "combat.ki.current" &&
@@ -290,7 +297,7 @@ function bindActionButtons(root = document) {
       if (!isActiveSheetTarget(target)) return;
       const action = target.dataset.action;
       if (["short-rest", "long-rest"].includes(action) &&
-          getState().profile?.id === "sara-velaris") {
+          hasCapability(getState().profile?.id, "alternateMonk")) {
         const opened = openSaraBattleCommand("completed-rest", target, {
           restKind: action === "short-rest" ? "short" : "long",
         });
@@ -314,7 +321,7 @@ function bindActionButtons(root = document) {
         return;
       }
       if (action === "inventory-quantity-adjust" &&
-          getState().profile?.id === "sara-velaris") {
+          hasCapability(getState().profile?.id, "alternateMonk")) {
         const delta = Number(target.dataset.quantityDelta);
         if (!Number.isSafeInteger(delta) || delta === 0) {
           showPersistenceWarning("Количество не изменено: некорректная поправка.");
@@ -457,7 +464,7 @@ function bindInventoryFields(root = document) {
       } else {
         value = target.value;
       }
-      if (field === "quantity" && getState().profile?.id === "sara-velaris" &&
+      if (field === "quantity" && hasCapability(getState().profile?.id, "combat") &&
           (!Number.isSafeInteger(value) || value < 0)) {
         target.setCustomValidity("Количество предмета должно быть неотрицательным целым числом.");
         target.reportValidity();
@@ -465,7 +472,7 @@ function bindInventoryFields(root = document) {
       }
       target.setCustomValidity("");
 
-      if (field === "quantity" && getState().profile?.id === "sara-velaris") {
+      if (field === "quantity" && hasCapability(getState().profile?.id, "combat")) {
         const quantityText = String(value);
         if (target.dataset.lastCommittedQuantity === quantityText) return;
         target.dataset.functionalOperationId ??= newFunctionalOperationId("quantity-set");
@@ -720,7 +727,7 @@ function bindLoreNoteControls() {
       if (entry) {
         const editor = card.querySelector(".lore-note-editor");
         editor.hidden = !opening;
-        setNoteToggleState(target, opening, getState().profile?.id === "sara-velaris");
+        setNoteToggleState(target, opening, hasCapability(getState().profile?.id, "saraUx"));
       }
       return;
     }
@@ -729,7 +736,7 @@ function bindLoreNoteControls() {
       setLoreNoteExpanded(noteId, false);
       card.querySelector(".lore-note-editor").hidden = true;
       const toggle = card.querySelector("[data-note-toggle]");
-      setNoteToggleState(toggle, false, getState().profile?.id === "sara-velaris");
+      setNoteToggleState(toggle, false, hasCapability(getState().profile?.id, "saraUx"));
       return;
     }
     if (target.matches("[data-note-delete]")) {
@@ -845,7 +852,7 @@ function renderSpellLibraryIfNeeded(state, derived) {
 
 function handleTabActivation(tabId) {
   const state = getState();
-  if (state.profile?.id === "sara-velaris") {
+  if (hasCapability(state.profile?.id, "alternateMonk")) {
     renderSaraTab(tabId, state, getDerivedStats(state));
     return;
   }
@@ -889,7 +896,7 @@ function renderApp() {
   const spellsPanel = document.getElementById("spellsPanel");
   const page = document.querySelector(".page");
   if (page) page.toggleAttribute("data-task-open",
-    state.profile?.id === "sara-velaris" && isWorkspaceOpen());
+    hasCapability(state.profile?.id, "combat") && isWorkspaceOpen());
 
   renderHeader(state, derived);
   syncThemePreferenceControl(state.profile?.id);
@@ -897,7 +904,7 @@ function renderApp() {
   renderQuickStats(state, derived);
   renderSidebarSummary(state);
 
-  if (state.profile?.id === "sara-velaris") {
+  if (hasCapability(state.profile?.id, "alternateMonk")) {
     const owner = getSessionContext();
     const controls = document.querySelector("[data-sara-task-scene-controls]");
     const controlMarkup = renderSaraEndBattleButton(state, owner);
@@ -939,7 +946,7 @@ function syncThemePreferenceControl(characterId) {
   );
   if (control) control.value = selectedTheme;
   const page = document.querySelector(".page");
-  if (characterId === "sara-velaris" && page) {
+  if (hasCapability(characterId, "alternateMonk") && page) {
     page.dataset.saraTheme = selectedTheme === "character" ? "reference" : selectedTheme;
   }
   const status = document.getElementById("themePreferenceStatus");
@@ -971,7 +978,7 @@ function handleThemePreferenceChange(control) {
     characterId,
     preferences.status === "loaded" ? preferences.preferences : null,
   ));
-  if (characterId === "sara-velaris") {
+  if (hasCapability(characterId, "alternateMonk")) {
     const page = document.querySelector(".page");
     if (page) page.dataset.saraTheme = themeId ?? "reference";
   }
@@ -1282,7 +1289,7 @@ function configureSaraPresentation(characterId) {
   const summary = document.querySelector(".sidebar-section--summary");
   const sidebar = document.querySelector(".sidebar");
   const mediaSlot = document.getElementById("saraProfileMediaSlot");
-  const isSara = characterId === "sara-velaris";
+  const isSara = hasCapability(characterId, "alternateMonk");
   const actionsTab = document.querySelector('.tab-btn[data-tab="melee"]');
   if (actionsTab) {
     const tabTitle = isSara ? "Действия" : "Бой";
@@ -1325,7 +1332,7 @@ function configureSaraPresentation(characterId) {
       const update = () => {
         const currentPage = document.querySelector(".page");
         const active = document.activeElement;
-        const isTextEditor = currentPage?.dataset.characterId === "sara-velaris" &&
+        const isTextEditor = hasCapability(currentPage?.dataset.characterId, "saraUx") &&
           active?.matches?.("input:not([type=button]):not([type=submit]), textarea, select") &&
           currentPage.contains(active) &&
           !active.closest("[data-task-open]");
@@ -1454,7 +1461,7 @@ async function selectCharacter(characterId) {
     if (shouldPersistOpenState) {
       const persisted = retryPersistedState();
       if (!persisted.ok) {
-        openWarning = characterId === "sara-velaris"
+        openWarning = hasCapability(characterId, "saraUx")
           ? "Сара открыта в памяти, но её начальное состояние или принятие инвентаря не сохранено. Повторите сохранение."
           : "Аурелия открыта, но defaults не сохранены. Повторите сохранение.";
       }

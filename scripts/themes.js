@@ -1,3 +1,5 @@
+import { getCharacterDescriptor } from "./characters.js";
+
 export const THEME_IDS = Object.freeze(["teal-slate", "wine-gold"]);
 
 const CHARACTER_THEME_DEFAULTS = Object.freeze({
@@ -6,6 +8,12 @@ const CHARACTER_THEME_DEFAULTS = Object.freeze({
 });
 
 const runtimeOverrides = new Map();
+
+export function getThemeDefault(characterId) {
+  return CHARACTER_THEME_DEFAULTS[
+    getCharacterDescriptor(characterId)?.id ?? characterId
+  ] ?? "wine-gold";
+}
 
 export function isThemeId(value) {
   return THEME_IDS.includes(value);
@@ -18,10 +26,10 @@ export function getCharacterThemeOverride(characterId, preferences) {
 
 export function resolveCharacterTheme(characterId, preferences) {
   if (runtimeOverrides.has(characterId)) {
-    return runtimeOverrides.get(characterId) ?? CHARACTER_THEME_DEFAULTS[characterId] ?? "wine-gold";
+    return runtimeOverrides.get(characterId) ?? getThemeDefault(characterId);
   }
   return getCharacterThemeOverride(characterId, preferences) ??
-    CHARACTER_THEME_DEFAULTS[characterId] ?? "wine-gold";
+    getThemeDefault(characterId);
 }
 
 export function getSelectedCharacterTheme(characterId, preferences) {

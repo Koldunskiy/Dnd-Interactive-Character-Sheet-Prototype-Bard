@@ -23,7 +23,7 @@ const snapshotRoot = here;
 function renderProfileSnapshot(character) {
   const previousDocument = globalThis.document;
   const previousWindow = globalThis.window;
-  const previousV12 = character.profile.id === "sara-velaris";
+  const previousV12 = character.profile.id !== "aurelia";
   if (previousV12) setSaraUxV12(true);
   globalThis.document = {
     activeElement: null,

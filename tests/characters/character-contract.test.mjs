@@ -1,9 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 import {
   CHARACTER_DESCRIPTORS,
+  hasCapability,
+  getClassModule,
   getCharacterDescriptor,
+  usesSheetShell,
 } from "../../scripts/characters.js";
 
 test("character descriptor contract is consistent for every registered character", () => {
@@ -15,10 +19,30 @@ test("character descriptor contract is consistent for every registered character
     assert.equal(descriptor.defaults.profile.rulesetId ?? descriptor.rulesetId, descriptor.rulesetId);
     assert.equal(typeof descriptor.storageKey, "string");
     assert.equal(descriptor.storageKey.length > 0, true);
+    assert.equal(typeof descriptor.dataModule, "string");
+    assert.equal(typeof descriptor.classModule, "string");
+    assert.ok(descriptor.ui && typeof descriptor.ui.sheetShell === "string");
+    assert.ok(descriptor.capabilities && typeof descriptor.capabilities === "object");
+    assert.equal(getClassModule(descriptor.id), descriptor.classModule);
+    assert.equal(usesSheetShell(descriptor.id, descriptor.ui.sheetShell), true);
+    for (const capability of Object.keys(descriptor.capabilities)) {
+      assert.equal(hasCapability(descriptor.id, capability), descriptor.capabilities[capability]);
+    }
     assert.ok(Array.isArray(descriptor.tabs));
     assert.equal(new Set(descriptor.tabs).size, descriptor.tabs.length);
   }
 
   assert.equal(Object.keys(CHARACTER_DESCRIPTORS).length, 2);
   assert.equal(getCharacterDescriptor("missing-character"), null);
+});
+
+test("descriptor data modules are present in the runtime manifest", async () => {
+  const manifest = await readFile(
+    new URL("../../tools/prepare-web.mjs", import.meta.url),
+    "utf8",
+  );
+  for (const descriptor of Object.values(CHARACTER_DESCRIPTORS)) {
+    const runtimePath = `data/${descriptor.dataModule}.js`;
+    assert.match(manifest, new RegExp(`"${runtimePath.replaceAll(".", "\\.")}"`));
+  }
 });

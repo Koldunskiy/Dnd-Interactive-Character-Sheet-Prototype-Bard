@@ -1,5 +1,6 @@
 import { getSaraHudModel, updateSaraHudRegion } from "./sara-hud.js";
 import { renderSaraHead } from "./sara-head.js";
+import { hasCapability } from "../characters.js";
 
 export function renderHeader(state, derived = null) {
   const name = document.getElementById("heroName");
@@ -17,9 +18,9 @@ export function renderHeader(state, derived = null) {
     ].filter(Boolean).join(" · ");
   }
   renderSaraHead(state);
-  if (rollShortcut) rollShortcut.hidden = state.profile?.id !== "sara-velaris";
+  if (rollShortcut) rollShortcut.hidden = !hasCapability(state.profile?.id, "alternateMonk");
   if (saraResources) {
-    const isSara = state.profile?.id === "sara-velaris";
+    const isSara = hasCapability(state.profile?.id, "alternateMonk");
     saraResources.hidden = !isSara;
     if (isSara) {
       updateSaraHudRegion(saraResources, getSaraHudModel(state, derived ?? undefined), {

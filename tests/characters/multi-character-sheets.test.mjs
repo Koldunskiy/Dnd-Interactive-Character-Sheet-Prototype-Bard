@@ -638,12 +638,12 @@ test("Sara rest consequences require explicit meditation and preserve non-rest s
   assert.deepEqual(cancelled, cancelledBefore);
 });
 
-test("runtime manifest includes each Sara data module without running packaging", async () => {
+test("runtime manifest includes every descriptor data module without running packaging", async () => {
   const manifest = await readFile(new URL("../../tools/prepare-web.mjs", import.meta.url), "utf8");
-  for (const path of [
-    "data/sara.js", "data/sara-lore.js",
-    "data/monk-techniques.js", "data/monk-support-spells.js"
-  ]) {
-    assert.match(manifest, new RegExp(`"${path.replaceAll(".", "\\.")}"`));
+  for (const descriptor of Object.values(CHARACTER_DESCRIPTORS)) {
+    assert.match(
+      manifest,
+      new RegExp(`"${`data/${descriptor.dataModule}.js`.replaceAll(".", "\\.")}"`),
+    );
   }
 });

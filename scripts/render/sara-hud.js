@@ -3,6 +3,7 @@ import { getActionBudget } from "../battle/model.js";
 import { escapeHtml } from "./shared/spell-card.js";
 import { icon } from "./icons.js";
 import { concentrationLabelRu } from "../presentation/ru.js";
+import { hasCapability } from "../characters.js";
 
 export function getSaraHudModel(state, derived = getDerivedStats(state)) {
   const budget = getActionBudget(state);
@@ -45,7 +46,7 @@ export function getSaraHudModel(state, derived = getDerivedStats(state)) {
 
 export function renderSaraEndBattleButton(state, owner) {
   const battle = state?.battleConsole?.current;
-  if (state?.profile?.id !== "sara-velaris" || !battle?.id ||
+  if (!hasCapability(state?.profile?.id, "combat") || !battle?.id ||
       !["waiting", "own-turn", "paused"].includes(battle.phase) ||
       typeof owner?.characterId !== "string" ||
       !Number.isInteger(owner.sessionGeneration)) return "";
@@ -69,7 +70,7 @@ export function renderSaraHud(model, {
   showZeroHpBanner = false,
   quickActionsMarkup = "",
 } = {}) {
-  if (model.profileId && model.profileId !== "sara-velaris") {
+  if (model.profileId && !hasCapability(model.profileId, "combat")) {
     return `<section class="battle-hud battle-hud--legacy" aria-label="Показатели боя">
       <div><span>ХП</span><strong>${escapeHtml(model.hp)}</strong></div>
       <div><span>Ци</span><strong>${escapeHtml(model.ki?.current ?? "—")} / ${escapeHtml(model.ki?.maximum ?? "—")}</strong></div>

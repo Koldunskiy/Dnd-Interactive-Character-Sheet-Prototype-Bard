@@ -1,3 +1,5 @@
+import { usesSheetShell } from "../../characters.js";
+
 let saraUxV12 = false;
 
 export function isSaraUxV12() {
@@ -13,7 +15,7 @@ export function isSaraSheet(page) {
   return Boolean(
     page &&
     page.dataset?.screen === "sheet" &&
-    page.dataset?.characterId === "sara-velaris",
+    usesSheetShell(page.dataset?.characterId, "sara"),
   );
 }
 

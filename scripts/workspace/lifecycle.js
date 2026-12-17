@@ -1,4 +1,5 @@
 import { getWorkspaceAttackContext, getNormalAttackFingerprint } from "./attack-adapter.js";
+import { hasCapability } from "../characters.js";
 import { getSaraRollBreakdown } from "../rolls/providers/sara-roll-breakdown.js";
 import { SKILL_ID_META } from "../rules/core.js";
 import { openWorkspaceHost } from "./host.js";
@@ -382,7 +383,7 @@ function handleHostAction(action, button) {
 export function openNormalAttack({ sequenceId = null, attackId = null, mode = "current", invoker = null } = {}) {
   const state = getState();
   const owner = getWorkspaceAttackContext();
-  if (state.profile?.id !== "sara-velaris") return { ok: false, reason: "Эта атака доступна только в листе Сары." };
+  if (!hasCapability(state.profile?.id, "combat")) return { ok: false, reason: "Эта атака доступна только в листе Сары." };
   if (!["current", "historical-damage"].includes(mode)) {
     return { ok: false, reason: "Неизвестный режим рабочей панели атаки." };
   }

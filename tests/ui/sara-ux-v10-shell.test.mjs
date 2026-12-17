@@ -16,7 +16,8 @@ test("Sara UX v10 shell class, tabs, and stylesheet links", async () => {
   ]);
 
   assert.match(appSource, /function syncSaraUxClass\(\) \{/);
-  assert.match(appSource, /document\.body\.classList\.toggle\("sara-ux", Boolean\(page\) && page\.dataset\.screen === "sheet" && page\.dataset\.characterId === "sara-velaris"\)/);
+  assert.match(appSource, /hasCapability\(page\.dataset\.characterId, "saraUx"\)/);
+  assert.match(appSource, /saraUxEnabled/);
   assert.equal((appSource.match(/syncSaraUxClass\(\);/g) ?? []).length >= 3, true);
 
   const previewIndex = html.indexOf('href="./styles/preview-03.css"');
@@ -43,15 +44,15 @@ test("Sara UX v10 shell class, tabs, and stylesheet links", async () => {
   };
 
   function syncSaraUxClassForFixture() {
+    const enabled = Boolean(page) && page.dataset.screen === "sheet" &&
+      page.dataset.characterId !== "aurelia";
     document.body.classList.toggle(
       "sara-ux",
-      Boolean(page) && page.dataset.screen === "sheet" &&
-        page.dataset.characterId === "sara-velaris",
+      enabled,
     );
     document.body.classList.toggle(
       "sx-v11",
-      Boolean(page) && page.dataset.screen === "sheet" &&
-        page.dataset.characterId === "sara-velaris",
+      enabled,
     );
   }
 
