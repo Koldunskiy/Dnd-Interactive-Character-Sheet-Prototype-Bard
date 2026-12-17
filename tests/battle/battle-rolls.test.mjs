@@ -37,6 +37,7 @@ import {
   startAttackSequence,
 } from "../../scripts/actions/combat-actions.js";
 import { executeBattleCommand } from "../../scripts/battle/battle-commands.js";
+import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 
 const cloneSara = () => structuredClone(sara);
 
@@ -314,6 +315,29 @@ test("the phase hub keeps turn actions hidden while waiting and exposes turn res
   });
   markup = renderBattleConsole(character, incoming);
   assert.doesNotMatch(markup, /data-battle-command-open="incoming-damage"/);
+});
+
+test("D-02 no-flag quick tabs keep legacy markup and 18 SKILL_ID_META order", () => {
+  setSaraUxV12(false);
+  const markup = renderBattleConsole(cloneSara());
+  assert.doesNotMatch(markup, /outside-quick-tabs[\s\S]*?tabindex=/);
+  assert.doesNotMatch(markup, /role="tab"/);
+  assert.doesNotMatch(markup, /role="tabpanel"/);
+  assert.doesNotMatch(markup, /aria-controls="saraQuick/);
+  assert.doesNotMatch(markup, /outside-skill-toggle/);
+  assert.equal((markup.match(/data-battle-roll-shortcut=/g) ?? []).length, 31);
+  setSaraUxV12(true);
+  const v12 = renderBattleConsole(cloneSara());
+  assert.match(v12, /id="saraQuickSkillsTab"/);
+  assert.match(v12, /<div[^>]*id="saraQuickSkillsPanel"[^>]*role="tabpanel"/);
+  assert.equal((v12.match(/data-battle-roll-shortcut=/g) ?? []).length, 31);
+  const quickTabs = v12.match(/<div class="outside-quick-tabs"[\s\S]*?<\/div>/)?.[0] ?? "";
+  assert.doesNotMatch(quickTabs, /tabindex=/);
+  const skillPanel = v12.match(/<div class="outside-quick-rolls__strip" id="saraQuickSkillsPanel"[^>]*>([\s\S]*?)<\/div>\s*<div class="outside-quick-rolls__strip" id="saraQuickAbilitiesPanel"/)?.[1] ?? "";
+  assert.equal((skillPanel.match(/class="outside-skill-chip"/g) ?? []).length, 18);
+  assert.equal((skillPanel.match(/ hidden/g) ?? []).length, 10);
+  assert.match(skillPanel, /data-sara-quick-skills-toggle[\s\S]*aria-controls="saraQuickSkillsPanel"/);
+  setSaraUxV12(false);
 });
 
 test("home action cards keep distinct phase routes and valid button-only interaction", () => {

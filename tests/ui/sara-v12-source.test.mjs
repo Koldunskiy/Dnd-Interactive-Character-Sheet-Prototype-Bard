@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isSaraUxV12, setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
+import {
+  applySaraUxV12,
+  isSaraSheet,
+  isSaraUxV12,
+  setSaraUxV12,
+} from "../../scripts/render/shared/sara-ux-flag.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
@@ -16,7 +21,23 @@ test("V12 source guard: scope, fonts, radii, colors and variables", () => {
   const allowedPrefix = "body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12";
 
   assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|rgba?\(/);
-  assert.doesNotMatch(css, /font-size:\s*(?:[0-9](?:\.\d+)?|10px|11px)\b/);
+  assert.doesNotMatch(css, /(?:^|[;{])\s*font\s*:/m);
+  for (const match of css.matchAll(/font-size:\s*([^;]+);/g)) {
+    const value = match[1].trim();
+    const px = value.match(/^(\d+(?:\.\d+)?)px$/);
+    const rem = value.match(/^(\d+(?:\.\d+)?)rem$/);
+    assert.ok(px || rem, `V12 font-size must be literal px or rem: ${value}`);
+    if (px) assert.ok(Number(px[1]) >= 12, `V12 font-size must be at least 12px: ${value}`);
+    if (rem) assert.ok(Number(rem[1]) * 16 >= 12, `V12 font-size must be at least 12px: ${value}`);
+  }
+  for (const match of css.matchAll(/([^{}]+)\{[^{}]*!important[^{}]*\}/g)) {
+    const block = match[0];
+    const normalized = block.replace(/\s+/g, " ").trim();
+    const allowedHidden = /^body\.sara-ux\.sara-ux\.sara-ux\.sx-v11\.sx-v12 \[hidden\] \{\s*display: none !important;\s*\}$/;
+    const allowedD05b = /^body\.sara-ux\.sara-ux\.sara-ux\.sx-v11\.sx-v12 \.head\.sara-tab-heading \.ava \{\s*display: none !important;\s*\}$/;
+    assert.ok(allowedHidden.test(normalized) || allowedD05b.test(normalized),
+      `V12 !important is forbidden outside hidden/D05b: ${normalized}`);
+  }
   for (const match of css.matchAll(/border-radius:\s*([^;]+);/g)) {
     const value = match[1].trim();
     assert.ok(value.startsWith("var(--") || value === "50%" || value === "0",
@@ -56,4 +77,16 @@ test("V12 flag module defaults false and toggles explicitly", () => {
   setSaraUxV12(true);
   assert.equal(isSaraUxV12(), true);
   setSaraUxV12(false);
+});
+
+test("D-06d flag helpers accept fixture objects without document", () => {
+  const page = { dataset: { screen: "sheet", characterId: "sara-velaris" } };
+  const body = { classList: { toggle() {} } };
+  const root = { style: {} };
+  const result = applySaraUxV12({ page, body, root });
+  assert.equal(isSaraSheet(page), true);
+  assert.equal(isSaraUxV12(), true);
+  assert.equal(result, true);
+  setSaraUxV12(false);
+  assert.equal(isSaraSheet({ dataset: { screen: "characters", characterId: "sara-velaris" } }), false);
 });

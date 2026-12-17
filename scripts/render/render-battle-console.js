@@ -472,20 +472,32 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     );
     const abilityTiles = rollTiles("ability-check", ABILITY_KEYS.map((id) => [id, ABILITY_LABELS_RU[id]]));
     const savingTiles = rollTiles("saving-throw", ABILITY_KEYS.map((id) => [id, ABILITY_LABELS_RU[id]]));
+    const quickTabsMarkup = v12QuickSkills
+      ? `<div class="outside-quick-tabs" role="tablist" aria-label="Тип быстрой проверки">
+        <button type="button" role="tab" id="saraQuickSkillsTab" aria-controls="saraQuickSkillsPanel" aria-selected="true" data-quick-check-tab="skills">Навыки</button>
+        <button type="button" role="tab" id="saraQuickAbilitiesTab" aria-controls="saraQuickAbilitiesPanel" aria-selected="false" data-quick-check-tab="abilities">Характеристики</button>
+        <button type="button" role="tab" id="saraQuickSavesTab" aria-controls="saraQuickSavesPanel" aria-selected="false" data-quick-check-tab="saves">Спасброски</button>
+      </div>`
+      : `<div class="outside-quick-tabs">
+        <button type="button" data-quick-check-tab="skills">Навыки</button>
+        <button type="button" data-quick-check-tab="abilities">Характеристики</button>
+        <button type="button" data-quick-check-tab="saves">Спасброски</button>
+      </div>`;
+    const quickPanelsMarkup = v12QuickSkills
+      ? `<div class="outside-quick-rolls__strip" id="saraQuickSkillsPanel" role="tabpanel" aria-labelledby="saraQuickSkillsTab" data-quick-check-panel="skills">${skillTiles}
+        <button type="button" class="outside-skill-toggle" data-sara-quick-skills-toggle
+          aria-expanded="${skillExpanded ? "true" : "false"}" aria-controls="saraQuickSkillsPanel">
+          ${skillExpanded ? "Свернуть" : "Показать все 18"}</button></div>
+      <div class="outside-quick-rolls__strip" id="saraQuickAbilitiesPanel" role="tabpanel" aria-labelledby="saraQuickAbilitiesTab" data-quick-check-panel="abilities" hidden>${abilityTiles}</div>
+      <div class="outside-quick-rolls__strip" id="saraQuickSavesPanel" role="tabpanel" aria-labelledby="saraQuickSavesTab" data-quick-check-panel="saves" hidden>${savingTiles}</div>`
+      : `<div class="outside-quick-rolls__strip" data-quick-check-panel="skills">${skillTiles}</div>
+      <div class="outside-quick-rolls__strip" data-quick-check-panel="abilities" hidden>${abilityTiles}</div>
+      <div class="outside-quick-rolls__strip" data-quick-check-panel="saves" hidden>${savingTiles}</div>`;
     const home = `<h2>Вне боя</h2>
     <h3 class="outside-quick-rolls__title">Быстрые проверки</h3>
     <section class="outside-quick-rolls" aria-label="Быстрые броски">
-      <div class="outside-quick-tabs" role="tablist" aria-label="Тип быстрой проверки">
-        <button type="button" role="tab" id="saraQuickSkillsTab" aria-controls="saraQuickSkillsPanel" tabindex="0" aria-selected="true" data-quick-check-tab="skills">Навыки</button>
-        <button type="button" role="tab" id="saraQuickAbilitiesTab" aria-controls="saraQuickAbilitiesPanel" tabindex="-1" aria-selected="false" data-quick-check-tab="abilities">Характеристики</button>
-        <button type="button" role="tab" id="saraQuickSavesTab" aria-controls="saraQuickSavesPanel" tabindex="-1" aria-selected="false" data-quick-check-tab="saves">Спасброски</button>
-      </div>
-      <div class="outside-quick-rolls__strip" id="saraQuickSkillsPanel" role="tabpanel" aria-labelledby="saraQuickSkillsTab" data-quick-check-panel="skills">${skillTiles}</div>
-      <div class="outside-quick-rolls__strip" id="saraQuickAbilitiesPanel" role="tabpanel" aria-labelledby="saraQuickAbilitiesTab" data-quick-check-panel="abilities" hidden>${abilityTiles}</div>
-      <div class="outside-quick-rolls__strip" id="saraQuickSavesPanel" role="tabpanel" aria-labelledby="saraQuickSavesTab" data-quick-check-panel="saves" hidden>${savingTiles}</div>
-      ${v12QuickSkills ? `<button type="button" class="outside-skill-toggle" data-sara-quick-skills-toggle
-        aria-expanded="${skillExpanded ? "true" : "false"}" aria-controls="saraQuickSkillsPanel">
-        ${skillExpanded ? "Свернуть" : "Показать все 18"}</button>` : ""}
+      ${quickTabsMarkup}
+      ${quickPanelsMarkup}
       <button type="button" class="outside-skill-chip outside-skill-chip--other"
         data-battle-roll-shortcut="all" data-battle-roll-entry="quick"><span>Другой бросок</span></button>
     </section>
@@ -930,11 +942,12 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
     }
     const quickTab = event.target.closest("[data-quick-check-tab]");
     if (quickTab) {
-      root.querySelectorAll("[data-quick-check-tab]").forEach((tab) => {
-        const selected = tab === quickTab;
-        tab.setAttribute("aria-selected", selected ? "true" : "false");
-        tab.setAttribute("tabindex", selected ? "0" : "-1");
-      });
+      if (isSaraUxV12()) {
+        root.querySelectorAll("[data-quick-check-tab]").forEach((tab) => {
+          const selected = tab === quickTab;
+          tab.setAttribute("aria-selected", selected ? "true" : "false");
+        });
+      }
       root.querySelectorAll("[data-quick-check-panel]").forEach((panel) =>
         panel.hidden = panel.dataset.quickCheckPanel !== quickTab.dataset.quickCheckTab);
       return;

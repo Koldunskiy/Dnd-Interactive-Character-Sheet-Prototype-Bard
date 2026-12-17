@@ -2,7 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { sara } from "../../data/sara.js";
 import { getDerivedStats } from "../../scripts/derived-stats.js";
-import { renderProfile, resetProfileEditing } from "../../scripts/render/render-profile.js";
+import {
+  renderProfile,
+  resetProfileEditing,
+  saraSkillsUiState,
+} from "../../scripts/render/render-profile.js";
 import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 
 function withSaraDom(fn) {
@@ -50,4 +54,18 @@ test("V12 profile uses compact ability and skill disclosure markup", () => {
   } finally {
     setSaraUxV12(false);
   }
+});
+
+test("D-01 Sara skill UI state is modular and escaped query markup is v12-only", () => {
+  setSaraUxV12(true);
+  saraSkillsUiState.set("sara-velaris", { expanded: false, query: "<b>Вос" });
+  resetProfileEditing("sara-velaris");
+  const root = { innerHTML: "", dataset: {}, querySelector: () => null };
+  withSaraDom(() => renderProfile(root, structuredClone(sara), getDerivedStats(sara)));
+  assert.match(root.innerHTML, /Свернуть/);
+  assert.match(root.innerHTML, /aria-expanded="true"/);
+  assert.match(root.innerHTML, /value="&lt;b&gt;Вос"/);
+  assert.equal(saraSkillsUiState.get("sara-velaris").expanded, false);
+  setSaraUxV12(false);
+  saraSkillsUiState.clear();
 });

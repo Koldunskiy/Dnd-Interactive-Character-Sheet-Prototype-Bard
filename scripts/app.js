@@ -92,7 +92,7 @@ import {
   ensureEffectsState,
   ensureInventoryState,
 } from "./state-helpers.js";
-import { setSaraUxV12 } from "./render/shared/sara-ux-flag.js";
+import { applySaraUxV12, isSaraUxV12 } from "./render/shared/sara-ux-flag.js";
 
 const actionHandlers = createActionHandlers({ resetState });
 let spellLibraryDirty = true;
@@ -123,15 +123,14 @@ function setCurrentValue(path, value) {
 
 function syncSaraUxClass() {
   const page = document.querySelector(".page");
+  applySaraUxV12({
+    page,
+    body: document.body,
+    root: document.documentElement,
+  });
+  const isSara = Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris";
   document.body.classList.toggle("sara-ux", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
   document.body.classList.toggle("sx-v11", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
-  const isSara = Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris";
-  document.body.classList.toggle("sx-v12", isSara);
-  setSaraUxV12(isSara);
-  if (document.documentElement?.style) {
-    document.documentElement.style.overflowAnchor = isSara ? "none" : "";
-  }
-  if (page?.style) page.style.overflowAnchor = isSara ? "none" : "";
 }
 
 function showPersistenceWarning(message = "") {
@@ -797,6 +796,7 @@ function bindSaraFilters() {
   const profile = document.getElementById("profilePanel");
   if (profile && profile.dataset.saraSkillSearchBound !== "true") {
     profile.addEventListener("input", (event) => {
+      if (isSaraUxV12()) return;
       const input = event.target.closest("[data-sara-skill-search]");
       if (!input || input.closest("[hidden]")) return;
       const query = input.value.trim().toLocaleLowerCase("ru");
@@ -814,7 +814,7 @@ function bindSaraFilters() {
     });
     profile.dataset.saraSkillSearchBound = "true";
   }
-  if (profile) {
+  if (profile && !isSaraUxV12()) {
     const query = profile.querySelector("[data-sara-skill-search]")?.value
       .trim().toLocaleLowerCase("ru") ?? "";
     profile.querySelectorAll("[data-sara-skill]").forEach((card) => {
