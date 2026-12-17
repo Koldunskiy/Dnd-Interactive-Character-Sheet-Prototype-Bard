@@ -320,9 +320,12 @@ test("the phase hub keeps turn actions hidden while waiting and exposes turn res
 test("D-02 no-flag quick tabs keep legacy markup and 18 SKILL_ID_META order", () => {
   setSaraUxV12(false);
   const markup = renderBattleConsole(cloneSara());
+  assert.match(markup, /outside-quick-tabs" role="tablist" aria-label="Тип быстрой проверки"/);
+  assert.equal((markup.match(/role="tab"/g) ?? []).length, 3);
+  assert.match(markup, /role="tab" aria-selected="true"/);
   assert.doesNotMatch(markup, /outside-quick-tabs[\s\S]*?tabindex=/);
-  assert.doesNotMatch(markup, /role="tab"/);
   assert.doesNotMatch(markup, /role="tabpanel"/);
+  assert.doesNotMatch(markup, /saraQuick(?:Skills|Abilities|Saves)(?:Tab|Panel)/);
   assert.doesNotMatch(markup, /aria-controls="saraQuick/);
   assert.doesNotMatch(markup, /outside-skill-toggle/);
   assert.equal((markup.match(/data-battle-roll-shortcut=/g) ?? []).length, 31);

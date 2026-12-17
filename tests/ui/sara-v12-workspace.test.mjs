@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const css = readFileSync("styles/sara-ux-v12.css", "utf8");
 const exactBody = "body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12";
 
-test("V12 workspace surfaces keep compact safe-width action and incoming styling", () => {
+test("UX-R5-FIX-04c workspace source guard: compact safe-width action and incoming styling", () => {
   assert.match(css, new RegExp(`${exactBody.replaceAll(".", "\\.")} \\.combat-workspace-host \\.action-workspace__header\\s*\\{[^}]*min-height:\\s*64px`));
   assert.match(css, new RegExp(`${exactBody.replaceAll(".", "\\.")} \\.combat-workspace-host \\.action-workspace__footer\\s*\\{[^}]*env\\(safe-area-inset-bottom\\)`));
   assert.match(css, /\.combat-workspace-host \.workspace-nav button\s*\{[^}]*min-height:\s*44px/);

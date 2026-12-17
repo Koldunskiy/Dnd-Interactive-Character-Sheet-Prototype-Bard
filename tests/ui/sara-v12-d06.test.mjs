@@ -25,13 +25,28 @@ test("D-06a source guard: compact header thresholds", () => {
 
 test("D-06b source guard: Sara skill display order is unique and deterministic", () => {
   const derived = getDerivedStats(sara);
-  const values = Object.fromEntries(SARA_SKILL_ORDER.map((id, index) => [id, index]));
-  const first = getSaraSkillDisplayOrder(sara.skills, values);
-  const second = getSaraSkillDisplayOrder(sara.skills, values);
+  const skillValues = derived.skillValues ?? derived.skills ?? derived.skillMap ?? {};
+  const first = getSaraSkillDisplayOrder(sara.skills, skillValues);
+  const second = getSaraSkillDisplayOrder(sara.skills, skillValues);
   assert.equal(first.length, 18);
   assert.equal(new Set(first).size, 18);
   assert.deepEqual(first, second);
   assert.deepEqual([...first].sort(), [...SARA_SKILL_ORDER].sort());
+
+  const rank = (id) => {
+    const skill = (sara.skills ?? []).find((entry) => entry.id === id);
+    return skill?.expertise ? 2 : skill?.proficient ? 1 : 0;
+  };
+  const firstRanks = first.map(rank);
+  assert.deepEqual(firstRanks, [...firstRanks].sort((left, right) => right - left));
+  const independent = [...SARA_SKILL_ORDER].sort((left, right) => {
+    const rankDiff = rank(right) - rank(left);
+    if (rankDiff !== 0) return rankDiff;
+    const valueDiff = Number(skillValues[right] ?? 0) - Number(skillValues[left] ?? 0);
+    if (valueDiff !== 0) return valueDiff;
+    return SARA_SKILL_ORDER.indexOf(left) - SARA_SKILL_ORDER.indexOf(right);
+  });
+  assert.deepEqual(first, independent);
 });
 
 test("D-06c source guard: profile markup differs only under V12", () => {

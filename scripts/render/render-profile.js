@@ -290,44 +290,21 @@ function renderSaraSkillsSection(character, derived) {
   }
 
   const editing = getProfilePresentationEditing(character);
-  const skillValues = getDerivedSkillMap(derived);
-  const allGroupsMarkup = SKILL_GROUPS.map(([id, label, skillIds]) => `
-    <section class="profile-skill-group" aria-labelledby="skill-group-${id}">
-      <h3 id="skill-group-${id}">${label}</h3>
-      <div class="profile-skill-grid">${skillIds.map((skillId) => renderSkillCard(skillId, character, derived)).join("")}</div>
-    </section>`).join("");
-  if (editing) {
-    const uiState = saraSkillsUiState.get(character.profile?.id ?? "sara-velaris");
-    const query = uiState?.query ?? "";
-    return `
-    <section class="panel-section profile-skills-panel" data-sara-key="profile-skills">
-      <h2>Навыки</h2>
-      <input type="search" data-sara-skill-search value="${escapeHtml(query)}" placeholder="Поиск навыка" aria-label="Поиск навыка">
-      <div class="profile-skill-groups" id="saraSkillsContent" data-sara-skills-content>
-        ${allGroupsMarkup}
-      </div>
-    </section>`;
-  }
-
   const uiState = saraSkillsUiState.get(character.profile?.id ?? "sara-velaris");
   const query = uiState?.query ?? "";
-  const expanded = uiState?.expanded === true || String(query).trim().length > 0;
-  const collapsedIds = getSaraSkillDisplayOrder(character.skills ?? [], skillValues).slice(0, 8);
-  const collapsedMarkup = `
-    <div class="profile-skill-grid profile-skill-grid--collapsed">
-      ${collapsedIds.map((skillId) => renderSkillCard(skillId, character, derived)).join("")}
-    </div>`;
+  const expanded = editing || uiState?.expanded === true || String(query).trim().length > 0;
   return `
     <section class="panel-section profile-skills-panel" data-sara-key="profile-skills">
       <h2>Навыки</h2>
       <input type="search" data-sara-skill-search value="${escapeHtml(query)}" placeholder="Поиск навыка" aria-label="Поиск навыка">
       <div class="profile-skill-groups" id="saraSkillsContent" data-sara-skills-content>
-        ${expanded ? allGroupsMarkup : collapsedMarkup}
+        ${buildSaraSkillsContent({ character, derived, editing, expanded, query })}
       </div>
+      ${editing ? "" : `
       <button type="button" class="profile-skills-toggle" data-sara-skills-toggle
         aria-expanded="${expanded ? "true" : "false"}" aria-controls="saraSkillsContent">
         ${expanded ? "Свернуть" : "Показать все 18"}
-      </button>
+      </button>`}
     </section>`;
 }
 
@@ -462,12 +439,14 @@ function renderAbilitiesSection(character, derived) {
   `;
 }
 
-function renderSkillCard(skillId, character, derived) {
+function renderSkillCard(skillId, character, derived, editingOverride = null) {
   const skill = (character.skills ?? []).find((entry) => entry.id === skillId) ?? {};
   const skillValues = getDerivedSkillMap(derived);
   const value = skillValues[skillId] ?? skillValues[SKILL_LABELS[skillId]] ?? 0;
   const editable = Boolean(character.ui?.abilitiesEditable);
-  const editing = getProfilePresentationEditing(character);
+  const editing = editingOverride === null
+    ? getProfilePresentationEditing(character)
+    : editingOverride;
   const canEdit = editing && editable;
   const status = skill.expertise ? "Экспертность" : skill.proficient ? "Владение" : "";
   if (character.profile?.id === "sara-velaris" && canEdit) {
@@ -509,50 +488,51 @@ function renderSkillCard(skillId, character, derived) {
   `;
 }
 
-function renderSaraSkillsMarkup(context) {
-  const { character, derived } = context;
-  const skillValues = getDerivedSkillMap(derived);
-  const allGroupsMarkup = SKILL_GROUPS.map(([id, label, skillIds]) => `
-    <section class="profile-skill-group" aria-labelledby="skill-group-${id}">
-      <h3 id="skill-group-${id}">${label}</h3>
-      <div class="profile-skill-grid">${skillIds.map((skillId) => renderSkillCard(skillId, character, derived)).join("")}</div>
-    </section>`).join("");
-  const collapsedIds = getSaraSkillDisplayOrder(character.skills ?? [], skillValues).slice(0, 8);
-  const collapsedMarkup = `
+export function buildSaraSkillsContent(characterOrContext, derivedArg, optionsArg = {}) {
+  const context = characterOrContext && characterOrContext.character
+    ? characterOrContext
+    : { character: characterOrContext, derived: derivedArg, ...optionsArg };
+  const character = context.character ?? {};
+  const derived = context.derived ?? {};
+  const editing = Boolean(context.editing);
+  const query = String(context.query ?? "");
+  const normalized = query.trim().toLocaleLowerCase("ru");
+  const expanded = Boolean(context.expanded) || Boolean(normalized);
+
+  if (!expanded) {
+    const skillValues = getDerivedSkillMap(derived);
+    const collapsedIds = getSaraSkillDisplayOrder(character.skills ?? [], skillValues).slice(0, 8);
+    return `
     <div class="profile-skill-grid profile-skill-grid--collapsed">
-      ${collapsedIds.map((skillId) => renderSkillCard(skillId, character, derived)).join("")}
+      ${collapsedIds.map((skillId) => {
+        const label = SKILL_LABELS[skillId] ?? "";
+        const hidden = Boolean(normalized) && !label.toLocaleLowerCase("ru").includes(normalized);
+        return renderSkillCard(skillId, character, derived, editing).replace(
+          "data-sara-skill=",
+          `${hidden ? "hidden " : ""}data-sara-skill=`,
+        );
+      }).join("")}
     </div>`;
-  return { allGroupsMarkup, collapsedMarkup };
-}
-
-function applySaraSkillsMode(root, expanded) {
-  const context = saraSkillsRootContext.get(root);
-  const content = root.querySelector("[data-sara-skills-content]");
-  if (!context || !content) return;
-  const markup = renderSaraSkillsMarkup(context);
-  content.innerHTML = expanded ? markup.allGroupsMarkup : markup.collapsedMarkup;
-  const toggle = root.querySelector("[data-sara-skills-toggle]");
-  if (toggle) {
-    toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
-    toggle.textContent = expanded ? "Свернуть" : "Показать все 18";
   }
-}
 
-function applySaraSkillsFilter(root, query) {
-  const content = root.querySelector("[data-sara-skills-content]");
-  if (!content) return;
-  const normalized = String(query ?? "").trim().toLocaleLowerCase("ru");
-  if (normalized) applySaraSkillsMode(root, true);
-  content.querySelectorAll("[data-sara-skill]").forEach((card) => {
-    const skillId = card.dataset.saraSkill;
-    const label = SKILL_LABELS[skillId] ?? "";
-    card.hidden = !label.toLocaleLowerCase("ru").includes(normalized);
-  });
-  content.querySelectorAll(".profile-skill-group").forEach((group) => {
-    const visible = [...group.querySelectorAll("[data-sara-skill]")]
-      .some((card) => !card.hidden);
-    group.hidden = !visible;
-  });
+  return SKILL_GROUPS.map(([id, label, skillIds]) => {
+    const cards = skillIds.map((skillId) => {
+      const skillLabel = SKILL_LABELS[skillId] ?? "";
+      const hidden = Boolean(normalized) && !skillLabel.toLocaleLowerCase("ru").includes(normalized);
+      return renderSkillCard(skillId, character, derived, editing).replace(
+        "data-sara-skill=",
+        `${hidden ? "hidden " : ""}data-sara-skill=`,
+      );
+    }).join("");
+    const visible = skillIds.some((skillId) =>
+      !normalized ||
+      (SKILL_LABELS[skillId] ?? "").toLocaleLowerCase("ru").includes(normalized));
+    return `
+    <section class="profile-skill-group"${visible ? "" : " hidden"} aria-labelledby="skill-group-${id}">
+      <h3 id="skill-group-${id}">${escapeHtml(label)}</h3>
+      <div class="profile-skill-grid">${cards}</div>
+    </section>`;
+  }).join("");
 }
 
 function bindSaraV12SkillDisclosure(root, character, derived) {
@@ -568,17 +548,44 @@ function bindSaraV12SkillDisclosure(root, character, derived) {
       if (!input || !root.contains(input)) return;
       const context = saraSkillsRootContext.get(root);
       if (!context) return;
-      if (context.editing) return;
       const id = context.character.profile?.id ?? "sara-velaris";
       const query = input.value.trim();
+      if (context.editing) {
+        saraSkillsUiState.set(id, {
+          expanded: saraSkillsUiState.get(id)?.expanded === true,
+          query,
+        });
+        const content = root.querySelector("[data-sara-skills-content]");
+        if (content) {
+          content.innerHTML = buildSaraSkillsContent({
+            character: context.character,
+            derived: context.derived,
+            editing: true,
+            expanded: true,
+            query,
+          });
+        }
+        return;
+      }
       saraSkillsUiState.set(id, {
         expanded: saraSkillsUiState.get(id)?.expanded === true,
         query,
       });
-      if (query) applySaraSkillsFilter(root, query);
-      else {
-        applySaraSkillsMode(root, saraSkillsUiState.get(id)?.expanded === true);
-        applySaraSkillsFilter(root, "");
+      const content = root.querySelector("[data-sara-skills-content]");
+      if (content) {
+        content.innerHTML = buildSaraSkillsContent({
+          character: context.character,
+          derived: context.derived,
+          editing: false,
+          expanded: query ? true : saraSkillsUiState.get(id)?.expanded === true,
+          query,
+        });
+      }
+      const toggle = root.querySelector("[data-sara-skills-toggle]");
+      if (toggle) {
+        const expanded = query ? true : saraSkillsUiState.get(id)?.expanded === true;
+        toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+        toggle.textContent = expanded ? "Свернуть" : "Показать все 18";
       }
     });
     root.addEventListener("click", (event) => {
@@ -592,27 +599,37 @@ function bindSaraV12SkillDisclosure(root, character, derived) {
       if (input?.value.trim()) {
         input.value = "";
         saraSkillsUiState.set(id, { expanded: false, query: "" });
-        applySaraSkillsFilter(root, "");
-        applySaraSkillsMode(root, false);
+        const content = root.querySelector("[data-sara-skills-content]");
+        if (content) {
+          content.innerHTML = buildSaraSkillsContent({
+            character: context.character,
+            derived: context.derived,
+            editing: false,
+            expanded: false,
+            query: "",
+          });
+        }
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.textContent = "Показать все 18";
         return;
       }
       const expanded = !current.expanded;
       saraSkillsUiState.set(id, { expanded, query: "" });
-      applySaraSkillsMode(root, expanded);
+      const content = root.querySelector("[data-sara-skills-content]");
+      if (content) {
+        content.innerHTML = buildSaraSkillsContent({
+          character: context.character,
+          derived: context.derived,
+          editing: false,
+          expanded,
+          query: "",
+        });
+      }
+      toggle.setAttribute("aria-expanded", expanded ? "true" : "false");
+      toggle.textContent = expanded ? "Свернуть" : "Показать все 18";
     });
   }
 
-  const uiState = saraSkillsUiState.get(characterId) ?? { expanded: false, query: "" };
-  if (!saraSkillsUiState.has(characterId)) {
-    saraSkillsUiState.set(characterId, { expanded: false, query: "" });
-  }
-  if (editing) {
-    applySaraSkillsMode(root, true);
-  } else if (String(uiState.query ?? "").trim()) {
-    applySaraSkillsFilter(root, uiState.query);
-  } else {
-    applySaraSkillsMode(root, uiState.expanded === true);
-  }
 }
 
 function renderSkillsSection(character, derived) {

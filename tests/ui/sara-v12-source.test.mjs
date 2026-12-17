@@ -34,9 +34,8 @@ test("V12 source guard: scope, fonts, radii, colors and variables", () => {
     const block = match[0];
     const normalized = block.replace(/\s+/g, " ").trim();
     const allowedHidden = /^body\.sara-ux\.sara-ux\.sara-ux\.sx-v11\.sx-v12 \[hidden\] \{\s*display: none !important;\s*\}$/;
-    const allowedD05b = /^body\.sara-ux\.sara-ux\.sara-ux\.sx-v11\.sx-v12 \.head\.sara-tab-heading \.ava \{\s*display: none !important;\s*\}$/;
-    assert.ok(allowedHidden.test(normalized) || allowedD05b.test(normalized),
-      `V12 !important is forbidden outside hidden/D05b: ${normalized}`);
+    assert.ok(allowedHidden.test(normalized),
+      `V12 !important is forbidden outside hidden: ${normalized}`);
   }
   for (const match of css.matchAll(/border-radius:\s*([^;]+);/g)) {
     const value = match[1].trim();

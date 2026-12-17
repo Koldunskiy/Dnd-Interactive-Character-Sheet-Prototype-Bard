@@ -93,6 +93,10 @@ import {
   ensureInventoryState,
 } from "./state-helpers.js";
 import { applySaraUxV12, isSaraUxV12 } from "./render/shared/sara-ux-flag.js";
+import {
+  handleLegacySkillSearchInput,
+  applyLegacySkillSearchOnRender,
+} from "./render/shared/sara-skill-search-legacy.js";
 
 const actionHandlers = createActionHandlers({ resetState });
 let spellLibraryDirty = true;
@@ -128,7 +132,6 @@ function syncSaraUxClass() {
     body: document.body,
     root: document.documentElement,
   });
-  const isSara = Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris";
   document.body.classList.toggle("sara-ux", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
   document.body.classList.toggle("sx-v11", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
 }
@@ -796,13 +799,7 @@ function bindSaraFilters() {
   const profile = document.getElementById("profilePanel");
   if (profile && profile.dataset.saraSkillSearchBound !== "true") {
     profile.addEventListener("input", (event) => {
-      if (isSaraUxV12()) return;
-      const input = event.target.closest("[data-sara-skill-search]");
-      if (!input || input.closest("[hidden]")) return;
-      const query = input.value.trim().toLocaleLowerCase("ru");
-      profile.querySelectorAll("[data-sara-skill]").forEach((card) => {
-        card.hidden = query && !card.textContent.toLocaleLowerCase("ru").includes(query);
-      });
+      handleLegacySkillSearchInput(profile, event);
     });
     profile.addEventListener("click", (event) => {
       const button = event.target.closest("[data-open-character-roll]");
@@ -814,14 +811,7 @@ function bindSaraFilters() {
     });
     profile.dataset.saraSkillSearchBound = "true";
   }
-  if (profile && !isSaraUxV12()) {
-    const query = profile.querySelector("[data-sara-skill-search]")?.value
-      .trim().toLocaleLowerCase("ru") ?? "";
-    profile.querySelectorAll("[data-sara-skill]").forEach((card) => {
-      card.hidden = Boolean(query) &&
-        !card.textContent.toLocaleLowerCase("ru").includes(query);
-    });
-  }
+  applyLegacySkillSearchOnRender(profile);
   const inventory = document.getElementById("inventoryPanel");
   if (inventory && inventory.dataset.saraInventorySearchBound !== "true") {
     inventory.addEventListener("input", (event) => {

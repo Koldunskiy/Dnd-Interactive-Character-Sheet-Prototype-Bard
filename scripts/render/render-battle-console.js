@@ -478,10 +478,10 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
         <button type="button" role="tab" id="saraQuickAbilitiesTab" aria-controls="saraQuickAbilitiesPanel" aria-selected="false" data-quick-check-tab="abilities">Характеристики</button>
         <button type="button" role="tab" id="saraQuickSavesTab" aria-controls="saraQuickSavesPanel" aria-selected="false" data-quick-check-tab="saves">Спасброски</button>
       </div>`
-      : `<div class="outside-quick-tabs">
-        <button type="button" data-quick-check-tab="skills">Навыки</button>
-        <button type="button" data-quick-check-tab="abilities">Характеристики</button>
-        <button type="button" data-quick-check-tab="saves">Спасброски</button>
+      : `<div class="outside-quick-tabs" role="tablist" aria-label="Тип быстрой проверки">
+        <button type="button" role="tab" aria-selected="true" data-quick-check-tab="skills">Навыки</button>
+        <button type="button" role="tab" aria-selected="false" data-quick-check-tab="abilities">Характеристики</button>
+        <button type="button" role="tab" aria-selected="false" data-quick-check-tab="saves">Спасброски</button>
       </div>`;
     const quickPanelsMarkup = v12QuickSkills
       ? `<div class="outside-quick-rolls__strip" id="saraQuickSkillsPanel" role="tabpanel" aria-labelledby="saraQuickSkillsTab" data-quick-check-panel="skills">${skillTiles}
@@ -942,12 +942,10 @@ export function bindBattleConsole(root = document, { onNavigate } = {}) {
     }
     const quickTab = event.target.closest("[data-quick-check-tab]");
     if (quickTab) {
-      if (isSaraUxV12()) {
-        root.querySelectorAll("[data-quick-check-tab]").forEach((tab) => {
-          const selected = tab === quickTab;
-          tab.setAttribute("aria-selected", selected ? "true" : "false");
-        });
-      }
+      root.querySelectorAll("[data-quick-check-tab]").forEach((tab) => {
+        const selected = tab === quickTab;
+        tab.setAttribute("aria-selected", selected ? "true" : "false");
+      });
       root.querySelectorAll("[data-quick-check-panel]").forEach((panel) =>
         panel.hidden = panel.dataset.quickCheckPanel !== quickTab.dataset.quickCheckTab);
       return;
