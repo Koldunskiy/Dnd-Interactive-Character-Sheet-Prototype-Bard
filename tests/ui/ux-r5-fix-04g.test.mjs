@@ -78,6 +78,12 @@ function withSaraDom(fn) {
 }
 
 test("profile source guards keep five tiles and full skill groups", () => {
+  const baseTile = findBlocks([".hero-stat-card.stat"]);
+  assert.equal(baseTile.length, 1);
+  assert.match(baseTile[0].body, /min-height:\s*88px/);
+  assert.match(baseTile[0].body, /gap:\s*4px/);
+  assert.doesNotMatch(baseTile[0].body, /padding\s*:/);
+
   const five = findBlocks([".stats.five"]);
   assert.equal(five.length, 1);
   assert.match(five[0].body, /grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
@@ -91,6 +97,23 @@ test("profile source guards keep five tiles and full skill groups", () => {
   const editing = findBlocks([".stats.five.stats--editing"]);
   assert.equal(editing.length, 1);
   assert.match(editing[0].body, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+
+  const compactTile = findBlocks([".stats.five:not(.stats--editing) .hero-stat-card.stat"]);
+  assert.equal(compactTile.length, 1);
+  assert.match(compactTile[0].body, /min-height:\s*64px/);
+  assert.match(compactTile[0].body, /padding:\s*6px 0/);
+  assert.match(compactTile[0].body, /gap:\s*2px/);
+
+  const compactIcons = findBlocks([
+    ".stats.five:not(.stats--editing) .hero-stat-card.stat .stat-icon",
+    ".stats.five:not(.stats--editing) .hero-stat-card.stat .stat-icon svg",
+    ".stats.five:not(.stats--editing) .hero-stat-card.stat .stat-icon .i",
+  ]);
+  assert.equal(compactIcons.length, 1);
+  assert.match(compactIcons[0].body, /width:\s*16px/);
+  assert.match(compactIcons[0].body, /height:\s*16px/);
+
+  assert.equal(findBlocks([".stats.five .hero-stat-card.stat"]).length, 0);
 
   const labels = findBlocks([".stats.five .hero-stat-card.stat small"]);
   assert.equal(labels.length, 1);
@@ -129,6 +152,50 @@ test("profile render changes only stats editing class under V12", () => {
     withSaraDom(() => renderProfile(legacy, clone, derived));
     assert.match(legacy.innerHTML, /class="stats five"/);
     assert.doesNotMatch(legacy.innerHTML, /stats--editing/);
+  } finally {
+    setSaraUxV12(false);
+    resetProfileEditing("sara-velaris");
+    saraSkillsUiState.clear();
+  }
+});
+
+test("legacy flag never enables stats editing mode and stale skill state stays full", () => {
+  try {
+    setSaraUxV12(false);
+    toggleProfileEditing("sara-velaris");
+    const clone = structuredClone(sara);
+    clone.ui = { ...(clone.ui ?? {}), abilitiesEditable: true };
+    const root = { innerHTML: "", dataset: {}, querySelector: () => null };
+    withSaraDom(() => renderProfile(root, clone, getDerivedStats(clone)));
+    assert.match(root.innerHTML, /class="stats five"/);
+    assert.doesNotMatch(root.innerHTML, /stats--editing/);
+
+    setSaraUxV12(true);
+    resetProfileEditing("sara-velaris");
+    for (const staleState of [
+      { expanded: false, query: "" },
+      { expanded: true, query: "" },
+    ]) {
+      saraSkillsUiState.set("sara-velaris", staleState);
+      const staleRoot = { innerHTML: "", dataset: {}, querySelector: () => null };
+      withSaraDom(() => renderProfile(staleRoot, clone, getDerivedStats(clone)));
+      assert.equal((staleRoot.innerHTML.match(/data-sara-skill=/g) ?? []).length, 18);
+      assert.equal((staleRoot.innerHTML.match(/<section class="profile-skill-group"/g) ?? []).length, 5);
+      assert.doesNotMatch(staleRoot.innerHTML, /data-sara-skills-toggle|Показать все 18|Свернуть/);
+    }
+
+    toggleProfileEditing("sara-velaris");
+    const editingRoot = { innerHTML: "", dataset: {}, querySelector: () => null };
+    withSaraDom(() => renderProfile(editingRoot, clone, getDerivedStats(clone)));
+    assert.match(editingRoot.innerHTML, /stats--editing/);
+    toggleProfileEditing("sara-velaris");
+    resetProfileEditing("sara-velaris");
+    const normalRoot = { innerHTML: "", dataset: {}, querySelector: () => null };
+    withSaraDom(() => renderProfile(normalRoot, clone, getDerivedStats(clone)));
+    assert.match(normalRoot.innerHTML, /class="stats five"/);
+    assert.doesNotMatch(normalRoot.innerHTML, /stats--editing/);
+    assert.equal((normalRoot.innerHTML.match(/profile-skill-card--button/g) ?? []).length, 18);
+    assert.doesNotMatch(normalRoot.innerHTML, /profile-skill-card--editing|data-sara-skills-toggle|Показать все 18/);
   } finally {
     setSaraUxV12(false);
     resetProfileEditing("sara-velaris");

@@ -773,11 +773,10 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five.stats--editing {
 }
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-stat-card.stat {
-  min-height: 64px;
+  min-height: 88px;
   display: grid;
   align-content: center;
-  gap: 2px;
-  padding: 6px 0;
+  gap: 4px;
   text-align: center;
 }
 
@@ -801,15 +800,16 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-stat-card.stat small {
   font-size: 12px;
 }
 
-body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five .hero-stat-card.stat {
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five:not(.stats--editing) .hero-stat-card.stat {
+  min-height: 64px;
   min-width: 0;
   padding: 6px 0;
   gap: 2px;
 }
 
-body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five .hero-stat-card.stat .stat-icon,
-body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five .hero-stat-card.stat .stat-icon svg,
-body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five .hero-stat-card.stat .stat-icon .i {
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five:not(.stats--editing) .hero-stat-card.stat .stat-icon,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five:not(.stats--editing) .hero-stat-card.stat .stat-icon svg,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five:not(.stats--editing) .hero-stat-card.stat .stat-icon .i {
   width: 16px;
   height: 16px;
 }

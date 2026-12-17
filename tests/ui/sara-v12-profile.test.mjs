@@ -62,7 +62,6 @@ test("V12 Sara skill UI state keeps escaped query markup", () => {
   const root = { innerHTML: "", dataset: {}, querySelector: () => null };
   withSaraDom(() => renderProfile(root, structuredClone(sara), getDerivedStats(sara)));
   assert.match(root.innerHTML, /value="&lt;b&gt;Вос"/);
-  assert.equal(saraSkillsUiState.get("sara-velaris").expanded, undefined);
   setSaraUxV12(false);
   saraSkillsUiState.clear();
 });
