@@ -60,6 +60,8 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-prepared {
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-passives-heading {
   min-height: 44px;
+  margin: 8px 0 4px;
+  color: var(--sx-muted);
   font-size: 12px;
 }
 

@@ -12,6 +12,7 @@ import {
 } from "../../scripts/render/render-infusions.js";
 import { isSaraUxV12, setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 import { usesSheetShell } from "../../scripts/characters.js";
+import { findBlocks } from "../helpers/css-blocks.mjs";
 
 function renderEdvinProfileMarkup(character, derived) {
   const previousDocument = globalThis.document;
@@ -104,7 +105,15 @@ test("Edvin profile, header and infusions UI snapshots", async () => {
   const resourceValues = [...resourcesMarkup.matchAll(/<strong aria-live="polite">(.*?)<\/strong>/g)]
     .map(([, value]) => value);
   const v12Css = await readFile(new URL("../../styles/sara-ux-v12.css", import.meta.url), "utf8");
-  const has44pxControls = /artificer-resource__controls button[\s\S]*?min-width:\s*44px[\s\S]*?min-height:\s*44px/.test(v12Css);
+  const prefix = "body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 ";
+  const resourceButtons = findBlocks(v12Css, [".artificer-resource__controls button"], prefix);
+  const resourceControls = findBlocks(v12Css, [".artificer-resource__controls"], prefix);
+  assert.equal(resourceButtons.length, 1);
+  assert.match(resourceButtons[0].body, /min-width:\s*44px/);
+  assert.match(resourceButtons[0].body, /min-height:\s*44px/);
+  assert.equal(resourceControls.length, 1);
+  assert.match(resourceControls[0].body, /grid-template-columns:\s*44px/);
+  const has44pxControls = true;
   const infusionSnapshot = {
     summary,
     cards,
