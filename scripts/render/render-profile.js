@@ -961,12 +961,16 @@ export function renderProfile(root, character, derived) {
   const editing = isProfileEditing(characterId);
   const speedFeet = derived?.monk?.speedFeet ?? character.combat?.speedFeet ??
     character.raceDetails?.speedFeet;
+  const passiveSkillValue = (skillId) => {
+    const value = derived?.skills?.[skillId];
+    return typeof value === "number" && Number.isFinite(value) ? 10 + value : "—";
+  };
   const passiveInsight = getClassModule(characterId) === "monk"
     ? derived?.passiveInsight
-    : 10 + Number(derived?.skills?.insight ?? 0);
+    : passiveSkillValue("insight");
   const passiveInvestigation = getClassModule(characterId) === "monk"
     ? derived?.passiveInvestigation
-    : 10 + Number(derived?.skills?.investigation ?? 0);
+    : passiveSkillValue("investigation");
   const heroStats = (isSara ? [
     renderLevelControl(profile.level, editing, characterId),
     renderHeroStat("КД", derived?.armorClass ?? "—"),
@@ -1022,14 +1026,14 @@ export function renderProfile(root, character, derived) {
       ${saraStats}
     ` : isShellProfile ? `<div class="head sara-tab-heading" data-sara-key="profile-heading">
       <div class="sara-profile-heading-text">
-        <h1>Профиль</h1>
+        <h2>Профиль</h2>
         <div class="sub">${escapeHtml(profile.className ?? "Бард")} · ${escapeHtml(profile.subclass ?? "")}</div>
       </div>
       <button type="button" class="btn profile-edit-toggle${editing ? " gold" : ""}" data-action="toggle-profile-edit">${editing ? "Готово" : "Править"}</button>
     </div>
     <div class="main aurelia-profile-shell">
       ${editing ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>Изменения характеристик пересчитываются сразу.</div>` : ""}
-      <div class="stats five${editing ? " stats--editing" : ""}">
+      <div class="stats five">
         <div class="hero-stat-card stat level-stat-card"><span class="stat-icon" aria-hidden="true">${icon("flag")}</span><small>Уровень</small><b>${escapeHtml(profile.level ?? "—")}</b></div>
         <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("shield")}</span><small>КД</small><b>${escapeHtml(derived?.armorClass ?? "—")}</b></div>
         <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("wind")}</span><small>Скорость</small><b>${escapeHtml(Number.isFinite(speedFeet) ? `${speedFeet}` : "—")}</b></div>
@@ -1089,7 +1093,7 @@ export function renderProfile(root, character, derived) {
     ${renderBackgroundDetails(character.backgroundDetails, characterId)}
     ${renderClassFeatures(character.classFeatures, character, derived)}
     `}
-    ${isSara ? `</div>` : ""}
+    ${isSara || isShellProfile ? `</div>` : ""}
   `;
 
   setPanelMarkup(root, markup, characterId);

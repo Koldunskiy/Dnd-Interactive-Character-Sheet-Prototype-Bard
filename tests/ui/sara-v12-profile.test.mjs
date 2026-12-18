@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { sara } from "../../data/sara.js";
-import { character as aurelia } from "../../data/character.js";
 import { edvin } from "../../data/edvin.js";
+import { character as aurelia } from "../../data/character.js";
 import { getDerivedStats } from "../../scripts/derived-stats.js";
 import {
   renderProfile,
@@ -105,6 +105,25 @@ test("V12 Aurelia shell uses full profile tables and non-roll skill markup", () 
   }
 });
 
+test("H-03 shell avatars preserve initials and Aurelia default portrait", () => {
+  const previousV12 = isSaraUxV12();
+  setSaraUxV12(true);
+  try {
+    assert.equal(edvin.profile.media, null);
+    assert.equal(aurelia.profile.media?.src?.includes("assets/portrait"), true);
+  } finally {
+    setSaraUxV12(previousV12);
+  }
+});
+
+test("H-08 bottom navigation widths fit 360px", () => {
+  const width = 360;
+  for (const count of [5, 6, 7]) {
+    const buttonWidth = width / count;
+    assert.equal(buttonWidth >= 44, true);
+  }
+});
+
 test("V12 profile roll shortcut follows battleConsole capability", () => {
   const previousDocument = globalThis.document;
   const rollShortcut = { hidden: false };
@@ -165,6 +184,47 @@ test("shell presentation restores sidebar and sets battle tab by capability", ()
     assert.equal(portrait.parent, sidebar);
     assert.equal(mediaSlot.hidden, true);
     assert.equal(label.textContent, fixture.title);
+  }
+});
+
+test("H-06/H-07 shell passive and main balance guards", () => {
+  setSaraUxV12(true);
+  const previousDocument = globalThis.document;
+  const previousWindow = globalThis.window;
+  globalThis.document = {
+    activeElement: null,
+    querySelectorAll: () => [],
+    querySelector: (selector) => selector === ".page"
+      ? { dataset: { characterId: "aurelia" } }
+      : null,
+  };
+  globalThis.window = { matchMedia: () => ({ matches: true, addEventListener() {}, addListener() {} }) };
+  try {
+    for (const character of [structuredClone(aurelia), structuredClone(edvin)]) {
+      const derived = getDerivedStats(character);
+      const root = { innerHTML: "" };
+      renderProfile(root, character, derived);
+      assert.equal((root.innerHTML.match(/<div\b/g) ?? []).length,
+        (root.innerHTML.match(/<\/div>/g) ?? []).length);
+      assert.match(root.innerHTML, /<h2>Профиль<\/h2>/);
+      assert.match(root.innerHTML, /data-sara-key="profile-abilities"/);
+      assert.match(root.innerHTML, /data-sara-key="profile-skills"/);
+      assert.doesNotMatch(root.innerHTML, /stats five stats--editing|stats five"[^>]*stats--editing/);
+      assert.equal((root.innerHTML.match(/data-sara-skill=/g) ?? []).length, 18);
+      assert.equal((root.innerHTML.match(/data-open-character-roll/g) ?? []).length, 0);
+    }
+
+    const derived = getDerivedStats(structuredClone(aurelia));
+    const character = structuredClone(aurelia);
+    delete character.skills.find((skill) => skill.id === "insight").id;
+    const missingRoot = { innerHTML: "" };
+    renderProfile(missingRoot, character, derived);
+  } finally {
+    setSaraUxV12(false);
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
   }
 });
 

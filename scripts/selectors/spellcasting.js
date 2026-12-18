@@ -153,19 +153,26 @@ export function buildCharacterSpellCollections(character) {
   };
 }
 
-function isSpellIdSelected(selectedIds, spellId) {
-  const canonicalTarget = spellId;
-  return uniqueIds(selectedIds).some((id) => id === canonicalTarget ||
-    id === `${canonicalTarget}-2014` ||
-    `${id}-2014` === canonicalTarget);
+function isSpellIdSelected(character, selectedIds, spellId) {
+  const canonicalTarget = resolveSpellById(spellId)?.id ?? spellId;
+  return uniqueIds(selectedIds).some((id) => {
+    const resolved = resolveSpellById(id);
+    if (resolved?.id === canonicalTarget) return true;
+    if (getClassModule(character?.profile?.id) === "artificer") {
+      return id === canonicalTarget ||
+        id === `${canonicalTarget}-2014` ||
+        `${id}-2014` === canonicalTarget;
+    }
+    return id === canonicalTarget;
+  });
 }
 
 export function isCantripSelected(character, spellId) {
-  return isSpellIdSelected(character?.spellcasting?.cantripIds, spellId);
+  return isSpellIdSelected(character, character?.spellcasting?.cantripIds, spellId);
 }
 
 export function isPreparedSpellSelected(character, spellId) {
-  return isSpellIdSelected(character?.spellcasting?.preparedSpellIds, spellId);
+  return isSpellIdSelected(character, character?.spellcasting?.preparedSpellIds, spellId);
 }
 
 export function isGrantedSpell(character, spellId) {

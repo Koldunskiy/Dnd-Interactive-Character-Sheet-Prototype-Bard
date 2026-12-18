@@ -29,6 +29,6 @@
       ["Громовые перчатки", "Улучшенное оружие +2", "Нет", "Активна · Требует подтверждения"]
     ],
     "resourceValues": ["5 / 5", "5 / 5", "10 / 10"],
-    "minimumControlTarget": null
+    "minimumControlTarget": "44px"
   }
 }

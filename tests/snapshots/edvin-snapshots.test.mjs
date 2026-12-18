@@ -103,11 +103,13 @@ test("Edvin profile, header and infusions UI snapshots", async () => {
   const resourcesMarkup = infusionMarkup.match(/<section class="artificer-infusions__resources"[\s\S]*?<\/section>/)?.[0] ?? "";
   const resourceValues = [...resourcesMarkup.matchAll(/<strong aria-live="polite">(.*?)<\/strong>/g)]
     .map(([, value]) => value);
+  const v12Css = await readFile(new URL("../../styles/sara-ux-v12.css", import.meta.url), "utf8");
+  const has44pxControls = /artificer-resource__controls button[\s\S]*?min-width:\s*44px[\s\S]*?min-height:\s*44px/.test(v12Css);
   const infusionSnapshot = {
     summary,
     cards,
     resourceValues,
-    minimumControlTarget: infusionMarkup.includes("min-width:44px;min-height:44px") ? "44px" : null,
+    minimumControlTarget: has44pxControls ? "44px" : null,
   };
   assert.deepEqual(infusionSnapshot, expected.infusions);
 });

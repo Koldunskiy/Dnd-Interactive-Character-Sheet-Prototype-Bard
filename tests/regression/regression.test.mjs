@@ -9,6 +9,8 @@ import { escapeHtml } from "../../scripts/render/shared/spell-card.js";
 import {
   buildCharacterSpellCollections,
   findMissingSpellIds,
+  isCantripSelected,
+  isPreparedSpellSelected,
   resolveSpellById,
 } from "../../scripts/selectors/spellcasting.js";
 import {
@@ -153,6 +155,45 @@ test("A: canonical aliases and overlapping membership do not duplicate records o
   assert.equal(collections.spells.filter((spell) => spell.id === "counterspell-2014").length, 1);
   assert.equal(collections.spells.find((spell) => spell.id === "counterspell-2014").memberships.length, 2);
   assert.equal(character.spellcasting.cantripIds.includes("mage-hand"), false);
+});
+
+test("H-01 canonical spell aliases preserve Aurelia and Sara selection semantics", () => {
+  const aureliaFixture = {
+    ...structuredClone(character),
+    profile: { ...character.profile, id: "aurelia-legacy-fixture" },
+  };
+  const saraFixture = {
+    profile: { id: "sara-alias-fixture" },
+    spellcasting: { preparedSpellIds: [], cantripIds: [] },
+  };
+
+  const canonicalId = "hold-person-2014";
+  const variants = [canonicalId, "hold-person"];
+  const baseline = (selectedIds, variant) => {
+    const target = resolveSpellById(variant)?.id ?? variant;
+    return selectedIds.some((id) => {
+      const resolved = resolveSpellById(id)?.id ?? id;
+      return resolved === target;
+    });
+  };
+
+  aureliaFixture.spellcasting.preparedSpellIds = [canonicalId];
+  saraFixture.spellcasting.preparedSpellIds = [canonicalId];
+  for (const fixture of [aureliaFixture, saraFixture]) {
+    for (const variant of variants) {
+      assert.equal(
+        isPreparedSpellSelected(fixture, variant),
+        baseline(fixture.spellcasting.preparedSpellIds, variant),
+      );
+    }
+  }
+  aureliaFixture.spellcasting.cantripIds = ["fire-bolt-2014"];
+  for (const variant of ["fire-bolt-2014", "fire-bolt"]) {
+    assert.equal(
+      isCantripSelected(aureliaFixture, variant),
+      baseline(aureliaFixture.spellcasting.cantripIds, variant),
+    );
+  }
 });
 
 test("A: missing IDs remain diagnostic and are not resolved through 2024 aliases", () => {
