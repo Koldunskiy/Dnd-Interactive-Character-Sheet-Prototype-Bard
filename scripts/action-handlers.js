@@ -277,8 +277,6 @@ function handleLongRest(draft) {
     return false;
   }
 
-  const isArtificer = getClassModule(draft.profile?.id) === "artificer";
-  const hadBardicInspiration = Boolean(draft.combat?.bardicInspiration);
   const combat = ensureCombatState(draft);
   const turn = ensureTurnState(draft);
   const spellcasting = ensureSpellcastingState(draft);
@@ -319,9 +317,6 @@ function handleLongRest(draft) {
   effects.push(...retainedEffects);
   if (getClassModule(draft.profile?.id) === "artificer") {
     applyArtificerRest(draft, "long");
-  }
-  if (isArtificer && !hadBardicInspiration) {
-    delete combat.bardicInspiration;
   }
 }
 
@@ -371,8 +366,6 @@ function handleShortRest(draft) {
     return false;
   }
 
-  const isArtificer = getClassModule(draft.profile?.id) === "artificer";
-  const hadBardicInspiration = Boolean(draft.combat?.bardicInspiration);
   const combat = ensureCombatState(draft);
   const turn = ensureTurnState(draft);
   const effects = ensureEffectsState(draft);
@@ -397,9 +390,6 @@ function handleShortRest(draft) {
   if (hasFontOfInspiration && combat.bardicInspiration) {
     const derived = getDerivedStats(draft);
     combat.bardicInspiration.current = Number(derived.bardicInspiration?.max ?? 0);
-  }
-  if (isArtificer && !hadBardicInspiration) {
-    delete combat.bardicInspiration;
   }
 }
 
