@@ -189,6 +189,18 @@ test("V12 profile roll shortcut follows battleConsole capability", () => {
   }
 });
 
+test("J-08 shell flag is applied before configuration and render", () => {
+  const app = fs.readFileSync("scripts/app.js", "utf8");
+  const completeOpen = app.match(/function completeCharacterOpen[\s\S]*?\n}\n\nfunction configureTabs/);
+  assert.ok(completeOpen);
+  const syncIndex = completeOpen[0].indexOf("syncSaraUxClass();");
+  const configureIndex = completeOpen[0].indexOf("configureSaraPresentation(characterId);");
+  const renderIndex = completeOpen[0].indexOf("renderApp();");
+  assert.ok(syncIndex >= 0);
+  assert.ok(configureIndex > syncIndex);
+  assert.ok(renderIndex > configureIndex);
+});
+
 test("shell presentation restores sidebar and sets battle tab by capability", () => {
   for (const fixture of [
     { id: "sara-velaris", title: "Действия" },
