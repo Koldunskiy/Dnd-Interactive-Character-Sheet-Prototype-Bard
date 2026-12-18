@@ -18,6 +18,7 @@ import {
   setSaraUxV12,
 } from "../../scripts/render/shared/sara-ux-flag.js";
 import * as tech from "../../scripts/render/render-techniques.js";
+import { usesSheetShell } from "../../scripts/characters.js";
 import { normalizeNames } from "../helpers/snapshot.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -27,7 +28,7 @@ function renderProfileSnapshot(character, shell) {
   const previousDocument = globalThis.document;
   const previousWindow = globalThis.window;
   const previousV12 = isSaraUxV12();
-  setSaraUxV12(shell === "sheet");
+  setSaraUxV12(shell === "sheet" && usesSheetShell(character.profile.id, "sheet"));
   globalThis.document = {
     activeElement: null,
     querySelectorAll: () => [],

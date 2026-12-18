@@ -37,6 +37,13 @@ test("character descriptor contract is consistent for every registered character
     shell: "legacy",
     theme: "wine-gold",
   });
+  for (const descriptor of Object.values(CHARACTER_DESCRIPTORS)) {
+    const tabs = new Set(descriptor.tabs);
+    assert.equal(descriptor.capabilities.techniques, tabs.has("techniques"));
+    assert.equal(descriptor.capabilities.spells, tabs.has("spells"));
+    assert.equal(descriptor.capabilities.spellLibrary, tabs.has("spell-library"));
+    assert.equal(descriptor.capabilities.infusions, tabs.has("infusions"));
+  }
   assert.deepEqual(CHARACTER_DESCRIPTORS["sara-velaris"].ui, {
     shell: "sheet",
     theme: "teal-slate",

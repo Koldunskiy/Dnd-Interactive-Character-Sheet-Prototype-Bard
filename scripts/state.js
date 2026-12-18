@@ -9,7 +9,7 @@ import {
 import {
   APP_PREFERENCES_KEY,
   getCharacterDescriptor,
-  hasCapability
+  getClassModule
 } from "./characters.js";
 import { isThemeId } from "./themes.js";
 import { getDerivedStats } from "./derived-stats.js";
@@ -56,8 +56,8 @@ function setByPath(obj, path, value) {
 }
 
 function commit(nextState, metadata = null) {
-  if (hasCapability(state.profile?.id, "techniques") &&
-      hasCapability(nextState.profile?.id, "techniques")) {
+  if (getClassModule(state.profile?.id) === "monk" &&
+      getClassModule(nextState.profile?.id) === "monk") {
     const derived = getDerivedStats(nextState);
     nextState.combat.hp.current = Math.min(
       Math.max(0, Number(nextState.combat.hp.current)),
@@ -105,17 +105,17 @@ export function openCharacterSession(characterId, loadState = loadCharacterState
   const migrations = [...(loaded.migrations ?? [])];
   let nextState;
   if (loaded.status === "missing") {
-    nextState = hasCapability(characterId, "techniques")
+    nextState = getClassModule(characterId) === "monk"
       ? initializeNewSara(descriptor.defaults, getDerivedStats)
       : normalizeCharacterState(descriptor.defaults);
-  } else if (hasCapability(characterId, "techniques")) {
+  } else if (getClassModule(characterId) === "monk") {
     const adoption = adoptStarter(loaded.state);
     if (adoption.changed) migrations.push("sara-starter-manifest");
     nextState = mergeCharacterState(descriptor.defaults, adoption.state);
   } else {
     nextState = mergeCharacterState(descriptor.defaults, loaded.state);
   }
-  if (hasCapability(characterId, "techniques")) {
+  if (getClassModule(characterId) === "monk") {
     const derived = getDerivedStats(nextState);
     nextState.combat.hp.current = Math.min(
       Math.max(0, Number(nextState.combat.hp.current)),

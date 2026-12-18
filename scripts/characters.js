@@ -84,7 +84,7 @@ export function usesSheetShell(characterId, shell) {
     ? "sheet"
     : "legacy";
   if (shell === undefined) return currentShell === "sheet";
-  if (shell === "legacy" || shell === "classic") return currentShell === "legacy";
-  if (shell === "sheet" || shell === "sara") return currentShell === "sheet";
+  if (shell === "legacy") return currentShell === "legacy";
+  if (shell === "sheet") return currentShell === "sheet";
   return false;
 }

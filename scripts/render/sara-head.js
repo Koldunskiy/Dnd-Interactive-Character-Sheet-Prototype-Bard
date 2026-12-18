@@ -44,7 +44,7 @@ export function renderSaraHead(state) {
   if (!brand) return;
   const topbar = brand.closest(".topbar");
   const sheetShell = usesSheetShell(state.profile?.id, "sheet") ||
-    (isSaraUxV12() && state.profile?.id === "aurelia");
+    isSaraUxV12();
   if (!sheetShell) {
     topbar.querySelectorAll("[data-sara-head]").forEach((node) => node.remove());
     topbar.removeAttribute("data-compact");

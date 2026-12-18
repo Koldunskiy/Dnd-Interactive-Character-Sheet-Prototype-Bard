@@ -13,11 +13,10 @@ import {
   parsePhysicalInteger
 } from "../combat/combat-math.js";
 import { closeRestWindow } from "../functional-mutations.js";
-import { getClassModule, hasCapability } from "../characters.js";
+import { getClassModule } from "../characters.js";
 
 function isSara(character) {
   return getClassModule(character.profile?.id) === "monk" &&
-    hasCapability(character.profile?.id, "techniques") &&
     character.profile?.rulesetId === ALTERNATE_MONK_RULESET_ID;
 }
 

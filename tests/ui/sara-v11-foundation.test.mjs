@@ -83,9 +83,7 @@ test("Sara v11 foundation adds icon masks, motion, stylesheet order, and tokens"
     assert.match(bridge, new RegExp(token));
   }
 
-  const syncMatch = app.match(/function syncSaraUxClass\(\)\s*\{([\s\S]*?)\n\}/);
-  assert.ok(syncMatch, "syncSaraUxClass is missing");
-  assert.match(syncMatch[1], /usesSheetShell\(page\.dataset\.characterId, "sheet"\)/);
+  assert.match(app, /applySaraUxBodyClasses\(\{\s*page,\s*body:\s*document\.body\s*\}\)/);
 });
 
 test("WP-Z V11 CSS and icon templates preserve the self-check invariants", async () => {

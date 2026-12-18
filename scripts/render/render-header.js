@@ -19,10 +19,12 @@ export function renderHeader(state, derived = null) {
     ].filter(Boolean).join(" · ");
   }
   renderSaraHead(state);
-  if (rollShortcut) rollShortcut.hidden = !usesSheetShell(state.profile?.id, "sheet");
+  if (rollShortcut) {
+    rollShortcut.hidden = !usesSheetShell(state.profile?.id, "sheet");
+  }
   if (saraResources) {
     const sheetShell = usesSheetShell(state.profile?.id, "sheet") ||
-      (isSaraUxV12() && state.profile?.id === "aurelia");
+      isSaraUxV12();
     saraResources.hidden = !sheetShell;
     if (sheetShell) {
       updateSaraHudRegion(saraResources, getSaraHudModel(state, derived ?? undefined), {

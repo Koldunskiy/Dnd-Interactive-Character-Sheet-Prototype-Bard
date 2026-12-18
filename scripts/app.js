@@ -106,7 +106,10 @@ import {
   ensureEffectsState,
   ensureInventoryState,
 } from "./state-helpers.js";
-import { applySaraUxV12 } from "./render/shared/sara-ux-flag.js";
+import {
+  applySaraUxBodyClasses,
+  applySaraUxV12,
+} from "./render/shared/sara-ux-flag.js";
 import {
   handleLegacySkillSearchInput,
   applyLegacySkillSearchOnRender,
@@ -147,10 +150,7 @@ function syncSaraUxClass() {
     body: document.body,
     root: document.documentElement,
   });
-  const saraUxEnabled = Boolean(page) && page.dataset.screen === "sheet" &&
-    usesSheetShell(page.dataset.characterId, "sheet");
-  document.body.classList.toggle("sara-ux", saraUxEnabled);
-  document.body.classList.toggle("sx-v11", saraUxEnabled);
+  applySaraUxBodyClasses({ page, body: document.body });
 }
 
 function showPersistenceWarning(message = "") {
@@ -213,7 +213,7 @@ function parseInputValue(input) {
 }
 
 function getSaraBoundValueError(character, path, value) {
-  if (!hasCapability(character.profile?.id, "techniques")) return null;
+  if (getClassModule(character.profile?.id) !== "monk") return null;
   const derived = getDerivedStats(character);
   const finiteInteger = Number.isInteger(value);
   if (path === "combat.ki.current" &&
@@ -327,7 +327,7 @@ function bindActionButtons(root = document) {
         return;
       }
       if (["short-rest", "long-rest"].includes(action) &&
-          hasCapability(getState().profile?.id, "techniques")) {
+          getClassModule(getState().profile?.id) === "monk") {
         const opened = openSaraBattleCommand("completed-rest", target, {
           restKind: action === "short-rest" ? "short" : "long",
         });
@@ -351,7 +351,7 @@ function bindActionButtons(root = document) {
         return;
       }
       if (action === "inventory-quantity-adjust" &&
-          hasCapability(getState().profile?.id, "techniques")) {
+          getClassModule(getState().profile?.id) === "monk") {
         const delta = Number(target.dataset.quantityDelta);
         if (!Number.isSafeInteger(delta) || delta === 0) {
           showPersistenceWarning("Количество не изменено: некорректная поправка.");
@@ -903,7 +903,7 @@ function renderSpellLibraryIfNeeded(state, derived) {
 
 function handleTabActivation(tabId) {
   const state = getState();
-  if (hasCapability(state.profile?.id, "techniques")) {
+  if (getClassModule(state.profile?.id) === "monk") {
     renderSaraTab(tabId, state, getDerivedStats(state));
     return;
   }
@@ -955,7 +955,7 @@ function renderApp() {
   renderQuickStats(state, derived);
   renderSidebarSummary(state);
 
-  if (hasCapability(state.profile?.id, "techniques")) {
+  if (getClassModule(state.profile?.id) === "monk") {
     const owner = getSessionContext();
     const controls = document.querySelector("[data-sara-task-scene-controls]");
     const controlMarkup = renderSaraEndBattleButton(state, owner);
@@ -1006,7 +1006,7 @@ function syncThemePreferenceControl(characterId) {
   );
   if (control) control.value = selectedTheme;
   const page = document.querySelector(".page");
-  if (hasCapability(characterId, "techniques") && page) {
+  if (getClassModule(characterId) === "monk" && page) {
     page.dataset.saraTheme = selectedTheme === "character" ? "reference" : selectedTheme;
   }
   const status = document.getElementById("themePreferenceStatus");
@@ -1038,7 +1038,7 @@ function handleThemePreferenceChange(control) {
     characterId,
     preferences.status === "loaded" ? preferences.preferences : null,
   ));
-  if (hasCapability(characterId, "techniques")) {
+  if (getClassModule(characterId) === "monk") {
     const page = document.querySelector(".page");
     if (page) page.dataset.saraTheme = themeId ?? "reference";
   }
@@ -1349,7 +1349,7 @@ function configureSaraPresentation(characterId) {
   const summary = document.querySelector(".sidebar-section--summary");
   const sidebar = document.querySelector(".sidebar");
   const mediaSlot = document.getElementById("saraProfileMediaSlot");
-  const isSara = hasCapability(characterId, "techniques");
+  const isSara = getClassModule(characterId) === "monk";
   const actionsTab = document.querySelector('.tab-btn[data-tab="melee"]');
   if (actionsTab) {
     const tabTitle = isSara ? "Действия" : "Бой";

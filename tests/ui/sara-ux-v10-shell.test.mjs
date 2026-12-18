@@ -1,11 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { CHARACTER_DESCRIPTORS } from "../../scripts/characters.js";
+import {
+  CHARACTER_DESCRIPTORS,
+  usesSheetShell,
+} from "../../scripts/characters.js";
+import {
+  applySaraUxBodyClasses,
+  applySaraUxV12,
+  setSaraUxV12,
+} from "../../scripts/render/shared/sara-ux-flag.js";
 
 test("Sara UX v10 shell class, tabs, and stylesheet links", async () => {
   const html = await readFile(new URL("../../index.html", import.meta.url), "utf8");
-  const appSource = await readFile(new URL("../../scripts/app.js", import.meta.url), "utf8");
 
   assert.deepEqual(
     CHARACTER_DESCRIPTORS["sara-velaris"].tabs,
@@ -14,11 +21,6 @@ test("Sara UX v10 shell class, tabs, and stylesheet links", async () => {
   assert.deepEqual(CHARACTER_DESCRIPTORS.aurelia.tabs, [
     "profile", "melee", "spells", "inventory", "lore", "spell-library",
   ]);
-
-  assert.match(appSource, /function syncSaraUxClass\(\) \{/);
-  assert.match(appSource, /usesSheetShell\(page\.dataset\.characterId, "sheet"\)/);
-  assert.match(appSource, /saraUxEnabled/);
-  assert.equal((appSource.match(/syncSaraUxClass\(\);/g) ?? []).length >= 3, true);
 
   const previewIndex = html.indexOf('href="./styles/preview-03.css"');
   const v10Index = html.indexOf('href="./styles/sara-ux-v10.css"');
@@ -43,30 +45,29 @@ test("Sara UX v10 shell class, tabs, and stylesheet links", async () => {
     },
   };
 
-  function syncSaraUxClassForFixture() {
-    const enabled = Boolean(page) && page.dataset.screen === "sheet" &&
-      page.dataset.characterId !== "aurelia";
-    document.body.classList.toggle(
-      "sara-ux",
-      enabled,
-    );
-    document.body.classList.toggle(
-      "sx-v11",
-      enabled,
-    );
-  }
-
   page.dataset = { screen: "sheet", characterId: "sara-velaris" };
-  syncSaraUxClassForFixture();
+  setSaraUxV12(false);
+  applySaraUxBodyClasses({ page, body: document.body });
+  applySaraUxV12({ page, body: document.body });
   assert.equal(bodyClasses.has("sara-ux"), true);
   assert.equal(bodyClasses.has("sx-v11"), true);
+  assert.equal(bodyClasses.has("sx-v12"), true);
+  assert.equal(usesSheetShell("sara-velaris", "sheet"), true);
+  assert.equal(usesSheetShell("edvin-kholt", "sheet"), true);
 
   page.dataset = { screen: "sheet", characterId: "aurelia" };
-  syncSaraUxClassForFixture();
+  applySaraUxBodyClasses({ page, body: document.body });
+  applySaraUxV12({ page, body: document.body });
   assert.equal(bodyClasses.has("sara-ux"), false);
   assert.equal(bodyClasses.has("sx-v11"), false);
+  assert.equal(usesSheetShell("aurelia", "legacy"), true);
+
+  setSaraUxV12(true);
+  applySaraUxV12({ page, body: document.body, enabled: true });
+  assert.equal(bodyClasses.has("sx-v12"), true);
+  setSaraUxV12(false);
 
   page.dataset = { screen: "characters", characterId: "sara-velaris" };
-  syncSaraUxClassForFixture();
+  applySaraUxBodyClasses({ page, body: document.body });
   assert.equal(bodyClasses.has("sara-ux"), false);
 });

@@ -13,9 +13,9 @@ import {
 } from "../../scripts/render/shared/sara-ux-flag.js";
 
 test("UX-R6 Aurelia remains legacy until preview flip", () => {
-  assert.equal(usesSheetShell("aurelia", "classic"), true);
+  assert.equal(usesSheetShell("aurelia", "legacy"), true);
   assert.equal(usesSheetShell("aurelia", "sheet"), false);
-  assert.equal(usesSheetShell("sara-velaris", "sara"), true);
+  assert.equal(usesSheetShell("sara-velaris", "sheet"), true);
 
   setSaraUxV12(false);
   const legacy = { innerHTML: "", dataset: {}, querySelector: () => null };

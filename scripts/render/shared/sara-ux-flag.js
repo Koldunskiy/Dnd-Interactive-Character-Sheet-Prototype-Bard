@@ -19,6 +19,13 @@ export function isSaraSheet(page) {
   );
 }
 
+export function applySaraUxBodyClasses({ page, body } = {}) {
+  const enabled = isSaraSheet(page);
+  body?.classList?.toggle?.("sara-ux", enabled);
+  body?.classList?.toggle?.("sx-v11", enabled);
+  return enabled;
+}
+
 export function applySaraUxV12({ page, body, root, enabled: explicitEnabled = null } = {}) {
   const enabled = explicitEnabled === null ? isSaraSheet(page) : Boolean(explicitEnabled);
   setSaraUxV12(enabled);
