@@ -194,6 +194,8 @@ test("openCharacterSession opens Edvin and new sheet controls stay shell-gated",
   const app = await readFile(new URL("../../scripts/app.js", import.meta.url), "utf8");
   assert.match(app, /adjustArtificerResource\(draft, resourceId, delta\)/);
   assert.match(app, /action === "long-rest"[\s\S]*?restoreArtificerResources\(draft\)/);
+  assert.doesNotMatch(app, /action === "short-rest"[\s\S]*?restoreArtificerResources/);
+  assert.match(app, /getClassModule\(getState\(\)\.profile\?\.id\) === "artificer"/);
 });
 
 test("Edvin profile, header and infusions render snapshots", () => {
