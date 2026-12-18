@@ -108,7 +108,7 @@ if (getClassModule(model.profileId) === "artificer") {
     return `<section class="battle-hud battle-hud--sheet" aria-label="Ресурсы листа">
       <div><span>ХП</span><strong>${escapeHtml(model.hp)} / ${escapeHtml(model.maxHp)}</strong></div>
       <div><span>Ячейки заклинаний</span><strong>${slots || "—"}</strong></div>
-      ${resource("Проблеск гения", resources.flashOfGenius)}
+      ${resource("Вспышка гениальности", resources.flashOfGenius)}
       ${resource("Защитное поле", resources.defensiveField)}
     </section>`;
   }

@@ -211,10 +211,14 @@ test("Edvin profile, header and infusions render snapshots", () => {
   const hud = renderSaraHud(getSheetHudModel(character, derived), { presentation: "header" });
   assert.match(hud, /ХП<\/span><strong>133 \/ 133/);
   assert.match(hud, /Ячейки заклинаний<\/span><strong>1 круг: 4 \/ 4 · 2 круг: 3 \/ 3 · 3 круг: 3 \/ 3 · 4 круг: 1 \/ 1/);
-  assert.match(hud, /Проблеск гения<\/span><strong>5 \/ 5/);
+  assert.match(hud, /Вспышка гениальности<\/span><strong>5 \/ 5/);
   assert.match(hud, /Защитное поле<\/span><strong>5 \/ 5/);
 
   const infusions = renderInfusionsPanel(character);
+  assert.doesNotMatch(infusions, /\sstyle=/);
+  assert.equal((infusions.match(/data-artificer-delta="-1"/g) ?? []).length >= 3, true);
+  assert.equal((infusions.match(/aria-label="Уменьшить:/g) ?? []).length >= 3, true);
+  assert.equal((infusions.match(/aria-label="Увеличить:/g) ?? []).length >= 3, true);
   assert.match(infusions, /Предметов<\/span><strong>5 из 6/);
   assert.match(infusions, /Настроек<\/span><strong>3 из 4/);
   for (const phrase of [
@@ -224,9 +228,9 @@ test("Edvin profile, header and infusions render snapshots", () => {
     "Улучшенное оружие +2",
     "Настройка:</strong> Да",
     "Настройка:</strong> Нет",
-    "Проблеск гения",
+    "Вспышка гениальности",
     "Защитное поле",
-    "Предмет, хранящий заклинание",
+    "Хранилище заклинаний",
   ]) {
     assert.ok(infusions.includes(phrase), `missing Edvin infusion snapshot text: ${phrase}`);
   }

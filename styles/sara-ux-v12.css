@@ -3,6 +3,52 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .aurelia-profile-shell {
   min-width: 0;
 }
 
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions__list,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions__resources,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-ac-breakdown {
+  min-width: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions__summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions__tile,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusion,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-resource,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-ac-breakdown {
+  min-width: 44px;
+  padding: 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card);
+  font-size: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions__list,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions__resources {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-resource__controls {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-resource__controls button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 12px;
+}
+
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-summary-shell {
   margin-block: 12px;
 }

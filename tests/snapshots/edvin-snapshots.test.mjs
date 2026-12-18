@@ -53,6 +53,14 @@ test("Edvin profile, header and infusions UI snapshots", async () => {
   const character = structuredClone(edvin);
   const derived = getDerivedStats(character);
   const profileMarkup = renderEdvinProfileMarkup(character, derived);
+  assert.match(profileMarkup, /role="table"/);
+  assert.equal((profileMarkup.match(/role="rowheader"/g) ?? []).length, 6);
+  assert.equal((profileMarkup.match(/role="columnheader"/g) ?? []).length, 3);
+  assert.equal((profileMarkup.match(/role="cell"/g) ?? []).length, 12);
+  assert.equal((profileMarkup.match(/data-sara-skill=/g) ?? []).length, 18);
+  assert.equal((profileMarkup.match(/data-open-character-roll/g) ?? []).length, 0);
+  assert.match(profileMarkup, /class="stats five/);
+  assert.doesNotMatch(profileMarkup, /Ци|Отработано/);
   const acMarkup = renderArmorClassBreakdown(character, derived);
   const sources = [...acMarkup.matchAll(/<li data-ac-model="([^"]+)"><span>(.*?)<\/span><strong>[+]?(-?\d+)<\/strong><\/li>/g)]
     .map(([, model, name, value]) => [name, Number(value), model]);
@@ -71,7 +79,7 @@ test("Edvin profile, header and infusions UI snapshots", async () => {
   const headerSnapshot = {
     hp: headerMarkup.match(/ХП<\/span><strong>(.*?)<\/strong>/)?.[1] ?? null,
     slots: headerMarkup.match(/Ячейки заклинаний<\/span><strong>(.*?)<\/strong>/)?.[1] ?? null,
-    flashOfGenius: headerMarkup.match(/Проблеск гения<\/span><strong>(.*?)<\/strong>/)?.[1] ?? null,
+    flashOfGenius: headerMarkup.match(/Вспышка гениальности<\/span><strong>(.*?)<\/strong>/)?.[1] ?? null,
     defensiveField: headerMarkup.match(/Защитное поле<\/span><strong>(.*?)<\/strong>/)?.[1] ?? null,
   };
   assert.deepEqual(headerSnapshot, expected.header);

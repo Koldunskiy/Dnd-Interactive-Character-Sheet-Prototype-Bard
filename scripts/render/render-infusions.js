@@ -26,9 +26,9 @@ function renderResource(resourceId, label, resource = {}) {
   return `<article class="artificer-resource" data-artificer-resource-card="${escapeHtml(resourceId)}">
     <h3>${escapeHtml(label)}</h3>
     <div class="artificer-resource__controls" role="group" aria-label="${escapeHtml(label)}">
-      <button type="button" class="btn btn--utility" data-artificer-resource="${escapeHtml(resourceId)}" data-artificer-delta="-1" aria-label="Уменьшить: ${escapeHtml(label)}" style="min-width:44px;min-height:44px;font-size:12px">−</button>
+      <button type="button" class="btn btn--utility" data-artificer-resource="${escapeHtml(resourceId)}" data-artificer-delta="-1" aria-label="Уменьшить: ${escapeHtml(label)}">−</button>
       <strong aria-live="polite">${current} / ${max}</strong>
-      <button type="button" class="btn btn--utility" data-artificer-resource="${escapeHtml(resourceId)}" data-artificer-delta="1" aria-label="Увеличить: ${escapeHtml(label)}" style="min-width:44px;min-height:44px;font-size:12px">+</button>
+      <button type="button" class="btn btn--utility" data-artificer-resource="${escapeHtml(resourceId)}" data-artificer-delta="1" aria-label="Увеличить: ${escapeHtml(label)}">+</button>
     </div>
     <p>${escapeHtml(refresh)}</p>
   </article>`;
@@ -55,9 +55,9 @@ export function renderInfusionsPanel(character) {
     </div>
     <div class="artificer-infusions__list">${cards}</div>
     <section class="artificer-infusions__resources" aria-label="Ресурсы изобретателя">
-      ${renderResource("flashOfGenius", "Проблеск гения", resources.flashOfGenius)}
+      ${renderResource("flashOfGenius", "Вспышка гениальности", resources.flashOfGenius)}
       ${renderResource("defensiveField", "Защитное поле", resources.defensiveField)}
-      ${renderResource("spellStoringItem", "Предмет, хранящий заклинание", resources.spellStoringItem)}
+      ${renderResource("spellStoringItem", "Хранилище заклинаний", resources.spellStoringItem)}
     </section>
   </section>`;
 }
