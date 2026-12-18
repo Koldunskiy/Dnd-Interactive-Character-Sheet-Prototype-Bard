@@ -2,6 +2,12 @@ import { applyPortraitView } from "./portrait-view.js";
 
 let currentDisplayedMedia = null;
 
+export function resolvePortraitSource(profile, storedMedia = null) {
+  if (storedMedia?.src) return storedMedia;
+  if (profile?.id === "aurelia") return profile.media ?? null;
+  return null;
+}
+
 export function getMediaKind(media) {
   if (!media?.src) return "placeholder";
   if (media.type) return media.type;
