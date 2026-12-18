@@ -10,6 +10,7 @@ import { setPanelMarkup } from "./sara-dom.js";
 import { SKILL_GROUPS } from "./shared/sara-skills.js";
 import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
 import { getClassModule, hasCapability, usesSheetShell } from "../characters.js";
+import { renderArmorClassBreakdown } from "./render-infusions.js";
 
 const ABILITY_META = {
   strength: { key: "str", short: "STR", label: "Сила" },
@@ -1042,6 +1043,13 @@ export function renderProfile(root, character, derived) {
         <div class="hero-stat-card stat"><small>Расследование</small><b>${escapeHtml(passiveInvestigation ?? "—")}</b></div>
       </div>
       ${profile.summary ? `<details class="profile-summary-shell profile-responsive-disclosure" data-profile-disclosure="hero-summary" open><summary class="profile-disclosure-summary">Сводка персонажа</summary><p>${escapeHtml(profile.summary)}</p></details>` : ""}
+      ${getClassModule(characterId) === "artificer" ? `
+        <section class="artificer-prepared" aria-label="Подготовленные заклинания">
+          <h2>Подготовленные заклинания</h2>
+          <p><strong>${escapeHtml(derived?.preparedCount ?? "—")}</strong> из <strong>${escapeHtml(derived?.preparedLimit ?? "—")}</strong> подготовлено; свободно <strong>${escapeHtml(derived?.preparedFreeCount ?? "—")}</strong>.</p>
+        </section>
+        ${renderArmorClassBreakdown(character, derived)}
+      ` : ""}
     </div>
     ` : `<section class="panel-section panel-section--hero" data-sara-key="profile-summary">
       <div class="profile-hero">

@@ -61,6 +61,12 @@ test("Edvin profile, header and infusions UI snapshots", async () => {
   assert.equal((profileMarkup.match(/data-open-character-roll/g) ?? []).length, 0);
   assert.match(profileMarkup, /class="stats five/);
   assert.doesNotMatch(profileMarkup, /Ци|Отработано/);
+  assert.match(profileMarkup, /Подготовленные заклинания/);
+  assert.match(profileMarkup, /8<\/strong> из <strong>11<\/strong> подготовлено; свободно <strong>3/);
+  assert.equal(
+    derived.acSources.reduce((sum, source) => sum + source.value, 0),
+    derived.armorClass,
+  );
   const acMarkup = renderArmorClassBreakdown(character, derived);
   const sources = [...acMarkup.matchAll(/<li data-ac-model="([^"]+)"><span>(.*?)<\/span><strong>[+]?(-?\d+)<\/strong><\/li>/g)]
     .map(([, model, name, value]) => [name, Number(value), model]);
