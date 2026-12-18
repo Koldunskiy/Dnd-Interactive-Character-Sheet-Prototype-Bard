@@ -22,3 +22,22 @@ test("every CSS custom property used in styles is defined", () => {
   }
   assert.deepEqual([...missing].sort(), []);
 });
+
+test("K-07 Artificer and passive heading sx-tokens are declared", () => {
+  const files = readdirSync("styles").filter((name) => name.endsWith(".css"));
+  const sources = files.map((name) => readFileSync(`styles/${name}`, "utf8").replace(/\/\*[\s\S]*?\*\//g, ""));
+  const all = sources.join("\n");
+  const defined = new Set([...all.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]));
+  const missing = new Set();
+  for (const source of sources) {
+    for (const match of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const [, prelude, body] = match;
+      if (!prelude.includes(".artificer") &&
+          !prelude.includes(".profile-passives-heading")) continue;
+      for (const variable of body.matchAll(/var\(\s*(--[\w-]+)/g)) {
+        if (!defined.has(variable[1])) missing.add(variable[1]);
+      }
+    }
+  }
+  assert.deepEqual([...missing].sort(), []);
+});
