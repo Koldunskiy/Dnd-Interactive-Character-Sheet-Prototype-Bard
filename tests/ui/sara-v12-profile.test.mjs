@@ -251,21 +251,69 @@ test("H-03 shell avatars preserve initials and Aurelia default portrait", () => 
   }
 });
 
-test("K-02 shell tile labels and CSS remain in Sara parity", () => {
-  const fixedLabels = ["Уровень", "КД", "Скорость", "Мастерство", "Инициатива"];
-  const fixedMax = Math.max(...fixedLabels.map((label) => label.length));
-  for (const character of [sara, aurelia, edvin]) {
-    for (const label of fixedLabels) {
-      assert.ok(fixedLabels.includes(label));
-      assert.ok(label.length <= fixedMax);
+test("L-02 rendered tile, speed and passive parity with Sara", () => {
+  setSaraUxV12(true);
+  const previousDocument = globalThis.document;
+  const previousWindow = globalThis.window;
+  try {
+    const markupById = {};
+    for (const [character, characterId] of [
+      [sara, "sara-velaris"],
+      [aurelia, "aurelia"],
+      [edvin, "edvin-kholt"],
+    ]) {
+      globalThis.document = {
+        activeElement: null,
+        querySelectorAll: () => [],
+        querySelector: (selector) => selector === ".page"
+          ? { dataset: { characterId } }
+          : null,
+      };
+      globalThis.window = {
+        matchMedia: () => ({
+          matches: true,
+          addEventListener() {},
+          addListener() {},
+        }),
+      };
+      resetProfileEditing(characterId);
+      const root = { innerHTML: "" };
+      renderProfile(root, structuredClone(character), getDerivedStats(character));
+      markupById[characterId] = root.innerHTML;
     }
+
+    const saraMarkup = markupById["sara-velaris"];
+    const saraLabels = [...saraMarkup.matchAll(/<small>([^<]+)<\/small>/g)]
+      .map((match) => match[1])
+      .filter((label) => ["Уровень", "КД", "Скорость", "Мастерство", "Инициатива"].includes(label));
+    assert.deepEqual(saraLabels, ["Уровень", "КД", "Скорость", "Мастерство", "Инициатива"]);
+
+    const saraSpeed = saraMarkup.match(/<small>Скорость<\/small><b aria-label="(\d+) футов">(\d+)<\/b>/);
+    assert.ok(saraSpeed);
+    for (const characterId of ["aurelia", "edvin-kholt"]) {
+      const markup = markupById[characterId];
+      const labels = [...markup.matchAll(/<small>([^<]+)<\/small>/g)]
+        .map((match) => match[1])
+        .filter((label) => ["Уровень", "КД", "Скорость", "Мастерство", "Инициатива"].includes(label));
+      assert.deepEqual(labels, saraLabels);
+      const speed = markup.match(/<small>Скорость<\/small><b aria-label="(\d+) футов">(\d+)<\/b>/);
+      assert.ok(speed, `${characterId}: speed uses Sara format`);
+      assert.equal(speed[1], speed[2]);
+      assert.doesNotMatch(markup, /<small>Скорость<\/small><b[^>]*>\d+\s*фт<\/b>/);
+
+      assert.match(markup, /<div class="profile-passives-heading">Пассивные чувства<\/div>/);
+      assert.match(markup, /<div class="stats three"(?:\s[^>]*)?>/);
+      for (const label of ["Восприятие", "Проницательность", "Расследование"]) {
+        assert.match(markup, new RegExp(`<small>${label}<\\/small><b>`));
+      }
+    }
+  } finally {
+    setSaraUxV12(false);
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
   }
-  assert.equal("30 фт".length <= 5, true);
-  const css = fs.readFileSync("styles/sara-ux-v12.css", "utf8");
-  assert.match(css, /\.stats\.five[\s\S]*repeat\(5,/);
-  assert.match(css, /\.stats\.three[\s\S]*repeat\(3,/);
-  assert.match(css, /\.stats\.five \.hero-stat-card\.stat small[\s\S]*font-size:\s*11px/);
-  assert.match(css, /\.stats\.five\.stats--editing[\s\S]*font-size:\s*12px/);
 });
 
 test("V12 profile roll shortcut follows battleConsole capability", () => {
