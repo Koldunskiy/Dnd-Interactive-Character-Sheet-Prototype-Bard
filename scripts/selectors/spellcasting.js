@@ -176,7 +176,7 @@ export function isPreparedSpellSelected(character, spellId) {
 }
 
 export function isGrantedSpell(character, spellId) {
-  return isSpellIdSelected(character?.spellcasting?.grantedSpellIds, spellId);
+  return isSpellIdSelected(character, character?.spellcasting?.grantedSpellIds, spellId);
 }
 
 export function findMissingSpellIds(character) {
