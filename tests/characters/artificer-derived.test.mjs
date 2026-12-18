@@ -14,6 +14,7 @@ import { getCharacterDescriptor, usesSheetShell } from "../../scripts/characters
 import { openCharacterSession } from "../../scripts/state.js";
 import { loadCharacterState } from "../../scripts/storage.js";
 import { findMissingSpellIds } from "../../scripts/selectors/spellcasting.js";
+import { createActionHandlers } from "../../scripts/action-handlers.js";
 import { getSheetHudModel, renderSaraHud } from "../../scripts/render/sara-hud.js";
 import {
   renderArmorClassBreakdown,
@@ -152,6 +153,47 @@ test("Artificer resource controls clamp adjustments and long rest restores resou
   assert.deepEqual(character.spellcasting.slotsUsed, {});
 });
 
+test("Real action handlers apply common and Artificer rest effects", () => {
+  const previousWindow = globalThis.window;
+  globalThis.window = {
+    confirm: () => true,
+    alert: () => {},
+  };
+  try {
+    const handlers = createActionHandlers({ resetState() {} });
+    const longRestCharacter = structuredClone(edvin);
+    longRestCharacter.combat.hp.current = 12;
+    longRestCharacter.combat.hp.temp = 7;
+    longRestCharacter.combat.hitDice.remaining = 3;
+    longRestCharacter.combat.artificerResources.flashOfGenius.current = 1;
+    longRestCharacter.combat.artificerResources.defensiveField.current = 2;
+    longRestCharacter.combat.artificerResources.spellStoringItem.current = 3;
+    longRestCharacter.spellcasting.slotsUsed = { 1: { used: 4 }, 2: { used: 3 } };
+    handlers["long-rest"](longRestCharacter, null);
+    assert.equal(longRestCharacter.combat.hp.current, longRestCharacter.combat.hp.maxOverride);
+    assert.equal(longRestCharacter.combat.hp.temp, 0);
+    assert.equal(longRestCharacter.combat.artificerResources.flashOfGenius.current, 5);
+    assert.equal(longRestCharacter.combat.artificerResources.defensiveField.current, 5);
+    assert.equal(longRestCharacter.combat.artificerResources.spellStoringItem.current, 10);
+    assert.deepEqual(longRestCharacter.spellcasting.slotsUsed, {});
+
+    const shortRestCharacter = structuredClone(edvin);
+    shortRestCharacter.combat.artificerResources.flashOfGenius.current = 1;
+    shortRestCharacter.combat.artificerResources.defensiveField.current = 2;
+    shortRestCharacter.combat.artificerResources.spellStoringItem.current = 3;
+    shortRestCharacter.spellcasting.slotsUsed = { 1: { used: 4 }, 2: { used: 3 } };
+    const slotsBefore = structuredClone(shortRestCharacter.spellcasting.slotsUsed);
+    handlers["short-rest"](shortRestCharacter, null);
+    assert.equal(shortRestCharacter.combat.artificerResources.flashOfGenius.current, 1);
+    assert.equal(shortRestCharacter.combat.artificerResources.defensiveField.current, 2);
+    assert.equal(shortRestCharacter.combat.artificerResources.spellStoringItem.current, 3);
+    assert.deepEqual(shortRestCharacter.spellcasting.slotsUsed, slotsBefore);
+  } finally {
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  }
+});
+
 test("Artificer rest helper restores only on long rest and leaves short rest unchanged", () => {
   const longRestCharacter = structuredClone(edvin);
   longRestCharacter.combat.artificerResources.flashOfGenius.current = 1;
@@ -218,7 +260,8 @@ test("openCharacterSession opens Edvin and new sheet controls stay shell-gated",
   assert.match(await readFile(new URL("../../tools/prepare-web.mjs", import.meta.url), "utf8"), /"data\/artificer-spells\.js"/);
 
   const app = await readFile(new URL("../../scripts/app.js", import.meta.url), "utf8");
-  assert.match(app, /applyArtificerRest\(draft, "long"\)/);
+  const actionHandlers = await readFile(new URL("../../scripts/action-handlers.js", import.meta.url), "utf8");
+  assert.match(actionHandlers, /applyArtificerRest\(draft, "long"\)/);
 });
 
 test("Edvin profile, header and infusions render snapshots", () => {

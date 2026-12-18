@@ -23,6 +23,8 @@ import { SKILL_ID_META } from "./rules/core.js";
 import { applyDamagePools } from "./combat/damage-pools.js";
 import { executeBattleBoundaryInDraft } from "./battle/battle-commands.js";
 import { endOwnTurn } from "./battle/transitions.js";
+import { getClassModule } from "./characters.js";
+import { applyArtificerRest } from "./rules/artificer.js";
 
 
 export const STATELESS_ACTIONS = new Set(["print-sheet", "reset-runtime"]);
@@ -313,6 +315,9 @@ function handleLongRest(draft) {
   );
   effects.length = 0;
   effects.push(...retainedEffects);
+  if (getClassModule(draft.profile?.id) === "artificer") {
+    applyArtificerRest(draft, "long");
+  }
 }
 
 function handleResetRuntime(resetState) {

@@ -91,7 +91,6 @@ import {
 import { getSpellPersonalHint } from "./rules/reference.js";
 import {
   adjustArtificerResource,
-  applyArtificerRest,
 } from "./rules/artificer.js";
 import { buildCharacterSpellCollections } from "./selectors/spellcasting.js";
 import {
@@ -307,26 +306,6 @@ function bindActionButtons(root = document) {
       const target = event.currentTarget;
       if (!isActiveSheetTarget(target)) return;
       const action = target.dataset.action;
-      if (action === "long-rest" &&
-          getClassModule(getState().profile?.id) === "artificer") {
-        askConfirmation(
-          "Долгий отдых восстановит ячейки заклинаний и ресурсы изобретателя. Остальные показатели листа не изменятся. Продолжить?",
-          (confirmed) => {
-            if (!confirmed || !isActiveSheetTarget(target)) return;
-            const context = getSessionContext();
-            const result = updateSessionState(context, (draft) => {
-              return applyArtificerRest(draft, "long");
-            }, {
-              operationId: newFunctionalOperationId("artificer-long-rest"),
-              metadata: { kind: "artificer-long-rest" },
-            });
-            if (result.status === "rejected" && result.reason !== "stale-session") {
-              showPersistenceWarning(`Долгий отдых не выполнен: ${result.reason}`);
-            }
-          },
-        );
-        return;
-      }
       if (["short-rest", "long-rest"].includes(action) &&
           getClassModule(getState().profile?.id) === "monk") {
         const opened = openSaraBattleCommand("completed-rest", target, {
