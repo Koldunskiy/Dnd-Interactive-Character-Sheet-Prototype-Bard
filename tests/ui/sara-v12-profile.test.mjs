@@ -191,11 +191,13 @@ test("V12 profile roll shortcut follows battleConsole capability", () => {
 
 test("J-08 shell flag is applied before configuration and render", () => {
   const app = fs.readFileSync("scripts/app.js", "utf8");
-  const completeOpen = app.match(/function completeCharacterOpen[\s\S]*?\n}\n\nfunction configureTabs/);
+  const functionStart = app.indexOf("function completeCharacterOpen");
+  const nextFunction = app.indexOf("\nfunction ", functionStart + 1);
+  const completeOpen = app.slice(functionStart, nextFunction);
   assert.ok(completeOpen);
-  const syncIndex = completeOpen[0].indexOf("syncSaraUxClass();");
-  const configureIndex = completeOpen[0].indexOf("configureSaraPresentation(characterId);");
-  const renderIndex = completeOpen[0].indexOf("renderApp();");
+  const syncIndex = completeOpen.indexOf("syncSaraUxClass();");
+  const configureIndex = completeOpen.indexOf("configureSaraPresentation(characterId);");
+  const renderIndex = completeOpen.indexOf("renderApp();");
   assert.ok(syncIndex >= 0);
   assert.ok(configureIndex > syncIndex);
   assert.ok(renderIndex > configureIndex);
