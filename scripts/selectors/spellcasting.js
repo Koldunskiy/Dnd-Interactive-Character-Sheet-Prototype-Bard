@@ -3,8 +3,29 @@ import {
   SPELL_LIBRARY,
   SPELL_LIBRARY_BY_ID as SPELL_LIBRARY_INDEX,
 } from "../../data/spell-library.js";
+import { ARTIFICER_SPELLS } from "../../data/artificer-spells.js";
+import { getClassModule } from "../characters.js";
 
 export const BARD_SPELL_LIBRARY_BY_ID = SPELL_LIBRARY_INDEX;
+
+export function getCharacterSpellLibrary(character) {
+  if (getClassModule(character?.profile?.id) !== "artificer") {
+    return SPELL_LIBRARY;
+  }
+  const known = new Map(SPELL_LIBRARY.map((spell) => [spell.id, spell]));
+  for (const spell of ARTIFICER_SPELLS) {
+    if (!known.has(spell.id)) known.set(spell.id, spell);
+  }
+  return [...known.values()];
+}
+
+function resolveCharacterSpellById(character, spellId) {
+  const base = resolveSpellById(spellId);
+  if (base) return base;
+  if (getClassModule(character?.profile?.id) !== "artificer") return null;
+  const canonical = spellId?.endsWith?.("-2014") ? spellId : `${spellId}-2014`;
+  return ARTIFICER_SPELLS.find((spell) => spell.id === spellId || spell.id === canonical) ?? null;
+}
 
 function uniqueIds(ids) {
   return [...new Set((Array.isArray(ids) ? ids : []).filter((id) => typeof id === "string" && id))];
@@ -62,7 +83,7 @@ export function buildCharacterSpellCollections(character) {
 
   for (const [membership, ids] of selections) {
     for (const rawId of ids) {
-      const baseSpell = resolveSpellById(rawId);
+      const baseSpell = resolveCharacterSpellById(character, rawId);
       if (!baseSpell) {
         missingIds.push(rawId);
         continue;
@@ -133,8 +154,10 @@ export function buildCharacterSpellCollections(character) {
 }
 
 function isSpellIdSelected(selectedIds, spellId) {
-  const canonicalTarget = resolveSpellById(spellId)?.id ?? spellId;
-  return uniqueIds(selectedIds).some((id) => resolveSpellById(id)?.id === canonicalTarget || id === canonicalTarget);
+  const canonicalTarget = spellId;
+  return uniqueIds(selectedIds).some((id) => id === canonicalTarget ||
+    id === `${canonicalTarget}-2014` ||
+    `${id}-2014` === canonicalTarget);
 }
 
 export function isCantripSelected(character, spellId) {

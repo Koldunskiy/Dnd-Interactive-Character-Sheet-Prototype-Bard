@@ -9,12 +9,12 @@ import {
   renderSpellCombatStats,
   getSpellGeometryFactItem,
 } from "./shared/spell-card.js";
-import { SPELL_LIBRARY } from "../../data/spell-library.js";
 import {
   isCantripSelected,
   isPreparedSpellSelected,
   isGrantedSpell,
   buildCharacterSpellCollections,
+  getCharacterSpellLibrary,
 } from "../selectors/spellcasting.js";
 
 
@@ -497,7 +497,7 @@ export function renderSpellLibrary(root, character, derived = null) {
     : [];
 
 
-  const allSpells = sortSpells(SPELL_LIBRARY);
+  const allSpells = sortSpells(getCharacterSpellLibrary(character));
 
   const filteredSpells = allSpells.filter((spell) => {
     const matchesLevel = (
