@@ -274,11 +274,11 @@ function renderSaraAbilityRow(card) {
     </tr>`;
 }
 
-function renderSaraAbilitiesSection(cards, proficiencyBonus) {
+function renderSaraAbilitiesSection(cards, proficiencyBonus, canRoll = false) {
   const v12 = isSaraUxV12();
   return `
     <section class="panel-section" data-sara-key="profile-abilities">
-      <h2>Характеристики <span class="sara-hint">нажми значение, чтобы бросить</span></h2>
+      <h2>Характеристики${canRoll ? ` <span class="sara-hint">нажми значение, чтобы бросить</span>` : ""}</h2>
       <table class="profile-ability-table"${v12 ? ' role="table"' : ""}>
         <thead${v12 ? ' role="rowgroup"' : ""}><tr class="colh"${v12 ? ' role="row"' : ""}><th${v12 ? ' role="columnheader"' : ""}>Характеристика</th><th${v12 ? ' role="columnheader"' : ""}>Проверка</th><th${v12 ? ' role="columnheader"' : ""}>Спасбросок</th></tr></thead>
         <tbody${v12 ? ' role="rowgroup"' : ""}>${cards.map(renderSaraAbilityRow).join("")}</tbody>
@@ -433,7 +433,11 @@ function renderAbilitiesSection(character, derived) {
   const cards = getAbilityCardsData(character, derived);
   const sheetShell = usesSheetShell(character.profile?.id, "sheet") || isSaraUxV12();
   if (sheetShell) {
-    return renderSaraAbilitiesSection(cards, derived?.proficiencyBonus);
+    return renderSaraAbilitiesSection(
+      cards,
+      derived?.proficiencyBonus,
+      hasCapability(character.profile?.id, "battleConsole"),
+    );
   }
 
   return `
