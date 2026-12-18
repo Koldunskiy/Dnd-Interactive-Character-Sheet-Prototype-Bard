@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { sara } from "../../data/sara.js";
 import { character as aurelia } from "../../data/character.js";
 import { edvin } from "../../data/edvin.js";
@@ -126,6 +127,20 @@ test("V12 profile roll shortcut follows battleConsole capability", () => {
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
   }
+});
+
+test("V12 shell presentation separates portrait, battle tab and monk rules", () => {
+  const app = fs.readFileSync("scripts/app.js", "utf8");
+  assert.match(app, /isSheetShell = usesSheetShell\(characterId, "sheet"\) \|\| isSaraUxV12\(\)/);
+  assert.match(app, /isBattleConsole = hasCapability\(characterId, "battleConsole"\)/);
+  assert.match(app, /isMonk = getClassModule\(characterId\) === "monk"/);
+  assert.match(app, /tabTitle = isBattleConsole \? "Действия" : "Бой"/);
+  assert.match(app, /if \(isSheetShell\)[\s\S]*sidebar\.hidden = true/);
+  assert.equal(edvin.profile.media, null);
+
+  const saraHead = fs.readFileSync("scripts/render/sara-head.js", "utf8");
+  assert.match(saraHead, /usesSheetShell\(state\.profile\?\.id, "sheet"\)[\s\S]*isSaraUxV12\(\)/);
+  assert.match(saraHead, /openPortraitEditor\(characterId/);
 });
 
 test("V12 Sara skill UI state keeps escaped query markup", () => {

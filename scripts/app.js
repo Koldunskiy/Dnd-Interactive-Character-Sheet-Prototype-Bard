@@ -109,6 +109,7 @@ import {
 import {
   applySaraUxBodyClasses,
   applySaraUxV12,
+  isSaraUxV12,
 } from "./render/shared/sara-ux-flag.js";
 import {
   handleLegacySkillSearchInput,
@@ -1349,10 +1350,12 @@ function configureSaraPresentation(characterId) {
   const summary = document.querySelector(".sidebar-section--summary");
   const sidebar = document.querySelector(".sidebar");
   const mediaSlot = document.getElementById("saraProfileMediaSlot");
-  const isSara = getClassModule(characterId) === "monk";
+  const isSheetShell = usesSheetShell(characterId, "sheet") || isSaraUxV12();
+  const isBattleConsole = hasCapability(characterId, "battleConsole");
+  const isMonk = getClassModule(characterId) === "monk";
   const actionsTab = document.querySelector('.tab-btn[data-tab="melee"]');
   if (actionsTab) {
-    const tabTitle = isSara ? "Действия" : "Бой";
+    const tabTitle = isBattleConsole ? "Действия" : "Бой";
     const tabLabel = actionsTab.querySelector(".tab-btn__label");
     if (tabLabel) tabLabel.textContent = tabTitle;
     actionsTab.setAttribute("aria-label", tabTitle);
@@ -1362,7 +1365,7 @@ function configureSaraPresentation(characterId) {
     if (characterId) page.dataset.characterId = characterId;
     else delete page.dataset.characterId;
     syncSaraUxClass();
-    if (isSara) {
+    if (isMonk) {
       const preferences = readAppPreferences();
       const selectedTheme = getSelectedCharacterTheme(
         characterId,
@@ -1374,7 +1377,7 @@ function configureSaraPresentation(characterId) {
       page.removeAttribute("data-task-open");
     }
 
-    if (isSara && !saraFocusModeBound) {
+    if (isMonk && !saraFocusModeBound) {
       document.addEventListener("focusin", (event) => {
         const target = event.target;
         if (target?.matches?.("input, textarea, select")) {
@@ -1409,14 +1412,18 @@ function configureSaraPresentation(characterId) {
       saraFocusModeBound = true;
     }
   }
-  if (menu) menu.open = !isSara;
-  if (menuSummary) menuSummary.hidden = !isSara;
+  if (menu) menu.open = !isSheetShell;
+  if (menuSummary) menuSummary.hidden = !isSheetShell;
   if (menuContent) menuContent.hidden = false;
-  if (summary && sidebar) sidebar.append(summary);
-  if (portrait && sidebar && summary) sidebar.insertBefore(portrait, summary);
-  if (mediaSlot) mediaSlot.hidden = true;
+  if (isSheetShell) {
+    if (sidebar) sidebar.hidden = true;
+  } else {
+    if (summary && sidebar) sidebar.append(summary);
+    if (portrait && sidebar && summary) sidebar.insertBefore(portrait, summary);
+  }
+  if (mediaSlot) mediaSlot.hidden = !isSheetShell;
   const warning = document.getElementById("saveWarning");
-  const warningRegion = isSara
+  const warningRegion = isSheetShell
     ? document.getElementById("saraSaveStatus")
     : document.querySelector(".topbar");
   if (warning && warningRegion) warningRegion.append(warning);
