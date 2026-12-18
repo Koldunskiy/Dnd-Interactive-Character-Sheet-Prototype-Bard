@@ -58,7 +58,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-prepared {
   font-size: 12px;
 }
 
-body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-passives-heading {
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .aurelia-profile-shell .profile-passives-heading {
   min-height: 44px;
   margin: 8px 0 4px;
   color: var(--sx-muted);

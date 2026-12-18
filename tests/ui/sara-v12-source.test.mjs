@@ -83,6 +83,35 @@ test("V12 source guard: scope, fonts, radii, colors and variables", () => {
   }
 });
 
+test("L-08 added V12 classes stay outside Sara markup except scoped passives", () => {
+  const css = fs.readFileSync(v12Path, "utf8");
+  const saraProfile = fs.readFileSync(
+    path.join(root, "tests/snapshots/sara/profile.html"),
+    "utf8",
+  );
+  const fixedAddedClasses = [
+    "artificer-infusions",
+    "artificer-infusions__summary",
+    "artificer-infusions__tile",
+    "artificer-infusions__list",
+    "artificer-infusions__resources",
+    "artificer-infusion",
+    "artificer-resource",
+    "artificer-resource__controls",
+    "artificer-ac-breakdown",
+    "artificer-prepared",
+    "profile-summary-shell",
+    "battle-hud--sheet",
+  ];
+  for (const className of fixedAddedClasses) {
+    assert.doesNotMatch(saraProfile, new RegExp(className));
+  }
+  assert.match(
+    css,
+    /body\.sara-ux\.sara-ux\.sara-ux\.sx-v11\.sx-v12 \.aurelia-profile-shell \.profile-passives-heading/,
+  );
+});
+
 test("V12 flag module defaults false and toggles explicitly", () => {
   setSaraUxV12(false);
   assert.equal(isSaraUxV12(), false);
