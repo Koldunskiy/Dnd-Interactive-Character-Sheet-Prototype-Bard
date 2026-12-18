@@ -161,73 +161,74 @@ test("A: canonical aliases and overlapping membership do not duplicate records o
 });
 
 test("H-01 canonical spell aliases preserve Aurelia and Sara selection semantics", () => {
-  const aureliaFixture = {
-    ...structuredClone(character),
-    profile: { ...character.profile, id: "aurelia-legacy-fixture" },
+  const uniqueIds = (ids) => [...new Set((Array.isArray(ids) ? ids : [])
+    .filter((id) => typeof id === "string" && id))];
+  const baseline = (selectedIds, spellId) => {
+    const canonicalTarget = resolveSpellById(spellId)?.id ?? spellId;
+    return uniqueIds(selectedIds).some((id) =>
+      resolveSpellById(id)?.id === canonicalTarget || id === canonicalTarget);
   };
-  const saraFixture = {
-    profile: { id: "sara-alias-fixture" },
-    spellcasting: { preparedSpellIds: [], cantripIds: [] },
-  };
-
+  const aureliaFixture = structuredClone(character);
+  const saraFixture = structuredClone(sara);
+  saraFixture.spellcasting ??= {};
+  saraFixture.spellcasting.preparedSpellIds = ["hold-person-2014"];
+  saraFixture.spellcasting.cantripIds = ["fire-bolt-2014"];
+  saraFixture.spellcasting.grantedSpellIds = ["hold-person-2014"];
   const canonicalId = "hold-person-2014";
-  const variants = [canonicalId, "hold-person"];
-  const baseline = (selectedIds, variant) => {
-    const target = resolveSpellById(variant)?.id ?? variant;
-    return selectedIds.some((id) => {
-      const resolved = resolveSpellById(id)?.id ?? id;
-      return resolved === target;
-    });
-  };
-
+  const variants = [canonicalId, "hold-person", "hold-person-2014-2014"];
   aureliaFixture.spellcasting.preparedSpellIds = [canonicalId];
-  saraFixture.spellcasting.preparedSpellIds = [canonicalId];
+  aureliaFixture.spellcasting.cantripIds = ["fire-bolt-2014"];
+  aureliaFixture.spellcasting.grantedSpellIds = ["hold-person-2014"];
   for (const fixture of [aureliaFixture, saraFixture]) {
     for (const variant of variants) {
-      assert.equal(
-        isPreparedSpellSelected(fixture, variant),
-        baseline(fixture.spellcasting.preparedSpellIds, variant),
-      );
+      assert.equal(isPreparedSpellSelected(fixture, variant),
+        baseline(fixture.spellcasting.preparedSpellIds, variant));
+      assert.equal(isGrantedSpell(fixture, variant),
+        baseline(fixture.spellcasting.grantedSpellIds, variant));
     }
   }
-  aureliaFixture.spellcasting.cantripIds = ["fire-bolt-2014"];
-  for (const variant of ["fire-bolt-2014", "fire-bolt"]) {
-    assert.equal(
-      isCantripSelected(aureliaFixture, variant),
-      baseline(aureliaFixture.spellcasting.cantripIds, variant),
-    );
+  for (const variant of ["fire-bolt-2014", "fire-bolt", "fire-bolt-2014-2014"]) {
+    assert.equal(isCantripSelected(aureliaFixture, variant),
+      baseline(aureliaFixture.spellcasting.cantripIds, variant));
+    assert.equal(isCantripSelected(saraFixture, variant),
+      baseline(saraFixture.spellcasting.cantripIds, variant));
   }
 });
 
 test("K-05 real Aurelia and Sara spell alias selection matches baseline", () => {
-  const canonical = SPELL_LIBRARY.find((spell) =>
-    spell?.id?.endsWith("-2014"));
-  assert.ok(canonical);
-  const alias = canonical.id.replace(/-2014$/, "");
-  const baselineSelected = (selectedIds, target) => {
-    const targetCanonical = SPELL_LIBRARY.find((spell) =>
-      spell.id === target ||
-      spell.id === `${target}-2014`)?.id ?? target;
-    return selectedIds.some((id) => {
-      const resolved = SPELL_LIBRARY.find((spell) =>
-        spell.id === id ||
-        spell.id === `${id}-2014`)?.id ?? id;
-      return resolved === targetCanonical;
-    });
+  const uniqueIds = (ids) => [...new Set((Array.isArray(ids) ? ids : [])
+    .filter((id) => typeof id === "string" && id))];
+  const baseline = (selectedIds, spellId) => {
+    const canonicalTarget = resolveSpellById(spellId)?.id ?? spellId;
+    return uniqueIds(selectedIds).some((id) =>
+      resolveSpellById(id)?.id === canonicalTarget || id === canonicalTarget);
   };
-  for (const base of [character, sara]) {
-    const fixture = structuredClone(base);
+  const realIds = uniqueIds([
+    ...character.spellcasting.preparedSpellIds,
+    ...character.spellcasting.cantripIds,
+    ...character.spellcasting.grantedSpellIds,
+  ]);
+  assert.ok(realIds.length >= 5);
+  const fixtures = [structuredClone(character), structuredClone(sara)];
+  for (const fixture of fixtures) {
     fixture.spellcasting ??= { preparedSpellIds: [], cantripIds: [], grantedSpellIds: [] };
-    fixture.spellcasting.preparedSpellIds = [canonical.id];
-    fixture.spellcasting.cantripIds = [canonical.id];
-    fixture.spellcasting.grantedSpellIds = [canonical.id];
-    for (const variant of [canonical.id, alias]) {
-      assert.equal(isPreparedSpellSelected(fixture, variant),
-        baselineSelected(fixture.spellcasting.preparedSpellIds, variant));
-      assert.equal(isCantripSelected(fixture, variant),
-        baselineSelected(fixture.spellcasting.cantripIds, variant));
-      assert.equal(isGrantedSpell(fixture, variant),
-        baselineSelected(fixture.spellcasting.grantedSpellIds, variant));
+    fixture.spellcasting.preparedSpellIds = realIds;
+    fixture.spellcasting.cantripIds = realIds.filter((id) =>
+      resolveSpellById(id)?.level === 0);
+    if (!fixture.spellcasting.cantripIds.length) {
+      fixture.spellcasting.cantripIds = ["fire-bolt-2014"];
+    }
+    fixture.spellcasting.grantedSpellIds = realIds;
+    for (const canonicalId of realIds) {
+      const alias = canonicalId.replace(/-2014$/, "");
+      for (const variant of [canonicalId, alias, `${canonicalId}-2014`]) {
+        assert.equal(isPreparedSpellSelected(fixture, variant),
+          baseline(fixture.spellcasting.preparedSpellIds, variant));
+        assert.equal(isCantripSelected(fixture, variant),
+          baseline(fixture.spellcasting.cantripIds, variant));
+        assert.equal(isGrantedSpell(fixture, variant),
+          baseline(fixture.spellcasting.grantedSpellIds, variant));
+      }
     }
   }
 });
