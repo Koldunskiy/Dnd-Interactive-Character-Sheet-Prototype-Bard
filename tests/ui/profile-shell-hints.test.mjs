@@ -44,3 +44,31 @@ test("rolling hint and roll buttons appear together and only for characters with
     assert.equal(markup.includes("data-open-character-roll"), expected, `${id}: roll buttons`);
   }
 });
+
+const disclosureKeys = (markup) =>
+  [...markup.matchAll(/data-profile-disclosure="([^"]+)"/g)].map((match) => match.at(1));
+const count = (markup, text) => markup.split(text).length - 1;
+
+test("shell profile disclosure keys are unique", () => {
+  for (const character of [sara, aurelia, edvin]) {
+    const keys = disclosureKeys(renderMarkup(character));
+    assert.equal(new Set(keys).size, keys.length, `${character.profile.id}: ${keys.join(", ")}`);
+  }
+});
+
+test("Aurelia and Edvin shell profile shows the summary once", () => {
+  const aureliaMarkup = renderMarkup(aurelia);
+  assert.equal(count(aureliaMarkup, "Сводка персонажа"), 1);
+  assert.equal(count(aureliaMarkup, "Описание персонажа"), 0);
+  assert.equal(count(aureliaMarkup, 'data-profile-disclosure="hero-summary"'), 1);
+  const edvinMarkup = renderMarkup(edvin);
+  assert.equal(count(edvinMarkup, "Описание персонажа"), 0);
+  assert.ok(count(edvinMarkup, 'data-profile-disclosure="hero-summary"') <= 1);
+});
+
+test("legacy Aurelia fixture keeps its description block", () => {
+  const markup = renderMarkup(aurelia, { characterId: "aurelia-legacy-fixture", flag: false });
+  assert.equal(count(markup, "Описание персонажа"), 1);
+  assert.equal(count(markup, "Сводка персонажа"), 0);
+  assert.equal(count(markup, 'data-profile-disclosure="hero-summary"'), 1);
+});

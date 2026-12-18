@@ -1089,7 +1089,7 @@ export function renderProfile(root, character, derived) {
     ${renderBackgroundDetails(character.backgroundDetails, characterId)}
     ${renderClassFeatures(character.classFeatures, character, derived)}
     ` : `
-    ${profile.summary
+    ${profile.summary && !isShellProfile
       ? `<details class="profile-summary-disclosure profile-responsive-disclosure" data-profile-disclosure="hero-summary" open><summary class="profile-disclosure-summary">Описание персонажа</summary><p class="profile-summary">${escapeHtml(profile.summary)}</p></details>`
       : ""}
     ${renderRaceDetails(character.raceDetails, characterId)}
