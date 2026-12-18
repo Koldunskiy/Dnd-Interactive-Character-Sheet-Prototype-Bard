@@ -12,33 +12,9 @@ import {
   setSaraUxV12,
 } from "../../scripts/render/shared/sara-ux-flag.js";
 
-test("UX-R6 Aurelia remains legacy until preview flip", () => {
-  assert.equal(usesSheetShell("aurelia", "legacy"), true);
-  assert.equal(usesSheetShell("aurelia", "sheet"), false);
+test("UX-R6 Aurelia preview flip enables explicit sheet shell", () => {
+  assert.equal(usesSheetShell("aurelia", "sheet"), true);
   assert.equal(usesSheetShell("sara-velaris", "sheet"), true);
-
-  setSaraUxV12(false);
-  const legacy = { innerHTML: "", dataset: {}, querySelector: () => null };
-  const previousDocument = globalThis.document;
-  const previousWindow = globalThis.window;
-  globalThis.document = {
-    activeElement: null,
-    querySelectorAll: () => [],
-    querySelector: () => null,
-  };
-  globalThis.window = {
-    matchMedia: () => ({ matches: true, addEventListener() {}, addListener() {} }),
-  };
-  try {
-    resetProfileEditing("aurelia");
-    renderProfile(legacy, structuredClone(aurelia), getDerivedStats(aurelia));
-  } finally {
-    if (previousDocument === undefined) delete globalThis.document;
-    else globalThis.document = previousDocument;
-    if (previousWindow === undefined) delete globalThis.window;
-    else globalThis.window = previousWindow;
-  }
-  assert.doesNotMatch(legacy.innerHTML, /aurelia-profile-shell|Пассивные чувства/);
 });
 
 test("UX-R6 explicit Aurelia shell renders bard resources and profile summary", () => {
@@ -76,11 +52,11 @@ test("UX-R6 explicit Aurelia shell renders bard resources and profile summary", 
   assert.match(root.innerHTML, /Сводка персонажа/);
 });
 
-test("UX-R6 flag remains opt-in and Sara sheet applies by shell", () => {
+test("UX-R6 explicit Aurelia sheet remains opt-in outside sheet screen", () => {
   setSaraUxV12(false);
   const body = { classList: { toggle() {} } };
   const page = { dataset: { screen: "sheet", characterId: "aurelia" }, style: {} };
-  assert.equal(applySaraUxV12({ page, body }), false);
+  assert.equal(applySaraUxV12({ page, body }), true);
   assert.equal(setSaraUxV12(false), false);
   assert.equal(applySaraUxV12({
     page: { dataset: { screen: "characters", characterId: "aurelia" }, style: {} },

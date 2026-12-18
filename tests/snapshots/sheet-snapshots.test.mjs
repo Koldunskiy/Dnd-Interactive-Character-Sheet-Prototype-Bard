@@ -123,12 +123,6 @@ test("character profile snapshots: Sara sheet", () => {
   }, "sheet");
 });
 
-test("character profile snapshots: Aurelia legacy", () => {
-  checkSnapshot(aurelia, "aurelia", {
-    "Аурелия": "Character Two",
-  }, "legacy");
-});
-
 test("Sara profile editing snapshot", () => {
   setProfileEditingForSnapshot("sara-velaris");
   setSaraUxV12(true);
