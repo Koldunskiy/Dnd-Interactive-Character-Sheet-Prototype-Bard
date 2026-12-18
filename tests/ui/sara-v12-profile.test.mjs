@@ -90,6 +90,10 @@ test("V12 Aurelia shell uses full profile tables and non-roll skill markup", () 
     assert.equal((root.innerHTML.match(/data-open-character-roll/g) ?? []).length, 0);
     assert.match(root.innerHTML, /data-sara-skill-search/);
     assert.equal((root.innerHTML.match(/profile-skill-card--editing/g) ?? []).length, 18);
+    assert.equal((root.innerHTML.match(/class="stats five/g) ?? []).length, 1);
+    assert.equal((root.innerHTML.match(/class="stats three"/g) ?? []).length, 1);
+    assert.doesNotMatch(root.innerHTML, /profile-summary-tiles|profile-passive-senses/);
+    assert.equal((root.innerHTML.match(/Сводка персонажа/g) ?? []).length, 1);
   } finally {
     setSaraUxV12(false);
     if (previousDocument === undefined) delete globalThis.document;

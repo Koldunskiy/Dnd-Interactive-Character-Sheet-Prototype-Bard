@@ -960,6 +960,12 @@ export function renderProfile(root, character, derived) {
   const editing = isProfileEditing(characterId);
   const speedFeet = derived?.monk?.speedFeet ?? character.combat?.speedFeet ??
     character.raceDetails?.speedFeet;
+  const passiveInsight = getClassModule(characterId) === "monk"
+    ? derived?.passiveInsight
+    : 10 + Number(derived?.skills?.insight ?? 0);
+  const passiveInvestigation = getClassModule(characterId) === "monk"
+    ? derived?.passiveInvestigation
+    : 10 + Number(derived?.skills?.investigation ?? 0);
   const heroStats = (isSara ? [
     renderLevelControl(profile.level, editing, characterId),
     renderHeroStat("КД", derived?.armorClass ?? "—"),
@@ -1022,18 +1028,19 @@ export function renderProfile(root, character, derived) {
     </div>
     <div class="main aurelia-profile-shell">
       ${editing ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>Изменения характеристик пересчитываются сразу.</div>` : ""}
-      <section class="profile-summary-tiles" aria-label="Основные показатели">
-        ${renderHeroStat("Уровень", profile.level ?? "—")}
-        ${renderHeroStat("КД", derived?.armorClass ?? "—")}
-        ${renderHeroStat("Скорость", Number.isFinite(speedFeet) ? `${speedFeet} фт` : "—")}
-        ${renderHeroStat("Мастерство", formatSigned(derived?.proficiencyBonus))}
-        ${renderHeroStat("Инициатива", derived?.formattedInitiative ?? "—")}
-      </section>
-      <section class="profile-summary-tiles profile-passive-senses" data-sara-key="profile-passives" aria-label="Пассивные чувства">
-        ${renderHeroStat("Восприятие", derived?.passivePerception ?? "—")}
-        ${renderHeroStat("Проницательность", derived?.passiveInsight ?? "—")}
-        ${renderHeroStat("Расследование", derived?.passiveInvestigation ?? "—")}
-      </section>
+      <div class="stats five${editing ? " stats--editing" : ""}">
+        <div class="hero-stat-card stat level-stat-card"><span class="stat-icon" aria-hidden="true">${icon("flag")}</span><small>Уровень</small><b>${escapeHtml(profile.level ?? "—")}</b></div>
+        <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("shield")}</span><small>КД</small><b>${escapeHtml(derived?.armorClass ?? "—")}</b></div>
+        <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("wind")}</span><small>Скорость</small><b>${escapeHtml(Number.isFinite(speedFeet) ? `${speedFeet}` : "—")}</b></div>
+        <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("plus")}</span><small>Мастерство</small><b>${escapeHtml(formatSigned(derived?.proficiencyBonus))}</b></div>
+        <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("d20")}</span><small>Инициатива</small><b>${escapeHtml(derived?.formattedInitiative ?? "—")}</b></div>
+      </div>
+      <div class="profile-passives-heading">Пассивные чувства</div>
+      <div class="stats three" data-sara-key="profile-passives">
+        <div class="hero-stat-card stat"><small>Восприятие</small><b>${escapeHtml(derived?.passivePerception ?? "—")}</b></div>
+        <div class="hero-stat-card stat"><small>Проницательность</small><b>${escapeHtml(passiveInsight ?? "—")}</b></div>
+        <div class="hero-stat-card stat"><small>Расследование</small><b>${escapeHtml(passiveInvestigation ?? "—")}</b></div>
+      </div>
       ${profile.summary ? `<details class="profile-summary-shell profile-responsive-disclosure" data-profile-disclosure="hero-summary" open><summary class="profile-disclosure-summary">Сводка персонажа</summary><p>${escapeHtml(profile.summary)}</p></details>` : ""}
     </div>
     ` : `<section class="panel-section panel-section--hero" data-sara-key="profile-summary">
