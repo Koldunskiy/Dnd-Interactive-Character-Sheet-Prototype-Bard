@@ -872,6 +872,10 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five .hero-stat-card.stat smal
   line-height: 1.15;
 }
 
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five.stats--editing .hero-stat-card.stat small {
+  font-size: 12px;
+}
+
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-stat-card.stat .level-stat-row__controls {
   order: 3;
   margin-top: 4px;

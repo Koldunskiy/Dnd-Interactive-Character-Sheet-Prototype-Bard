@@ -88,6 +88,10 @@ test("profile source guards keep five tiles and full skill groups", () => {
   assert.match(labels[0].body, /font-size:\s*11px/);
   assert.match(labels[0].body, /white-space:\s*nowrap/);
 
+  const editingLabels = findCssBlocks([".stats.five.stats--editing .hero-stat-card.stat small"]);
+  assert.equal(editingLabels.length, 1);
+  assert.match(editingLabels[0].body, /font-size:\s*12px/);
+
   const skillGrid = findCssBlocks([".profile-skill-grid"]);
   assert.equal(skillGrid.length, 1);
   assert.match(skillGrid[0].body, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
