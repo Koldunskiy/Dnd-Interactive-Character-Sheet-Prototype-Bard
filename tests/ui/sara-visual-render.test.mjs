@@ -10,6 +10,7 @@ import {
 } from "../../scripts/render/render-profile.js";
 import { getSaraHudModel, renderSaraHud } from "../../scripts/render/sara-hud.js";
 import { renderBattleConsole } from "../../scripts/render/render-battle-console.js";
+import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 import {
   captureMovingItemStates,
   renderInventoryMarkup,
@@ -342,6 +343,7 @@ test("profile shows effective Sara ability values without changing base stats an
     assert.match(root.innerHTML, /60 футов · в обычной и магической темноте/);
     assert.doesNotMatch(root.innerHTML, /Подраса|Сопротивления|undefined|null|\[object Object\]/);
   } finally {
+    setSaraUxV12(false);
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
     if (previousWindow === undefined) delete globalThis.window;
@@ -354,13 +356,15 @@ test("Aurelia profile uses its derived ability values and effective movement wit
   const previousWindow = globalThis.window;
   globalThis.document = {
     querySelectorAll: () => [],
-    querySelector: () => ({ dataset: { characterId: "aurelia" } }),
+    querySelector: () => ({ dataset: { characterId: "aurelia-legacy-fixture" } }),
   };
   globalThis.window = {
     matchMedia: () => ({ matches: true, addEventListener() {} }),
   };
   try {
+    setSaraUxV12(false);
     const state = structuredClone(aurelia);
+    state.profile.id = "aurelia-legacy-fixture";
     state.ui ??= {};
     state.ui.abilitiesEditable = false;
     const derived = getDerivedStats(state);

@@ -123,8 +123,10 @@ test("character profile snapshots: Sara sheet", () => {
   }, "sheet");
 });
 
-test("character profile snapshots: Aurelia legacy", () => {
-  checkSnapshot(aurelia, "aurelia", {
+test("character profile snapshots: Aurelia legacy fixture", () => {
+  const legacyFixture = structuredClone(aurelia);
+  legacyFixture.profile.id = "aurelia-legacy-fixture";
+  checkSnapshot(legacyFixture, "aurelia", {
     "Аурелия": "Character Two",
   }, "legacy");
 });

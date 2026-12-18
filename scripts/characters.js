@@ -10,7 +10,7 @@ export const CHARACTER_DESCRIPTORS = Object.freeze({
     rulesetId: "bard-2014-swords",
     dataModule: "data/character.js",
     classModule: "bard",
-    ui: Object.freeze({ shell: "legacy", theme: "wine-gold" }),
+    ui: Object.freeze({ shell: "sheet", theme: "wine-gold" }),
     capabilities: Object.freeze({
       battleConsole: false,
       techniques: false,

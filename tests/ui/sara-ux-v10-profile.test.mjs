@@ -9,6 +9,7 @@ import {
   toggleProfileEditing,
   resetProfileEditing,
 } from "../../scripts/render/render-profile.js";
+import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 
 function withProfileDom(fn) {
   const previousDocument = globalThis.document;
@@ -98,7 +99,10 @@ test("S4: editing controls and Aurelia branch remain intact", () => {
     };
     try {
       const root = { innerHTML: "" };
-      renderProfile(root, structuredClone(aurelia), getDerivedStats(aurelia));
+      const fixture = structuredClone(aurelia);
+      fixture.profile.id = "aurelia-legacy-fixture";
+      setSaraUxV12(false);
+      renderProfile(root, fixture, getDerivedStats(fixture));
       assert.match(root.innerHTML, /class="profile-ability-grid"/);
       assert.doesNotMatch(root.innerHTML, /profile-ability-row|profile-skill-card--button|sara-tab-heading/);
     } finally {

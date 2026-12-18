@@ -12,9 +12,9 @@ import {
   setSaraUxV12,
 } from "../../scripts/render/shared/sara-ux-flag.js";
 
-test("UX-R6 Aurelia remains legacy until preview flip", () => {
-  assert.equal(usesSheetShell("aurelia", "legacy"), true);
-  assert.equal(usesSheetShell("aurelia", "sheet"), false);
+test("UX-R6 Aurelia preview flip enables sheet shell", () => {
+  assert.equal(usesSheetShell("aurelia", "sheet"), true);
+  assert.equal(usesSheetShell("aurelia", "legacy"), false);
   assert.equal(usesSheetShell("sara-velaris", "sheet"), true);
 
   setSaraUxV12(false);
@@ -30,8 +30,10 @@ test("UX-R6 Aurelia remains legacy until preview flip", () => {
     matchMedia: () => ({ matches: true, addEventListener() {}, addListener() {} }),
   };
   try {
-    resetProfileEditing("aurelia");
-    renderProfile(legacy, structuredClone(aurelia), getDerivedStats(aurelia));
+    const fixture = structuredClone(aurelia);
+    fixture.profile.id = "aurelia-legacy-fixture";
+    resetProfileEditing(fixture.profile.id);
+    renderProfile(legacy, fixture, getDerivedStats(fixture));
   } finally {
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
@@ -80,7 +82,7 @@ test("UX-R6 flag remains opt-in and Sara sheet applies by shell", () => {
   setSaraUxV12(false);
   const body = { classList: { toggle() {} } };
   const page = { dataset: { screen: "sheet", characterId: "aurelia" }, style: {} };
-  assert.equal(applySaraUxV12({ page, body }), false);
+  assert.equal(applySaraUxV12({ page, body }), true);
   assert.equal(setSaraUxV12(false), false);
   assert.equal(applySaraUxV12({
     page: { dataset: { screen: "characters", characterId: "aurelia" }, style: {} },
