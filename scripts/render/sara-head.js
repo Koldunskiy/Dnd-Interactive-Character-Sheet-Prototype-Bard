@@ -16,6 +16,24 @@ export function nextCompactState(current, y) {
   return Boolean(current);
 }
 
+export function ensureSaraHeadAvatar(brand, characterId, name) {
+  let avatar = brand.querySelector(".sara-head__ava");
+  if (!avatar) {
+    avatar = document.createElement("button");
+    avatar.type = "button";
+    avatar.className = "ava sara-head__ava";
+    avatar.dataset.portraitPick = "";
+    avatar.dataset.saraHead = "";
+    avatar.setAttribute("aria-label", "Портрет: изменить");
+    avatar.innerHTML = `<span class="ava-portrait-frame"><span class="ava-initial"></span><span class="ava-media-slot"></span></span><span class="cam">${icon("cam", { size: "sm" })}</span>`;
+    avatar.addEventListener("click", () => openPortraitEditor(characterId, avatar.querySelector(".ava-initial")?.textContent ?? "С"));
+    brand.prepend(avatar);
+  }
+  const initial = avatar.querySelector(".ava-initial");
+  if (initial) initial.textContent = name.trim().charAt(0).toLocaleUpperCase("ru-RU");
+  return avatar;
+}
+
 function syncHeadHeight(topbar) {
   document.documentElement.style.setProperty("--sx-head-h", `${topbar.offsetHeight}px`);
 }
@@ -54,20 +72,7 @@ export function renderSaraHead(state) {
   const characterId = state.profile.id;
   const name = state.profile?.name ?? "Безымянный персонаж";
   const heading = brand.querySelector("#heroName");
-  let avatar = brand.querySelector(".sara-head__ava");
-  if (!avatar) {
-    avatar = document.createElement("button");
-    avatar.type = "button";
-    avatar.className = "ava sara-head__ava";
-    avatar.dataset.portraitPick = "";
-    avatar.dataset.saraHead = "";
-    avatar.setAttribute("aria-label", "Портрет: изменить");
-    avatar.innerHTML = `<span class="ava-portrait-frame"><span class="ava-initial"></span><span class="ava-media-slot"></span></span><span class="cam">${icon("cam", { size: "sm" })}</span>`;
-    avatar.addEventListener("click", () => openPortraitEditor(characterId, avatar.querySelector(".ava-initial")?.textContent ?? "С"));
-    brand.prepend(avatar);
-  }
-  const initial = avatar.querySelector(".ava-initial");
-  if (initial) initial.textContent = name.trim().charAt(0).toLocaleUpperCase("ru-RU");
+  const avatar = ensureSaraHeadAvatar(brand, characterId, name);
   let tags = brand.querySelector(".sara-head__tags");
   if (!tags && heading) {
     tags = document.createElement("div");
