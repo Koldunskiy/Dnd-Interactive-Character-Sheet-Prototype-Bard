@@ -156,6 +156,28 @@ test("H-03 shell avatars preserve initials and Aurelia default portrait", () => 
   }
 });
 
+test("J-03 profile five-tile width fits 360px labels", () => {
+  const pageWidth = 360;
+  const sheetPadding = 0;
+  const pageBorder = 0;
+  const mainPadding = 0;
+  const tilePadding = 0;
+  const tileBorder = 0;
+  const gap = 3 * 4;
+  const tileWidth = (pageWidth - sheetPadding - pageBorder - mainPadding - gap) / 5;
+  const innerTileWidth = tileWidth - tilePadding - tileBorder;
+  assert.equal(innerTileWidth, 69.6);
+  const labelWidthAt11 = {
+    "Уровень": 42,
+    "Мастерство": 55,
+    "Инициатива": 58,
+    "Скорость": 48,
+  };
+  for (const [label, width] of Object.entries(labelWidthAt11)) {
+    assert.ok(width + 1 <= innerTileWidth, `${label} needs 11px guard`);
+  }
+});
+
 test("H-08 bottom navigation widths fit 360px", () => {
   const width = 360;
   for (const count of [5, 6, 7]) {
