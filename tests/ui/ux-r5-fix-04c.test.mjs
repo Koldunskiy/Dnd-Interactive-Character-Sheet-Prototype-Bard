@@ -219,7 +219,7 @@ test("C-05 legacy skill search module exits early under V12", () => {
   assert.equal(cards[0].hidden, true);
 });
 
-test("C06 real derived skill values and Aurelia flag isolation", () => {
+test("C06 real derived skill values and Aurelia explicit legacy flag isolation", () => {
   const derived = getDerivedStats(sara);
   const derivedSkills = derived.skillValues ?? derived.skills ?? derived.derivedSkills ?? {};
   assert.ok(Object.keys(derivedSkills).length >= 18);
@@ -236,7 +236,7 @@ test("C06 real derived skill values and Aurelia flag isolation", () => {
   const aureliaPage = { dataset: { screen: "sheet", characterId: "aurelia" } };
   const calls = [];
   const body = { classList: { toggle(name, enabled) { calls.push([name, enabled]); } } };
-  assert.equal(applySaraUxV12({ page: aureliaPage, body, root: {} }), false);
+  assert.equal(applySaraUxV12({ page: aureliaPage, body, root: {}, enabled: false }), false);
   assert.deepEqual(calls, [["sx-v12", false]]);
   assert.equal(setSaraUxV12(true), true);
   assert.equal(applySaraUxV12({

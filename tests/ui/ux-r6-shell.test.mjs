@@ -12,9 +12,9 @@ import {
   setSaraUxV12,
 } from "../../scripts/render/shared/sara-ux-flag.js";
 
-test("UX-R6 Aurelia remains classic in descriptors and legacy rendering", () => {
+test("UX-R6 Aurelia remains legacy until preview flip", () => {
   assert.equal(usesSheetShell("aurelia", "classic"), true);
-  assert.equal(usesSheetShell("aurelia", "sara"), false);
+  assert.equal(usesSheetShell("aurelia", "sheet"), false);
   assert.equal(usesSheetShell("sara-velaris", "sara"), true);
 
   setSaraUxV12(false);
@@ -81,6 +81,11 @@ test("UX-R6 flag remains opt-in and Sara sheet applies by shell", () => {
   const body = { classList: { toggle() {} } };
   const page = { dataset: { screen: "sheet", characterId: "aurelia" }, style: {} };
   assert.equal(applySaraUxV12({ page, body }), false);
+  assert.equal(setSaraUxV12(false), false);
+  assert.equal(applySaraUxV12({
+    page: { dataset: { screen: "characters", characterId: "aurelia" }, style: {} },
+    body,
+  }), false);
   assert.equal(setSaraUxV12(true), true);
   assert.equal(setSaraUxV12(false), false);
   assert.equal(applySaraUxV12({

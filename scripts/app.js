@@ -22,6 +22,7 @@ import {
 import {
   CHARACTER_DESCRIPTORS,
   getCharacterDescriptor,
+  getClassModule,
   hasCapability,
   usesSheetShell,
 } from "./characters.js";
@@ -73,6 +74,10 @@ import {
 } from "./render/render-inventory.js";
 import { renderSpellLibrary } from "./render/render-spell-library.js";
 import {
+  renderArmorClassBreakdown,
+  renderInfusionsPanel,
+} from "./render/render-infusions.js";
+import {
   renderTechniquesPanel,
   clearTechniqueDrafts,
   hasChangedTechniqueDraft
@@ -84,6 +89,10 @@ import {
   validateNoteEntries,
 } from "./lore-notes.js";
 import { getSpellPersonalHint } from "./rules/reference.js";
+import {
+  adjustArtificerResource,
+  restoreArtificerResources,
+} from "./rules/artificer.js";
 import { buildCharacterSpellCollections } from "./selectors/spellcasting.js";
 import {
   applyResolvedTheme,
@@ -112,6 +121,7 @@ let isSheetVisible = false;
 let presentationOwner = null;
 let saraFocusModeBound = false;
 const boundElements = new WeakSet();
+const boundArtificerResourceRoots = new WeakSet();
 
 function newFunctionalOperationId(prefix) {
   return globalThis.crypto?.randomUUID?.() ??
@@ -296,6 +306,26 @@ function bindActionButtons(root = document) {
       const target = event.currentTarget;
       if (!isActiveSheetTarget(target)) return;
       const action = target.dataset.action;
+      if (action === "long-rest" &&
+          getClassModule(getState().profile?.id) === "artificer") {
+        askConfirmation(
+          "Долгий отдых восстановит ячейки заклинаний и ресурсы изобретателя. Остальные показатели листа не изменятся. Продолжить?",
+          (confirmed) => {
+            if (!confirmed || !isActiveSheetTarget(target)) return;
+            const context = getSessionContext();
+            const result = updateSessionState(context, (draft) => {
+              return restoreArtificerResources(draft);
+            }, {
+              operationId: newFunctionalOperationId("artificer-long-rest"),
+              metadata: { kind: "artificer-long-rest" },
+            });
+            if (result.status === "rejected" && result.reason !== "stale-session") {
+              showPersistenceWarning(`Долгий отдых не выполнен: ${result.reason}`);
+            }
+          },
+        );
+        return;
+      }
       if (["short-rest", "long-rest"].includes(action) &&
           hasCapability(getState().profile?.id, "techniques")) {
         const opened = openSaraBattleCommand("completed-rest", target, {
@@ -641,6 +671,26 @@ function bindSpellsControls(root = document) {
   bindClickAction(root, "[data-spells-toggle]", "spells-toggle-expand");
 }
 
+function bindArtificerResourceControls() {
+  const panel = document.getElementById("infusionsPanel");
+  if (!panel || boundArtificerResourceRoots.has(panel)) return;
+  panel.addEventListener("click", (event) => {
+    const target = event.target?.closest?.("[data-artificer-resource][data-artificer-delta]");
+    if (!target || !panel.contains(target) || !isActiveSheetTarget(target) ||
+        getClassModule(getState().profile?.id) !== "artificer" ||
+        !usesSheetShell(getState().profile?.id, "sheet")) return;
+    const resourceId = target.dataset.artificerResource;
+    const delta = Number(target.dataset.artificerDelta);
+    if (!["flashOfGenius", "defensiveField", "spellStoringItem"].includes(resourceId) ||
+        !Number.isInteger(delta) || Math.abs(delta) !== 1) return;
+    updateCurrentSession((draft) => {
+      adjustArtificerResource(draft, resourceId, delta);
+      return draft;
+    }, { kind: "artificer-resource-adjust", resourceId, delta });
+  });
+  boundArtificerResourceRoots.add(panel);
+}
+
 function bindMeleeControls(root = document) {
   bindClickAction(root, "[data-melee-toggle]", "melee-toggle-expand");
 }
@@ -798,6 +848,7 @@ function bindUi(root = document) {
   bindSpellsControls(root);
   bindMeleeControls(root);
   bindLoreNoteControls();
+  bindArtificerResourceControls();
   bindSpellSlotSelectors();
   bindSaraFilters();
 }
@@ -924,6 +975,15 @@ function renderApp() {
   if (sceneControls) sceneControls.replaceChildren();
 
   renderProfile(profilePanel, state, derived);
+  const armorBreakdown = renderArmorClassBreakdown(state, derived);
+  if (profilePanel && armorBreakdown) {
+    profilePanel.insertAdjacentHTML("beforeend", armorBreakdown);
+  }
+  const infusionsPanel = document.getElementById("infusionsPanel");
+  if (infusionsPanel) {
+    const infusionMarkup = renderInfusionsPanel(state);
+    if (infusionsPanel.innerHTML !== infusionMarkup) infusionsPanel.innerHTML = infusionMarkup;
+  }
   renderMeleePanel(state, derived);
   renderTechniquesPanel(state);
   renderSpells(spellsPanel, state, derived);

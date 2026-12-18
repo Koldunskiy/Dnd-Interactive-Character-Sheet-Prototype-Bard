@@ -1,5 +1,6 @@
 import { character as aurelia } from "../data/character.js";
 import { sara } from "../data/sara.js";
+import { edvin } from "../data/edvin.js";
 
 export const CHARACTER_DESCRIPTORS = Object.freeze({
   aurelia: Object.freeze({
@@ -35,6 +36,23 @@ export const CHARACTER_DESCRIPTORS = Object.freeze({
       infusions: false
     }),
     tabs: Object.freeze(["profile", "melee", "techniques", "inventory", "lore"])
+  }),
+  "edvin-kholt": Object.freeze({
+    id: "edvin-kholt",
+    defaults: edvin,
+    storageKey: "character-sheet:edvin-kholt:v1",
+    rulesetId: "artificer-armorer-2014",
+    dataModule: "data/edvin.js",
+    classModule: "artificer",
+    ui: Object.freeze({ shell: "sheet", theme: "teal-slate" }),
+    capabilities: Object.freeze({
+      battleConsole: false,
+      techniques: false,
+      spells: true,
+      spellLibrary: true,
+      infusions: true
+    }),
+    tabs: Object.freeze(["profile", "melee", "spells", "inventory", "lore", "spell-library", "infusions"])
   })
 });
 

@@ -13,18 +13,21 @@ import { renderInventoryMarkup } from "../../scripts/render/render-inventory.js"
 import { renderSaraLoreMarkup } from "../../scripts/render/render-lore.js";
 import { renderBattleConsole } from "../../scripts/render/render-battle-console.js";
 import { getSaraHudModel, renderSaraHud } from "../../scripts/render/sara-hud.js";
-import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
+import {
+  isSaraUxV12,
+  setSaraUxV12,
+} from "../../scripts/render/shared/sara-ux-flag.js";
 import * as tech from "../../scripts/render/render-techniques.js";
 import { normalizeNames } from "../helpers/snapshot.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const snapshotRoot = here;
 
-function renderProfileSnapshot(character) {
+function renderProfileSnapshot(character, shell) {
   const previousDocument = globalThis.document;
   const previousWindow = globalThis.window;
-  const previousV12 = character.profile.id !== "aurelia";
-  if (previousV12) setSaraUxV12(true);
+  const previousV12 = isSaraUxV12();
+  setSaraUxV12(shell === "sheet");
   globalThis.document = {
     activeElement: null,
     querySelectorAll: () => [],
@@ -45,7 +48,8 @@ function renderProfileSnapshot(character) {
     renderProfile(root, structuredClone(character), getDerivedStats(character));
     return root.innerHTML;
   } finally {
-    if (previousV12) setSaraUxV12(false);
+    setSaraUxV12(previousV12);
+    assert.equal(isSaraUxV12(), previousV12);
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
     if (previousWindow === undefined) delete globalThis.window;
@@ -53,9 +57,14 @@ function renderProfileSnapshot(character) {
   }
 }
 
-function checkSnapshot(character, directory, renameMap) {
+function checkSnapshot(character, directory, renameMap, shell) {
   const snapshotPath = path.join(snapshotRoot, directory, "profile.html");
-  const html = normalizeNames(renderProfileSnapshot(character), renameMap);
+  const html = normalizeNames(renderProfileSnapshot(character, shell), renameMap);
+  if (shell === "sheet") {
+    assert.match(html, /data-sara-skills-content|aurelia-profile-shell/);
+  } else {
+    assert.doesNotMatch(html, /data-sara-skills-content|aurelia-profile-shell/);
+  }
   if (process.env.UPDATE_SNAPSHOTS === "1") {
     fs.mkdirSync(path.dirname(snapshotPath), { recursive: true });
     fs.writeFileSync(snapshotPath, html, "utf8");
@@ -106,17 +115,17 @@ function renderTechniquesSnapshot(character) {
   }
 }
 
-test("character profile snapshots: Sara", () => {
+test("character profile snapshots: Sara sheet", () => {
   checkSnapshot(sara, "sara", {
     "Ссаэйрра «Сара» Веларис": "Character One",
     "Сара Веларис": "Character One",
-  });
+  }, "sheet");
 });
 
-test("character profile snapshots: Aurelia", () => {
+test("character profile snapshots: Aurelia legacy", () => {
   checkSnapshot(aurelia, "aurelia", {
     "Аурелия": "Character Two",
-  });
+  }, "legacy");
 });
 
 test("Sara profile editing snapshot", () => {

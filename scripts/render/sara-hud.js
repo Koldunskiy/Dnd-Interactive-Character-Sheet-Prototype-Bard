@@ -3,7 +3,7 @@ import { getActionBudget } from "../battle/model.js";
 import { escapeHtml } from "./shared/spell-card.js";
 import { icon } from "./icons.js";
 import { concentrationLabelRu } from "../presentation/ru.js";
-import { hasCapability } from "../characters.js";
+import { getClassModule, hasCapability } from "../characters.js";
 import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
 
 export function getSaraHudModel(state, derived = getDerivedStats(state)) {
@@ -11,28 +11,25 @@ export function getSaraHudModel(state, derived = getDerivedStats(state)) {
 }
 
 export function getSheetHudModel(state, derived = getDerivedStats(state)) {
+  const classModule = getClassModule(state?.profile?.id);
   const budget = getActionBudget(state);
   const effects = Array.isArray(state?.ui?.activeEffects)
     ? state.ui.activeEffects.filter((effect) =>
       effect && typeof effect === "object" && typeof effect.name === "string" &&
       effect.name.trim())
     : [];
-  return {
+  const shared = {
     profileId: state?.profile?.id ?? null,
     hp: derived.currentHitPoints,
     maxHp: derived.maxHitPoints,
     tempHp: derived.tempHitPoints,
     armorClass: derived.armorClass,
-    ki: derived.ki,
-    practiced: derived.practiced,
     spellSlots: Array.isArray(derived.spellSlots) ? derived.spellSlots.map((slot) => ({
       level: slot.level,
       max: slot.max,
       used: slot.used,
       available: slot.available,
     })) : [],
-    bardicInspiration: derived.bardicInspiration ?? null,
-    speed: derived.monk?.speedFeet,
     actionAvailable: budget.actionAvailable,
     bonusActionAvailable: budget.bonusActionAvailable,
     reactionAvailable: budget.reactionAvailable,
@@ -53,6 +50,25 @@ export function getSheetHudModel(state, derived = getDerivedStats(state)) {
     effects: effects.map(({ name, source, duration, notes }) => ({
       name, source, duration, notes,
     })),
+  };
+  if (classModule === "monk") {
+    return {
+      ...shared,
+      ki: derived.ki,
+      practiced: derived.practiced,
+      speed: derived.monk?.speedFeet,
+      bardicInspiration: derived.bardicInspiration ?? null,
+    };
+  }
+  if (classModule === "artificer") {
+    return {
+      ...shared,
+      artificerResources: state?.combat?.artificerResources ?? {},
+    };
+  }
+  return {
+    ...shared,
+    bardicInspiration: derived.bardicInspiration ?? null,
   };
 }
 
@@ -82,6 +98,20 @@ export function renderSaraHud(model, {
   showZeroHpBanner = false,
   quickActionsMarkup = "",
 } = {}) {
+if (getClassModule(model.profileId) === "artificer") {
+    const slots = (model.spellSlots ?? [])
+      .map((slot) => `${slot.level} круг: ${slot.available} / ${slot.max}`)
+      .join(" · ");
+    const resources = model.artificerResources ?? {};
+    const resource = (label, entry) =>
+      `<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(entry?.current ?? "—")} / ${escapeHtml(entry?.max ?? "—")}</strong></div>`;
+    return `<section class="battle-hud battle-hud--sheet" aria-label="Ресурсы листа">
+      <div><span>ХП</span><strong>${escapeHtml(model.hp)} / ${escapeHtml(model.maxHp)}</strong></div>
+      <div><span>Ячейки заклинаний</span><strong>${slots || "—"}</strong></div>
+      ${resource("Проблеск гения", resources.flashOfGenius)}
+      ${resource("Защитное поле", resources.defensiveField)}
+    </section>`;
+  }
   if (model.profileId && !hasCapability(model.profileId, "battleConsole")) {
     if (isSaraUxV12()) {
       const slotText = (model.spellSlots ?? [])

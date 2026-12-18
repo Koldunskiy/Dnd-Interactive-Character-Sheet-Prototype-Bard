@@ -1,0 +1,237 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+import { edvin } from "../../data/edvin.js";
+import { ARTIFICER_SPELLS } from "../../data/artificer-spells.js";
+import {
+  adjustArtificerResource,
+  restoreArtificerResources,
+} from "../../scripts/rules/artificer.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
+import { getCharacterDescriptor, usesSheetShell } from "../../scripts/characters.js";
+import { openCharacterSession } from "../../scripts/state.js";
+import { loadCharacterState } from "../../scripts/storage.js";
+import { findMissingSpellIds } from "../../scripts/selectors/spellcasting.js";
+import { getSheetHudModel, renderSaraHud } from "../../scripts/render/sara-hud.js";
+import {
+  renderArmorClassBreakdown,
+  renderInfusionsPanel,
+} from "../../scripts/render/render-infusions.js";
+
+test("Artificer level-13 derived values and armor source sum", () => {
+  const derived = getDerivedStats(structuredClone(edvin));
+  assert.equal(derived.armorClass, 25);
+  assert.equal(derived.acSources.reduce((sum, source) => sum + source.value, 0), 25);
+  assert.equal(derived.savingThrows.constitution, 9);
+  assert.equal(derived.savingThrows.intelligence, 11);
+  assert.equal(derived.maxHitPoints, 133);
+  assert.equal(derived.initiative, 2);
+  assert.equal(derived.initiativeAdvantage, true);
+  assert.equal(derived.passivePerception, 15);
+  assert.equal(derived.skillDisadvantages.stealth, "Помеха из-за тяжёлого доспеха.");
+  assert.equal(derived.spellSaveDc, 18);
+  assert.equal(derived.spellAttackBonus, 10);
+  assert.deepEqual(
+    Object.fromEntries([
+      "perception", "arcana", "insight", "persuasion", "sleightOfHand",
+      "investigation", "history", "nature", "religion", "acrobatics", "stealth",
+      "survival", "medicine", "animalHandling", "athletics", "performance",
+      "intimidation", "deception",
+    ].map((id) => [id, derived.skills[id]])),
+    {
+      perception: 5,
+      arcana: 10,
+      insight: 5,
+      persuasion: 4,
+      sleightOfHand: 7,
+      investigation: 5,
+      history: 5,
+      nature: 5,
+      religion: 5,
+      acrobatics: 2,
+      stealth: 2,
+      survival: 0,
+      medicine: 0,
+      animalHandling: 0,
+      athletics: -1,
+      performance: -1,
+      intimidation: -1,
+      deception: -1,
+    },
+  );
+  assert.deepEqual(derived.spellSlots.map(({ max }) => max), [4, 3, 3, 1]);
+  assert.equal(derived.preparedLimit, 11);
+  assert.equal(derived.preparedCount, 8);
+  assert.equal(derived.preparedFreeCount, 3);
+  assert.deepEqual(
+    derived.weapons.map(({ name, attackBonus, damageDice, damageBonus }) =>
+      [name, attackBonus, damageDice, damageBonus]),
+    [
+      ["Громовые перчатки", 12, "1d8", 7],
+      ["Копьё", 5, "1d6", -1],
+      ["Кинжал", 7, "1d4", 2],
+      ["Громовые перчатки без инфузии", 10, "1d8", 5],
+      ["Лёгкий арбалет", 7, "1d8", 2],
+    ],
+  );
+  assert.equal(derived.attacksPerAttackAction, 2);
+});
+
+test("Artificer scale armor derives AC 23; unsupported levels omit spell limits", () => {
+  const scale = structuredClone(edvin);
+  scale.inventory.items.find((item) => item.id === "plate-armor").equipped = false;
+  scale.inventory.items.find((item) => item.id === "scale-armor").equipped = true;
+  scale.artificer.infusions.find((infusion) => infusion.id === "chest-enhanced-defense").itemId = "scale-armor";
+  const scaleDerived = getDerivedStats(scale);
+  assert.equal(scaleDerived.armorClass, 23);
+  assert.equal(scaleDerived.acSources.reduce((sum, source) => sum + source.value, 0), 23);
+
+  const inactiveArmorInfusion = structuredClone(edvin);
+  inactiveArmorInfusion.artificer.infusions.find(
+    (infusion) => infusion.id === "chest-enhanced-defense",
+  ).status = "Неактивна";
+  assert.equal(getDerivedStats(inactiveArmorInfusion).armorClass, 23);
+
+  const reassignedShieldInfusion = structuredClone(edvin);
+  reassignedShieldInfusion.artificer.infusions.find(
+    (infusion) => infusion.id === "shield-enhanced-defense",
+  ).itemId = "plate-armor";
+  assert.equal(getDerivedStats(reassignedShieldInfusion).armorClass, 23);
+
+  const unequipped = structuredClone(edvin);
+  unequipped.inventory.items.find((item) => item.id === "plate-armor").equipped = false;
+  const noArmorDerived = getDerivedStats(unequipped);
+  assert.equal(noArmorDerived.armorClass, 17);
+  assert.equal(noArmorDerived.acSources.reduce((sum, source) => sum + source.value, 0), 17);
+
+  unequipped.inventory.items.find((item) => item.id === "shield").equipped = false;
+  unequipped.inventory.items.find((item) => item.id === "ring-of-protection").equipped = false;
+  const unequippedDerived = getDerivedStats(unequipped);
+  assert.equal(unequippedDerived.armorClass, 12);
+  assert.equal(
+    unequippedDerived.acSources.reduce((sum, source) => sum + source.value, 0),
+    12,
+  );
+
+  const unsupported = structuredClone(edvin);
+  unsupported.profile.level = 12;
+  const derived = getDerivedStats(unsupported);
+  assert.equal(derived.unsupportedLevel, true);
+  assert.deepEqual(derived.spellSlots, []);
+  assert.equal(derived.preparedLimit, null);
+});
+
+test("Artificer resource controls clamp adjustments and long rest restores resources and slots", () => {
+  const character = structuredClone(edvin);
+  const genius = character.combat.artificerResources.flashOfGenius;
+  genius.current = 4;
+  assert.equal(adjustArtificerResource(character, "flashOfGenius", -1), true);
+  assert.equal(genius.current, 3);
+  assert.equal(adjustArtificerResource(character, "flashOfGenius", -1), true);
+  assert.equal(adjustArtificerResource(character, "flashOfGenius", -1), true);
+  assert.equal(adjustArtificerResource(character, "flashOfGenius", -1), true);
+  assert.equal(adjustArtificerResource(character, "flashOfGenius", -1), true);
+  assert.equal(genius.current, 0);
+  assert.equal(adjustArtificerResource(character, "flashOfGenius", -1), true);
+  assert.equal(genius.current, 0);
+  assert.equal(adjustArtificerResource(character, "flashOfGenius", 1), true);
+  assert.equal(genius.current, 1);
+  assert.equal(adjustArtificerResource(character, "unknown", 1), false);
+  assert.equal(adjustArtificerResource(character, "flashOfGenius", 2), false);
+
+  character.spellcasting.slotsUsed = { 1: { used: 4 }, 2: { used: 2 } };
+  character.combat.artificerResources.defensiveField.current = 0;
+  restoreArtificerResources(character);
+  assert.equal(genius.current, genius.max);
+  assert.equal(
+    character.combat.artificerResources.defensiveField.current,
+    character.combat.artificerResources.defensiveField.max,
+  );
+  assert.deepEqual(character.spellcasting.slotsUsed, {});
+});
+
+test("Edvin spell IDs are in the runtime library and descriptor ruleset is validated", () => {
+  assert.deepEqual(findMissingSpellIds(edvin), []);
+  assert.deepEqual(ARTIFICER_SPELLS.map((spell) => spell.id), [
+    "shocking-grasp-2014",
+    "fire-bolt-2014",
+    "catapult-2014",
+    "expeditious-retreat-2014",
+    "absorb-elements-2014",
+    "haste-2014",
+    "revivify-2014",
+    "mordenkainens-faithful-hound-2014",
+    "magic-missile-2014",
+    "lightning-bolt-2014",
+    "fire-shield-2014",
+  ]);
+  const descriptor = getCharacterDescriptor("edvin-kholt");
+  assert.equal(descriptor.rulesetId, "artificer-armorer-2014");
+  assert.equal(loadCharacterState(descriptor, {
+    storage: {
+      getItem: () => JSON.stringify({
+        ...structuredClone(edvin),
+        profile: { ...edvin.profile, rulesetId: "unknown-ruleset" },
+      }),
+    },
+  }).reason, "Unsupported character ruleset: unknown-ruleset.");
+});
+
+test("openCharacterSession opens Edvin and new sheet controls stay shell-gated", async () => {
+  const opened = openCharacterSession("edvin-kholt", () => ({ status: "missing" }));
+  assert.equal(opened.status, "missing");
+  assert.equal(opened.state.profile.id, "edvin-kholt");
+  assert.equal(usesSheetShell("edvin-kholt", "sheet"), true);
+
+  const index = await readFile(new URL("../../index.html", import.meta.url), "utf8");
+  assert.match(index, /data-tab="infusions"/);
+  assert.match(index, /data-panel="infusions"/);
+  assert.match(index, /id="infusionsPanel"/);
+  assert.match(index, /id="infusionsPanel"[\s\S]*?<\/article>/);
+  assert.match(await readFile(new URL("../../tools/prepare-web.mjs", import.meta.url), "utf8"), /"data\/artificer-spells\.js"/);
+
+  const app = await readFile(new URL("../../scripts/app.js", import.meta.url), "utf8");
+  assert.match(app, /adjustArtificerResource\(draft, resourceId, delta\)/);
+  assert.match(app, /action === "long-rest"[\s\S]*?restoreArtificerResources\(draft\)/);
+});
+
+test("Edvin profile, header and infusions render snapshots", () => {
+  const character = structuredClone(edvin);
+  const derived = getDerivedStats(character);
+  const profile = renderArmorClassBreakdown(character, derived);
+  assert.match(profile, /Класс доспеха: 25/);
+  assert.match(profile, /Латный доспех<\/span><strong>\+18/);
+  assert.match(profile, /Улучшенная защита \(доспех\)<\/span><strong>\+2/);
+  assert.match(profile, /Улучшенная защита \(щит\)<\/span><strong>\+2/);
+  assert.match(profile, /Кольцо защиты<\/span><strong>\+1/);
+  assert.equal(character.profile.media, null);
+  assert.equal(character.profile.name.trim().charAt(0).toLocaleUpperCase("ru-RU"), "Э");
+
+  const hud = renderSaraHud(getSheetHudModel(character, derived), { presentation: "header" });
+  assert.match(hud, /ХП<\/span><strong>133 \/ 133/);
+  assert.match(hud, /Ячейки заклинаний<\/span><strong>1 круг: 4 \/ 4 · 2 круг: 3 \/ 3 · 3 круг: 3 \/ 3 · 4 круг: 1 \/ 1/);
+  assert.match(hud, /Проблеск гения<\/span><strong>5 \/ 5/);
+  assert.match(hud, /Защитное поле<\/span><strong>5 \/ 5/);
+
+  const infusions = renderInfusionsPanel(character);
+  assert.match(infusions, /Предметов<\/span><strong>5 из 6/);
+  assert.match(infusions, /Настроек<\/span><strong>3 из 4/);
+  for (const phrase of [
+    "Улучшенная защита +2 КД",
+    "Сапоги извилистого пути",
+    "Шлем бдительности",
+    "Улучшенное оружие +2",
+    "Настройка:</strong> Да",
+    "Настройка:</strong> Нет",
+    "Проблеск гения",
+    "Защитное поле",
+    "Предмет, хранящий заклинание",
+  ]) {
+    assert.ok(infusions.includes(phrase), `missing Edvin infusion snapshot text: ${phrase}`);
+  }
+  assert.equal(renderInfusionsPanel({
+    ...character,
+    profile: { ...character.profile, id: "aurelia" },
+  }), "");
+});

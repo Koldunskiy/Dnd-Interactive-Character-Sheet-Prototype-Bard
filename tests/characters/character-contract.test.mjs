@@ -32,7 +32,7 @@ test("character descriptor contract is consistent for every registered character
     assert.equal(new Set(descriptor.tabs).size, descriptor.tabs.length);
   }
 
-  assert.equal(Object.keys(CHARACTER_DESCRIPTORS).length, 2);
+  assert.equal(Object.keys(CHARACTER_DESCRIPTORS).length, 3);
   assert.deepEqual(CHARACTER_DESCRIPTORS.aurelia.ui, {
     shell: "legacy",
     theme: "wine-gold",
@@ -55,6 +55,24 @@ test("character descriptor contract is consistent for every registered character
     spellLibrary: false,
     infusions: false,
   });
+  assert.equal(CHARACTER_DESCRIPTORS["edvin-kholt"].storageKey, "character-sheet:edvin-kholt:v1");
+  assert.equal(CHARACTER_DESCRIPTORS["edvin-kholt"].rulesetId, "artificer-armorer-2014");
+  assert.equal(CHARACTER_DESCRIPTORS["edvin-kholt"].dataModule, "data/edvin.js");
+  assert.equal(CHARACTER_DESCRIPTORS["edvin-kholt"].classModule, "artificer");
+  assert.deepEqual(CHARACTER_DESCRIPTORS["edvin-kholt"].ui, {
+    shell: "sheet",
+    theme: "teal-slate",
+  });
+  assert.deepEqual(CHARACTER_DESCRIPTORS["edvin-kholt"].capabilities, {
+    battleConsole: false,
+    techniques: false,
+    spells: true,
+    spellLibrary: true,
+    infusions: true,
+  });
+  assert.deepEqual(CHARACTER_DESCRIPTORS["edvin-kholt"].tabs, [
+    "profile", "melee", "spells", "inventory", "lore", "spell-library", "infusions",
+  ]);
   assert.equal(getCharacterDescriptor("missing-character"), null);
 });
 
