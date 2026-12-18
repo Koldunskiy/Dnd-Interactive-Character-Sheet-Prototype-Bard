@@ -18,6 +18,7 @@ import {
 import { renderHeader } from "../../scripts/render/render-header.js";
 import { applyShellSidebarPresentation } from "../../scripts/render/shared/shell-presentation.js";
 import { ensureSaraHeadAvatar } from "../../scripts/render/sara-head.js";
+import { applyAvatarMedia, setAvatarMedia } from "../../scripts/portrait-avatar.js";
 
 function withSaraDom(fn) {
   const previousDocument = globalThis.document;
@@ -206,6 +207,34 @@ test("J-04 shell avatar helper creates head avatar and binds portrait editor", (
     assert.equal(initial.textContent, "Э");
     assert.equal(typeof clickHandler, "function");
   } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
+});
+
+test("K-04 Edvin avatar has no default media and Aurelia retains portrait", () => {
+  const previousDocument = globalThis.document;
+  const initial = { hidden: false };
+  const existingMedia = { remove() {} };
+  const avatar = {
+    mediaSlot: null,
+    querySelector(selector) {
+      if (selector === ".ava-media") return existingMedia;
+      if (selector === ".ava-initial") return initial;
+      if (selector === ".ava-portrait-frame") return null;
+      return null;
+    },
+    classList: { remove() {} },
+  };
+  const root = { querySelector: () => avatar };
+  try {
+    setAvatarMedia(null);
+    applyAvatarMedia(root);
+    assert.equal(initial.hidden, false);
+    assert.equal(edvin.profile.media, null);
+    assert.ok(aurelia.profile.media?.src?.includes("portrait"));
+  } finally {
+    setAvatarMedia(null);
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
   }
