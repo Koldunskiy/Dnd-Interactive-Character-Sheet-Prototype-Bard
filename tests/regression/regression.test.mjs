@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { character } from "../../data/character.js";
+import { sara } from "../../data/sara.js";
+import { SPELL_LIBRARY } from "../../data/spell-library.js";
 import { getDerivedStats } from "../../scripts/derived-stats.js";
 import { renderSpellLibrary } from "../../scripts/render/render-spell-library.js";
 import { renderSpells } from "../../scripts/render/render-spells.js";
@@ -10,6 +12,7 @@ import {
   buildCharacterSpellCollections,
   findMissingSpellIds,
   isCantripSelected,
+  isGrantedSpell,
   isPreparedSpellSelected,
   resolveSpellById,
 } from "../../scripts/selectors/spellcasting.js";
@@ -193,6 +196,39 @@ test("H-01 canonical spell aliases preserve Aurelia and Sara selection semantics
       isCantripSelected(aureliaFixture, variant),
       baseline(aureliaFixture.spellcasting.cantripIds, variant),
     );
+  }
+});
+
+test("K-05 real Aurelia and Sara spell alias selection matches baseline", () => {
+  const canonical = SPELL_LIBRARY.find((spell) =>
+    spell?.id?.endsWith("-2014"));
+  assert.ok(canonical);
+  const alias = canonical.id.replace(/-2014$/, "");
+  const baselineSelected = (selectedIds, target) => {
+    const targetCanonical = SPELL_LIBRARY.find((spell) =>
+      spell.id === target ||
+      spell.id === `${target}-2014`)?.id ?? target;
+    return selectedIds.some((id) => {
+      const resolved = SPELL_LIBRARY.find((spell) =>
+        spell.id === id ||
+        spell.id === `${id}-2014`)?.id ?? id;
+      return resolved === targetCanonical;
+    });
+  };
+  for (const base of [character, sara]) {
+    const fixture = structuredClone(base);
+    fixture.spellcasting ??= { preparedSpellIds: [], cantripIds: [], grantedSpellIds: [] };
+    fixture.spellcasting.preparedSpellIds = [canonical.id];
+    fixture.spellcasting.cantripIds = [canonical.id];
+    fixture.spellcasting.grantedSpellIds = [canonical.id];
+    for (const variant of [canonical.id, alias]) {
+      assert.equal(isPreparedSpellSelected(fixture, variant),
+        baselineSelected(fixture.spellcasting.preparedSpellIds, variant));
+      assert.equal(isCantripSelected(fixture, variant),
+        baselineSelected(fixture.spellcasting.cantripIds, variant));
+      assert.equal(isGrantedSpell(fixture, variant),
+        baselineSelected(fixture.spellcasting.grantedSpellIds, variant));
+    }
   }
 });
 
