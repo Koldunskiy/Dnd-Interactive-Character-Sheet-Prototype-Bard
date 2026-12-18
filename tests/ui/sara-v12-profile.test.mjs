@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sara } from "../../data/sara.js";
+import { character as aurelia } from "../../data/character.js";
+import { edvin } from "../../data/edvin.js";
 import { getDerivedStats } from "../../scripts/derived-stats.js";
 import {
   renderProfile,
@@ -8,6 +10,7 @@ import {
   saraSkillsUiState,
 } from "../../scripts/render/render-profile.js";
 import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
+import { renderHeader } from "../../scripts/render/render-header.js";
 
 function withSaraDom(fn) {
   const previousDocument = globalThis.document;
@@ -52,6 +55,72 @@ test("V12 profile uses full ability and skill markup", () => {
     assert.match(root.innerHTML, /class="stats five"/);
   } finally {
     setSaraUxV12(false);
+  }
+});
+
+test("V12 Aurelia shell uses full profile tables and non-roll skill markup", () => {
+  setSaraUxV12(true);
+  const character = structuredClone(aurelia);
+  character.ui = { ...(character.ui ?? {}), abilitiesEditable: true };
+  resetProfileEditing(character.profile.id);
+  const root = { innerHTML: "", dataset: {}, querySelector: () => null };
+  const previousDocument = globalThis.document;
+  const previousWindow = globalThis.window;
+  globalThis.document = {
+    activeElement: null,
+    querySelectorAll: () => [],
+    querySelector: (selector) => selector === ".page"
+      ? { dataset: { characterId: "aurelia" } }
+      : null,
+  };
+  globalThis.window = {
+    matchMedia: () => ({
+      matches: true,
+      addEventListener() {},
+      addListener() {},
+    }),
+  };
+  try {
+    renderProfile(root, character, getDerivedStats(character));
+    assert.match(root.innerHTML, /role="table"/);
+    assert.equal((root.innerHTML.match(/role="rowheader"/g) ?? []).length, 6);
+    assert.equal((root.innerHTML.match(/role="columnheader"/g) ?? []).length, 3);
+    assert.equal((root.innerHTML.match(/role="cell"/g) ?? []).length, 12);
+    assert.equal((root.innerHTML.match(/data-sara-skill=/g) ?? []).length, 18);
+    assert.equal((root.innerHTML.match(/data-open-character-roll/g) ?? []).length, 0);
+    assert.match(root.innerHTML, /data-sara-skill-search/);
+    assert.equal((root.innerHTML.match(/profile-skill-card--editing/g) ?? []).length, 18);
+  } finally {
+    setSaraUxV12(false);
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  }
+});
+
+test("V12 profile roll shortcut follows battleConsole capability", () => {
+  const previousDocument = globalThis.document;
+  const rollShortcut = { hidden: false };
+  globalThis.document = {
+    body: { classList: { toggle() {} } },
+    documentElement: { style: { removeProperty() {}, setProperty() {} } },
+    title: "",
+    getElementById: (id) => id === "characterRollShortcut" ? rollShortcut : null,
+    querySelector: () => null,
+  };
+  try {
+    renderHeader(structuredClone(aurelia), getDerivedStats(aurelia));
+    assert.equal(rollShortcut.hidden, true);
+
+    renderHeader(structuredClone(edvin), getDerivedStats(edvin));
+    assert.equal(rollShortcut.hidden, true);
+
+    renderHeader(structuredClone(sara), getDerivedStats(sara));
+    assert.equal(rollShortcut.hidden, false);
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
   }
 });
 

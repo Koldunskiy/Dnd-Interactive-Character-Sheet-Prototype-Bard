@@ -1,6 +1,6 @@
 import { getSaraHudModel, updateSaraHudRegion } from "./sara-hud.js";
 import { renderSaraHead } from "./sara-head.js";
-import { usesSheetShell } from "../characters.js";
+import { hasCapability, usesSheetShell } from "../characters.js";
 import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
 
 export function renderHeader(state, derived = null) {
@@ -20,7 +20,7 @@ export function renderHeader(state, derived = null) {
   }
   renderSaraHead(state);
   if (rollShortcut) {
-    rollShortcut.hidden = !usesSheetShell(state.profile?.id, "sheet");
+    rollShortcut.hidden = !hasCapability(state.profile?.id, "battleConsole");
   }
   if (saraResources) {
     const sheetShell = usesSheetShell(state.profile?.id, "sheet") ||
