@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 import { edvin } from "../../data/edvin.js";
+import { character as aurelia } from "../../data/character.js";
 import { ARTIFICER_SPELLS } from "../../data/artificer-spells.js";
 import {
   adjustArtificerResource,
@@ -151,6 +152,41 @@ test("Artificer resource controls clamp adjustments and long rest restores resou
     character.combat.artificerResources.defensiveField.max,
   );
   assert.deepEqual(character.spellcasting.slotsUsed, {});
+});
+
+test("K-06 Edvin rest matches common fields without Bard fields", () => {
+  const previousWindow = globalThis.window;
+  globalThis.window = {
+    confirm: () => true,
+    alert: () => {},
+  };
+  try {
+    const handlers = createActionHandlers({ resetState() {} });
+    const edvinLong = structuredClone(edvin);
+    const aureliaLong = structuredClone(aurelia);
+    aureliaLong.profile.level = 13;
+    aureliaLong.combat.hitDice = { total: 13, remaining: 3 };
+    edvinLong.combat.hitDice = { total: 13, remaining: 3 };
+    edvinLong.combat.hp.current = 10;
+    edvinLong.combat.hp.temp = 4;
+    aureliaLong.combat.hp.current = 10;
+    aureliaLong.combat.hp.temp = 4;
+    handlers["long-rest"](edvinLong, null);
+    handlers["long-rest"](aureliaLong, null);
+    assert.equal(edvinLong.combat.hp.current, edvinLong.combat.hp.maxOverride);
+    assert.equal(aureliaLong.combat.hp.current, getDerivedStats(aureliaLong).maxHitPoints);
+    assert.equal(edvinLong.combat.hp.temp, aureliaLong.combat.hp.temp);
+    assert.equal(edvinLong.combat.hitDice.remaining, aureliaLong.combat.hitDice.remaining);
+
+    const edvinKeysBefore = Object.keys(edvinLong.combat).sort();
+    const edvinBeforeUi = Object.keys(edvinLong.ui).sort();
+    handlers["short-rest"](edvinLong, null);
+    assert.deepEqual(Object.keys(edvinLong.combat).sort(), edvinKeysBefore);
+    assert.deepEqual(Object.keys(edvinLong.ui).sort(), edvinBeforeUi);
+  } finally {
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  }
 });
 
 test("Real action handlers apply common and Artificer rest effects", () => {
