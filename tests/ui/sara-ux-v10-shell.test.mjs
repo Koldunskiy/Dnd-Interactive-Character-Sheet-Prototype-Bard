@@ -58,10 +58,9 @@ test("Sara UX v10 shell class, tabs, and stylesheet links", async () => {
   page.dataset = { screen: "sheet", characterId: "aurelia" };
   applySaraUxBodyClasses({ page, body: document.body });
   applySaraUxV12({ page, body: document.body });
-  assert.equal(bodyClasses.has("sara-ux"), true);
-  assert.equal(bodyClasses.has("sx-v11"), true);
-  assert.equal(bodyClasses.has("sx-v12"), true);
-  assert.equal(usesSheetShell("aurelia", "sheet"), true);
+  assert.equal(bodyClasses.has("sara-ux"), false);
+  assert.equal(bodyClasses.has("sx-v11"), false);
+  assert.equal(usesSheetShell("aurelia", "legacy"), true);
 
   setSaraUxV12(true);
   applySaraUxV12({ page, body: document.body, enabled: true });

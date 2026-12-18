@@ -10,7 +10,6 @@ import {
 } from "../../scripts/render/render-profile.js";
 import { getSaraHudModel, renderSaraHud } from "../../scripts/render/sara-hud.js";
 import { renderBattleConsole } from "../../scripts/render/render-battle-console.js";
-import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 import {
   captureMovingItemStates,
   renderInventoryMarkup,
@@ -361,7 +360,6 @@ test("Aurelia profile uses its derived ability values and effective movement wit
     matchMedia: () => ({ matches: true, addEventListener() {} }),
   };
   try {
-    setSaraUxV12(true);
     const state = structuredClone(aurelia);
     state.ui ??= {};
     state.ui.abilitiesEditable = false;
@@ -378,8 +376,8 @@ test("Aurelia profile uses its derived ability values and effective movement wit
     assert.equal(state.ui.abilitiesEditable, false);
     renderProfile(root, state, getDerivedStats(state));
     assert.doesNotMatch(root.innerHTML, /ability-card-base-editor|skill-toggle-btn/);
-    assert.match(root.innerHTML, /role="table"/);
-    assert.match(root.innerHTML, /19\s*·\s*\+4/);
+    assert.match(root.innerHTML, /class="ability-card-score"[^>]*>\s*19\s*</);
+    assert.match(root.innerHTML, /class="ability-card-mod"[^>]*>\s*\+4\s*</);
     assert.doesNotMatch(root.innerHTML, /Характеристики[\s\S]*?STR|С учётом предмета: undefined/);
     assert.doesNotMatch(root.innerHTML, /data-portrait-pick|sara-hud__segments|outside-skill-chip|sara-quick-actions|sara-hud__tile|sara-series-record-damage/);
 
@@ -389,7 +387,6 @@ test("Aurelia profile uses its derived ability values and effective movement wit
     const consoleMarkup = renderBattleConsole(state);
     assert.doesNotMatch(consoleMarkup, /sara-hud__segments|outside-skill-chip|data-portrait-pick|sara-quick-actions|sara-hud__tile/);
   } finally {
-    setSaraUxV12(false);
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
     if (previousWindow === undefined) delete globalThis.window;

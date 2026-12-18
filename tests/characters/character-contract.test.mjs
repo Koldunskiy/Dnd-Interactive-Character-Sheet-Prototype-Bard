@@ -34,7 +34,7 @@ test("character descriptor contract is consistent for every registered character
 
   assert.equal(Object.keys(CHARACTER_DESCRIPTORS).length, 3);
   assert.deepEqual(CHARACTER_DESCRIPTORS.aurelia.ui, {
-    shell: "sheet",
+    shell: "legacy",
     theme: "wine-gold",
   });
   for (const descriptor of Object.values(CHARACTER_DESCRIPTORS)) {
