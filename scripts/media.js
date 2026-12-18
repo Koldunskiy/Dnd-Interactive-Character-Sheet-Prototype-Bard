@@ -8,7 +8,6 @@ let activeDefaultMedia = null;
 let lastRenderedMediaKey = null;
 const restoreStatus = new Map();
 
-
 function mediaFromFile(file, fallbackPoster = "") {
   const objectUrl = URL.createObjectURL(file);
   const name = String(file.name ?? "").toLowerCase();

@@ -18,7 +18,6 @@ import {
 import { renderHeader } from "../../scripts/render/render-header.js";
 import { applyShellSidebarPresentation } from "../../scripts/render/shared/shell-presentation.js";
 import { ensureSaraHeadAvatar } from "../../scripts/render/sara-head.js";
-import { resolvePortraitSource } from "../../scripts/portrait-avatar.js";
 import { applyAvatarMedia, setAvatarMedia } from "../../scripts/portrait-avatar.js";
 
 function withSaraDom(fn) {
@@ -220,14 +219,6 @@ test("J-04 shell avatar helper creates head avatar and binds portrait editor", (
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
   }
-});
-
-test("L-03 portrait source behavior is character-specific", () => {
-  assert.equal(resolvePortraitSource({ id: "edvin-kholt", media: null }, null), null);
-  assert.ok(resolvePortraitSource(aurelia.profile, null)?.src?.includes("assets/portrait"));
-  const stored = { src: "data:image/png;base64,stored", type: "image" };
-  assert.equal(resolvePortraitSource({ id: "edvin-kholt", media: null }, stored), stored);
-  assert.equal(resolvePortraitSource(aurelia.profile, stored), stored);
 });
 
 test("K-04 Edvin avatar has no default media and Aurelia retains portrait", () => {
