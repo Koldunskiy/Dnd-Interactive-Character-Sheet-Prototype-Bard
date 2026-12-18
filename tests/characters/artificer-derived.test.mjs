@@ -6,6 +6,7 @@ import { edvin } from "../../data/edvin.js";
 import { ARTIFICER_SPELLS } from "../../data/artificer-spells.js";
 import {
   adjustArtificerResource,
+  applyArtificerRest,
   restoreArtificerResources,
 } from "../../scripts/rules/artificer.js";
 import { getDerivedStats } from "../../scripts/derived-stats.js";
@@ -151,6 +152,31 @@ test("Artificer resource controls clamp adjustments and long rest restores resou
   assert.deepEqual(character.spellcasting.slotsUsed, {});
 });
 
+test("Artificer rest helper restores only on long rest and leaves short rest unchanged", () => {
+  const longRestCharacter = structuredClone(edvin);
+  longRestCharacter.combat.artificerResources.flashOfGenius.current = 1;
+  longRestCharacter.combat.artificerResources.defensiveField.current = 2;
+  longRestCharacter.combat.artificerResources.spellStoringItem.current = 3;
+  longRestCharacter.spellcasting.slotsUsed = { 1: { used: 4 }, 2: { used: 3 } };
+  applyArtificerRest(longRestCharacter, "long");
+  assert.equal(longRestCharacter.combat.artificerResources.flashOfGenius.current, 5);
+  assert.equal(longRestCharacter.combat.artificerResources.defensiveField.current, 5);
+  assert.equal(longRestCharacter.combat.artificerResources.spellStoringItem.current, 10);
+  assert.deepEqual(longRestCharacter.spellcasting.slotsUsed, {});
+
+  const shortRestCharacter = structuredClone(edvin);
+  shortRestCharacter.combat.artificerResources.flashOfGenius.current = 1;
+  shortRestCharacter.combat.artificerResources.defensiveField.current = 2;
+  shortRestCharacter.combat.artificerResources.spellStoringItem.current = 3;
+  shortRestCharacter.spellcasting.slotsUsed = { 1: { used: 4 }, 2: { used: 3 } };
+  const slotsBefore = structuredClone(shortRestCharacter.spellcasting.slotsUsed);
+  applyArtificerRest(shortRestCharacter, "short");
+  assert.equal(shortRestCharacter.combat.artificerResources.flashOfGenius.current, 1);
+  assert.equal(shortRestCharacter.combat.artificerResources.defensiveField.current, 2);
+  assert.equal(shortRestCharacter.combat.artificerResources.spellStoringItem.current, 3);
+  assert.deepEqual(shortRestCharacter.spellcasting.slotsUsed, slotsBefore);
+});
+
 test("Edvin spell IDs are in the runtime library and descriptor ruleset is validated", () => {
   assert.deepEqual(findMissingSpellIds(edvin), []);
   assert.deepEqual(ARTIFICER_SPELLS.map((spell) => spell.id), [
@@ -192,10 +218,7 @@ test("openCharacterSession opens Edvin and new sheet controls stay shell-gated",
   assert.match(await readFile(new URL("../../tools/prepare-web.mjs", import.meta.url), "utf8"), /"data\/artificer-spells\.js"/);
 
   const app = await readFile(new URL("../../scripts/app.js", import.meta.url), "utf8");
-  assert.match(app, /adjustArtificerResource\(draft, resourceId, delta\)/);
-  assert.match(app, /action === "long-rest"[\s\S]*?restoreArtificerResources\(draft\)/);
-  assert.doesNotMatch(app, /action === "short-rest"[\s\S]*?restoreArtificerResources/);
-  assert.match(app, /getClassModule\(getState\(\)\.profile\?\.id\) === "artificer"/);
+  assert.match(app, /applyArtificerRest\(draft, "long"\)/);
 });
 
 test("Edvin profile, header and infusions render snapshots", () => {

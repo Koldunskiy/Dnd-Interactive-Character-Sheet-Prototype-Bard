@@ -91,7 +91,7 @@ import {
 import { getSpellPersonalHint } from "./rules/reference.js";
 import {
   adjustArtificerResource,
-  restoreArtificerResources,
+  applyArtificerRest,
 } from "./rules/artificer.js";
 import { buildCharacterSpellCollections } from "./selectors/spellcasting.js";
 import {
@@ -315,7 +315,7 @@ function bindActionButtons(root = document) {
             if (!confirmed || !isActiveSheetTarget(target)) return;
             const context = getSessionContext();
             const result = updateSessionState(context, (draft) => {
-              return restoreArtificerResources(draft);
+              return applyArtificerRest(draft, "long");
             }, {
               operationId: newFunctionalOperationId("artificer-long-rest"),
               metadata: { kind: "artificer-long-rest" },

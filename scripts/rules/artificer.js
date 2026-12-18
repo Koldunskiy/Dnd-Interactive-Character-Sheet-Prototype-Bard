@@ -39,6 +39,13 @@ export function restoreArtificerResources(character) {
   return character;
 }
 
+export function applyArtificerRest(character, kind) {
+  if (kind === "long") {
+    restoreArtificerResources(character);
+  }
+  return character;
+}
+
 function signed(value) {
   return value >= 0 ? `+${value}` : `${value}`;
 }
