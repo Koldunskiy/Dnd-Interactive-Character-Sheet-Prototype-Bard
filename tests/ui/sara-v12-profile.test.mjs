@@ -4,15 +4,20 @@ import fs from "node:fs";
 import { sara } from "../../data/sara.js";
 import { edvin } from "../../data/edvin.js";
 import { character as aurelia } from "../../data/character.js";
+import { hasCapability } from "../../scripts/characters.js";
 import { getDerivedStats } from "../../scripts/derived-stats.js";
 import {
   renderProfile,
   resetProfileEditing,
   saraSkillsUiState,
 } from "../../scripts/render/render-profile.js";
-import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
+import {
+  isSaraUxV12,
+  setSaraUxV12,
+} from "../../scripts/render/shared/sara-ux-flag.js";
 import { renderHeader } from "../../scripts/render/render-header.js";
 import { applyShellSidebarPresentation } from "../../scripts/render/shared/shell-presentation.js";
+import { ensureSaraHeadAvatar } from "../../scripts/render/sara-head.js";
 
 function withSaraDom(fn) {
   const previousDocument = globalThis.document;
@@ -105,6 +110,41 @@ test("V12 Aurelia shell uses full profile tables and non-roll skill markup", () 
   }
 });
 
+test("J-04 shell avatar helper creates head avatar and binds portrait editor", () => {
+  const previousDocument = globalThis.document;
+  let clickHandler = null;
+  const initial = { textContent: "" };
+  const avatar = {
+    type: "",
+    className: "",
+    dataset: {},
+    innerHTML: "",
+    setAttribute() {},
+    addEventListener(type, handler) { if (type === "click") clickHandler = handler; },
+    querySelector(selector) { return selector === ".ava-initial" ? initial : null; },
+  };
+  const brand = {
+    nodes: [],
+    querySelector() { return null; },
+    prepend(node) { this.nodes.unshift(node); },
+  };
+  globalThis.document = {
+    createElement(tag) {
+      assert.equal(tag, "button");
+      return avatar;
+    },
+  };
+  try {
+    const result = ensureSaraHeadAvatar(brand, "edvin-kholt", "Эдвин");
+    assert.equal(result.dataset.saraHead, "");
+    assert.equal(initial.textContent, "Э");
+    assert.equal(typeof clickHandler, "function");
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
+});
+
 test("H-03 shell avatars preserve initials and Aurelia default portrait", () => {
   const previousV12 = isSaraUxV12();
   setSaraUxV12(true);
@@ -151,10 +191,11 @@ test("V12 profile roll shortcut follows battleConsole capability", () => {
 
 test("shell presentation restores sidebar and sets battle tab by capability", () => {
   for (const fixture of [
-    { id: "sara-velaris", isBattleConsole: true, title: "Действия" },
-    { id: "aurelia", isBattleConsole: false, title: "Бой" },
-    { id: "edvin-kholt", isBattleConsole: false, title: "Бой" },
+    { id: "sara-velaris", title: "Действия" },
+    { id: "aurelia", title: "Бой" },
+    { id: "edvin-kholt", title: "Бой" },
   ]) {
+    const isBattleConsole = hasCapability(fixture.id, "battleConsole");
     const summary = { parent: null };
     const portrait = { parent: null };
     const sidebar = {
@@ -177,7 +218,7 @@ test("shell presentation restores sidebar and sets battle tab by capability", ()
       portrait,
       mediaSlot,
       actionsTab,
-      isBattleConsole: fixture.isBattleConsole,
+      isBattleConsole,
     });
     assert.equal(sidebar.hidden, false);
     assert.equal(summary.parent, sidebar);
@@ -212,13 +253,26 @@ test("H-06/H-07 shell passive and main balance guards", () => {
       assert.doesNotMatch(root.innerHTML, /stats five stats--editing|stats five"[^>]*stats--editing/);
       assert.equal((root.innerHTML.match(/data-sara-skill=/g) ?? []).length, 18);
       assert.equal((root.innerHTML.match(/data-open-character-roll/g) ?? []).length, 0);
+      for (const skillId of ["insight", "investigation"]) {
+        const skillMatch = root.innerHTML.match(
+          new RegExp(`data-sara-skill="${skillId}"[\\s\\S]*?<strong[^>]*>([+-]?\\d+)`),
+        );
+        assert.ok(skillMatch, `missing ${skillId} skill card value`);
+        const skillLabel = skillId === "insight" ? "Проницательность" : "Расследование";
+        const passiveMatch = root.innerHTML.match(
+          new RegExp(`<small>${skillLabel}<\\/small><b>(-?\\d+|—)<\\/b>`),
+        );
+        assert.ok(passiveMatch, `missing ${skillLabel} passive`);
+        assert.equal(Number(passiveMatch[1]), 10 + Number(derived.skills[skillId]));
+      }
     }
 
     const derived = getDerivedStats(structuredClone(aurelia));
     const character = structuredClone(aurelia);
-    delete character.skills.find((skill) => skill.id === "insight").id;
+    delete derived.skills.insight;
     const missingRoot = { innerHTML: "" };
     renderProfile(missingRoot, character, derived);
+    assert.match(missingRoot.innerHTML, /<small>Проницательность<\/small><b>—<\/b>/);
   } finally {
     setSaraUxV12(false);
     if (previousDocument === undefined) delete globalThis.document;
