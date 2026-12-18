@@ -66,6 +66,7 @@ import {
   getState,
   updateSessionState,
 } from "../state.js";
+import { hasCapability } from "../characters.js";
 import {
   declineSaraRestReplacement,
   finishSaraShortRest,
@@ -578,7 +579,7 @@ function handleIncomingAction(action, button) {
 export function openIncomingAttack(invoker = null, options = {}) {
   const state = getState();
   const owner = getSessionContext();
-  if (state.profile?.id !== "sara-velaris" || !isWorkspaceOwnerCurrent(owner)) {
+  if (!hasCapability(state.profile?.id, "battleConsole") || !isWorkspaceOwnerCurrent(owner)) {
     return { ok: false, reason: "Входящее событие доступно только в активном сеансе Сары." };
   }
   const battle = state.battleConsole?.current ?? null;

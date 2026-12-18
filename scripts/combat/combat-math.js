@@ -1,11 +1,12 @@
 import { getDerivedStats } from "../derived-stats.js";
 import { parsePhysicalInteger } from "./physical-input.js";
 import { applyDamagePools, applyHealing } from "./damage-pools.js";
+import { hasCapability } from "../characters.js";
 
 export { parsePhysicalInteger };
 
 export function getSaraAttackProfiles(character, derived = getDerivedStats(character)) {
-  if (character?.profile?.id !== "sara-velaris" || !derived?.saraAttackProfiles) {
+  if (!hasCapability(character?.profile?.id, "battleConsole") || !derived?.saraAttackProfiles) {
     return null;
   }
   return structuredClone(derived.saraAttackProfiles);

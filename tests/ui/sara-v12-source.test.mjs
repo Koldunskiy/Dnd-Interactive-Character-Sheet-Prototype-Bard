@@ -9,6 +9,7 @@ import {
   isSaraUxV12,
   setSaraUxV12,
 } from "../../scripts/render/shared/sara-ux-flag.js";
+import { collectNestedRuleBlocks, parseRuleBlocks } from "../helpers/css-blocks.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
@@ -16,39 +17,6 @@ const v12Path = path.join(root, "styles/sara-ux-v12.css");
 const tokensPath = path.join(root, "styles/tokens.css");
 const bridgePath = path.join(root, "styles/sara-ux-bridge.css");
 
-function parseRuleBlocks(source) {
-  const blocks = [];
-  let index = 0;
-  while (index < source.length) {
-    const brace = source.indexOf("{", index);
-    if (brace === -1) break;
-    let depth = 1;
-    let end = brace + 1;
-    while (end < source.length && depth > 0) {
-      if (source[end] === "{") depth += 1;
-      if (source[end] === "}") depth -= 1;
-      end += 1;
-    }
-    blocks.push({
-      prelude: source.slice(index, brace).trim(),
-      body: source.slice(brace + 1, end - 1).trim(),
-    });
-    index = end;
-  }
-  return blocks;
-}
-
-function collectNestedRuleBlocks(source) {
-  const blocks = parseRuleBlocks(source);
-  const nested = [];
-  for (const block of blocks) {
-    nested.push(block);
-    if (/^@(?:media|supports)\b/.test(block.prelude)) {
-      nested.push(...collectNestedRuleBlocks(block.body));
-    }
-  }
-  return nested;
-}
 
 test("V12 source guard: scope, fonts, radii, colors and variables", () => {
   const css = fs.readFileSync(v12Path, "utf8");
@@ -113,6 +81,35 @@ test("V12 source guard: scope, fonts, radii, colors and variables", () => {
   for (const variable of new Set(used)) {
     assert.ok(declared.has(variable) || runtime.has(variable), `Undefined CSS variable: ${variable}`);
   }
+});
+
+test("L-08 added V12 classes stay outside Sara markup except scoped passives", () => {
+  const css = fs.readFileSync(v12Path, "utf8");
+  const saraProfile = fs.readFileSync(
+    path.join(root, "tests/snapshots/sara/profile.html"),
+    "utf8",
+  );
+  const fixedAddedClasses = [
+    "artificer-infusions",
+    "artificer-infusions__summary",
+    "artificer-infusions__tile",
+    "artificer-infusions__list",
+    "artificer-infusions__resources",
+    "artificer-infusion",
+    "artificer-resource",
+    "artificer-resource__controls",
+    "artificer-ac-breakdown",
+    "artificer-prepared",
+    "profile-summary-shell",
+    "battle-hud--sheet",
+  ];
+  for (const className of fixedAddedClasses) {
+    assert.doesNotMatch(saraProfile, new RegExp(className));
+  }
+  assert.match(
+    css,
+    /body\.sara-ux\.sara-ux\.sara-ux\.sx-v11\.sx-v12 \.aurelia-profile-shell \.profile-passives-heading/,
+  );
 });
 
 test("V12 flag module defaults false and toggles explicitly", () => {

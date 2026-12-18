@@ -1,3 +1,5 @@
+import { getClassModule } from "./characters.js";
+
 export function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
 }
@@ -73,7 +75,9 @@ export function ensureCombatState(draft) {
     };
   }
 
-  if (!draft.combat.bardicInspiration || typeof draft.combat.bardicInspiration !== "object") {
+  const skipBardicInspiration = getClassModule(draft.profile?.id) === "artificer";
+  if (!skipBardicInspiration &&
+      (!draft.combat.bardicInspiration || typeof draft.combat.bardicInspiration !== "object")) {
     draft.combat.bardicInspiration = {
       current: 0,
       refresh: "Долгий отдых",
@@ -118,6 +122,10 @@ export function ensureCombatState(draft) {
     !Number.isFinite(Number(draft.combat.hp.maxOverride))
   ) {
     draft.combat.hp.maxOverride = null;
+  }
+
+  if (!draft.combat.bardicInspiration || typeof draft.combat.bardicInspiration !== "object") {
+    return draft.combat;
   }
 
   if (!Number.isFinite(Number(draft.combat.bardicInspiration.current))) {

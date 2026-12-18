@@ -8,6 +8,7 @@ import {
   resumeBattle,
   startBattle,
 } from "./transitions.js";
+import { hasCapability } from "../characters.js";
 
 const transitions = {
   "start-battle": (draft, input) => startBattle(draft, input),
@@ -20,7 +21,7 @@ const transitions = {
 
 export function executeBattleCommand(command, input = {}) {
   const character = getState();
-  if (character?.profile?.id !== "sara-velaris") {
+  if (!hasCapability(character?.profile?.id, "battleConsole")) {
     return { status: "rejected", reason: "Боевые команды для этого персонажа не подключены." };
   }
   const transition = transitions[command];
@@ -42,7 +43,7 @@ export function executeBattleCommand(command, input = {}) {
 }
 
 export function executeBattleBoundaryInDraft(character, reason) {
-  if (character?.profile?.id !== "sara-velaris") return { ok: true, changed: false };
+  if (!hasCapability(character?.profile?.id, "battleConsole")) return { ok: true, changed: false };
   const active = character.battleConsole?.current;
   if (!active) return { ok: true, changed: false };
   const result = closeBattleForRest(character, reason);

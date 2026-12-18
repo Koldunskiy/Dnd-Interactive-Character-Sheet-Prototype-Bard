@@ -51,3 +51,9 @@
 - Новые стили находятся в `styles/sara-ux-icons.css`, `styles/sara-ux-motion.css`, `styles/sara-ux-v11-combat.css`, `styles/sara-ux-v11-profile.css`, `styles/sara-ux-v11-attack.css`, `styles/sara-ux-v11-commands.css`, `styles/sara-ux-v11-tabs.css`.
 - Общий модуль иконок: `scripts/render/icons.js`.
 - Флаг оформления: `sx-v11` включается `scripts/app.js` вместе с `sara-ux` только для `profile.id === "sara-velaris"`; откат — удалить переключатель флага `sx-v11`.
+
+## UX-R6 реестр и оболочка листа
+
+- Слой V12 находится в `styles/sara-ux-v12.css` и подключается поверх V10, V11 и bridge-моста.
+- Реестр персонажей находится в `scripts/characters.js`: shell и возможности определяются дескриптором через `usesSheetShell`, `hasCapability`, `getClassModule` и `getThemeDefault`.
+- Для нового персонажа заполнить данные, ruleset, дескриптор, вкладки, runtime-манифест и тесты по `docs/character-template.md`.

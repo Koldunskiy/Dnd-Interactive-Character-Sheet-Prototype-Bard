@@ -19,7 +19,13 @@ import {
   retryPersistedState,
   resetState
 } from "./state.js";
-import { CHARACTER_DESCRIPTORS } from "./characters.js";
+import {
+  CHARACTER_DESCRIPTORS,
+  getCharacterDescriptor,
+  getClassModule,
+  hasCapability,
+  usesSheetShell,
+} from "./characters.js";
 import { loadCharacterState } from "./storage.js";
 import { getDerivedStats } from "./derived-stats.js";
 import { renderPortraitMedia, initPortraitControls, resetPortraitForCharacter } from "./media.js";
@@ -68,6 +74,10 @@ import {
 } from "./render/render-inventory.js";
 import { renderSpellLibrary } from "./render/render-spell-library.js";
 import {
+  renderArmorClassBreakdown,
+  renderInfusionsPanel,
+} from "./render/render-infusions.js";
+import {
   renderTechniquesPanel,
   clearTechniqueDrafts,
   hasChangedTechniqueDraft
@@ -79,6 +89,9 @@ import {
   validateNoteEntries,
 } from "./lore-notes.js";
 import { getSpellPersonalHint } from "./rules/reference.js";
+import {
+  adjustArtificerResource,
+} from "./rules/artificer.js";
 import { buildCharacterSpellCollections } from "./selectors/spellcasting.js";
 import {
   applyResolvedTheme,
@@ -92,7 +105,11 @@ import {
   ensureEffectsState,
   ensureInventoryState,
 } from "./state-helpers.js";
-import { applySaraUxV12 } from "./render/shared/sara-ux-flag.js";
+import {
+  applySaraUxBodyClasses,
+  applySaraUxV12,
+} from "./render/shared/sara-ux-flag.js";
+import { applyShellSidebarPresentation } from "./render/shared/shell-presentation.js";
 import {
   handleLegacySkillSearchInput,
   applyLegacySkillSearchOnRender,
@@ -107,6 +124,7 @@ let isSheetVisible = false;
 let presentationOwner = null;
 let saraFocusModeBound = false;
 const boundElements = new WeakSet();
+const boundArtificerResourceRoots = new WeakSet();
 
 function newFunctionalOperationId(prefix) {
   return globalThis.crypto?.randomUUID?.() ??
@@ -132,8 +150,7 @@ function syncSaraUxClass() {
     body: document.body,
     root: document.documentElement,
   });
-  document.body.classList.toggle("sara-ux", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
-  document.body.classList.toggle("sx-v11", Boolean(page) && page.dataset.screen === "sheet" && page.dataset.characterId === "sara-velaris");
+  applySaraUxBodyClasses({ page, body: document.body });
 }
 
 function showPersistenceWarning(message = "") {
@@ -145,7 +162,7 @@ function showPersistenceWarning(message = "") {
     node.setAttribute("aria-live", "polite");
   }
   const page = document.querySelector(".page");
-  const region = page?.dataset.characterId === "sara-velaris"
+  const region = usesSheetShell(page?.dataset.characterId, "sheet")
     ? document.getElementById("saraSaveStatus")
     : document.querySelector(".topbar");
   region?.append(node);
@@ -196,7 +213,7 @@ function parseInputValue(input) {
 }
 
 function getSaraBoundValueError(character, path, value) {
-  if (character.profile?.id !== "sara-velaris") return null;
+  if (getClassModule(character.profile?.id) !== "monk") return null;
   const derived = getDerivedStats(character);
   const finiteInteger = Number.isInteger(value);
   if (path === "combat.ki.current" &&
@@ -290,7 +307,7 @@ function bindActionButtons(root = document) {
       if (!isActiveSheetTarget(target)) return;
       const action = target.dataset.action;
       if (["short-rest", "long-rest"].includes(action) &&
-          getState().profile?.id === "sara-velaris") {
+          getClassModule(getState().profile?.id) === "monk") {
         const opened = openSaraBattleCommand("completed-rest", target, {
           restKind: action === "short-rest" ? "short" : "long",
         });
@@ -314,7 +331,7 @@ function bindActionButtons(root = document) {
         return;
       }
       if (action === "inventory-quantity-adjust" &&
-          getState().profile?.id === "sara-velaris") {
+          getClassModule(getState().profile?.id) === "monk") {
         const delta = Number(target.dataset.quantityDelta);
         if (!Number.isSafeInteger(delta) || delta === 0) {
           showPersistenceWarning("Количество не изменено: некорректная поправка.");
@@ -457,7 +474,7 @@ function bindInventoryFields(root = document) {
       } else {
         value = target.value;
       }
-      if (field === "quantity" && getState().profile?.id === "sara-velaris" &&
+      if (field === "quantity" && hasCapability(getState().profile?.id, "battleConsole") &&
           (!Number.isSafeInteger(value) || value < 0)) {
         target.setCustomValidity("Количество предмета должно быть неотрицательным целым числом.");
         target.reportValidity();
@@ -465,7 +482,7 @@ function bindInventoryFields(root = document) {
       }
       target.setCustomValidity("");
 
-      if (field === "quantity" && getState().profile?.id === "sara-velaris") {
+      if (field === "quantity" && hasCapability(getState().profile?.id, "battleConsole")) {
         const quantityText = String(value);
         if (target.dataset.lastCommittedQuantity === quantityText) return;
         target.dataset.functionalOperationId ??= newFunctionalOperationId("quantity-set");
@@ -634,6 +651,26 @@ function bindSpellsControls(root = document) {
   bindClickAction(root, "[data-spells-toggle]", "spells-toggle-expand");
 }
 
+function bindArtificerResourceControls() {
+  const panel = document.getElementById("infusionsPanel");
+  if (!panel || boundArtificerResourceRoots.has(panel)) return;
+  panel.addEventListener("click", (event) => {
+    const target = event.target?.closest?.("[data-artificer-resource][data-artificer-delta]");
+    if (!target || !panel.contains(target) || !isActiveSheetTarget(target) ||
+        getClassModule(getState().profile?.id) !== "artificer" ||
+        !usesSheetShell(getState().profile?.id, "sheet")) return;
+    const resourceId = target.dataset.artificerResource;
+    const delta = Number(target.dataset.artificerDelta);
+    if (!["flashOfGenius", "defensiveField", "spellStoringItem"].includes(resourceId) ||
+        !Number.isInteger(delta) || Math.abs(delta) !== 1) return;
+    updateCurrentSession((draft) => {
+      adjustArtificerResource(draft, resourceId, delta);
+      return draft;
+    }, { kind: "artificer-resource-adjust", resourceId, delta });
+  });
+  boundArtificerResourceRoots.add(panel);
+}
+
 function bindMeleeControls(root = document) {
   bindClickAction(root, "[data-melee-toggle]", "melee-toggle-expand");
 }
@@ -720,7 +757,7 @@ function bindLoreNoteControls() {
       if (entry) {
         const editor = card.querySelector(".lore-note-editor");
         editor.hidden = !opening;
-        setNoteToggleState(target, opening, getState().profile?.id === "sara-velaris");
+        setNoteToggleState(target, opening, usesSheetShell(getState().profile?.id, "sheet"));
       }
       return;
     }
@@ -729,7 +766,7 @@ function bindLoreNoteControls() {
       setLoreNoteExpanded(noteId, false);
       card.querySelector(".lore-note-editor").hidden = true;
       const toggle = card.querySelector("[data-note-toggle]");
-      setNoteToggleState(toggle, false, getState().profile?.id === "sara-velaris");
+      setNoteToggleState(toggle, false, usesSheetShell(getState().profile?.id, "sheet"));
       return;
     }
     if (target.matches("[data-note-delete]")) {
@@ -791,6 +828,7 @@ function bindUi(root = document) {
   bindSpellsControls(root);
   bindMeleeControls(root);
   bindLoreNoteControls();
+  bindArtificerResourceControls();
   bindSpellSlotSelectors();
   bindSaraFilters();
 }
@@ -845,7 +883,7 @@ function renderSpellLibraryIfNeeded(state, derived) {
 
 function handleTabActivation(tabId) {
   const state = getState();
-  if (state.profile?.id === "sara-velaris") {
+  if (getClassModule(state.profile?.id) === "monk") {
     renderSaraTab(tabId, state, getDerivedStats(state));
     return;
   }
@@ -889,7 +927,7 @@ function renderApp() {
   const spellsPanel = document.getElementById("spellsPanel");
   const page = document.querySelector(".page");
   if (page) page.toggleAttribute("data-task-open",
-    state.profile?.id === "sara-velaris" && isWorkspaceOpen());
+    hasCapability(state.profile?.id, "battleConsole") && isWorkspaceOpen());
 
   renderHeader(state, derived);
   syncThemePreferenceControl(state.profile?.id);
@@ -897,7 +935,7 @@ function renderApp() {
   renderQuickStats(state, derived);
   renderSidebarSummary(state);
 
-  if (state.profile?.id === "sara-velaris") {
+  if (getClassModule(state.profile?.id) === "monk") {
     const owner = getSessionContext();
     const controls = document.querySelector("[data-sara-task-scene-controls]");
     const controlMarkup = renderSaraEndBattleButton(state, owner);
@@ -917,6 +955,15 @@ function renderApp() {
   if (sceneControls) sceneControls.replaceChildren();
 
   renderProfile(profilePanel, state, derived);
+  const armorBreakdown = renderArmorClassBreakdown(state, derived);
+  if (profilePanel && armorBreakdown) {
+    profilePanel.insertAdjacentHTML("beforeend", armorBreakdown);
+  }
+  const infusionsPanel = document.getElementById("infusionsPanel");
+  if (infusionsPanel) {
+    const infusionMarkup = renderInfusionsPanel(state);
+    if (infusionsPanel.innerHTML !== infusionMarkup) infusionsPanel.innerHTML = infusionMarkup;
+  }
   renderMeleePanel(state, derived);
   renderTechniquesPanel(state);
   renderSpells(spellsPanel, state, derived);
@@ -939,7 +986,7 @@ function syncThemePreferenceControl(characterId) {
   );
   if (control) control.value = selectedTheme;
   const page = document.querySelector(".page");
-  if (characterId === "sara-velaris" && page) {
+  if (getClassModule(characterId) === "monk" && page) {
     page.dataset.saraTheme = selectedTheme === "character" ? "reference" : selectedTheme;
   }
   const status = document.getElementById("themePreferenceStatus");
@@ -971,7 +1018,7 @@ function handleThemePreferenceChange(control) {
     characterId,
     preferences.status === "loaded" ? preferences.preferences : null,
   ));
-  if (characterId === "sara-velaris") {
+  if (getClassModule(characterId) === "monk") {
     const page = document.querySelector(".page");
     if (page) page.dataset.saraTheme = themeId ?? "reference";
   }
@@ -1282,20 +1329,15 @@ function configureSaraPresentation(characterId) {
   const summary = document.querySelector(".sidebar-section--summary");
   const sidebar = document.querySelector(".sidebar");
   const mediaSlot = document.getElementById("saraProfileMediaSlot");
-  const isSara = characterId === "sara-velaris";
+  const isSheetShell = usesSheetShell(characterId, "sheet");
+  const isBattleConsole = hasCapability(characterId, "battleConsole");
+  const isMonk = getClassModule(characterId) === "monk";
   const actionsTab = document.querySelector('.tab-btn[data-tab="melee"]');
-  if (actionsTab) {
-    const tabTitle = isSara ? "Действия" : "Бой";
-    const tabLabel = actionsTab.querySelector(".tab-btn__label");
-    if (tabLabel) tabLabel.textContent = tabTitle;
-    actionsTab.setAttribute("aria-label", tabTitle);
-    if (actionsTab.hasAttribute("data-tooltip")) actionsTab.setAttribute("data-tooltip", tabTitle);
-  }
   if (page) {
     if (characterId) page.dataset.characterId = characterId;
     else delete page.dataset.characterId;
     syncSaraUxClass();
-    if (isSara) {
+    if (isMonk) {
       const preferences = readAppPreferences();
       const selectedTheme = getSelectedCharacterTheme(
         characterId,
@@ -1307,7 +1349,7 @@ function configureSaraPresentation(characterId) {
       page.removeAttribute("data-task-open");
     }
 
-    if (isSara && !saraFocusModeBound) {
+    if (isMonk && !saraFocusModeBound) {
       document.addEventListener("focusin", (event) => {
         const target = event.target;
         if (target?.matches?.("input, textarea, select")) {
@@ -1325,7 +1367,7 @@ function configureSaraPresentation(characterId) {
       const update = () => {
         const currentPage = document.querySelector(".page");
         const active = document.activeElement;
-        const isTextEditor = currentPage?.dataset.characterId === "sara-velaris" &&
+        const isTextEditor = usesSheetShell(currentPage?.dataset.characterId, "sheet") &&
           active?.matches?.("input:not([type=button]):not([type=submit]), textarea, select") &&
           currentPage.contains(active) &&
           !active.closest("[data-task-open]");
@@ -1342,14 +1384,19 @@ function configureSaraPresentation(characterId) {
       saraFocusModeBound = true;
     }
   }
-  if (menu) menu.open = !isSara;
-  if (menuSummary) menuSummary.hidden = !isSara;
+  if (menu) menu.open = !isSheetShell;
+  if (menuSummary) menuSummary.hidden = !isSheetShell;
   if (menuContent) menuContent.hidden = false;
-  if (summary && sidebar) sidebar.append(summary);
-  if (portrait && sidebar && summary) sidebar.insertBefore(portrait, summary);
-  if (mediaSlot) mediaSlot.hidden = true;
+  applyShellSidebarPresentation({
+    sidebar,
+    summary,
+    portrait,
+    mediaSlot,
+    actionsTab,
+    isBattleConsole,
+  });
   const warning = document.getElementById("saveWarning");
-  const warningRegion = isSara
+  const warningRegion = isSheetShell
     ? document.getElementById("saraSaveStatus")
     : document.querySelector(".topbar");
   if (warning && warningRegion) warningRegion.append(warning);
@@ -1454,7 +1501,7 @@ async function selectCharacter(characterId) {
     if (shouldPersistOpenState) {
       const persisted = retryPersistedState();
       if (!persisted.ok) {
-        openWarning = characterId === "sara-velaris"
+        openWarning = usesSheetShell(characterId, "sheet")
           ? "Сара открыта в памяти, но её начальное состояние или принятие инвентаря не сохранено. Повторите сохранение."
           : "Аурелия открыта, но defaults не сохранены. Повторите сохранение.";
       }

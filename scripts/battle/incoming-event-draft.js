@@ -1,4 +1,5 @@
 import { createSavingThrowDraft } from "../rolls/saving-throw-flow.js";
+import { hasCapability } from "../characters.js";
 
 function createOperationId(prefix) {
   return globalThis.crypto?.randomUUID?.() ??
@@ -52,7 +53,7 @@ export function createIncomingEventDraft(state, owner, options = {}) {
 export function incomingContextIsCurrent(draft, state, owner) {
   if (!draft || owner?.characterId !== draft.owner.characterId ||
       owner?.sessionGeneration !== draft.owner.sessionGeneration ||
-      state?.profile?.id !== "sara-velaris") return false;
+      !hasCapability(state?.profile?.id, "battleConsole")) return false;
   const battle = state.battleConsole?.current ?? null;
   if (draft.battleId == null) return battle == null;
   return battle?.id === draft.battleId &&

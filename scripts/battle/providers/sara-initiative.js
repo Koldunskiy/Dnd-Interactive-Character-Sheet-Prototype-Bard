@@ -1,7 +1,8 @@
 import { getDerivedStats } from "../../derived-stats.js";
+import { hasCapability } from "../../characters.js";
 
 export function getSaraInitiativeSnapshot(character) {
-  if (character?.profile?.id !== "sara-velaris") {
+  if (!hasCapability(character?.profile?.id, "battleConsole")) {
     return { ok: false, reason: "Источник инициативы для персонажа не подключён." };
   }
   const derived = getDerivedStats(character);

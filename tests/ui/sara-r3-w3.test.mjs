@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 test("Sara action tab is named Действия while other characters keep Бой", () => {
-  const app = readFileSync("scripts/app.js", "utf8");
-  assert.match(app, /isSara \? "Действия" : "Бой"/);
+  const presentation = readFileSync("scripts/render/shared/shell-presentation.js", "utf8");
+  assert.match(presentation, /isBattleConsole \? "Действия" : "Бой"/);
 });
 
 test("profile stat tiles share the combat tile geometry", () => {

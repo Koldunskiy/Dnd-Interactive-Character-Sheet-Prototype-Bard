@@ -3,23 +3,33 @@ import { getActionBudget } from "../battle/model.js";
 import { escapeHtml } from "./shared/spell-card.js";
 import { icon } from "./icons.js";
 import { concentrationLabelRu } from "../presentation/ru.js";
+import { getClassModule, hasCapability } from "../characters.js";
+import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
 
 export function getSaraHudModel(state, derived = getDerivedStats(state)) {
+  return getSheetHudModel(state, derived);
+}
+
+export function getSheetHudModel(state, derived = getDerivedStats(state)) {
+  const classModule = getClassModule(state?.profile?.id);
   const budget = getActionBudget(state);
   const effects = Array.isArray(state?.ui?.activeEffects)
     ? state.ui.activeEffects.filter((effect) =>
       effect && typeof effect === "object" && typeof effect.name === "string" &&
       effect.name.trim())
     : [];
-  return {
+  const shared = {
     profileId: state?.profile?.id ?? null,
     hp: derived.currentHitPoints,
     maxHp: derived.maxHitPoints,
     tempHp: derived.tempHitPoints,
     armorClass: derived.armorClass,
-    ki: derived.ki,
-    practiced: derived.practiced,
-    speed: derived.monk?.speedFeet,
+    spellSlots: Array.isArray(derived.spellSlots) ? derived.spellSlots.map((slot) => ({
+      level: slot.level,
+      max: slot.max,
+      used: slot.used,
+      available: slot.available,
+    })) : [],
     actionAvailable: budget.actionAvailable,
     bonusActionAvailable: budget.bonusActionAvailable,
     reactionAvailable: budget.reactionAvailable,
@@ -41,11 +51,30 @@ export function getSaraHudModel(state, derived = getDerivedStats(state)) {
       name, source, duration, notes,
     })),
   };
+  if (classModule === "monk") {
+    return {
+      ...shared,
+      ki: derived.ki,
+      practiced: derived.practiced,
+      speed: derived.monk?.speedFeet,
+      bardicInspiration: derived.bardicInspiration ?? null,
+    };
+  }
+  if (classModule === "artificer") {
+    return {
+      ...shared,
+      artificerResources: state?.combat?.artificerResources ?? {},
+    };
+  }
+  return {
+    ...shared,
+    bardicInspiration: derived.bardicInspiration ?? null,
+  };
 }
 
 export function renderSaraEndBattleButton(state, owner) {
   const battle = state?.battleConsole?.current;
-  if (state?.profile?.id !== "sara-velaris" || !battle?.id ||
+  if (!hasCapability(state?.profile?.id, "battleConsole") || !battle?.id ||
       !["waiting", "own-turn", "paused"].includes(battle.phase) ||
       typeof owner?.characterId !== "string" ||
       !Number.isInteger(owner.sessionGeneration)) return "";
@@ -69,7 +98,32 @@ export function renderSaraHud(model, {
   showZeroHpBanner = false,
   quickActionsMarkup = "",
 } = {}) {
-  if (model.profileId && model.profileId !== "sara-velaris") {
+if (getClassModule(model.profileId) === "artificer") {
+    const slots = (model.spellSlots ?? [])
+      .map((slot) => `${slot.level} круг: ${slot.available} / ${slot.max}`)
+      .join(" · ");
+    const resources = model.artificerResources ?? {};
+    const resource = (label, entry) =>
+      `<div><span>${escapeHtml(label)}</span><strong>${escapeHtml(entry?.current ?? "—")} / ${escapeHtml(entry?.max ?? "—")}</strong></div>`;
+    return `<section class="battle-hud battle-hud--sheet" aria-label="Ресурсы листа">
+      <div><span>ХП</span><strong>${escapeHtml(model.hp)} / ${escapeHtml(model.maxHp)}</strong></div>
+      <div><span>Ячейки заклинаний</span><strong>${slots || "—"}</strong></div>
+      ${resource("Вспышка гениальности", resources.flashOfGenius)}
+      ${resource("Защитное поле", resources.defensiveField)}
+    </section>`;
+  }
+  if (model.profileId && !hasCapability(model.profileId, "battleConsole")) {
+    if (isSaraUxV12()) {
+      const slotText = (model.spellSlots ?? [])
+        .map((slot) => `${slot.level} кр.: ${slot.available} / ${slot.max}`)
+        .join(" · ");
+      const bardic = model.bardicInspiration;
+      return `<section class="battle-hud battle-hud--sheet" aria-label="Ресурсы листа">
+        <div><span>ХП</span><strong>${escapeHtml(model.hp)} / ${escapeHtml(model.maxHp)}</strong></div>
+        <div><span>Ячейки заклинаний</span><strong>${slotText || "—"}</strong></div>
+        <div><span>Вдохновение барда</span><strong>${escapeHtml(bardic?.current ?? "—")} / ${escapeHtml(bardic?.max ?? "—")}</strong></div>
+      </section>`;
+    }
     return `<section class="battle-hud battle-hud--legacy" aria-label="Показатели боя">
       <div><span>ХП</span><strong>${escapeHtml(model.hp)}</strong></div>
       <div><span>Ци</span><strong>${escapeHtml(model.ki?.current ?? "—")} / ${escapeHtml(model.ki?.maximum ?? "—")}</strong></div>

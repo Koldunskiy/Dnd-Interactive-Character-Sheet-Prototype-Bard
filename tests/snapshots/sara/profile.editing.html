@@ -1,0 +1,438 @@
+
+    <div class="head sara-tab-heading" data-sara-key="profile-heading">
+      <div class="sara-profile-heading-text">
+        <h2>Профиль</h2>
+        <div class="sub">Монах 13 · Открытая ладонь</div>
+      </div>
+      <button type="button" class="btn profile-edit-toggle gold" data-action="toggle-profile-edit">Готово</button>
+    </div>
+    <div class="main">
+      <div class="banner profile-edit-banner"><b>Режим правки</b><br>Можно менять уровень, исходные значения характеристик, владение спасбросками и навыками; расчёты пересчитываются сразу.</div>
+      
+    <div class="stats five stats--editing">
+      <div class="hero-stat-card stat level-stat-card">
+        <span class="stat-icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 21V4m0 1h11l-2 4 2 4H6"/></svg></span><small>Уровень</small><b>13</b>
+        <div class="level-stat-row__controls">
+          <button type="button" class="level-inline-btn" data-action="level-adjust" data-delta="-1" aria-label="Понизить уровень" title="Понизить уровень"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg></button>
+          <button type="button" class="level-inline-btn" data-action="level-adjust" data-delta="1" aria-label="Повысить уровень" title="Повысить уровень"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+      </div>
+      <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6l-7-3z"/></svg></span><small>КД</small><b>19</b></div>
+      <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg></span><small>Скорость</small><b aria-label="50 футов">50</b></div>
+      <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span><small>Мастерство</small><b>+5</b></div>
+      <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5zM3 7l9 5 9-5M12 12v10M3 17l9-5 9 5"/></svg></span><small>Инициатива</small><b>+5</b></div>
+    </div>
+    <div class="profile-passives-heading">Пассивные чувства</div>
+    <div class="stats three">
+      <div class="hero-stat-card stat"><small>Восприятие</small><b>14</b></div>
+      <div class="hero-stat-card stat"><small>Проницательность</small><b>19</b></div>
+      <div class="hero-stat-card stat"><small>Расследование</small><b>9</b></div>
+    </div>
+    
+
+    
+    <section class="panel-section" data-sara-key="profile-abilities">
+      <h2>Характеристики <span class="sara-hint">нажми значение, чтобы бросить</span></h2>
+      <table class="profile-ability-table" role="table">
+        <thead role="rowgroup"><tr class="colh" role="row"><th role="columnheader">Характеристика</th><th role="columnheader">Проверка</th><th role="columnheader">Спасбросок</th></tr></thead>
+        <tbody role="rowgroup">
+    <tr class="profile-ability-row" data-sara-ability="strength" role="row">
+      <th scope="row" class="profile-ability-name" role="rowheader">
+        <span>Сила</span>
+        <strong class="ability-card-score" title="">
+          8 · -1
+        </strong>
+        
+      </th>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="ability-check" data-roll-id="strength"
+    aria-label="Бросить проверку: Сила, -1"><b>-1</b></button></td>
+      <td role="cell">
+        <button type="button" class="save-toggle-btn save-toggle-btn--active prof"
+          data-action="saving-throw-toggle" data-ability-id="strength"
+          aria-pressed="true"
+          aria-label="Владение спасброском Сила"
+          title="Владение спасброском Сила">
+          +4
+          <span class="ability-card-stat-badge" aria-hidden="true"></span>
+        </button></td>
+    </tr>
+    <tr class="profile-ability-row" data-sara-ability="dexterity" role="row">
+      <th scope="row" class="profile-ability-name" role="rowheader">
+        <span>Ловкость</span>
+        <strong class="ability-card-score" title="">
+          20 · +5
+        </strong>
+        
+      </th>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="ability-check" data-roll-id="dexterity"
+    aria-label="Бросить проверку: Ловкость, +5"><b>+5</b></button></td>
+      <td role="cell">
+        <button type="button" class="save-toggle-btn save-toggle-btn--active prof"
+          data-action="saving-throw-toggle" data-ability-id="dexterity"
+          aria-pressed="true"
+          aria-label="Владение спасброском Ловкость"
+          title="Владение спасброском Ловкость">
+          +10
+          <span class="ability-card-stat-badge" aria-hidden="true"></span>
+        </button></td>
+    </tr>
+    <tr class="profile-ability-row" data-sara-ability="constitution" role="row">
+      <th scope="row" class="profile-ability-name" role="rowheader">
+        <span>Телосложение</span>
+        <strong class="ability-card-score" title="Базовое значение: 14">
+          19 · +4
+        </strong>
+        <details class="ability-card-base-editor">
+          <summary>Изменить исходное значение · 14</summary>
+          <div class="ability-card-base-editor__actions">
+            <button type="button" class="ability-adjust-btn" data-action="ability-adjust" data-ability-id="constitution" data-delta="-1" aria-label="Уменьшить исходное значение: Телосложение"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg></button>
+            <button type="button" class="ability-adjust-btn" data-action="ability-adjust" data-ability-id="constitution" data-delta="1" aria-label="Увеличить исходное значение: Телосложение"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+        </details>
+      </th>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="ability-check" data-roll-id="constitution"
+    aria-label="Бросить проверку: Телосложение, +4"><b>+4</b></button></td>
+      <td role="cell">
+        <button type="button" class="save-toggle-btn save-toggle-btn--active prof"
+          data-action="saving-throw-toggle" data-ability-id="constitution"
+          aria-pressed="true"
+          aria-label="Владение спасброском Телосложение"
+          title="Владение спасброском Телосложение">
+          +9
+          <span class="ability-card-stat-badge" aria-hidden="true"></span>
+        </button></td>
+    </tr>
+    <tr class="profile-ability-row" data-sara-ability="intelligence" role="row">
+      <th scope="row" class="profile-ability-name" role="rowheader">
+        <span>Интеллект</span>
+        <strong class="ability-card-score" title="">
+          8 · -1
+        </strong>
+        
+      </th>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="ability-check" data-roll-id="intelligence"
+    aria-label="Бросить проверку: Интеллект, -1"><b>-1</b></button></td>
+      <td role="cell">
+        <button type="button" class="save-toggle-btn"
+          data-action="saving-throw-toggle" data-ability-id="intelligence"
+          aria-pressed="false"
+          aria-label="Владение спасброском Интеллект"
+          title="Владение спасброском Интеллект">
+          -1
+          
+        </button></td>
+    </tr>
+    <tr class="profile-ability-row" data-sara-ability="wisdom" role="row">
+      <th scope="row" class="profile-ability-name" role="rowheader">
+        <span>Мудрость</span>
+        <strong class="ability-card-score" title="">
+          18 · +4
+        </strong>
+        
+      </th>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="ability-check" data-roll-id="wisdom"
+    aria-label="Бросить проверку: Мудрость, +4"><b>+4</b></button></td>
+      <td role="cell">
+        <button type="button" class="save-toggle-btn"
+          data-action="saving-throw-toggle" data-ability-id="wisdom"
+          aria-pressed="false"
+          aria-label="Владение спасброском Мудрость"
+          title="Владение спасброском Мудрость">
+          +4
+          
+        </button></td>
+    </tr>
+    <tr class="profile-ability-row" data-sara-ability="charisma" role="row">
+      <th scope="row" class="profile-ability-name" role="rowheader">
+        <span>Харизма</span>
+        <strong class="ability-card-score" title="">
+          12 · +1
+        </strong>
+        
+      </th>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="ability-check" data-roll-id="charisma"
+    aria-label="Бросить проверку: Харизма, +1"><b>+1</b></button></td>
+      <td role="cell">
+        <button type="button" class="save-toggle-btn"
+          data-action="saving-throw-toggle" data-ability-id="charisma"
+          aria-pressed="false"
+          aria-label="Владение спасброском Харизма"
+          title="Владение спасброском Харизма">
+          +1
+          
+        </button></td>
+    </tr></tbody>
+      </table>
+      <div class="legend"><span><i></i>владение спасброском</span><span>Мастерство +5</span></div>
+    </section>
+    
+    <section class="panel-section profile-skills-panel" data-sara-key="profile-skills">
+      <h2>Навыки</h2>
+      <input type="search" data-sara-skill-search value="" placeholder="Поиск навыка" aria-label="Поиск навыка">
+      <div class="profile-skill-groups" id="saraSkillsContent" data-sara-skills-content>
+        
+    <section class="profile-skill-group" aria-labelledby="skill-group-strength">
+      <h3 id="skill-group-strength">Сила</h3>
+      <div class="profile-skill-grid">
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="athletics">
+        <span class="profile-skill-name">Атлетика</span>
+        <strong class="profile-skill-value">-1</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="athletics" data-toggle="proficient" aria-pressed="false" aria-label="Владение: Атлетика">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="athletics" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Атлетика">Экспертность</button>
+        </div>
+      </div></div>
+    </section>
+    <section class="profile-skill-group" aria-labelledby="skill-group-dexterity">
+      <h3 id="skill-group-dexterity">Ловкость</h3>
+      <div class="profile-skill-grid">
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="acrobatics">
+        <span class="profile-skill-name">Акробатика</span>
+        <strong class="profile-skill-value">+10</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn skill-toggle-btn--active" data-action="skill-toggle" data-skill-id="acrobatics" data-toggle="proficient" aria-pressed="true" aria-label="Владение: Акробатика">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="acrobatics" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Акробатика">Экспертность</button>
+        </div>
+      </div>
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="sleightOfHand">
+        <span class="profile-skill-name">Ловкость рук</span>
+        <strong class="profile-skill-value">+5</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="sleightOfHand" data-toggle="proficient" aria-pressed="false" aria-label="Владение: Ловкость рук">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="sleightOfHand" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Ловкость рук">Экспертность</button>
+        </div>
+      </div>
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="stealth">
+        <span class="profile-skill-name">Скрытность</span>
+        <strong class="profile-skill-value">+10</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn skill-toggle-btn--active" data-action="skill-toggle" data-skill-id="stealth" data-toggle="proficient" aria-pressed="true" aria-label="Владение: Скрытность">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="stealth" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Скрытность">Экспертность</button>
+        </div>
+      </div></div>
+    </section>
+    <section class="profile-skill-group" aria-labelledby="skill-group-intelligence">
+      <h3 id="skill-group-intelligence">Интеллект</h3>
+      <div class="profile-skill-grid">
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="arcana">
+        <span class="profile-skill-name">Магия</span>
+        <strong class="profile-skill-value">-1</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="arcana" data-toggle="proficient" aria-pressed="false" aria-label="Владение: Магия">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="arcana" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Магия">Экспертность</button>
+        </div>
+      </div>
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="history">
+        <span class="profile-skill-name">История</span>
+        <strong class="profile-skill-value">-1</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="history" data-toggle="proficient" aria-pressed="false" aria-label="Владение: История">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="history" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: История">Экспертность</button>
+        </div>
+      </div>
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="investigation">
+        <span class="profile-skill-name">Расследование</span>
+        <strong class="profile-skill-value">-1</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="investigation" data-toggle="proficient" aria-pressed="false" aria-label="Владение: Расследование">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="investigation" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Расследование">Экспертность</button>
+        </div>
+      </div>
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="nature">
+        <span class="profile-skill-name">Природа</span>
+        <strong class="profile-skill-value">-1</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="nature" data-toggle="proficient" aria-pressed="false" aria-label="Владение: Природа">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="nature" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Природа">Экспертность</button>
+        </div>
+      </div>
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="religion">
+        <span class="profile-skill-name">Религия</span>
+        <strong class="profile-skill-value">-1</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="religion" data-toggle="proficient" aria-pressed="false" aria-label="Владение: Религия">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="religion" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Религия">Экспертность</button>
+        </div>
+      </div></div>
+    </section>
+    <section class="profile-skill-group" aria-labelledby="skill-group-wisdom">
+      <h3 id="skill-group-wisdom">Мудрость</h3>
+      <div class="profile-skill-grid">
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="animalHandling">
+        <span class="profile-skill-name">Уход за животными</span>
+        <strong class="profile-skill-value">+4</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="animalHandling" data-toggle="proficient" aria-pressed="false" aria-label="Владение: Уход за животными">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="animalHandling" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Уход за животными">Экспертность</button>
+        </div>
+      </div>
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="insight">
+        <span class="profile-skill-name">Проницательность</span>
+        <strong class="profile-skill-value">+9</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn skill-toggle-btn--active" data-action="skill-toggle" data-skill-id="insight" data-toggle="proficient" aria-pressed="true" aria-label="Владение: Проницательность">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="insight" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Проницательность">Экспертность</button>
+        </div>
+      </div>
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="medicine">
+        <span class="profile-skill-name">Медицина</span>
+        <strong class="profile-skill-value">+4</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="medicine" data-toggle="proficient" aria-pressed="false" aria-label="Владение: Медицина">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="medicine" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Медицина">Экспертность</button>
+        </div>
+      </div>
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="perception">
+        <span class="profile-skill-name">Восприятие</span>
+        <strong class="profile-skill-value">+4</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="perception" data-toggle="proficient" aria-pressed="false" aria-label="Владение: Восприятие">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="perception" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Восприятие">Экспертность</button>
+        </div>
+      </div>
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="survival">
+        <span class="profile-skill-name">Выживание</span>
+        <strong class="profile-skill-value">+4</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="survival" data-toggle="proficient" aria-pressed="false" aria-label="Владение: Выживание">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="survival" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Выживание">Экспертность</button>
+        </div>
+      </div></div>
+    </section>
+    <section class="profile-skill-group" aria-labelledby="skill-group-charisma">
+      <h3 id="skill-group-charisma">Харизма</h3>
+      <div class="profile-skill-grid">
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="deception">
+        <span class="profile-skill-name">Обман</span>
+        <strong class="profile-skill-value">+6</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn skill-toggle-btn--active" data-action="skill-toggle" data-skill-id="deception" data-toggle="proficient" aria-pressed="true" aria-label="Владение: Обман">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="deception" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Обман">Экспертность</button>
+        </div>
+      </div>
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="intimidation">
+        <span class="profile-skill-name">Запугивание</span>
+        <strong class="profile-skill-value">+1</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="intimidation" data-toggle="proficient" aria-pressed="false" aria-label="Владение: Запугивание">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="intimidation" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Запугивание">Экспертность</button>
+        </div>
+      </div>
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="performance">
+        <span class="profile-skill-name">Выступление</span>
+        <strong class="profile-skill-value">+1</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="performance" data-toggle="proficient" aria-pressed="false" aria-label="Владение: Выступление">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="performance" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Выступление">Экспертность</button>
+        </div>
+      </div>
+      <div class="profile-skill-card profile-skill-card--editing" data-sara-skill="persuasion">
+        <span class="profile-skill-name">Убеждение</span>
+        <strong class="profile-skill-value">+9</strong>
+        <div class="profile-skill-controls">
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="persuasion" data-toggle="proficient" aria-pressed="false" aria-label="Владение: Убеждение">Владение</button>
+          <button type="button" class="skill-toggle-btn " data-action="skill-toggle" data-skill-id="persuasion" data-toggle="expertise" aria-pressed="false" aria-label="Экспертность: Убеждение">Экспертность</button>
+        </div>
+      </div></div>
+    </section>
+      </div>
+    </section>
+    
+    <h2>Подробнее</h2>
+    <details class="fold" data-sara-key="profile-race" data-profile-disclosure="sara-fold-race">
+    <summary>Раса: Юань-ти</summary>
+      <div class="ref">
+        <p class="meta">Monsters of the Multiverse · Средний · базовая скорость 30 фт</p>
+        <div class="info-grid"><div class="info-card"><div class="info-label">Раса</div><div class="info-value">Юань-ти</div></div><div class="info-card"><div class="info-label">Размер</div><div class="info-value">Средний</div></div><div class="info-card"><div class="info-label">Языки</div><div class="info-value">Общий · подтверждено, Драконий · согласовать</div></div></div>
+        <div class="f"><b>Тёмное зрение</b><p>В пределах 60 футов тёмное зрение позволяет видеть как при тусклом свете, а при тусклом свете — как при ярком; в темноте различаются только оттенки серого.</p></div>
+        <div class="f"><b>Сопротивление магии</b><p>Преимущество на спасброски против заклинаний.</p></div>
+        <div class="f"><b>Стойкость к яду</b><p>Преимущество на спасброски против состояния «Отравлен» и его окончания; сопротивление урону ядом.</p></div>
+        <div class="f"><b>Змеиная магия</b><p>Известны расовые заклинания; характеристика заклинаний определяется описанием наследия.</p></div>
+        <div class="f"><b>Языки</b><p>Общий, Драконий (согласовать).</p></div>
+      </div></details>
+    <details class="fold" data-sara-key="profile-background" data-profile-disclosure="sara-fold-background">
+    <summary>Предыстория: Преступник — шантажистка</summary>
+      <div class="ref">
+        <p class="meta">Player’s Handbook 2014</p>
+        <div class="f"><b>Владения</b><p>Навыки: Обман, Скрытность. Инструменты: Воровские инструменты, Игральные карты.</p></div>
+        <div class="f"><b>Особенность: Связи в преступном мире</b><p>Есть надёжный контакт, который связывает вас с сетью других преступников. Вы знаете, как передавать ему сообщения и получать их, даже на больших расстояниях: через местных посыльных, продажных караванщиков и подозрительных моряков.</p></div>
+        <div class="f"><b>Специализация: Шантажистка</b><p>Тайны для вас валюта: вы умеете находить рычаги давления, но старые жертвы могут вспомнить о вас.</p></div>
+      </div></details>
+    <details class="fold" data-sara-key="profile-class-features" data-profile-disclosure="sara-fold-class-features">
+    <summary>Черты и умения (16)</summary>
+      <div class="ref">
+        
+          <details class="feature-card feat" data-profile-disclosure="class-feature-0">
+            <summary><span>Боевые искусства</span><small>ур. 1</small></summary>
+            <p>Безоружные удары и допустимое рукопашное оружие используют Ловкость и кость Боевых искусств (к10) при выполнении условий; дротики остаются дальнобойным оружием.</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-1">
+            <summary><span>Защита без доспехов</span><small>ур. 1</small></summary>
+            <p>Без брони и щита КД = 10 + модификатор Ловкости + модификатор Мудрости.</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-2">
+            <summary><span>Ци</span><small>ур. 2</small></summary>
+            <p>Максимум ци равен уровню монаха + модификатору Мудрости. Текущее значение меняется только явными действиями и отдыхом.</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-3">
+            <summary><span>Техники</span><small>ур. 2</small></summary>
+            <p>Обычные техники и техники подкласса доступны по правилам листа (вкладка «Техники»).</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-4">
+            <summary><span>Шквал ударов</span><small>ур. 2</small></summary>
+            <p>Бонусным действием потратьте 1 ци, чтобы совершить два безоружных удара; предварительное действие «Атака» не требуется.</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-5">
+            <summary><span>Движение без доспехов</span><small>ур. 2</small></summary>
+            <p>Бонус скорости действует только без брони и щита; на 12 уровне он равен 20 футам.</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-6">
+            <summary><span>Отработанные удары</span><small>ур. 3</small></summary>
+            <p>Ограниченный ресурс для подходящих ударов после безоружного попадания в свой ход, один раз за ход, без траты ци. Восстанавливается долгим отдыхом. Максимум равен модификатору Мудрости (не меньше 1).</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-7">
+            <summary><span>Дополнительная атака</span><small>ур. 5</small></summary>
+            <p>Две атаки в рамках одного действия «Атака». После «Рывка» или «Отхода» доступна бонусная атака Боевых искусств.</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-8">
+            <summary><span>Просветлённые удары</span><small>ур. 6</small></summary>
+            <p>Удары учитывают правила выбранного ruleset Alternate Monk.</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-9">
+            <summary><span>Прилив и отлив</span><small>ур. 6</small></summary>
+            <p>Реакция на видимый промах рукопашной атаки: ответный безоружный удар или спасбросок Ловкости цели. При провале цель опрокидывается, её скорость становится 0 до конца её хода.</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-10">
+            <summary><span>Увёртливость</span><small>ур. 7</small></summary>
+            <p>Только против эффектов со спасброском Ловкости на половину урона: при успехе урона нет, при провале половина.</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-11">
+            <summary><span>Дух спокойствия</span><small>ур. 9</small></summary>
+            <p>При провале спасброска потратьте 1 ци и добавьте модификатор Мудрости к результату. Реакция не тратится.</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-12">
+            <summary><span>Удар открытой ладони</span><small>ур. 10</small></summary>
+            <p>При критическом попадании безоружной атакой цель совершает с помехой спасбросок, вызванный именно этой атакой.</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-13">
+            <summary><span>Мастер многих форм</span><small>ур. 10</small></summary>
+            <p>После 10 минут практики во время долгого отдыха можно заменить одну обычную технику. Техники подкласса меняются только по правилу повышения уровня.</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-14">
+            <summary><span>Воинский дух</span><small>ур. 11</small></summary>
+            <p>Если вы не недееспособны, в начале своего хода в бою восстанавливаете 1 ци (не выше максимума). Вне боя ци так не восстанавливается.</p>
+          </details>
+          <details class="feature-card feat" data-profile-disclosure="class-feature-15">
+            <summary><span>Чистота тела</span><small>ур. 13</small></summary>
+            <p>Иммунитет к болезням и состоянию «Отравлен», владение спасбросками Телосложения; не иммунитет к урону ядом. В приложении пока не автоматизируется.</p>
+          </details>
+      </div></details>
+    
+    </div>
+  

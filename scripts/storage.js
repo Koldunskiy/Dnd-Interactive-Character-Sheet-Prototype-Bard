@@ -169,6 +169,35 @@ function validatePersistedIdentity(parsed, descriptor) {
     }
     return null;
   }
+  if (descriptor.id === "edvin-kholt") {
+    if (parsed.schemaVersion !== 1) {
+      return `Unsupported character schema version: ${parsed.schemaVersion ?? "missing"}.`;
+    }
+    if (parsed.profile.rulesetId !== descriptor.rulesetId) {
+      return `Unsupported character ruleset: ${parsed.profile.rulesetId ?? "missing"}.`;
+    }
+    if (!["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
+      .every((ability) => Number.isInteger(parsed.abilities[ability]) &&
+        parsed.abilities[ability] >= 1 && parsed.abilities[ability] <= 30)) {
+      return "Edvin saved ability scores are invalid.";
+    }
+    if (!Number.isInteger(parsed.profile.level) || parsed.profile.level < 1 || parsed.profile.level > 20) {
+      return "Edvin saved artificer level is invalid.";
+    }
+    if (!parsed.artificer || parsed.artificer.rulesetId !== descriptor.rulesetId ||
+        !Array.isArray(parsed.artificer.infusions) ||
+        !parsed.combat?.artificerResources ||
+        !Array.isArray(parsed.spellcasting?.cantripIds) ||
+        !Array.isArray(parsed.spellcasting?.preparedSpellIds) ||
+        !Array.isArray(parsed.spellcasting?.grantedSpellIds) ||
+        !Array.isArray(parsed.inventory?.items) ||
+        !Array.isArray(parsed.skills) || parsed.skills.length !== 18 ||
+        !Array.isArray(parsed.lore?.noteEntries) ||
+        parsed.lore.notesMigrationVersion !== 1) {
+      return "Edvin saved state is missing required schema fields.";
+    }
+    return null;
+  }
   try {
     validateFunctionalRuntime(parsed);
     validateStarterManifest(parsed);

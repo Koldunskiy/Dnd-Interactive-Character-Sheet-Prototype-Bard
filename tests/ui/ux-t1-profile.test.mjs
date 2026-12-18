@@ -153,14 +153,16 @@ test("U1/Aurelia: Aurelia keeps ability grid and has no Sara skill roll buttons"
       activeElement: null,
       querySelectorAll: () => [],
       querySelector: (selector) => selector === ".page"
-        ? { dataset: { characterId: "aurelia" } }
+        ? { dataset: { characterId: "aurelia-legacy-fixture" } }
         : null,
     };
     globalThis.window = {
       matchMedia: () => ({ matches: true, addEventListener() {}, addListener() {} }),
     };
     const root = { innerHTML: "" };
-    renderProfile(root, structuredClone(aurelia), getDerivedStats(aurelia));
+    const fixture = structuredClone(aurelia);
+    fixture.profile.id = "aurelia-legacy-fixture";
+    renderProfile(root, fixture, getDerivedStats(fixture));
     assert.match(root.innerHTML, /class="profile-ability-grid"/);
     assert.doesNotMatch(root.innerHTML, /profile-skill-card--button|data-open-character-roll[^>]*data-roll-id="(?:acrobatics|sleightOfHand|stealth)"/);
   });

@@ -14,6 +14,7 @@ import {
   getState,
 } from "../state.js";
 import { session, suspendedSessions, endBattleRequests, uncertainEndBattles, setSession } from "./session-store.js";
+import { hasCapability } from "../characters.js";
 
 const END_BATTLE_CONFIRMATION = "Завершить бой? Неприменённый ввод будет отменён. Уже записанные результаты сохранятся.";
 
@@ -26,7 +27,7 @@ function reportEndBattleVerificationRequired() {
 function ownerMatches(owner, context = getSessionContext()) {
   return owner?.characterId === context.characterId &&
     owner?.sessionGeneration === context.sessionGeneration &&
-    owner.characterId === "sara-velaris";
+    hasCapability(owner.characterId, "battleConsole");
 }
 
 function hasEndedBattleEvidence(battleId) {

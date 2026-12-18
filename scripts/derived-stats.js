@@ -9,6 +9,10 @@ import {
   ALTERNATE_MONK_RULESET_ID,
   getAlternateMonkDerived
 } from "./rules/alternate-monk.js";
+import {
+  ARTIFICER_RULESET_ID,
+  getArtificerDerived,
+} from "./rules/artificer.js";
 
 function getAbilityModifier(score = 10) {
   return Math.floor((Number(score) - 10) / 2);
@@ -448,6 +452,10 @@ function getBardicInspirationState(character, bardProgression, abilityModifiers)
 }
 
 export function getDerivedStats(character) {
+  if (character.profile?.rulesetId === ARTIFICER_RULESET_ID) {
+    return getArtificerDerived(character);
+  }
+
   if (character.profile?.rulesetId === ALTERNATE_MONK_RULESET_ID) {
     return getAlternateMonkDerived(character);
   }

@@ -26,6 +26,8 @@ if (dirname(webDir) !== projectRoot || basename(webDir) !== "www") {
 const runtimeDataFiles = [
   "data/character.js",
   "data/sara.js",
+  "data/edvin.js",
+  "data/artificer-spells.js",
   "data/sara-lore.js",
   "data/monk-techniques.js",
   "data/monk-support-spells.js",

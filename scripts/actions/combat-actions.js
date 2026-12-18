@@ -22,6 +22,7 @@ import {
   writeSeekingHistory,
 } from "../combat/seeking-history.js";
 import { readIncomingEventReceipt } from "./incoming-event.js";
+import { hasCapability } from "../characters.js";
 
 const SAVE_ABILITIES = Object.freeze({
   "ll-monk:empowered-strike": "strength",
@@ -33,7 +34,7 @@ const MAX_UNRESOLVED_COMBAT_TASKS = 20;
 const MAX_RECENT_COMBAT_SEQUENCES = 30;
 
 function isSara(character) {
-  return character?.profile?.id === "sara-velaris";
+  return hasCapability(character?.profile?.id, "battleConsole");
 }
 
 function ensureCombatAssistant(character) {
@@ -439,7 +440,7 @@ export function commitIncomingReply(context, request, operationId) {
     const fresh = previewIncomingReply(draft, normalized.request);
     if (!fresh.ok) throw new Error(fresh.reason);
     if (normalized.request.replyKind === "ebb-unarmed") {
-      if (draft.profile?.id !== "sara-velaris" || Number(draft.profile.level) < 6 ||
+      if (!hasCapability(draft.profile?.id, "battleConsole") || Number(draft.profile.level) < 6 ||
           draft.ui?.turn?.reactionUsed === true ||
           draft.monk?.combatAssistant?.activeSequences?.some((entry) =>
             entry.incomingReply?.eventId === normalized.request.eventId)) {

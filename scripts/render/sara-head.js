@@ -3,6 +3,8 @@ import { getSaraProfileTags } from "./render-profile.js";
 import { applyAvatarMedia } from "../portrait-avatar.js";
 import { openPortraitEditor } from "../portrait-editor.js";
 import { applyPortraitView, readPortraitViewRaw } from "../portrait-view.js";
+import { usesSheetShell } from "../characters.js";
+import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
 
 let compactBound = false;
 
@@ -12,6 +14,24 @@ export function nextCompactState(current, y) {
   if (scrollY >= 121) return true;
   if (scrollY <= 15) return false;
   return Boolean(current);
+}
+
+export function ensureSaraHeadAvatar(brand, characterId, name) {
+  let avatar = brand.querySelector(".sara-head__ava");
+  if (!avatar) {
+    avatar = document.createElement("button");
+    avatar.type = "button";
+    avatar.className = "ava sara-head__ava";
+    avatar.dataset.portraitPick = "";
+    avatar.dataset.saraHead = "";
+    avatar.setAttribute("aria-label", "Портрет: изменить");
+    avatar.innerHTML = `<span class="ava-portrait-frame"><span class="ava-initial"></span><span class="ava-media-slot"></span></span><span class="cam">${icon("cam", { size: "sm" })}</span>`;
+    avatar.addEventListener("click", () => openPortraitEditor(characterId, avatar.querySelector(".ava-initial")?.textContent ?? "С"));
+    brand.prepend(avatar);
+  }
+  const initial = avatar.querySelector(".ava-initial");
+  if (initial) initial.textContent = name.trim().charAt(0).toLocaleUpperCase("ru-RU");
+  return avatar;
 }
 
 function syncHeadHeight(topbar) {
@@ -41,7 +61,9 @@ export function renderSaraHead(state) {
   const brand = globalThis.document?.querySelector?.(".topbar .brand");
   if (!brand) return;
   const topbar = brand.closest(".topbar");
-  if (state.profile?.id !== "sara-velaris") {
+  const sheetShell = usesSheetShell(state.profile?.id, "sheet") ||
+    isSaraUxV12();
+  if (!sheetShell) {
     topbar.querySelectorAll("[data-sara-head]").forEach((node) => node.remove());
     topbar.removeAttribute("data-compact");
     document.documentElement.style.removeProperty("--sx-head-h");
@@ -50,20 +72,7 @@ export function renderSaraHead(state) {
   const characterId = state.profile.id;
   const name = state.profile?.name ?? "Безымянный персонаж";
   const heading = brand.querySelector("#heroName");
-  let avatar = brand.querySelector(".sara-head__ava");
-  if (!avatar) {
-    avatar = document.createElement("button");
-    avatar.type = "button";
-    avatar.className = "ava sara-head__ava";
-    avatar.dataset.portraitPick = "";
-    avatar.dataset.saraHead = "";
-    avatar.setAttribute("aria-label", "Портрет: изменить");
-    avatar.innerHTML = `<span class="ava-portrait-frame"><span class="ava-initial"></span><span class="ava-media-slot"></span></span><span class="cam">${icon("cam", { size: "sm" })}</span>`;
-    avatar.addEventListener("click", () => openPortraitEditor(characterId, avatar.querySelector(".ava-initial")?.textContent ?? "С"));
-    brand.prepend(avatar);
-  }
-  const initial = avatar.querySelector(".ava-initial");
-  if (initial) initial.textContent = name.trim().charAt(0).toLocaleUpperCase("ru-RU");
+  const avatar = ensureSaraHeadAvatar(brand, characterId, name);
   let tags = brand.querySelector(".sara-head__tags");
   if (!tags && heading) {
     tags = document.createElement("div");

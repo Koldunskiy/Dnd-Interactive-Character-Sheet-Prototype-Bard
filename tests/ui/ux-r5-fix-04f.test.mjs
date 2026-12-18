@@ -1,43 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { findBlocks as findCssBlocks, parseRuleBlocks } from "../helpers/css-blocks.mjs";
 
 const css = fs.readFileSync("styles/sara-ux-v12.css", "utf8");
 const prefix = "body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 ";
 
-function parseRuleBlocks(source) {
-  const blocks = [];
-  let index = 0;
-  while (index < source.length) {
-    const brace = source.indexOf("{", index);
-    if (brace === -1) break;
-    let depth = 1;
-    let end = brace + 1;
-    while (end < source.length && depth > 0) {
-      if (source[end] === "{") depth += 1;
-      if (source[end] === "}") depth -= 1;
-      end += 1;
-    }
-    const prelude = source.slice(index, brace).trim();
-    const body = source.slice(brace + 1, end - 1).trim();
-    blocks.push({ prelude, body });
-    index = end;
-  }
-  return blocks;
-}
 
-function findBlocks(expectedSelectors) {
-  const expected = new Set(expectedSelectors);
-  return parseRuleBlocks(css).filter(({ prelude }) => {
-    const selectors = prelude.split(",").map((selector) => {
-      const trimmed = selector.trim();
-      return trimmed.startsWith(prefix) ? trimmed.slice(prefix.length) : trimmed;
-    });
-    return selectors.length === expected.size &&
-      new Set(selectors).size === expected.size &&
-      selectors.every((selector) => expected.has(selector));
-  });
-}
+const findBlocks = (expectedSelectors) => findCssBlocks(css, expectedSelectors, prefix);
 
 test("source guard: Sara header hides sigil and wraps name", () => {
   const sigil = findBlocks([".topbar .brand > .sigil"]);

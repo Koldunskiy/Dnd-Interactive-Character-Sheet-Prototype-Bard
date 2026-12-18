@@ -1,4 +1,95 @@
 /* Sara UX v12 · compact Sara shell */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .aurelia-profile-shell {
+  min-width: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions__list,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions__resources,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-ac-breakdown {
+  min-width: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions__summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions__tile,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusion,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-resource,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-ac-breakdown {
+  min-width: 44px;
+  padding: 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card);
+  font-size: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions__list,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusions__resources {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-resource__controls {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-resource__controls button {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-prepared {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card);
+  font-size: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .aurelia-profile-shell .profile-passives-heading {
+  min-height: 44px;
+  margin: 8px 0 4px;
+  color: var(--sx-muted);
+  font-size: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-summary-shell {
+  margin-block: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-summary-shell p {
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-hud--sheet {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-hud--sheet > div {
+  min-height: 44px;
+}
+
+@media (max-width: 680px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-hud--sheet {
+    grid-template-columns: 1fr;
+  }
+}
+
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 {
   --sx-v12-head: 68px;
   --sx-v12-compact: 40px;

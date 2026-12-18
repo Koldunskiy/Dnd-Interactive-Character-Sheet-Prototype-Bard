@@ -3,6 +3,7 @@ import {
 } from "./shared/spell-card.js";
 import { getBladeFlourishReference } from "../rules/reference.js";
 import { updateBattleConsole } from "./render-battle-console.js";
+import { hasCapability } from "../characters.js";
 
 const EMPTY_COMBAT_CARDS = Object.freeze({
   weapons: [],
@@ -482,7 +483,7 @@ export function renderMeleePanel(state, derived) {
     return;
   }
 
-  if (state.profile?.id === "sara-velaris") {
+  if (hasCapability(state.profile?.id, "battleConsole")) {
     updateBattleConsole(meleePanel, state);
     return;
   }

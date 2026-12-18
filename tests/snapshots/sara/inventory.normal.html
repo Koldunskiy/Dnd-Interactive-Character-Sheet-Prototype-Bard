@@ -1,0 +1,219 @@
+
+      <header class="head sara-tab-heading"><h2>Вещи</h2>
+        <button type="button" data-action="inventory-add-item">Добавить</button></header>
+      <div class="main sara-inventory-main">
+        <div class="summary sara-inventory-summary-row">
+          <section class="stat sara-inventory-stat">
+            <span class="sara-inventory-wallet">Кошелёк<br><b>Не заполнено</b></span>
+            <button type="button" data-action="open-currency-editor"><svg class="i i--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5 2.5-2.5z"/></svg> Изменить</button>
+          </section>
+          <section class="stat sara-inventory-stat">
+            <span class="sara-inventory-summary">Настроено<br><b>2 / 3</b></span>
+          </section>
+        </div>
+        <input type="search" data-sara-inventory-search placeholder="Поиск предмета" aria-label="Поиск предмета">
+        <div class="chips sara-inventory-filters" role="group" aria-label="Фильтр предметов"><button type="button" class="sara-chip sel"
+      data-inventory-filter="all" aria-pressed="true">Всё</button><button type="button" class="sara-chip"
+      data-inventory-filter="equipped" aria-pressed="false">Используется</button><button type="button" class="sara-chip"
+      data-inventory-filter="weapon" aria-pressed="false">Оружие</button><button type="button" class="sara-chip"
+      data-inventory-filter="consumable" aria-pressed="false">Расходники</button><button type="button" class="sara-chip"
+      data-inventory-filter="other" aria-pressed="false">Прочее</button></div>
+        <div class="inventory-list">
+    <article class="inventory-item-card item inventory-item-card--collapsed"
+      data-item-id="amulet-of-health" data-inventory-category="other"
+      data-inventory-equipped="true">
+      <div class="inventory-item-main r">
+        <button type="button" class="t inventory-item-toggle" data-action="inventory-toggle-expand"
+          data-item-id="amulet-of-health" aria-expanded="false" aria-controls="inventory-item-content-amulet-of-health">
+          <span class="inventory-item-title">Амулет здоровья</span>
+          <span class="inventory-item-summary">Эффективное Телосложение равно 19, если базовое значение ниже 19.</span>
+        </button>
+        <div class="inventory-main-control"><button type="button" class="eq inventory-main-button inventory-equip-toggle on"
+      data-action="inventory-toggle-equipped" data-desired="unequip"
+      data-item-id="amulet-of-health" aria-pressed="true">Надето</button></div>
+      </div>
+      <div id="inventory-item-content-amulet-of-health" class="inventory-item-expandable det" hidden>
+        <p class="inventory-item-effect">Эффективное Телосложение равно 19, если базовое значение ниже 19.</p>
+        <div class="inventory-item-badges">
+          <span>Тип: Разное</span>
+          
+          <span>Теги: магическое, требует настройки</span>
+        </div>
+        <details class="sara-details inventory-item-details">
+          <summary>Свойства и правила</summary>
+          <section aria-label="Подробности предмета">
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Стакуемый</span>
+      <span class="resource-row-meta">Нет</span>
+    </div>
+  
+            
+            
+            <section class="inventory-rule-reference"><h4>Справка предмета</h4><p class="info-card-text">Требует настройки. Телосложение становится 19, если без амулета оно ниже; естественное значение 19 или выше не уменьшается. Текущее Телосложение 19 и максимум хитов 111 уже записаны в листе. Снятие предмета не пересчитывает их автоматически.</p></section><section class="inventory-item-notes"><h4>Заметки предмета</h4><p class="info-card-text">Эффективное Телосложение равно 19, если базовое значение ниже 19.</p></section>
+          </section>
+        </details>
+        <div class="row inventory-item-actions">
+          <button type="button" data-action="inventory-toggle-attuned"
+                data-desired="unattune" data-item-id="amulet-of-health"
+                aria-pressed="true">Снять настройку</button>
+          
+          <button type="button" class="danger" data-action="inventory-remove-item" data-item-id="amulet-of-health">Удалить</button>
+        </div>
+        <details class="sara-details inventory-item-edit">
+          <summary>Редактировать</summary>
+          <section aria-label="Редактирование предмета">
+            <p class="inventory-item-edit__note">Изменения сохраняются сразу.</p>
+            <div class="inventory-item-edit__fields">
+              <label class="inventory-edit-field inventory-edit-field--name"><span>Название</span>
+                <input class="inventory-input inventory-input--name" type="text" value="Амулет здоровья"
+                  data-bind-item-field="name" data-item-id="amulet-of-health" placeholder="Название предмета"></label>
+              <label class="inventory-edit-field inventory-edit-field--quantity"><span>Количество</span>
+                <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true"
+                  min="0" step="1" value="1" data-bind-item-field="quantity"
+                  data-item-id="amulet-of-health" placeholder="Кол-во"></label>
+              <label class="inventory-edit-field inventory-edit-field--notes"><span>Заметки</span>
+                <textarea class="inventory-textarea" rows="4" data-bind-item-field="notes"
+                  data-item-id="amulet-of-health" placeholder="Заметка по предмету">Эффективное Телосложение равно 19, если базовое значение ниже 19.</textarea></label>
+            </div>
+          </section>
+        </details>
+      </div>
+    </article>
+    <article class="inventory-item-card item inventory-item-card--collapsed"
+      data-item-id="insignia-of-claws" data-inventory-category="other"
+      data-inventory-equipped="true">
+      <div class="inventory-item-main r">
+        <button type="button" class="t inventory-item-toggle" data-action="inventory-toggle-expand"
+          data-item-id="insignia-of-claws" aria-expanded="false" aria-controls="inventory-item-content-insignia-of-claws">
+          <span class="inventory-item-title">Эмблема когтей</span>
+          <span class="inventory-item-summary">При ношении даёт +1 к броскам попадания и урона безоружных атак и природного оружия; эти атаки считаются маги…</span>
+        </button>
+        <div class="inventory-main-control"><button type="button" class="eq inventory-main-button inventory-equip-toggle on"
+      data-action="inventory-toggle-equipped" data-desired="unequip"
+      data-item-id="insignia-of-claws" aria-pressed="true">Надето</button></div>
+      </div>
+      <div id="inventory-item-content-insignia-of-claws" class="inventory-item-expandable det" hidden>
+        <p class="inventory-item-effect">При ношении даёт +1 к броскам попадания и урона безоружных атак и природного оружия; эти атаки считаются магическими. Не повышает СЛ техник, КД, лечение, снижение урона или характеристики оружейных атак.</p>
+        <div class="inventory-item-badges">
+          <span>Тип: Разное</span>
+          <span>Редкость: Необычный</span>
+          <span>Теги: магическое</span>
+        </div>
+        <details class="sara-details inventory-item-details">
+          <summary>Свойства и правила</summary>
+          <section aria-label="Подробности предмета">
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Стакуемый</span>
+      <span class="resource-row-meta">Нет</span>
+    </div>
+  
+            
+            
+            
+          </section>
+        </details>
+        <div class="row inventory-item-actions">
+          
+          
+          <button type="button" class="danger" data-action="inventory-remove-item" data-item-id="insignia-of-claws">Удалить</button>
+        </div>
+        <details class="sara-details inventory-item-edit">
+          <summary>Редактировать</summary>
+          <section aria-label="Редактирование предмета">
+            <p class="inventory-item-edit__note">Изменения сохраняются сразу.</p>
+            <div class="inventory-item-edit__fields">
+              <label class="inventory-edit-field inventory-edit-field--name"><span>Название</span>
+                <input class="inventory-input inventory-input--name" type="text" value="Эмблема когтей"
+                  data-bind-item-field="name" data-item-id="insignia-of-claws" placeholder="Название предмета"></label>
+              <label class="inventory-edit-field inventory-edit-field--quantity"><span>Количество</span>
+                <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true"
+                  min="0" step="1" value="1" data-bind-item-field="quantity"
+                  data-item-id="insignia-of-claws" placeholder="Кол-во"></label>
+              <label class="inventory-edit-field inventory-edit-field--notes"><span>Заметки</span>
+                <textarea class="inventory-textarea" rows="3" data-bind-item-field="notes"
+                  data-item-id="insignia-of-claws" placeholder="Заметка по предмету"></textarea></label>
+            </div>
+          </section>
+        </details>
+      </div>
+    </article>
+    <article class="inventory-item-card item inventory-item-card--collapsed"
+      data-item-id="dragonhide-belt-plus-2" data-inventory-category="other"
+      data-inventory-equipped="true">
+      <div class="inventory-item-main r">
+        <button type="button" class="t inventory-item-toggle" data-action="inventory-toggle-expand"
+          data-item-id="dragonhide-belt-plus-2" aria-expanded="false" aria-controls="inventory-item-content-dragonhide-belt-plus-2">
+          <span class="inventory-item-title">Пояс из драконьей кожи +2</span>
+          <span class="inventory-item-summary">+2 к СЛ спасбросков ци-способностей. · 1/1 · Долгий отдых</span>
+        </button>
+        <div class="inventory-main-control"><button type="button" class="eq inventory-main-button inventory-equip-toggle on"
+      data-action="inventory-toggle-equipped" data-desired="unequip"
+      data-item-id="dragonhide-belt-plus-2" aria-pressed="true">Надето</button></div>
+      </div>
+      <div id="inventory-item-content-dragonhide-belt-plus-2" class="inventory-item-expandable det" hidden>
+        <p class="inventory-item-effect">+2 к СЛ спасбросков ци-способностей. Действием восстанавливает ци на значение одного броска кости Боевых искусств; один раз до рассвета. Не усиливает расовые заклинания, атаку, урон, КД и ХП.</p>
+        <div class="inventory-item-badges">
+          <span>Тип: Разное</span>
+          <span>Редкость: Редкий</span>
+          <span>Теги: магическое, требует настройки</span>
+        </div>
+        <details class="sara-details inventory-item-details">
+          <summary>Свойства и правила</summary>
+          <section aria-label="Подробности предмета">
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Стакуемый</span>
+      <span class="resource-row-meta">Нет</span>
+    </div>
+  
+            
+    <div class="resource-row resource-row--hp-meta">
+      <span class="resource-row-title">Использования</span>
+      <span class="resource-row-meta">1/1 · Долгий отдых</span>
+    </div>
+  
+            
+            
+          </section>
+        </details>
+        <div class="row inventory-item-actions">
+          <button type="button" data-action="inventory-toggle-attuned"
+                data-desired="unattune" data-item-id="dragonhide-belt-plus-2"
+                aria-pressed="true">Снять настройку</button>
+          
+          <button type="button" class="danger" data-action="inventory-remove-item" data-item-id="dragonhide-belt-plus-2">Удалить</button>
+        </div>
+        <details class="sara-details inventory-item-edit">
+          <summary>Редактировать</summary>
+          <section aria-label="Редактирование предмета">
+            <p class="inventory-item-edit__note">Изменения сохраняются сразу.</p>
+            <div class="inventory-item-edit__fields">
+              <label class="inventory-edit-field inventory-edit-field--name"><span>Название</span>
+                <input class="inventory-input inventory-input--name" type="text" value="Пояс из драконьей кожи +2"
+                  data-bind-item-field="name" data-item-id="dragonhide-belt-plus-2" placeholder="Название предмета"></label>
+              <label class="inventory-edit-field inventory-edit-field--quantity"><span>Количество</span>
+                <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true"
+                  min="0" step="1" value="1" data-bind-item-field="quantity"
+                  data-item-id="dragonhide-belt-plus-2" placeholder="Кол-во"></label>
+              <label class="inventory-edit-field inventory-edit-field--notes"><span>Заметки</span>
+                <textarea class="inventory-textarea" rows="3" data-bind-item-field="notes"
+                  data-item-id="dragonhide-belt-plus-2" placeholder="Заметка по предмету"></textarea></label>
+            </div>
+          </section>
+        </details>
+      </div>
+    </article></div>
+        <p class="note sara-empty-state" data-inventory-search-empty hidden>По этому запросу предметы не найдены.</p>
+      <div class="sara-inventory-footer">
+        
+        <details class="sara-details sara-inventory-editors">
+          <summary>Заметки о снаряжении</summary>
+          <section class="info-card"><h3>Заметки</h3>
+            <textarea class="inventory-textarea inventory-textarea--large" rows="4"
+              data-bind="inventory.notes" placeholder="Записи о снаряжении, добыче, долгах, квестовых предметах..."></textarea>
+          </section>
+        </details>
+      </div>
+      </div>

@@ -4,9 +4,10 @@ import {
   getEffectiveTechniqueIds,
   isTechniqueEffectivelySelected,
 } from "../../selectors/techniques.js";
+import { hasCapability } from "../../characters.js";
 
 export function getSaraRollBreakdown(character, kind, id) {
-  if (character?.profile?.id !== "sara-velaris") {
+  if (!hasCapability(character?.profile?.id, "battleConsole")) {
     return { ok: false, reason: "Для этого персонажа источник броска ещё не подключён." };
   }
   const derived = getDerivedStats(character);
