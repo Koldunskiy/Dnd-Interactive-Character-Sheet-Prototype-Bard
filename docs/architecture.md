@@ -20,13 +20,22 @@
 
 ## Данные
 
+## Реестр персонажей и оболочки листа
+
+- Дескрипторы персонажей находятся в `scripts/characters.js` в `CHARACTER_DESCRIPTORS`.
+- Дескриптор содержит `id`, `defaults`, `storageKey`, `rulesetId`, `dataModule`, `classModule`, `ui`, `capabilities` и `tabs`.
+- Оформление листа строится на слоях Sara UX: v10, v11, v12 и bridge-мост.
+- `ui.shell: "sheet"` включает единую оболочку персонажа; `ui.shell: "legacy"` сохраняет прежний вид.
+- Зарегистрированы персонажи Аурелия и Сара Веларис. Для Эдвина Хольта дескриптор добавляется по шаблону из этого документа; тема планируется `teal-slate`.
+- Нового персонажа следует добавлять по шаблону `docs/character-template.md`.
+
 - `data/` содержит 8 рабочих JS-модулей данных: `character.js`, `sara.js`, `sara-lore.js`, `monk-techniques.js`, `monk-support-spells.js`, `spell-library.js`, `bard-spells.generated.js` и `extra-spells.js`.
 - Исходный и сгенерированный файлы заклинаний барда находятся в `tools/data-build/bard_spells_parsed.json` и `data/bard-spells.generated.js`.
 
 ## Стили
 
-- В каталоге `styles/` находится 28 CSS-файлов.
-- Порядок подключения базовых и Sara UX файлов в `index.html`: `fonts.css`, `tokens.css`, `reset.css`, `layout.css`, `components.css`, `tabs.css`, `profile.css`, `melee.css`, `spells.css`, `spell-library.css`, `inventory.css`, `utilities.css`, `responsive.css`, `characters.css`, `techniques.css`, `battle-console.css`, `action-workspace.css`, `theme-surfaces.css`, `sara-ui.css`, `preview-03.css`, `sara-ux-v10.css`, `sara-ux-bridge.css`, `sara-ux-lore.css`, `sara-ux-inventory.css`, `sara-ux-profile.css`, `sara-ux-techniques.css`, `sara-ux-combat.css`, `sara-ux-workspace.css`, затем UX-V11 `sara-ux-icons.css`, `sara-ux-motion.css`, `sara-ux-v11-combat.css`, `sara-ux-v11-profile.css`, `sara-ux-v11-attack.css`, `sara-ux-v11-commands.css`, `sara-ux-v11-tabs.css`.
+- В каталоге `styles/` находится 36 CSS-файлов.
+- Порядок подключения базовых и Sara UX файлов в `index.html`: `fonts.css`, `tokens.css`, `reset.css`, `layout.css`, `components.css`, `tabs.css`, `profile.css`, `melee.css`, `spells.css`, `spell-library.css`, `inventory.css`, `utilities.css`, `responsive.css`, `characters.css`, `techniques.css`, `battle-console.css`, `action-workspace.css`, `theme-surfaces.css`, `sara-ui.css`, `preview-03.css`, `sara-ux-v10.css`, `sara-ux-bridge.css`, `sara-ux-lore.css`, `sara-ux-inventory.css`, `sara-ux-profile.css`, `sara-ux-techniques.css`, `sara-ux-combat.css`, `sara-ux-workspace.css`, затем UX-V11 `sara-ux-icons.css`, `sara-ux-motion.css`, `sara-ux-v11-combat.css`, `sara-ux-v11-profile.css`, `sara-ux-v11-attack.css`, `sara-ux-v11-commands.css`, `sara-ux-v11-tabs.css`, затем `sara-ux-v12.css`.
 - Правила оформления Sara UX-V11 включаются флагом `<body class="sara-ux sx-v11">`; флаг ставится и снимается вместе с `sara-ux` функцией `syncSaraUxClass` в `scripts/app.js` только для `sara-velaris`.
 - Откат UX-V11 выполняется одним отключением переключателя `document.body.classList.toggle("sx-v11", ...)` в `syncSaraUxClass`; существующие Sara UX-V10 стили остаются прежними.
 - Иконки для новых шаблонов централизованы в `scripts/render/icons.js`; имя неизвестной иконки считается ошибкой модуля.
