@@ -109,8 +109,8 @@ import {
 import {
   applySaraUxBodyClasses,
   applySaraUxV12,
-  isSaraUxV12,
 } from "./render/shared/sara-ux-flag.js";
+import { applyShellSidebarPresentation } from "./render/shared/shell-presentation.js";
 import {
   handleLegacySkillSearchInput,
   applyLegacySkillSearchOnRender,
@@ -1350,17 +1350,10 @@ function configureSaraPresentation(characterId) {
   const summary = document.querySelector(".sidebar-section--summary");
   const sidebar = document.querySelector(".sidebar");
   const mediaSlot = document.getElementById("saraProfileMediaSlot");
-  const isSheetShell = usesSheetShell(characterId, "sheet") || isSaraUxV12();
+  const isSheetShell = usesSheetShell(characterId, "sheet");
   const isBattleConsole = hasCapability(characterId, "battleConsole");
   const isMonk = getClassModule(characterId) === "monk";
   const actionsTab = document.querySelector('.tab-btn[data-tab="melee"]');
-  if (actionsTab) {
-    const tabTitle = isBattleConsole ? "Действия" : "Бой";
-    const tabLabel = actionsTab.querySelector(".tab-btn__label");
-    if (tabLabel) tabLabel.textContent = tabTitle;
-    actionsTab.setAttribute("aria-label", tabTitle);
-    if (actionsTab.hasAttribute("data-tooltip")) actionsTab.setAttribute("data-tooltip", tabTitle);
-  }
   if (page) {
     if (characterId) page.dataset.characterId = characterId;
     else delete page.dataset.characterId;
@@ -1415,13 +1408,14 @@ function configureSaraPresentation(characterId) {
   if (menu) menu.open = !isSheetShell;
   if (menuSummary) menuSummary.hidden = !isSheetShell;
   if (menuContent) menuContent.hidden = false;
-  if (isSheetShell) {
-    if (sidebar) sidebar.hidden = true;
-  } else {
-    if (summary && sidebar) sidebar.append(summary);
-    if (portrait && sidebar && summary) sidebar.insertBefore(portrait, summary);
-  }
-  if (mediaSlot) mediaSlot.hidden = !isSheetShell;
+  applyShellSidebarPresentation({
+    sidebar,
+    summary,
+    portrait,
+    mediaSlot,
+    actionsTab,
+    isBattleConsole,
+  });
   const warning = document.getElementById("saveWarning");
   const warningRegion = isSheetShell
     ? document.getElementById("saraSaveStatus")

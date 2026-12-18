@@ -12,6 +12,7 @@ import {
 } from "../../scripts/render/render-profile.js";
 import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 import { renderHeader } from "../../scripts/render/render-header.js";
+import { applyShellSidebarPresentation } from "../../scripts/render/shared/shell-presentation.js";
 
 function withSaraDom(fn) {
   const previousDocument = globalThis.document;
@@ -129,13 +130,50 @@ test("V12 profile roll shortcut follows battleConsole capability", () => {
   }
 });
 
+test("shell presentation restores sidebar and sets battle tab by capability", () => {
+  for (const fixture of [
+    { id: "sara-velaris", isBattleConsole: true, title: "Действия" },
+    { id: "aurelia", isBattleConsole: false, title: "Бой" },
+    { id: "edvin-kholt", isBattleConsole: false, title: "Бой" },
+  ]) {
+    const summary = { parent: null };
+    const portrait = { parent: null };
+    const sidebar = {
+      hidden: false,
+      append(node) { node.parent = this; },
+      insertBefore(node, before) { node.parent = this; before.parent = this; },
+    };
+    const mediaSlot = { hidden: false };
+    const label = { textContent: "" };
+    const actionsTab = {
+      attributes: {},
+      dataTooltip: true,
+      hasAttribute() { return this.dataTooltip; },
+      setAttribute(name, value) { this.attributes[name] = value; },
+      querySelector() { return label; },
+    };
+    applyShellSidebarPresentation({
+      sidebar,
+      summary,
+      portrait,
+      mediaSlot,
+      actionsTab,
+      isBattleConsole: fixture.isBattleConsole,
+    });
+    assert.equal(sidebar.hidden, false);
+    assert.equal(summary.parent, sidebar);
+    assert.equal(portrait.parent, sidebar);
+    assert.equal(mediaSlot.hidden, true);
+    assert.equal(label.textContent, fixture.title);
+  }
+});
+
 test("V12 shell presentation separates portrait, battle tab and monk rules", () => {
   const app = fs.readFileSync("scripts/app.js", "utf8");
-  assert.match(app, /isSheetShell = usesSheetShell\(characterId, "sheet"\) \|\| isSaraUxV12\(\)/);
-  assert.match(app, /isBattleConsole = hasCapability\(characterId, "battleConsole"\)/);
-  assert.match(app, /isMonk = getClassModule\(characterId\) === "monk"/);
-  assert.match(app, /tabTitle = isBattleConsole \? "Действия" : "Бой"/);
-  assert.match(app, /if \(isSheetShell\)[\s\S]*sidebar\.hidden = true/);
+  assert.match(app, /const isSheetShell = usesSheetShell\(characterId, "sheet"\);/);
+  assert.doesNotMatch(app, /isSheetShell[^;]*isSaraUxV12|sidebar\.hidden\s*=|sidebar\.hidden\s*\?/);
+  assert.match(app, /const isBattleConsole = hasCapability\(characterId, "battleConsole"\)/);
+  assert.match(app, /const isMonk = getClassModule\(characterId\) === "monk"/);
   assert.equal(edvin.profile.media, null);
 
   const saraHead = fs.readFileSync("scripts/render/sara-head.js", "utf8");
