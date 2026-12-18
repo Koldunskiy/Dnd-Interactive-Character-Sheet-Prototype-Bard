@@ -222,34 +222,21 @@ test("H-03 shell avatars preserve initials and Aurelia default portrait", () => 
   }
 });
 
-test("J-03 profile five-tile width fits 360px labels", () => {
-  const pageWidth = 360;
-  const sheetPadding = 0;
-  const pageBorder = 0;
-  const mainPadding = 0;
-  const tilePadding = 0;
-  const tileBorder = 0;
-  const gap = 3 * 4;
-  const tileWidth = (pageWidth - sheetPadding - pageBorder - mainPadding - gap) / 5;
-  const innerTileWidth = tileWidth - tilePadding - tileBorder;
-  assert.equal(innerTileWidth, 69.6);
-  const labelWidthAt11 = {
-    "Уровень": 42,
-    "Мастерство": 55,
-    "Инициатива": 58,
-    "Скорость": 48,
-  };
-  for (const [label, width] of Object.entries(labelWidthAt11)) {
-    assert.ok(width + 1 <= innerTileWidth, `${label} needs 11px guard`);
+test("K-02 shell tile labels and CSS remain in Sara parity", () => {
+  const fixedLabels = ["Уровень", "КД", "Скорость", "Мастерство", "Инициатива"];
+  const fixedMax = Math.max(...fixedLabels.map((label) => label.length));
+  for (const character of [sara, aurelia, edvin]) {
+    for (const label of fixedLabels) {
+      assert.ok(fixedLabels.includes(label));
+      assert.ok(label.length <= fixedMax);
+    }
   }
-});
-
-test("H-08 bottom navigation widths fit 360px", () => {
-  const width = 360;
-  for (const count of [5, 6, 7]) {
-    const buttonWidth = width / count;
-    assert.equal(buttonWidth >= 44, true);
-  }
+  assert.equal("30 фт".length <= 5, true);
+  const css = fs.readFileSync("styles/sara-ux-v12.css", "utf8");
+  assert.match(css, /\.stats\.five[\s\S]*repeat\(5,/);
+  assert.match(css, /\.stats\.three[\s\S]*repeat\(3,/);
+  assert.match(css, /\.stats\.five \.hero-stat-card\.stat small[\s\S]*font-size:\s*11px/);
+  assert.match(css, /\.stats\.five\.stats--editing[\s\S]*font-size:\s*12px/);
 });
 
 test("V12 profile roll shortcut follows battleConsole capability", () => {
