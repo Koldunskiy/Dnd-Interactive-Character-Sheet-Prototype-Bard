@@ -131,6 +131,12 @@ test("character profile snapshots: Aurelia legacy fixture", () => {
   }, "legacy");
 });
 
+test("character profile snapshots: Aurelia sheet", () => {
+  checkSnapshot(aurelia, "aurelia-sheet", {
+    "Аурелия": "Character Two",
+  }, "sheet");
+});
+
 test("Sara profile editing snapshot", () => {
   setProfileEditingForSnapshot("sara-velaris");
   setSaraUxV12(true);

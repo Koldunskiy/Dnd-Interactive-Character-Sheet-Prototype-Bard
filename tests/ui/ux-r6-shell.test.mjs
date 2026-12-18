@@ -78,7 +78,7 @@ test("UX-R6 explicit Aurelia shell renders bard resources and profile summary", 
   assert.match(root.innerHTML, /Сводка персонажа/);
 });
 
-test("UX-R6 flag remains opt-in and Sara sheet applies by shell", () => {
+test("UX-R6 shell follows the registry and the sheet screen, not the flag", () => {
   setSaraUxV12(false);
   const body = { classList: { toggle() {} } };
   const page = { dataset: { screen: "sheet", characterId: "aurelia" }, style: {} };

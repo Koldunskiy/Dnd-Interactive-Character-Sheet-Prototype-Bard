@@ -62,6 +62,15 @@ test("Sara UX v10 shell class, tabs, and stylesheet links", async () => {
   assert.equal(bodyClasses.has("sx-v11"), true);
   assert.equal(usesSheetShell("aurelia", "sheet"), true);
 
+  setSaraUxV12(false);
+  page.dataset = { screen: "sheet", characterId: "aurelia-legacy-fixture" };
+  applySaraUxBodyClasses({ page, body: document.body });
+  applySaraUxV12({ page, body: document.body });
+  assert.equal(bodyClasses.has("sara-ux"), false);
+  assert.equal(bodyClasses.has("sx-v11"), false);
+  assert.equal(usesSheetShell("aurelia-legacy-fixture", "legacy"), true);
+  page.dataset = { screen: "sheet", characterId: "aurelia" };
+
   setSaraUxV12(true);
   applySaraUxV12({ page, body: document.body, enabled: true });
   assert.equal(bodyClasses.has("sx-v12"), true);
