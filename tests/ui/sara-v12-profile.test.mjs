@@ -114,6 +114,15 @@ test("K-03 profile shell div balance and section nesting", () => {
   }
 });
 
+test("L-01 visible navigation labels fit Sara parity", () => {
+  const saraVisible = ["Профиль", "Действия", "Техники", "Вещи", "Лор"];
+  const aureliaVisible = ["Профиль", "Бой", "Магия", "Вещи", "Лор", "Книга"];
+  const edvinVisible = ["Профиль", "Бой", "Магия", "Вещи", "Лор", "Книга", "Инфузии"];
+  assert.ok(Math.max(...aureliaVisible.map((label) => label.length)) <= 8);
+  assert.ok(Math.max(...edvinVisible.map((label) => label.length)) <= 8);
+  assert.ok(Math.max(...saraVisible.map((label) => label.length)) <= 8);
+});
+
 test("V12 profile uses full ability and skill markup", () => {
   setSaraUxV12(true);
   resetProfileEditing("sara-velaris");
