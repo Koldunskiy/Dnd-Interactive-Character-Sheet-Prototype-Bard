@@ -46,6 +46,72 @@ function withSaraDom(fn) {
   }
 }
 
+test("K-03 profile shell div balance and section nesting", () => {
+  setSaraUxV12(true);
+  const previousDocument = globalThis.document;
+  const previousWindow = globalThis.window;
+  try {
+    for (const [character, characterId] of [
+      [sara, "sara-velaris"],
+      [aurelia, "aurelia"],
+      [edvin, "edvin-kholt"],
+    ]) {
+      globalThis.document = {
+        activeElement: null,
+        querySelectorAll: () => [],
+        querySelector: (selector) => selector === ".page"
+          ? { dataset: { characterId } }
+          : null,
+      };
+      globalThis.window = {
+        matchMedia: () => ({
+          matches: true,
+          addEventListener() {},
+          addListener() {},
+        }),
+      };
+      resetProfileEditing(characterId);
+      const root = { innerHTML: "" };
+      renderProfile(root, structuredClone(character), getDerivedStats(character));
+      const markup = root.innerHTML;
+      assert.equal((markup.match(/<div\b/g) ?? []).length,
+        (markup.match(/<\/div>/g) ?? []).length);
+      const firstMain = markup.indexOf('class="main');
+      assert.ok(firstMain >= 0);
+      let firstMainClose = -1;
+      const mainOpening = markup.lastIndexOf("<div", firstMain);
+      const stack = [];
+      const tags = /<div\b[^>]*>|<\/div\s*>/g;
+      let match;
+      while ((match = tags.exec(markup))) {
+        const token = match[0];
+        if (token.startsWith("</div")) {
+          const opening = stack.pop();
+          if (opening === mainOpening) firstMainClose = match.index + token.length;
+        } else {
+          stack.push(match.index);
+          if (match.index === firstMain) {
+            // The opening is identified above by class="main.
+          }
+        }
+      }
+      assert.ok(firstMainClose > firstMain);
+      const abilities = markup.indexOf('data-sara-key="profile-abilities"');
+      const skills = markup.indexOf('data-sara-key="profile-skills"');
+      assert.ok(abilities > firstMain && abilities < firstMainClose,
+        `${characterId}: abilities=${abilities}, main=${firstMain}, mainClose=${firstMainClose}`);
+      assert.ok(skills > firstMain && skills < firstMainClose,
+        `${characterId}: skills=${skills}, main=${firstMain}, mainClose=${firstMainClose}`);
+    }
+  } finally {
+    setSaraUxV12(false);
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  }
+});
+
 test("V12 profile uses full ability and skill markup", () => {
   setSaraUxV12(true);
   resetProfileEditing("sara-velaris");

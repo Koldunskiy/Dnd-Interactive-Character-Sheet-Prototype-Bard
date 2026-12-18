@@ -1054,7 +1054,6 @@ export function renderProfile(root, character, derived) {
         </section>
         ${renderArmorClassBreakdown(character, derived)}
       ` : ""}
-    </div>
     ` : `<section class="panel-section panel-section--hero" data-sara-key="profile-summary">
       <div class="profile-hero">
         <div class="profile-hero-main">
@@ -1093,7 +1092,7 @@ export function renderProfile(root, character, derived) {
     ${renderBackgroundDetails(character.backgroundDetails, characterId)}
     ${renderClassFeatures(character.classFeatures, character, derived)}
     `}
-    ${isSara ? `</div>` : ""}
+    ${isSara || isShellProfile ? `</div>` : ""}
   `;
 
   setPanelMarkup(root, markup, characterId);
