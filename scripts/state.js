@@ -56,8 +56,8 @@ function setByPath(obj, path, value) {
 }
 
 function commit(nextState, metadata = null) {
-  if (hasCapability(state.profile?.id, "alternateMonk") &&
-      hasCapability(nextState.profile?.id, "alternateMonk")) {
+  if (hasCapability(state.profile?.id, "techniques") &&
+      hasCapability(nextState.profile?.id, "techniques")) {
     const derived = getDerivedStats(nextState);
     nextState.combat.hp.current = Math.min(
       Math.max(0, Number(nextState.combat.hp.current)),
@@ -105,17 +105,17 @@ export function openCharacterSession(characterId, loadState = loadCharacterState
   const migrations = [...(loaded.migrations ?? [])];
   let nextState;
   if (loaded.status === "missing") {
-    nextState = hasCapability(characterId, "alternateMonk")
+    nextState = hasCapability(characterId, "techniques")
       ? initializeNewSara(descriptor.defaults, getDerivedStats)
       : normalizeCharacterState(descriptor.defaults);
-  } else if (hasCapability(characterId, "alternateMonk")) {
+  } else if (hasCapability(characterId, "techniques")) {
     const adoption = adoptStarter(loaded.state);
     if (adoption.changed) migrations.push("sara-starter-manifest");
     nextState = mergeCharacterState(descriptor.defaults, adoption.state);
   } else {
     nextState = mergeCharacterState(descriptor.defaults, loaded.state);
   }
-  if (hasCapability(characterId, "alternateMonk")) {
+  if (hasCapability(characterId, "techniques")) {
     const derived = getDerivedStats(nextState);
     nextState.combat.hp.current = Math.min(
       Math.max(0, Number(nextState.combat.hp.current)),

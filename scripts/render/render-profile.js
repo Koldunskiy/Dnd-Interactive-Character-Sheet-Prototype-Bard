@@ -938,6 +938,7 @@ export function renderProfile(root, character, derived) {
   const profile = character.profile ?? {};
 
   const isSara = characterId === "sara-velaris";
+  const isAureliaShell = characterId === "aurelia" && isSaraUxV12();
   const editable = Boolean(character.ui?.abilitiesEditable);
   const editing = isProfileEditing(characterId);
   const speedFeet = derived?.monk?.speedFeet ?? character.combat?.speedFeet ??
@@ -985,7 +986,30 @@ export function renderProfile(root, character, derived) {
     </div>` : "";
 
   const markup = `
-    ${isSara ? `<div class="head sara-tab-heading" data-sara-key="profile-heading">
+    ${isAureliaShell ? `<div class="head sara-tab-heading" data-sara-key="profile-heading">
+      <div class="sara-profile-heading-text">
+        <h1>Профиль</h1>
+        <div class="sub">${escapeHtml(profile.className ?? "Бард")} · ${escapeHtml(profile.subclass ?? "")}</div>
+      </div>
+      <button type="button" class="btn profile-edit-toggle${editing ? " gold" : ""}" data-action="toggle-profile-edit">${editing ? "Готово" : "Править"}</button>
+    </div>
+    <div class="main aurelia-profile-shell">
+      ${editing ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>Изменения характеристик пересчитываются сразу.</div>` : ""}
+      <section class="profile-summary-tiles" aria-label="Основные показатели">
+        ${renderHeroStat("Уровень", profile.level ?? "—")}
+        ${renderHeroStat("КД", derived?.armorClass ?? "—")}
+        ${renderHeroStat("Скорость", Number.isFinite(speedFeet) ? `${speedFeet} фт` : "—")}
+        ${renderHeroStat("Мастерство", formatSigned(derived?.proficiencyBonus))}
+        ${renderHeroStat("Инициатива", derived?.formattedInitiative ?? "—")}
+      </section>
+      <section class="profile-summary-tiles profile-passive-senses" data-sara-key="profile-passives" aria-label="Пассивные чувства">
+        ${renderHeroStat("Восприятие", derived?.passivePerception ?? "—")}
+        ${renderHeroStat("Проницательность", derived?.passiveInsight ?? "—")}
+        ${renderHeroStat("Расследование", derived?.passiveInvestigation ?? "—")}
+      </section>
+      ${profile.summary ? `<details class="profile-summary-shell profile-responsive-disclosure" data-profile-disclosure="hero-summary" open><summary class="profile-disclosure-summary">Сводка персонажа</summary><p>${escapeHtml(profile.summary)}</p></details>` : ""}
+    </div>
+    ` : isSara ? `<div class="head sara-tab-heading" data-sara-key="profile-heading">
       <div class="sara-profile-heading-text">
         <h2>Профиль</h2>
         <div class="sub">Монах ${escapeHtml(profile.level ?? "—")} · ${escapeHtml(profile.subclass ?? "Открытая ладонь")}</div>

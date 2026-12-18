@@ -7,13 +7,15 @@ export const CHARACTER_DESCRIPTORS = Object.freeze({
     defaults: aurelia,
     storageKey: "aurelia-character-sheet:v2",
     rulesetId: "bard-2014-swords",
-    dataModule: "character",
+    dataModule: "data/character.js",
     classModule: "bard",
-    ui: Object.freeze({ sheetShell: "classic" }),
+    ui: Object.freeze({ shell: "legacy", theme: "wine-gold" }),
     capabilities: Object.freeze({
-      combat: false,
-      alternateMonk: false,
-      saraUx: false
+      battleConsole: false,
+      techniques: false,
+      spells: true,
+      spellLibrary: true,
+      infusions: false
     }),
     tabs: Object.freeze(["profile", "melee", "spells", "inventory", "lore", "spell-library"])
   }),
@@ -22,13 +24,15 @@ export const CHARACTER_DESCRIPTORS = Object.freeze({
     defaults: sara,
     storageKey: "character-sheet:sara-velaris:v1",
     rulesetId: "laserllama-alternate-monk-open-hand-snapshot-2026-10-29",
-    dataModule: "sara",
-    classModule: "alternate-monk",
-    ui: Object.freeze({ sheetShell: "sara" }),
+    dataModule: "data/sara.js",
+    classModule: "monk",
+    ui: Object.freeze({ shell: "sheet", theme: "teal-slate" }),
     capabilities: Object.freeze({
-      combat: true,
-      alternateMonk: true,
-      saraUx: true
+      battleConsole: true,
+      techniques: true,
+      spells: false,
+      spellLibrary: false,
+      infusions: false
     }),
     tabs: Object.freeze(["profile", "melee", "techniques", "inventory", "lore"])
   })
@@ -58,5 +62,11 @@ export function usesSheetShell(characterId, shell) {
   const descriptor = typeof characterId === "string"
     ? getCharacterDescriptor(characterId)
     : characterId;
-  return descriptor?.ui?.sheetShell === shell;
+  const currentShell = descriptor?.ui?.shell === "sheet"
+    ? "sheet"
+    : "legacy";
+  if (shell === undefined) return currentShell === "sheet";
+  if (shell === "legacy" || shell === "classic") return currentShell === "legacy";
+  if (shell === "sheet" || shell === "sara") return currentShell === "sheet";
+  return false;
 }

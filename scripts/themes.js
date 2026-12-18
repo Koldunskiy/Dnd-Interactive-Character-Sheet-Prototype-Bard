@@ -2,17 +2,11 @@ import { getCharacterDescriptor } from "./characters.js";
 
 export const THEME_IDS = Object.freeze(["teal-slate", "wine-gold"]);
 
-const CHARACTER_THEME_DEFAULTS = Object.freeze({
-  "sara-velaris": "teal-slate",
-  aurelia: "wine-gold",
-});
-
 const runtimeOverrides = new Map();
 
 export function getThemeDefault(characterId) {
-  return CHARACTER_THEME_DEFAULTS[
-    getCharacterDescriptor(characterId)?.id ?? characterId
-  ] ?? "wine-gold";
+  const descriptor = getCharacterDescriptor(characterId);
+  return descriptor?.ui?.theme || "wine-gold";
 }
 
 export function isThemeId(value) {

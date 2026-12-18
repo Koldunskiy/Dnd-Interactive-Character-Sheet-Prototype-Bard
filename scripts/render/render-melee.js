@@ -483,7 +483,7 @@ export function renderMeleePanel(state, derived) {
     return;
   }
 
-  if (hasCapability(state.profile?.id, "combat")) {
+  if (hasCapability(state.profile?.id, "battleConsole")) {
     updateBattleConsole(meleePanel, state);
     return;
   }

@@ -383,7 +383,7 @@ function handleHostAction(action, button) {
 export function openNormalAttack({ sequenceId = null, attackId = null, mode = "current", invoker = null } = {}) {
   const state = getState();
   const owner = getWorkspaceAttackContext();
-  if (!hasCapability(state.profile?.id, "combat")) return { ok: false, reason: "Эта атака доступна только в листе Сары." };
+  if (!hasCapability(state.profile?.id, "battleConsole")) return { ok: false, reason: "Эта атака доступна только в листе Сары." };
   if (!["current", "historical-damage"].includes(mode)) {
     return { ok: false, reason: "Неизвестный режим рабочей панели атаки." };
   }

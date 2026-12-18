@@ -1,6 +1,7 @@
 import { getSaraHudModel, updateSaraHudRegion } from "./sara-hud.js";
 import { renderSaraHead } from "./sara-head.js";
-import { hasCapability } from "../characters.js";
+import { usesSheetShell } from "../characters.js";
+import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
 
 export function renderHeader(state, derived = null) {
   const name = document.getElementById("heroName");
@@ -18,11 +19,12 @@ export function renderHeader(state, derived = null) {
     ].filter(Boolean).join(" · ");
   }
   renderSaraHead(state);
-  if (rollShortcut) rollShortcut.hidden = !hasCapability(state.profile?.id, "alternateMonk");
+  if (rollShortcut) rollShortcut.hidden = !usesSheetShell(state.profile?.id, "sheet");
   if (saraResources) {
-    const isSara = hasCapability(state.profile?.id, "alternateMonk");
-    saraResources.hidden = !isSara;
-    if (isSara) {
+    const sheetShell = usesSheetShell(state.profile?.id, "sheet") ||
+      (isSaraUxV12() && state.profile?.id === "aurelia");
+    saraResources.hidden = !sheetShell;
+    if (sheetShell) {
       updateSaraHudRegion(saraResources, getSaraHudModel(state, derived ?? undefined), {
         presentation: "header",
       });

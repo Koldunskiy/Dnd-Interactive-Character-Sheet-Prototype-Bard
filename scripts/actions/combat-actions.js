@@ -34,7 +34,7 @@ const MAX_UNRESOLVED_COMBAT_TASKS = 20;
 const MAX_RECENT_COMBAT_SEQUENCES = 30;
 
 function isSara(character) {
-  return hasCapability(character?.profile?.id, "combat");
+  return hasCapability(character?.profile?.id, "battleConsole");
 }
 
 function ensureCombatAssistant(character) {
@@ -440,7 +440,7 @@ export function commitIncomingReply(context, request, operationId) {
     const fresh = previewIncomingReply(draft, normalized.request);
     if (!fresh.ok) throw new Error(fresh.reason);
     if (normalized.request.replyKind === "ebb-unarmed") {
-      if (!hasCapability(draft.profile?.id, "combat") || Number(draft.profile.level) < 6 ||
+      if (!hasCapability(draft.profile?.id, "battleConsole") || Number(draft.profile.level) < 6 ||
           draft.ui?.turn?.reactionUsed === true ||
           draft.monk?.combatAssistant?.activeSequences?.some((entry) =>
             entry.incomingReply?.eventId === normalized.request.eventId)) {

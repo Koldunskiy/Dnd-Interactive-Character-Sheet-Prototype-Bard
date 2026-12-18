@@ -3,7 +3,8 @@ import { getSaraProfileTags } from "./render-profile.js";
 import { applyAvatarMedia } from "../portrait-avatar.js";
 import { openPortraitEditor } from "../portrait-editor.js";
 import { applyPortraitView, readPortraitViewRaw } from "../portrait-view.js";
-import { hasCapability } from "../characters.js";
+import { usesSheetShell } from "../characters.js";
+import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
 
 let compactBound = false;
 
@@ -42,7 +43,9 @@ export function renderSaraHead(state) {
   const brand = globalThis.document?.querySelector?.(".topbar .brand");
   if (!brand) return;
   const topbar = brand.closest(".topbar");
-  if (!hasCapability(state.profile?.id, "alternateMonk")) {
+  const sheetShell = usesSheetShell(state.profile?.id, "sheet") ||
+    (isSaraUxV12() && state.profile?.id === "aurelia");
+  if (!sheetShell) {
     topbar.querySelectorAll("[data-sara-head]").forEach((node) => node.remove());
     topbar.removeAttribute("data-compact");
     document.documentElement.style.removeProperty("--sx-head-h");

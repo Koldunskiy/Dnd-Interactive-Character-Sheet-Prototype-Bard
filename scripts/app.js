@@ -138,7 +138,7 @@ function syncSaraUxClass() {
     root: document.documentElement,
   });
   const saraUxEnabled = Boolean(page) && page.dataset.screen === "sheet" &&
-    hasCapability(page.dataset.characterId, "saraUx");
+    usesSheetShell(page.dataset.characterId, "sheet");
   document.body.classList.toggle("sara-ux", saraUxEnabled);
   document.body.classList.toggle("sx-v11", saraUxEnabled);
 }
@@ -152,7 +152,7 @@ function showPersistenceWarning(message = "") {
     node.setAttribute("aria-live", "polite");
   }
   const page = document.querySelector(".page");
-  const region = hasCapability(page?.dataset.characterId, "saraUx")
+  const region = usesSheetShell(page?.dataset.characterId, "sheet")
     ? document.getElementById("saraSaveStatus")
     : document.querySelector(".topbar");
   region?.append(node);
@@ -203,7 +203,7 @@ function parseInputValue(input) {
 }
 
 function getSaraBoundValueError(character, path, value) {
-  if (!hasCapability(character.profile?.id, "alternateMonk")) return null;
+  if (!hasCapability(character.profile?.id, "techniques")) return null;
   const derived = getDerivedStats(character);
   const finiteInteger = Number.isInteger(value);
   if (path === "combat.ki.current" &&
@@ -297,7 +297,7 @@ function bindActionButtons(root = document) {
       if (!isActiveSheetTarget(target)) return;
       const action = target.dataset.action;
       if (["short-rest", "long-rest"].includes(action) &&
-          hasCapability(getState().profile?.id, "alternateMonk")) {
+          hasCapability(getState().profile?.id, "techniques")) {
         const opened = openSaraBattleCommand("completed-rest", target, {
           restKind: action === "short-rest" ? "short" : "long",
         });
@@ -321,7 +321,7 @@ function bindActionButtons(root = document) {
         return;
       }
       if (action === "inventory-quantity-adjust" &&
-          hasCapability(getState().profile?.id, "alternateMonk")) {
+          hasCapability(getState().profile?.id, "techniques")) {
         const delta = Number(target.dataset.quantityDelta);
         if (!Number.isSafeInteger(delta) || delta === 0) {
           showPersistenceWarning("Количество не изменено: некорректная поправка.");
@@ -464,7 +464,7 @@ function bindInventoryFields(root = document) {
       } else {
         value = target.value;
       }
-      if (field === "quantity" && hasCapability(getState().profile?.id, "combat") &&
+      if (field === "quantity" && hasCapability(getState().profile?.id, "battleConsole") &&
           (!Number.isSafeInteger(value) || value < 0)) {
         target.setCustomValidity("Количество предмета должно быть неотрицательным целым числом.");
         target.reportValidity();
@@ -472,7 +472,7 @@ function bindInventoryFields(root = document) {
       }
       target.setCustomValidity("");
 
-      if (field === "quantity" && hasCapability(getState().profile?.id, "combat")) {
+      if (field === "quantity" && hasCapability(getState().profile?.id, "battleConsole")) {
         const quantityText = String(value);
         if (target.dataset.lastCommittedQuantity === quantityText) return;
         target.dataset.functionalOperationId ??= newFunctionalOperationId("quantity-set");
@@ -727,7 +727,7 @@ function bindLoreNoteControls() {
       if (entry) {
         const editor = card.querySelector(".lore-note-editor");
         editor.hidden = !opening;
-        setNoteToggleState(target, opening, hasCapability(getState().profile?.id, "saraUx"));
+        setNoteToggleState(target, opening, usesSheetShell(getState().profile?.id, "sheet"));
       }
       return;
     }
@@ -736,7 +736,7 @@ function bindLoreNoteControls() {
       setLoreNoteExpanded(noteId, false);
       card.querySelector(".lore-note-editor").hidden = true;
       const toggle = card.querySelector("[data-note-toggle]");
-      setNoteToggleState(toggle, false, hasCapability(getState().profile?.id, "saraUx"));
+      setNoteToggleState(toggle, false, usesSheetShell(getState().profile?.id, "sheet"));
       return;
     }
     if (target.matches("[data-note-delete]")) {
@@ -852,7 +852,7 @@ function renderSpellLibraryIfNeeded(state, derived) {
 
 function handleTabActivation(tabId) {
   const state = getState();
-  if (hasCapability(state.profile?.id, "alternateMonk")) {
+  if (hasCapability(state.profile?.id, "techniques")) {
     renderSaraTab(tabId, state, getDerivedStats(state));
     return;
   }
@@ -896,7 +896,7 @@ function renderApp() {
   const spellsPanel = document.getElementById("spellsPanel");
   const page = document.querySelector(".page");
   if (page) page.toggleAttribute("data-task-open",
-    hasCapability(state.profile?.id, "combat") && isWorkspaceOpen());
+    hasCapability(state.profile?.id, "battleConsole") && isWorkspaceOpen());
 
   renderHeader(state, derived);
   syncThemePreferenceControl(state.profile?.id);
@@ -904,7 +904,7 @@ function renderApp() {
   renderQuickStats(state, derived);
   renderSidebarSummary(state);
 
-  if (hasCapability(state.profile?.id, "alternateMonk")) {
+  if (hasCapability(state.profile?.id, "techniques")) {
     const owner = getSessionContext();
     const controls = document.querySelector("[data-sara-task-scene-controls]");
     const controlMarkup = renderSaraEndBattleButton(state, owner);
@@ -946,7 +946,7 @@ function syncThemePreferenceControl(characterId) {
   );
   if (control) control.value = selectedTheme;
   const page = document.querySelector(".page");
-  if (hasCapability(characterId, "alternateMonk") && page) {
+  if (hasCapability(characterId, "techniques") && page) {
     page.dataset.saraTheme = selectedTheme === "character" ? "reference" : selectedTheme;
   }
   const status = document.getElementById("themePreferenceStatus");
@@ -978,7 +978,7 @@ function handleThemePreferenceChange(control) {
     characterId,
     preferences.status === "loaded" ? preferences.preferences : null,
   ));
-  if (hasCapability(characterId, "alternateMonk")) {
+  if (hasCapability(characterId, "techniques")) {
     const page = document.querySelector(".page");
     if (page) page.dataset.saraTheme = themeId ?? "reference";
   }
@@ -1289,7 +1289,7 @@ function configureSaraPresentation(characterId) {
   const summary = document.querySelector(".sidebar-section--summary");
   const sidebar = document.querySelector(".sidebar");
   const mediaSlot = document.getElementById("saraProfileMediaSlot");
-  const isSara = hasCapability(characterId, "alternateMonk");
+  const isSara = hasCapability(characterId, "techniques");
   const actionsTab = document.querySelector('.tab-btn[data-tab="melee"]');
   if (actionsTab) {
     const tabTitle = isSara ? "Действия" : "Бой";
@@ -1332,7 +1332,7 @@ function configureSaraPresentation(characterId) {
       const update = () => {
         const currentPage = document.querySelector(".page");
         const active = document.activeElement;
-        const isTextEditor = hasCapability(currentPage?.dataset.characterId, "saraUx") &&
+        const isTextEditor = usesSheetShell(currentPage?.dataset.characterId, "sheet") &&
           active?.matches?.("input:not([type=button]):not([type=submit]), textarea, select") &&
           currentPage.contains(active) &&
           !active.closest("[data-task-open]");
@@ -1461,7 +1461,7 @@ async function selectCharacter(characterId) {
     if (shouldPersistOpenState) {
       const persisted = retryPersistedState();
       if (!persisted.ok) {
-        openWarning = hasCapability(characterId, "saraUx")
+        openWarning = usesSheetShell(characterId, "sheet")
           ? "Сара открыта в памяти, но её начальное состояние или принятие инвентаря не сохранено. Повторите сохранение."
           : "Аурелия открыта, но defaults не сохранены. Повторите сохранение.";
       }

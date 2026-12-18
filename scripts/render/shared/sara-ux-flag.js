@@ -15,12 +15,12 @@ export function isSaraSheet(page) {
   return Boolean(
     page &&
     page.dataset?.screen === "sheet" &&
-    usesSheetShell(page.dataset?.characterId, "sara"),
+    usesSheetShell(page.dataset?.characterId, "sheet"),
   );
 }
 
-export function applySaraUxV12({ page, body, root } = {}) {
-  const enabled = isSaraSheet(page);
+export function applySaraUxV12({ page, body, root, enabled: explicitEnabled = null } = {}) {
+  const enabled = explicitEnabled === null ? isSaraSheet(page) : Boolean(explicitEnabled);
   setSaraUxV12(enabled);
   body?.classList?.toggle?.("sx-v12", enabled);
   if (root?.style) root.style.overflowAnchor = enabled ? "none" : "";

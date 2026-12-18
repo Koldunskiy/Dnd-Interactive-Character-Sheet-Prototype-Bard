@@ -16,7 +16,7 @@ test("Sara UX v10 shell class, tabs, and stylesheet links", async () => {
   ]);
 
   assert.match(appSource, /function syncSaraUxClass\(\) \{/);
-  assert.match(appSource, /hasCapability\(page\.dataset\.characterId, "saraUx"\)/);
+  assert.match(appSource, /usesSheetShell\(page\.dataset\.characterId, "sheet"\)/);
   assert.match(appSource, /saraUxEnabled/);
   assert.equal((appSource.match(/syncSaraUxClass\(\);/g) ?? []).length >= 3, true);
 

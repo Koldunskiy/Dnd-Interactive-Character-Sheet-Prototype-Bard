@@ -27,7 +27,7 @@ function reportEndBattleVerificationRequired() {
 function ownerMatches(owner, context = getSessionContext()) {
   return owner?.characterId === context.characterId &&
     owner?.sessionGeneration === context.sessionGeneration &&
-    hasCapability(owner.characterId, "combat");
+    hasCapability(owner.characterId, "battleConsole");
 }
 
 function hasEndedBattleEvidence(battleId) {

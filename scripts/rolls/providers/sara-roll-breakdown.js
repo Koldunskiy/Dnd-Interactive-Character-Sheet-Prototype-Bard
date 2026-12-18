@@ -7,7 +7,7 @@ import {
 import { hasCapability } from "../../characters.js";
 
 export function getSaraRollBreakdown(character, kind, id) {
-  if (!hasCapability(character?.profile?.id, "combat")) {
+  if (!hasCapability(character?.profile?.id, "battleConsole")) {
     return { ok: false, reason: "Для этого персонажа источник броска ещё не подключён." };
   }
   const derived = getDerivedStats(character);

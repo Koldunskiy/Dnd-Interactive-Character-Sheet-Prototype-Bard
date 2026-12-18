@@ -6,7 +6,7 @@ import { hasCapability } from "../characters.js";
 export { parsePhysicalInteger };
 
 export function getSaraAttackProfiles(character, derived = getDerivedStats(character)) {
-  if (!hasCapability(character?.profile?.id, "combat") || !derived?.saraAttackProfiles) {
+  if (!hasCapability(character?.profile?.id, "battleConsole") || !derived?.saraAttackProfiles) {
     return null;
   }
   return structuredClone(derived.saraAttackProfiles);

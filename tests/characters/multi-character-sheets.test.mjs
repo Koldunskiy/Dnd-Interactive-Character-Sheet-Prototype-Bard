@@ -643,7 +643,7 @@ test("runtime manifest includes every descriptor data module without running pac
   for (const descriptor of Object.values(CHARACTER_DESCRIPTORS)) {
     assert.match(
       manifest,
-      new RegExp(`"${`data/${descriptor.dataModule}.js`.replaceAll(".", "\\.")}"`),
+      new RegExp(`"${descriptor.dataModule.replaceAll(".", "\\.")}"`),
     );
   }
 });

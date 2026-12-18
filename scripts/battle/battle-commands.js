@@ -21,7 +21,7 @@ const transitions = {
 
 export function executeBattleCommand(command, input = {}) {
   const character = getState();
-  if (!hasCapability(character?.profile?.id, "combat")) {
+  if (!hasCapability(character?.profile?.id, "battleConsole")) {
     return { status: "rejected", reason: "Боевые команды для этого персонажа не подключены." };
   }
   const transition = transitions[command];
@@ -43,7 +43,7 @@ export function executeBattleCommand(command, input = {}) {
 }
 
 export function executeBattleBoundaryInDraft(character, reason) {
-  if (!hasCapability(character?.profile?.id, "combat")) return { ok: true, changed: false };
+  if (!hasCapability(character?.profile?.id, "battleConsole")) return { ok: true, changed: false };
   const active = character.battleConsole?.current;
   if (!active) return { ok: true, changed: false };
   const result = closeBattleForRest(character, reason);

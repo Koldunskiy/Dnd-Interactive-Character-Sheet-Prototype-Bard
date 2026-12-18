@@ -21,10 +21,10 @@ test("character descriptor contract is consistent for every registered character
     assert.equal(descriptor.storageKey.length > 0, true);
     assert.equal(typeof descriptor.dataModule, "string");
     assert.equal(typeof descriptor.classModule, "string");
-    assert.ok(descriptor.ui && typeof descriptor.ui.sheetShell === "string");
+    assert.ok(descriptor.ui && typeof descriptor.ui.shell === "string");
     assert.ok(descriptor.capabilities && typeof descriptor.capabilities === "object");
     assert.equal(getClassModule(descriptor.id), descriptor.classModule);
-    assert.equal(usesSheetShell(descriptor.id, descriptor.ui.sheetShell), true);
+    assert.equal(usesSheetShell(descriptor.id, descriptor.ui.shell), true);
     for (const capability of Object.keys(descriptor.capabilities)) {
       assert.equal(hasCapability(descriptor.id, capability), descriptor.capabilities[capability]);
     }
@@ -33,6 +33,28 @@ test("character descriptor contract is consistent for every registered character
   }
 
   assert.equal(Object.keys(CHARACTER_DESCRIPTORS).length, 2);
+  assert.deepEqual(CHARACTER_DESCRIPTORS.aurelia.ui, {
+    shell: "legacy",
+    theme: "wine-gold",
+  });
+  assert.deepEqual(CHARACTER_DESCRIPTORS["sara-velaris"].ui, {
+    shell: "sheet",
+    theme: "teal-slate",
+  });
+  assert.deepEqual(CHARACTER_DESCRIPTORS.aurelia.capabilities, {
+    battleConsole: false,
+    techniques: false,
+    spells: true,
+    spellLibrary: true,
+    infusions: false,
+  });
+  assert.deepEqual(CHARACTER_DESCRIPTORS["sara-velaris"].capabilities, {
+    battleConsole: true,
+    techniques: true,
+    spells: false,
+    spellLibrary: false,
+    infusions: false,
+  });
   assert.equal(getCharacterDescriptor("missing-character"), null);
 });
 
@@ -42,7 +64,7 @@ test("descriptor data modules are present in the runtime manifest", async () => 
     "utf8",
   );
   for (const descriptor of Object.values(CHARACTER_DESCRIPTORS)) {
-    const runtimePath = `data/${descriptor.dataModule}.js`;
+    const runtimePath = descriptor.dataModule;
     assert.match(manifest, new RegExp(`"${runtimePath.replaceAll(".", "\\.")}"`));
   }
 });

@@ -1,0 +1,92 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { character as aurelia } from "../../data/character.js";
+import { sara } from "../../data/sara.js";
+import { usesSheetShell } from "../../scripts/characters.js";
+import { getDerivedStats } from "../../scripts/derived-stats.js";
+import { getSheetHudModel, renderSaraHud } from "../../scripts/render/sara-hud.js";
+import { renderProfile, resetProfileEditing } from "../../scripts/render/render-profile.js";
+import {
+  applySaraUxV12,
+  setSaraUxV12,
+} from "../../scripts/render/shared/sara-ux-flag.js";
+
+test("UX-R6 Aurelia remains classic in descriptors and legacy rendering", () => {
+  assert.equal(usesSheetShell("aurelia", "classic"), true);
+  assert.equal(usesSheetShell("aurelia", "sara"), false);
+  assert.equal(usesSheetShell("sara-velaris", "sara"), true);
+
+  setSaraUxV12(false);
+  const legacy = { innerHTML: "", dataset: {}, querySelector: () => null };
+  const previousDocument = globalThis.document;
+  const previousWindow = globalThis.window;
+  globalThis.document = {
+    activeElement: null,
+    querySelectorAll: () => [],
+    querySelector: () => null,
+  };
+  globalThis.window = {
+    matchMedia: () => ({ matches: true, addEventListener() {}, addListener() {} }),
+  };
+  try {
+    resetProfileEditing("aurelia");
+    renderProfile(legacy, structuredClone(aurelia), getDerivedStats(aurelia));
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  }
+  assert.doesNotMatch(legacy.innerHTML, /aurelia-profile-shell|Пассивные чувства/);
+});
+
+test("UX-R6 explicit Aurelia shell renders bard resources and profile summary", () => {
+  setSaraUxV12(true);
+  const derived = getDerivedStats(aurelia);
+  const model = getSheetHudModel(aurelia, derived);
+  const hud = renderSaraHud(model, { presentation: "header" });
+  assert.match(hud, /Ячейки заклинаний/);
+  assert.match(hud, /Вдохновение барда/);
+  assert.match(hud, /ХП/);
+
+  const root = { innerHTML: "", dataset: {}, querySelector: () => null };
+  const previousDocument = globalThis.document;
+  const previousWindow = globalThis.window;
+  globalThis.document = {
+    activeElement: null,
+    querySelectorAll: () => [],
+    querySelector: () => null,
+  };
+  globalThis.window = {
+    matchMedia: () => ({ matches: true, addEventListener() {}, addListener() {} }),
+  };
+  try {
+    resetProfileEditing("aurelia");
+    renderProfile(root, structuredClone(aurelia), derived);
+  } finally {
+    setSaraUxV12(false);
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  }
+  assert.match(root.innerHTML, /aurelia-profile-shell/);
+  assert.match(root.innerHTML, /Пассивные чувства|Восприятие/);
+  assert.match(root.innerHTML, /Сводка персонажа/);
+});
+
+test("UX-R6 flag remains opt-in and Sara sheet applies by shell", () => {
+  setSaraUxV12(false);
+  const body = { classList: { toggle() {} } };
+  const page = { dataset: { screen: "sheet", characterId: "aurelia" }, style: {} };
+  assert.equal(applySaraUxV12({ page, body }), false);
+  assert.equal(setSaraUxV12(true), true);
+  assert.equal(setSaraUxV12(false), false);
+  assert.equal(applySaraUxV12({
+    page: { dataset: { screen: "sheet", characterId: "aurelia" }, style: {} },
+    body,
+    enabled: true,
+  }), true);
+  setSaraUxV12(false);
+});

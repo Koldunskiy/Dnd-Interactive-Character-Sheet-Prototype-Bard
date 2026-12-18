@@ -389,7 +389,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       ? buildRestReplacementCommandId(savedRest.phase === "replacement-edit" ? "edit" : "offer", savedRest.id)
       : null;
   let sceneMenuItems = [];
-  if (hasCapability(state.profile?.id, "combat")) {
+  if (hasCapability(state.profile?.id, "battleConsole")) {
     if (view.phase === "outside") {
       if (restResumeId) sceneMenuItems.push(`<button type="button" data-battle-scene-action="tools">Дополнительные инструменты</button>`);
     } else {
@@ -432,9 +432,9 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     <button type="button" data-battle-menu="home">Отмена</button></div></form>`;
   const toolsPanel = uiState.panel === "tools" ? `<section class="battle-secondary-tools">
     <header><strong>Дополнительные инструменты</strong><button type="button" class="battle-secondary-tools__close" data-battle-menu="home" aria-label="Закрыть">${icon("close")}</button></header>
-    ${view.phase !== "outside" && !hasCapability(state.profile?.id, "combat") ? `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-scene-action="initiative-info"><span class="battle-home-action__icon">${icon("d20")}</span><span class="battle-home-action__content"><strong>Инициатива</strong></span></button>` : ""}
+    ${view.phase !== "outside" && !hasCapability(state.profile?.id, "battleConsole") ? `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-scene-action="initiative-info"><span class="battle-home-action__icon">${icon("d20")}</span><span class="battle-home-action__content"><strong>Инициатива</strong></span></button>` : ""}
     ${restResumeId ? `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-command-open="${escapeHtml(restResumeId)}"><span class="battle-home-action__icon">${icon("moon")}</span><span class="battle-home-action__content"><strong>Продолжить восстановление</strong></span></button>` : ""}
-    ${hasCapability(state.profile?.id, "combat") ? "" : `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-scene-action="saved-records"><span class="battle-home-action__icon">${icon("save")}</span><span class="battle-home-action__content"><strong>Сохранённые записи</strong></span></button>`}
+    ${hasCapability(state.profile?.id, "battleConsole") ? "" : `<button type="button" class="battle-home-action battle-secondary-tools__row" data-battle-scene-action="saved-records"><span class="battle-home-action__icon">${icon("save")}</span><span class="battle-home-action__content"><strong>Сохранённые записи</strong></span></button>`}
   </section>` : "";
   if (view.phase === "outside") {
     const skillValues = derived?.skillValues ?? derived?.skills ?? derived?.skillMap ?? derived?.derivedSkills ?? {};
@@ -516,7 +516,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       ${savedRecordsPanel}`;
     primaryFooter = uiState.panel === "home" ? `<button type="button" class="primary"
       data-battle-scene-action="initiative">Начать бой</button>` : "";
-    if (!hasCapability(state.profile?.id, "combat")) {
+    if (!hasCapability(state.profile?.id, "battleConsole")) {
       const outsideAbilities = commands.filter((entry) =>
         entry.id.startsWith("racial-spell:") || entry.id === "mystic-regeneration");
       const legacyAbilities = `<section><div class="battle-command-grid">${outsideAbilities.map(renderBattleCommandRow).join("")}</div>

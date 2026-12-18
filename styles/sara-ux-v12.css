@@ -1,4 +1,53 @@
 /* Sara UX v12 · compact Sara shell */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .aurelia-profile-shell {
+  min-width: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-summary-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-block: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-summary-tiles .hero-stat-card {
+  min-height: 68px;
+  min-width: 44px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-passive-senses {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-summary-shell {
+  margin-block: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-summary-shell p {
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-hud--sheet {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-hud--sheet > div {
+  min-height: 44px;
+}
+
+@media (max-width: 680px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-summary-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-hud--sheet {
+    grid-template-columns: 1fr;
+  }
+}
+
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 {
   --sx-v12-head: 68px;
   --sx-v12-compact: 40px;
@@ -821,10 +870,6 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five .hero-stat-card.stat smal
   text-align: center;
   font-size: 11px;
   line-height: 1.15;
-}
-
-body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .stats.five.stats--editing .hero-stat-card.stat small {
-  font-size: 12px;
 }
 
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-stat-card.stat .level-stat-row__controls {

@@ -53,7 +53,7 @@ export function createIncomingEventDraft(state, owner, options = {}) {
 export function incomingContextIsCurrent(draft, state, owner) {
   if (!draft || owner?.characterId !== draft.owner.characterId ||
       owner?.sessionGeneration !== draft.owner.sessionGeneration ||
-      !hasCapability(state?.profile?.id, "combat")) return false;
+      !hasCapability(state?.profile?.id, "battleConsole")) return false;
   const battle = state.battleConsole?.current ?? null;
   if (draft.battleId == null) return battle == null;
   return battle?.id === draft.battleId &&
