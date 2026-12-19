@@ -23,10 +23,14 @@
 ## Реестр персонажей и оболочки листа
 
 - Дескрипторы персонажей находятся в `scripts/characters.js` в `CHARACTER_DESCRIPTORS`.
-- Дескриптор содержит `id`, `defaults`, `storageKey`, `rulesetId`, `dataModule`, `classModule`, `ui`, `capabilities` и `tabs`.
+- Дескриптор содержит `id`, `defaults`, `storageKey`, `rulesetId`, `dataModule`, `classModule`, `ui`, `capabilities`, `tabs` и `persistence`.
+- Ленивые персонажи объявляются в `scripts/character-manifest.js`; загрузка и регистрация выполняются через `scripts/character-registry.js`.
+- Классовые определения находятся в `scripts/classes/`; контракт включает `resources()`, `clampState`, `validateState`, `hudSlotUnit` и `sheetHudAlways`.
+- Правила предметов находятся в `scripts/rules/item-rules.js`; флаги предмета выбираются по `id`.
 - Оформление листа строится на слоях Sara UX: v10, v11, v12 и bridge-мост.
 - `ui.shell: "sheet"` включает единую оболочку персонажа; `ui.shell: "legacy"` сохраняет прежний вид.
-- Зарегистрированы персонажи Аурелия и Сара Веларис. Для Эдвина Хольта дескриптор добавляется по шаблону из этого документа; тема планируется `teal-slate`.
+- Атрибут `data-shell="sheet"`/`data-shell="legacy"` на `.page` задаёт общую CSS-оболочку листа вместо селектора по id Сары.
+- Зарегистрированы Аурелия, Сара Веларис и Эдвин Хольт. Эдвин использует тему `steel-brass`.
 - Нового персонажа следует добавлять по шаблону `docs/character-template.md`.
 
 - `data/` содержит 8 рабочих JS-модулей данных: `character.js`, `sara.js`, `sara-lore.js`, `monk-techniques.js`, `monk-support-spells.js`, `spell-library.js`, `bard-spells.generated.js` и `extra-spells.js`.

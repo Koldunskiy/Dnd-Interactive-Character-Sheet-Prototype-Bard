@@ -17,6 +17,14 @@
 - Добавить derived-тесты, contract-тест и снимки profile/header и новых вкладок.
 - Проверить, что legacy-снимки уже существующих персонажей не изменились.
 
+## Регистрация ленивого персонажа
+
+- Добавить запись в `scripts/character-manifest.js` с `id`, `title`, `subtitle`, `exportName`, `load` и `descriptor`.
+- Добавить имя файла данных в `runtimeDataFiles` в `tools/prepare-web.mjs`.
+- Для нового модуля класса зарегистрировать реализацию в `scripts/classes/registry.js`; реализовать `resources()` и, если нужны, `clampState` или `validateState`.
+- Для предметов с особыми флагами добавить правила в `scripts/rules/item-rules.js`.
+- Указать `persistence.validator` и `persistence.schemaVersion` в дескрипторе; валидировать дескриптор через `validateDescriptor`.
+
 ## Проверка готовности
 
 - Хранилище не содержит правил без регистрации ruleset.
