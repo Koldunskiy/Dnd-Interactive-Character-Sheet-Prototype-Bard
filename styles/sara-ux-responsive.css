@@ -7,13 +7,21 @@
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 {
     --sx-resp-page-max: 900px;
     --sx-resp-gutter: 16px;
+    --sx-resp-pad-left: max(var(--sx-resp-gutter), env(safe-area-inset-left), calc((100% - var(--sx-resp-page-max)) / 2));
+    --sx-resp-pad-right: max(var(--sx-resp-gutter), env(safe-area-inset-right), calc((100% - var(--sx-resp-page-max)) / 2));
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page {
-    max-width: var(--sx-resp-page-max);
+    max-width: none;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: 0 max(var(--sx-resp-gutter), env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(var(--sx-resp-gutter), env(safe-area-inset-left));
+    padding: 0 0 calc(96px + env(safe-area-inset-bottom));
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .topbar,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .app-layout > .content {
+    padding-left: var(--sx-resp-pad-left);
+    padding-right: var(--sx-resp-pad-right);
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs {
@@ -25,6 +33,7 @@
     left: auto;
     transform: none;
     display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
     justify-content: center;
     gap: 4px;
@@ -32,6 +41,7 @@
     max-width: none;
     height: auto;
     min-height: 0;
+    max-height: none;
     margin: 0 0 12px;
     padding: 6px 0;
     overflow: visible;
@@ -134,22 +144,34 @@
     --sx-resp-gutter: 24px;
   }
 
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs {
+    flex-wrap: nowrap;
+  }
+
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn {
-    flex: 0 1 190px;
+    flex: 1 1 0;
+    max-width: 190px;
     padding: 0 12px;
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-combat-shell {
-    grid-template-columns: minmax(200px, 220px) minmax(0, 1fr) minmax(230px, 260px);
+    grid-template-columns: minmax(200px, 220px) minmax(0, 1fr);
     grid-template-areas:
-      "heading heading heading"
-      "resources resources resources"
-      "budget phase status"
-      "navigation phase status"
-      "turn phase status"
-      "pending pending pending";
+      "heading heading"
+      "resources resources"
+      "status status"
+      "budget phase"
+      "navigation phase"
+      "turn phase"
+      "pending pending";
+    grid-template-rows: auto auto auto max-content max-content minmax(0, 1fr) auto;
     align-items: stretch;
     gap: 14px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-combat-shell [data-sara-home-hud],
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-combat-shell [data-sara-combat-status] {
+    max-width: 760px;
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main {
