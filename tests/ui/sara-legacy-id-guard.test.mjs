@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const GUARD = ':where(.page:not([data-character-id="sara-velaris"])) ';
+const GUARD = ':where(.page:not([data-shell="sheet"])) ';
 const GUARDED = [
   "#profilePanel .ability-adjust-btn",
   "#profilePanel .ability-card-score",

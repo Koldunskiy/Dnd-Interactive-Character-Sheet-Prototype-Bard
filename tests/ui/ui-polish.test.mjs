@@ -43,9 +43,9 @@ test("Sara primary quick-roll keeps its selected style without overriding disabl
   const css = await readFile(
     new URL("../../styles/sara-ui.css", import.meta.url), "utf8",
   );
-  assert.match(css, /\.page\[data-character-id="sara-velaris"\] \.battle-quick-rolls > \.battle-home-action\.battle-home-action--primary\s*\{[^}]*min-height:\s*92px;[^}]*border-color:\s*var\(--sara-accent\);[^}]*background:\s*linear-gradient\(110deg,\s*var\(--sara-selected\),\s*var\(--sara-card\)\);/);
+  assert.match(css, /\.page\[data-shell="sheet"\] \.battle-quick-rolls > \.battle-home-action\.battle-home-action--primary\s*\{[^}]*min-height:\s*92px;[^}]*border-color:\s*var\(--sara-accent\);[^}]*background:\s*linear-gradient\(110deg,\s*var\(--sara-selected\),\s*var\(--sara-card\)\);/);
   assert.match(css, /\.battle-home-action\.battle-home-action--primary:hover:not\(:disabled\)\s*\{[^}]*background:\s*linear-gradient\(110deg,\s*var\(--sara-selected\),\s*var\(--sara-card\)\);/);
-  assert.match(css, /\.battle-home-action\.battle-home-action--primary:disabled,\s*\.page\[data-character-id="sara-velaris"\] \.battle-quick-rolls > \.battle-home-action\.battle-home-action--primary:disabled:hover\s*\{[^}]*border-style:\s*dashed;[^}]*color:\s*var\(--sara-muted\);[^}]*background:\s*var\(--sara-background\);[^}]*cursor:\s*not-allowed;/);
+  assert.match(css, /\.battle-home-action\.battle-home-action--primary:disabled,\s*\.page\[data-shell="sheet"\] \.battle-quick-rolls > \.battle-home-action\.battle-home-action--primary:disabled:hover\s*\{[^}]*border-style:\s*dashed;[^}]*color:\s*var\(--sara-muted\);[^}]*background:\s*var\(--sara-background\);[^}]*cursor:\s*not-allowed;/);
 });
 
 test("preview 03 presentation styles retain a wide shell and full-width phone action cards", async () => {
@@ -72,7 +72,7 @@ test("profile hero ownership uses one column and profile.css controls its stats 
   assert.match(profileCss, /\.profile-hero-main\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*100%;[^}]*min-width:\s*0;/);
   assert.match(profileCss, /\.profile-hero-stats\s*\{[^}]*width:\s*100%;[^}]*grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(min\(160px,\s*100%\),\s*1fr\)\);/);
   assert.doesNotMatch(previewCss, /\.page\[data-character-id\]\s+:is\([^)]*profile-hero-stats|\.page\[data-character-id\]\s+\.profile-hero\s*\{[^}]*grid-template-columns/);
-  assert.doesNotMatch(saraCss, /\.page\[data-character-id="sara-velaris"\]\s+\.profile-hero-stats\s*\{[^}]*grid-template-columns:\s*repeat\(3/);
+  assert.doesNotMatch(saraCss, /\.page\[data-shell="sheet"\]\s+\.profile-hero-stats\s*\{[^}]*grid-template-columns:\s*repeat\(3/);
 });
 
 test("profile hero has no two-column media rule and technique list has a component-owned grid", async () => {

@@ -108,7 +108,7 @@ test("H7 Sara ability grid CSS is not used for a nonexistent profile grid", () =
   const css = readFileSync(new URL("../../styles/profile.css", import.meta.url), "utf8");
   const profileSource = readFileSync(new URL("../../scripts/render/render-profile.js", import.meta.url), "utf8");
   assert.match(profileSource, /profile-ability-grid/);
-  assert.match(css, /\.page\[data-character-id="sara-velaris"\] \.profile-ability-row\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /\.page\[data-shell="sheet"\] \.profile-ability-row\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
 });
 
 test("H5 end-battle handler reports settlement only through onSettled", () => {

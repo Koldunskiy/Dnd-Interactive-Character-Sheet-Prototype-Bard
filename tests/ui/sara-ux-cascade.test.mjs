@@ -133,22 +133,22 @@ test("Sara UX cascade uses safe variables and PFX specificity", async () => {
 
   const pfx = "body.sara-ux.sara-ux.sara-ux";
   const pairs = [
-    [pfx + " button", '.page[data-character-id="sara-velaris"] button'],
-    [pfx + " button.primary", '.page[data-character-id="sara-velaris"] button.primary'],
-    [pfx + " h2", '.page[data-character-id="sara-velaris"] h2'],
-    [pfx + " .profile-skill-grid", '.page[data-character-id="sara-velaris"] .profile-skill-grid'],
-    [pfx + " .sara-hud__track", '.page[data-character-id="sara-velaris"] .sara-hud__track'],
-    [pfx + " .sara-hud__fill", '.page[data-character-id="sara-velaris"] .sara-hud__fill'],
-    [pfx + " .sara-hud__primary", '.page[data-character-id="sara-velaris"] .sara-hud__primary'],
-    [pfx + " input[type=text]", '.page[data-character-id="sara-velaris"] input:not([type="radio"]):not([type="file"])'],
-    [pfx + " .sara-details", '.page[data-character-id="sara-velaris"] .sara-details'],
-    [pfx + " .hero-stat-card.stat", '.page[data-character-id="sara-velaris"] .hero-stat-card'],
-    [pfx + " .sara-biography details", '.page[data-character-id="sara-velaris"] .sara-biography details'],
+    [pfx + " button", '.page[data-shell="sheet"] button'],
+    [pfx + " button.primary", '.page[data-shell="sheet"] button.primary'],
+    [pfx + " h2", '.page[data-shell="sheet"] h2'],
+    [pfx + " .profile-skill-grid", '.page[data-shell="sheet"] .profile-skill-grid'],
+    [pfx + " .sara-hud__track", '.page[data-shell="sheet"] .sara-hud__track'],
+    [pfx + " .sara-hud__fill", '.page[data-shell="sheet"] .sara-hud__fill'],
+    [pfx + " .sara-hud__primary", '.page[data-shell="sheet"] .sara-hud__primary'],
+    [pfx + " input[type=text]", '.page[data-shell="sheet"] input:not([type="radio"]):not([type="file"])'],
+    [pfx + " .sara-details", '.page[data-shell="sheet"] .sara-details'],
+    [pfx + " .hero-stat-card.stat", '.page[data-shell="sheet"] .hero-stat-card'],
+    [pfx + " .sara-biography details", '.page[data-shell="sheet"] .sara-biography details'],
     [pfx + " .sara-combat-shell .combat-workspace-host:not([hidden])", ".sara-combat-shell .combat-workspace-host:not([hidden])"],
     [pfx + " .battle-console-init-form[data-initiative-presentation=\"true\"]", '.battle-console-init-form[data-initiative-presentation="true"]'],
-    [pfx + " .profile-ability-row th", '.page[data-character-id="sara-velaris"] .profile-ability-row th'],
-    [pfx + " .profile-ability-row td", '.page[data-character-id="sara-velaris"] .profile-ability-row td'],
-    [pfx + " .profile-ability-row td:last-child", '.page[data-character-id="sara-velaris"] .profile-ability-row td:last-child'],
+    [pfx + " .profile-ability-row th", '.page[data-shell="sheet"] .profile-ability-row th'],
+    [pfx + " .profile-ability-row td", '.page[data-shell="sheet"] .profile-ability-row td'],
+    [pfx + " .profile-ability-row td:last-child", '.page[data-shell="sheet"] .profile-ability-row td:last-child'],
   ];
   for (const [newSelector, oldSelector] of pairs) {
     const newSpecificity = specificity(newSelector);

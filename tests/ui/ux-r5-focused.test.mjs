@@ -418,9 +418,9 @@ test("3b service gear is native and Sara has exactly one opener", () => {
   assert.match(indexSource, /<summary[^>]*><span>Сервис<\/span><\/summary>/);
   assert.doesNotMatch(headSource, /sara-head__gear|data-sara-service-gear/);
   assert.doesNotMatch(profileCss, /\.sara-head__gear/);
-  assert.match(saraCss, /\.page\[data-character-id="sara-velaris"\] \.service-menu__summary/);
+  assert.match(saraCss, /\.page\[data-shell="sheet"\] \.service-menu__summary/);
   assert.doesNotMatch(saraCss, /content:\s*"⚙"/);
-  assert.doesNotMatch(saraCss, /\.page\[data-character-id="sara-velaris"\]\s+\.service-menu__summary::before/);
+  assert.doesNotMatch(saraCss, /\.page\[data-shell="sheet"\]\s+\.service-menu__summary::before/);
   assert.match(bridgeCss, /\.service-menu__summary\s*\{[^}]*width:\s*44px[^}]*height:\s*44px/);
   assert.match(bridgeCss, /\.service-menu__summary\s*\{[^}]*display:\s*flex[^}]*align-items:\s*center[^}]*justify-content:\s*center/);
   assert.doesNotMatch(bridgeCss, /\.service-menu__summary\s*\{[^}]*display:\s*grid/);
