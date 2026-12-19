@@ -24,6 +24,10 @@
     padding-right: var(--sx-resp-pad-right);
   }
 
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .topbar {
+    max-width: none;
+  }
+
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs {
     position: static;
     z-index: 5;
@@ -155,23 +159,22 @@
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-combat-shell {
-    grid-template-columns: minmax(200px, 220px) minmax(0, 1fr);
+    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
     grid-template-areas:
       "heading heading"
-      "resources resources"
-      "status status"
+      "resources phase"
+      "status phase"
       "budget phase"
       "navigation phase"
       "turn phase"
       "pending pending";
-    grid-template-rows: auto auto auto max-content max-content minmax(0, 1fr) auto;
-    align-items: stretch;
+    grid-template-rows: auto max-content max-content max-content max-content 1fr auto;
+    align-items: start;
     gap: 14px;
   }
 
-  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-combat-shell [data-sara-home-hud],
-  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-combat-shell [data-sara-combat-status] {
-    max-width: 760px;
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-combat-shell [data-sara-task-region] {
+    align-self: stretch;
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main {
@@ -184,7 +187,7 @@
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main > * {
-    grid-column: 1 / -1;
+    grid-column: 2;
     min-width: 0;
   }
 
