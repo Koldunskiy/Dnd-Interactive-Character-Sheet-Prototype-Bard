@@ -651,6 +651,24 @@ function renderRaceDetails(raceDetails, characterId = null) {
     .filter(([, value]) => value && value !== "—");
   if (!fields.length && !traits.length) return "";
 
+  if (getClassModule(characterId) !== "monk" && (usesSheetShell(characterId, "sheet") || isSaraUxV12())) {
+    const meta = [
+      raceDetails.source,
+      raceDetails.size,
+      Number.isFinite(Number(raceDetails.speedFeet)) ? `базовая скорость ${raceDetails.speedFeet} фт` : "",
+    ].filter(Boolean).join(" · ");
+    const bodyMarkup = `
+      <div class="ref">
+        ${meta ? `<p class="meta">${escapeHtml(meta)}</p>` : ""}
+        ${fields.length ? `<div class="info-grid">${fields.map(([label, value]) => `<div class="info-card"><div class="info-label">${escapeHtml(label)}</div><div class="info-value">${escapeHtml(value)}</div></div>`).join("")}</div>` : ""}
+        ${traits.map((trait) => {
+          const reference = getRaceTraitReference(trait);
+          return `<div class="f"><b>${escapeHtml(trait.name)}</b><p>${escapeHtml(reference ?? trait.text)}</p></div>`;
+        }).join("")}
+      </div>`;
+    return renderSaraFold("race", `Раса: ${raceDetails.name}`, bodyMarkup);
+  }
+
   if (getClassModule(characterId) === "monk") {
     const raceReference = getSaraProfileRaceReference(raceDetails);
     const bodyMarkup = `
@@ -740,6 +758,19 @@ function renderBackgroundDetails(backgroundDetails, characterId = null) {
   ].filter(([, value]) => typeof value === "string" && value.trim());
   if (!backgroundDetails.name && !backgroundDetails.feature && !skills && !tools &&
     !personaFields.length) return "";
+
+  if (getClassModule(characterId) !== "monk" && (usesSheetShell(characterId, "sheet") || isSaraUxV12())) {
+    const feature = backgroundDetails.feature;
+    const bodyMarkup = `
+      <div class="ref">
+        ${backgroundDetails.source ? `<p class="meta">${escapeHtml(backgroundDetails.source)}</p>` : ""}
+        ${skills || tools ? `<div class="f"><b>Владения</b><p>${[skills ? `Навыки: ${escapeHtml(skills)}` : "", tools ? `Инструменты: ${escapeHtml(tools)}` : ""].filter(Boolean).join(". ")}.</p></div>` : ""}
+        ${feature ? `<div class="f"><b>Особенность: ${escapeHtml(feature.name)}</b><p>${escapeHtml(feature.text)}</p></div>` : ""}
+        ${backgroundDetails.membership ? `<div class="f"><b>Принадлежность</b><p>${escapeHtml(backgroundDetails.membership)}</p></div>` : ""}
+        ${personaFields.map(([label, value]) => `<div class="f"><b>${escapeHtml(label)}</b><p>${escapeHtml(value)}</p></div>`).join("")}
+      </div>`;
+    return renderSaraFold("background", `Предыстория: ${backgroundDetails.name}`, bodyMarkup);
+  }
 
   if (getClassModule(characterId) === "monk") {
     const backgroundReference = getSaraProfileBackgroundReference();
@@ -838,6 +869,24 @@ function renderClassFeatures(features, character, derived) {
     });
   }
   if (!projectedFeatures.length) return "";
+
+  if (getClassModule(character.profile?.id) !== "monk" &&
+      (usesSheetShell(character.profile?.id, "sheet") || isSaraUxV12())) {
+    const featureEntries = projectedFeatures.filter((feature) => Number(feature.level ?? 1) <= level);
+    const bodyMarkup = `
+      <div class="ref">
+        ${featureEntries.map((feature, index) => {
+          const reference = getFeatureReference(feature, character, derived);
+          return `
+          <details class="feature-card feat" data-profile-disclosure="class-feature-${index}">
+            <summary><span>${escapeHtml(feature.name)}</span><small>ур. ${escapeHtml(feature.level ?? "—")}</small></summary>
+            <p>${escapeHtml(reference?.headline ?? feature.text)}</p>
+            ${renderFeatureRulesToggle(feature, character)}
+          </details>`;
+        }).join("")}
+      </div>`;
+    return renderSaraFold("class-features", `Черты и умения (${featureEntries.length})`, bodyMarkup);
+  }
 
   if (getClassModule(character.profile?.id) === "monk") {
     const availableFeatures = SARA_PROFILE_FEATS.filter((feature) =>
@@ -1083,7 +1132,7 @@ export function renderProfile(root, character, derived) {
 
     ${renderAbilitiesSection(character, derived)}
     ${renderSkillsSection(character, derived)}
-    ${isSara ? `
+    ${isSara || isShellProfile ? `
     <h2>Подробнее</h2>
     ${renderRaceDetails(character.raceDetails, characterId)}
     ${renderBackgroundDetails(character.backgroundDetails, characterId)}
