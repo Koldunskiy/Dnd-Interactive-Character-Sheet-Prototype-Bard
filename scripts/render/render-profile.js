@@ -9,7 +9,7 @@ import { icon } from "./icons.js";
 import { setPanelMarkup } from "./sara-dom.js";
 import { SKILL_GROUPS } from "./shared/sara-skills.js";
 import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
-import { getClassModule, hasCapability, usesSheetShell } from "../characters.js";
+import { getCharacterDescriptor, getClassModule, hasCapability, usesSheetShell } from "../characters.js";
 import { renderArmorClassBreakdown } from "./render-infusions.js";
 
 const ABILITY_META = {
@@ -670,16 +670,22 @@ function renderRaceDetails(raceDetails, characterId = null) {
   }
 
   if (getClassModule(characterId) === "monk") {
-    const raceReference = getSaraProfileRaceReference(raceDetails);
+    const profileReference = getCharacterDescriptor(characterId)?.defaults?.profileReference?.race;
+    const raceReference = profileReference ?? getSaraProfileRaceReference(raceDetails);
+    const raceFeatures = profileReference?.features?.length
+      ? profileReference.features
+      : [
+          { name: "Тёмное зрение", text: "В пределах 60 футов тёмное зрение позволяет видеть как при тусклом свете, а при тусклом свете — как при ярком; в темноте различаются только оттенки серого." },
+          { name: "Сопротивление магии", text: "Преимущество на спасброски против заклинаний." },
+          { name: "Стойкость к яду", text: "Преимущество на спасброски против состояния «Отравлен» и его окончания; сопротивление урону ядом." },
+          { name: "Змеиная магия", text: "Известны расовые заклинания; характеристика заклинаний определяется описанием наследия." },
+          { name: "Языки", text: "Общий, Драконий (согласовать)." },
+        ];
     const bodyMarkup = `
       <div class="ref">
         <p class="meta">${escapeHtml(raceReference.source)} · ${escapeHtml(raceReference.size)} · базовая скорость ${raceReference.speedFeet} фт</p>
         ${fields.length ? `<div class="info-grid">${fields.map(([label, value]) => `<div class="info-card"><div class="info-label">${escapeHtml(label)}</div><div class="info-value">${escapeHtml(value)}</div></div>`).join("")}</div>` : ""}
-        <div class="f"><b>Тёмное зрение</b><p>В пределах 60 футов тёмное зрение позволяет видеть как при тусклом свете, а при тусклом свете — как при ярком; в темноте различаются только оттенки серого.</p></div>
-        <div class="f"><b>Сопротивление магии</b><p>Преимущество на спасброски против заклинаний.</p></div>
-        <div class="f"><b>Стойкость к яду</b><p>Преимущество на спасброски против состояния «Отравлен» и его окончания; сопротивление урону ядом.</p></div>
-        <div class="f"><b>Змеиная магия</b><p>Известны расовые заклинания; характеристика заклинаний определяется описанием наследия.</p></div>
-        <div class="f"><b>Языки</b><p>Общий, Драконий (согласовать).</p></div>
+        ${raceFeatures.map((feature) => `<div class="f"><b>${escapeHtml(feature.name)}</b><p>${escapeHtml(feature.text)}</p></div>`).join("")}
       </div>`;
     return renderSaraFold("race", `Раса: ${raceDetails.name}`, bodyMarkup);
   }
@@ -773,7 +779,8 @@ function renderBackgroundDetails(backgroundDetails, characterId = null) {
   }
 
   if (getClassModule(characterId) === "monk") {
-    const backgroundReference = getSaraProfileBackgroundReference();
+    const backgroundReference = getCharacterDescriptor(characterId)?.defaults?.profileReference?.background
+      ?? getSaraProfileBackgroundReference();
     const bodyMarkup = `
       <div class="ref">
         <p class="meta">${escapeHtml(backgroundReference.source)}</p>
@@ -889,7 +896,8 @@ function renderClassFeatures(features, character, derived) {
   }
 
   if (getClassModule(character.profile?.id) === "monk") {
-    const availableFeatures = SARA_PROFILE_FEATS.filter((feature) =>
+    const referenceFeatures = getCharacterDescriptor(character.profile?.id)?.defaults?.profileReference?.features;
+    const availableFeatures = (Array.isArray(referenceFeatures) ? referenceFeatures : SARA_PROFILE_FEATS).filter((feature) =>
       Number(feature.level) <= level);
     const featureEntries = availableFeatures.length
       ? availableFeatures.map((feature) => ({ ...feature, category: "Черта", id: `reference-${feature.level}-${feature.name}` }))
