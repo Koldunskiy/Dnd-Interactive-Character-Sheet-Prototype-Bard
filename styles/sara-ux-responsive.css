@@ -1,0 +1,382 @@
+/* UX-RESP-01 · адаптивный слой оболочки: планшет, альбомный телефон, ПК.
+   Портрет до 699 px не затрагивается: все правила лежат внутри медиазапросов ниже.
+   Файл подключается последним в index.html, селекторы повторяют префикс слоя V12. */
+
+/* 1. Планшет и ПК: снимаем потолок 430 px, вкладки уходят в поток под шапкой */
+@media (min-width: 700px) and (min-height: 501px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 {
+    --sx-resp-page-max: 900px;
+    --sx-resp-gutter: 16px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page {
+    max-width: var(--sx-resp-page-max);
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0 max(var(--sx-resp-gutter), env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(var(--sx-resp-gutter), env(safe-area-inset-left));
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs {
+    position: static;
+    z-index: 5;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    margin: 0 0 12px;
+    padding: 6px 0;
+    overflow: visible;
+    border-top: 0;
+    border-bottom: 1px solid var(--sx-line);
+    background: transparent;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn {
+    flex: 1 1 0;
+    flex-direction: row;
+    gap: 8px;
+    width: auto;
+    max-width: 168px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 10px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn.is-active {
+    border-top: 0;
+    background: var(--sx-sel);
+    box-shadow: inset 0 -3px 0 var(--sx-accent);
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__icon,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__icon svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-primary-footer {
+    bottom: env(safe-area-inset-bottom);
+    width: min(100%, var(--sx-resp-page-max));
+    max-width: none;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 dialog#actionWorkspaceRoot {
+    inset: 0;
+    margin: auto;
+    width: min(720px, calc(100% - 32px));
+    max-width: 720px;
+    height: fit-content;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    border-radius: 20px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .confirm-sheet {
+    align-items: center;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .confirm-sheet__panel {
+    max-width: 520px;
+    border-radius: 20px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .portrait-editor {
+    align-items: center;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .portrait-editor__panel {
+    max-width: 520px;
+    border-radius: 18px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock {
+    width: min(100%, 960px);
+    max-width: 960px;
+  }
+}
+
+/* 2. Планшет 700-1099 px при высоте больше 500 px */
+@media (min-width: 700px) and (max-width: 1099px) and (min-height: 501px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__icon,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__icon svg {
+    display: none;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-combat-shell {
+    grid-template-columns: minmax(185px, .34fr) minmax(0, 1fr);
+    grid-template-areas:
+      "heading heading"
+      "resources resources"
+      "budget phase"
+      "navigation phase"
+      "turn phase"
+      "status status"
+      "pending pending";
+    align-items: start;
+  }
+}
+
+/* 3. ПК от 1100 px при высоте больше 500 px */
+@media (min-width: 1100px) and (min-height: 501px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 {
+    --sx-resp-page-max: 1520px;
+    --sx-resp-gutter: 24px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn {
+    flex: 0 1 190px;
+    padding: 0 12px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-combat-shell {
+    grid-template-columns: minmax(200px, 220px) minmax(0, 1fr) minmax(230px, 260px);
+    grid-template-areas:
+      "heading heading heading"
+      "resources resources resources"
+      "budget phase status"
+      "navigation phase status"
+      "turn phase status"
+      "pending pending pending";
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main {
+    display: grid;
+    grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
+    grid-template-rows: repeat(5, max-content) minmax(0, 1fr);
+    column-gap: 24px;
+    row-gap: 12px;
+    align-items: start;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main > .banner {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main > .stats.five {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main > .profile-passives-heading {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main > .stats.three {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main > [data-sara-key="profile-abilities"] {
+    grid-column: 1;
+    grid-row: 5 / span 2;
+    position: sticky;
+    top: calc(var(--sx-head-h, 0px) + 12px);
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main > [data-sara-key="profile-skills"] {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #inventoryPanel .inventory-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #lorePanel .lore-note-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: start;
+  }
+}
+
+/* 4. Альбомный телефон: высота до 500 px, ширина не ограничена снизу (iPhone SE и mini тоже сюда) */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 {
+    --sx-resp-rail: 72px;
+    --sx-v12-head: 44px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page {
+    max-width: none;
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0 max(12px, env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) calc(var(--sx-resp-rail) + env(safe-area-inset-left) + 8px);
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar {
+    padding: 2px 8px;
+    row-gap: 4px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .sara-head__tags {
+    display: none;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs {
+    position: fixed;
+    z-index: 100;
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 2px;
+    width: calc(var(--sx-resp-rail) + env(safe-area-inset-left));
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 6px 0 calc(6px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-top: 0;
+    border-right: 1px solid var(--sx-line);
+    border-radius: 0;
+    background: var(--sx-nav);
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn {
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    height: 48px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn.is-active {
+    border-top: 0;
+    background: var(--sx-sel);
+    box-shadow: inset 3px 0 0 var(--sx-accent);
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__label {
+    font-size: 10px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__icon,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__icon svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .combat-primary-footer {
+    right: 0;
+    bottom: env(safe-area-inset-bottom);
+    left: calc(var(--sx-resp-rail) + env(safe-area-inset-left));
+    transform: none;
+    width: auto;
+    max-width: none;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 dialog#actionWorkspaceRoot {
+    inset: 0;
+    margin: auto;
+    width: min(720px, calc(100% - 32px));
+    max-width: 720px;
+    height: fit-content;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 16px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .confirm-sheet,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .portrait-editor {
+    align-items: center;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .confirm-sheet__panel,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .portrait-editor__panel {
+    max-width: 520px;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    border-radius: 16px;
+  }
+}
+
+/* 5. Альбомный телефон шире 759 px: боевая оболочка в две колонки */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 760px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-combat-shell {
+    grid-template-columns: minmax(185px, .34fr) minmax(0, 1fr);
+    grid-template-areas:
+      "heading heading"
+      "resources resources"
+      "budget phase"
+      "navigation phase"
+      "turn phase"
+      "status status"
+      "pending pending";
+    align-items: start;
+  }
+}
+
+/* 6. Мышь: компактнее и с hover (касание остаётся на 44 px) */
+@media (min-width: 700px) and (pointer: fine) and (hover: hover) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 {
+    --sx-v12-touch: 36px;
+    --sx-v12-compact: 32px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn {
+    height: 40px;
+    min-height: 40px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource .qbtn {
+    height: 36px;
+    min-height: 36px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn:hover:not(.is-active) {
+    color: var(--sx-text);
+    background: var(--sx-card2);
+    cursor: pointer;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .qbtn:hover,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-card--button:hover,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-ability-roll:hover {
+    border-color: var(--sx-accent);
+    background: var(--sx-card2);
+    cursor: pointer;
+  }
+}
