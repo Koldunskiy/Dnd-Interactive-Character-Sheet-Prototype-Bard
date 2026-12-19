@@ -13,6 +13,7 @@ import { previewExternalHealing } from "../functional-mutations.js";
 import { changeCurrency } from "../functional-mutations.js";
 import { renderDiePicker, renderNumericField, renderChoice } from "./workspace-inputs.js";
 import { asFlag } from "../workspace/flags.js";
+import { BASIC_ACTION_BY_ID } from "../battle/basic-actions.js";
 import {
   CLERIC_CANTRIPS,
   MONK_TECHNIQUES,
@@ -342,10 +343,8 @@ function renderCommandForm(session, state) {
   if (id === "opportunity-unarmed") {
     return `<p>Один безоружный удар реакцией. Выбор этой команды подтверждает подходящий триггер; это не действие «Атака» и не дополнительная атака.</p>`;
   }
-  if (id === "dash" || id === "disengage") {
-    return `<p>${id === "dash"
-      ? "Рывок будет отмечен как использованное действие. Дистанция не моделируется."
-      : "Отход будет отмечен как использованное действие. Цели и провоцированные атаки не моделируются."}</p>
+  if (BASIC_ACTION_BY_ID.has(id)) {
+    return `<p>${BASIC_ACTION_BY_ID.get(id).formRu}</p>
       `;
   }
   if (id === "deflect-strike") {

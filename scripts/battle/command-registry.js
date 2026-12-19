@@ -6,6 +6,13 @@ import { getActiveBattle, getActionBudget } from "./model.js";
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
 import { ABILITY_LABELS_RU } from "../rules/core.js";
 import { concentrationLabelRu } from "../presentation/ru.js";
+import { getClassModule } from "../characters.js";
+import { BASIC_ACTIONS } from "./basic-actions.js";
+
+const MONK_ONLY_COMMAND_IDS = new Set([
+  "mystic-regeneration", "dragonhide-belt", "flurry", "bonus-unarmed", "step-of-the-wind",
+  "patient-defense", "deflect-strike", "deflect-missile", "ebb-and-flow", "opportunity-unarmed",
+]);
 
 export const BATTLE_CATEGORIES = Object.freeze([
   Object.freeze({ id: "action", label: "Действие" }),
@@ -190,7 +197,10 @@ function getDefinitions(state, derived, effective, budget) {
           ? "Ци уже полная."
           : "";
 
-  return [
+  const isMonk = getClassModule(state.profile?.id) === "monk";
+  const hasWeaponProfile = Object.keys(derived.attackProfiles ?? {}).length > 0;
+  const attackAvailable = budget.actionAvailable || normalSequenceOpen;
+  const definitions = [
     command("character-roll", "Проверка или спасбросок", ["action"], "none", "Без расхода",
       "Физические кости и модификаторы текущего листа; бросок не тратит действие.",
       "Личный бросок персонажа",
@@ -206,10 +216,12 @@ function getDefinitions(state, derived, effective, budget) {
     command("currency-editor", "Изменить деньги", ["action"], "none", "Без расхода",
       "Явная операция с кошельком Сары.", "Управление кошельком",
       { enabled: true, reasonCode: null, reasonRu: "" }),
-    command("normal-attack", "Обычная безоружная атака", ["action"], "action", `${getSaraAttackCount(state)} ${pluralAttack(getSaraAttackCount(state))}`,
-      "Физический к20; попадание и урон записываются отдельно.", "Действие «Атака» · безоружный профиль",
-      openAction(budget.actionAvailable || normalSequenceOpen,
-        budget.actionAvailable || normalSequenceOpen ? "" : "Действие уже использовано.")),
+    command("normal-attack", isMonk ? "Обычная безоружная атака" : "Атака оружием", ["action"], "action", `${getSaraAttackCount(state)} ${pluralAttack(getSaraAttackCount(state))}`,
+      "Физический к20; попадание и урон записываются отдельно.",
+      isMonk ? "Действие «Атака» · безоружный профиль" : "Действие «Атака» · экипированное оружие",
+      openAction(attackAvailable && (isMonk || hasWeaponProfile),
+        !isMonk && !hasWeaponProfile ? "Нет экипированного оружия." :
+          attackAvailable ? "" : "Действие уже использовано.")),
     command("mystic-regeneration", "Мистическая регенерация", ["action"], "action", regeneration?.payment ?? "Стоимость не задана",
       "Техника должна быть выбрана; физическая кость Боевых искусств.", regeneration?.description ?? "",
       openAction(regenerationSelected && actionAvailable && regenerationHasKi,
@@ -220,12 +232,10 @@ function getDefinitions(state, derived, effective, budget) {
       openAction(beltActive && beltUses > 0 && actionAvailable &&
         Number(state.combat?.ki?.current ?? 0) < beltKiMax, beltReason)),
     ...racialSpells,
-    command("dash", "Рывок", ["action", "movement"], "action", "Действие",
-      "Отметьте действие; фактическое перемещение и расстояние определяются за столом.", "Базовое действие Dash",
-      openAction(budget.actionAvailable, budget.actionAvailable ? "" : "Действие уже использовано.")),
-    command("disengage", "Отход", ["action", "movement"], "action", "Действие",
-      "Отметьте действие; эффект провоцированных атак определяется за столом.", "Базовое действие Disengage",
-      openAction(budget.actionAvailable, budget.actionAvailable ? "" : "Действие уже использовано.")),
+    ...BASIC_ACTIONS.map((basic) => command(basic.id, basic.titleRu,
+      ["dash", "disengage"].includes(basic.id) ? ["action", "movement"] : ["action"], "action", "Действие",
+      basic.hintRu, basic.ruleRu,
+      openAction(budget.actionAvailable, budget.actionAvailable ? "" : "Действие уже использовано."))),
     command("flurry", "Шквал ударов", ["bonus"], "bonus-action", "1 ци",
       "Нужно подтвердить применение; действие «Атака» заранее не требуется.", "Flurry of Blows",
       {
@@ -299,6 +309,8 @@ function getDefinitions(state, derived, effective, budget) {
       "Ответный безоружный удар; не действие Attack.",
       openReaction(true)),
   ];
+  return definitions.filter((entry) => isMonk ||
+    !MONK_ONLY_COMMAND_IDS.has(entry.id) && !entry.id.startsWith("racial-spell:"));
 }
 
 function pluralAttack(count) {
