@@ -1,4 +1,5 @@
 import { getDerivedStats } from "./derived-stats.js";
+import { getClassModule } from "./characters.js";
 import { concentrationLabelRu } from "./presentation/ru.js";
 import { requestConfirmation as requestConfirmSheet } from "./ui/confirm-sheet.js";
 import {
@@ -23,7 +24,6 @@ import { SKILL_ID_META } from "./rules/core.js";
 import { applyDamagePools } from "./combat/damage-pools.js";
 import { executeBattleBoundaryInDraft } from "./battle/battle-commands.js";
 import { endOwnTurn } from "./battle/transitions.js";
-import { getClassModule } from "./characters.js";
 import { applyArtificerRest } from "./rules/artificer.js";
 
 
@@ -204,7 +204,7 @@ function handleInventoryRemoveItem(draft, target) {
 }
 
 function handleLongRest(draft) {
-  if (draft.profile?.id === "sara-velaris") {
+  if (getClassModule(draft.profile?.id) === "monk") {
     if (!requestConfirmation("Долгий отдых восстановит ХП, временные ХП, отработанные приёмы, Внушение, кости хитов и отметки хода. Ци восстанавливается только после подтверждения 30 минут медитации. Снять концентрацию Внушения или другого эффекта? Продолжить?")) return false;
     const meditate = requestConfirmation("Подтвердите, что Сара посвятила не менее 30 минут долгого отдыха медитации для восстановления ци.");
     const practice = Number(draft.profile.level) >= 10 &&
@@ -325,7 +325,7 @@ function handleResetRuntime(resetState) {
 }
 
 function handleShortRest(draft) {
-  if (draft.profile?.id === "sara-velaris") {
+  if (getClassModule(draft.profile?.id) === "monk") {
     const level = Number(draft.profile.level);
     const hasPuritySpirit = level >= 20;
     if (!requestConfirmation(hasPuritySpirit
@@ -426,14 +426,14 @@ function handleAbilityAdjust(draft, target) {
   const abilityId = target.dataset.abilityId;
   const delta = Number(target.dataset.delta || 0);
 
-  if (draft.profile?.id === "sara-velaris" && abilityId !== "constitution") return;
+  if (getClassModule(draft.profile?.id) === "monk" && abilityId !== "constitution") return;
   if (!abilityId || typeof draft.abilities?.[abilityId] !== "number") {
     return;
   }
 
   draft.abilities[abilityId] = clamp(
     (draft.abilities[abilityId] || 0) + delta,
-    draft.profile?.id === "sara-velaris" ? 1 : 8,
+    getClassModule(draft.profile?.id) === "monk" ? 1 : 8,
     30
   );
 }
@@ -600,7 +600,7 @@ function handleTurnToggleReaction(draft) {
 }
 
 function handleTurnEnd(draft) {
-  if (draft.profile?.id === "sara-velaris" &&
+  if (getClassModule(draft.profile?.id) === "monk" &&
       ["waiting", "own-turn", "paused"].includes(draft.battleConsole?.current?.phase)) {
     const result = endOwnTurn(draft);
     return result.ok ? undefined : false;
@@ -611,7 +611,7 @@ function handleTurnEnd(draft) {
   delete turn.martialArtsBonusEnabled;
   turn.reactionUsed = false;
   turn.turnNumber = Number(turn.turnNumber || 1) + 1;
-  if (draft.profile?.id === "sara-velaris") {
+  if (getClassModule(draft.profile?.id) === "monk") {
     for (const runtime of Object.values(draft.monk?.techniqueRuntime ?? {})) {
       if (runtime && typeof runtime === "object") delete runtime.usedThisTurn;
     }
@@ -623,7 +623,7 @@ function handleTurnEnd(draft) {
 }
 
 function handleMonkAttack(draft) {
-  if (draft.profile?.id !== "sara-velaris") return;
+  if (getClassModule(draft.profile?.id) !== "monk") return;
   ensureTurnState(draft).actionUsed = true;
 }
 
@@ -791,7 +791,7 @@ function handleLevelAdjust(draft, target) {
     return;
   }
 
-  if (draft.profile?.id === "sara-velaris" && (!Number.isInteger(delta) || Math.abs(delta) !== 1)) {
+  if (getClassModule(draft.profile?.id) === "monk" && (!Number.isInteger(delta) || Math.abs(delta) !== 1)) {
     return;
   }
 
@@ -806,7 +806,7 @@ function handleLevelAdjust(draft, target) {
     return;
   }
 
-  if (draft.profile?.id === "sara-velaris" && nextLevel > currentLevel) {
+  if (getClassModule(draft.profile?.id) === "monk" && nextLevel > currentLevel) {
     const pending = (draft.monk.replacementEntitlements ?? []).some((event) =>
       event.type === "level-up" && !event.consumed);
     if (pending) return;
@@ -814,7 +814,7 @@ function handleLevelAdjust(draft, target) {
 
   draft.profile.level = nextLevel;
   normalizeLevelDependentState(draft);
-  if (draft.profile?.id === "sara-velaris" &&
+  if (getClassModule(draft.profile?.id) === "monk" &&
       nextLevel > Number(draft.monk.processedLevel ?? currentLevel) &&
       nextLevel === Number(draft.monk.processedLevel ?? currentLevel) + 1) {
     draft.monk.replacementEntitlements ??= [];

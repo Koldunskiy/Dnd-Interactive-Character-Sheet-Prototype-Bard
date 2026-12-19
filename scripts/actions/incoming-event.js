@@ -1,4 +1,5 @@
 import { getDerivedStats } from "../derived-stats.js";
+import { getClassModule } from "../characters.js";
 import { applyDamagePools } from "../combat/damage-pools.js";
 import { calculateDeflectionPreview, parsePhysicalInteger } from "../combat/combat-math.js";
 import { applyMonkTechnique } from "./monk.js";
@@ -543,7 +544,7 @@ export function commitIncomingEvent(context, request, operationId) {
         } : null,
       };
     } else if (normalized.request.kind === "ebb-and-flow") {
-      if (draft.profile?.id !== "sara-velaris" || Number(draft.profile.level) < 6) {
+      if (getClassModule(draft.profile?.id) !== "monk" || Number(draft.profile.level) < 6) {
         throw new Error("Ebb & Flow доступна с 6 уровня.");
       }
       if (draft.monk?.combatAssistant?.activeSequences?.some((sequence) =>
