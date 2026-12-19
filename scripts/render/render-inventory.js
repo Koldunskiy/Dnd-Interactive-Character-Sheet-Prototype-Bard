@@ -1,6 +1,8 @@
 import { getItemRuleReference } from "../rules/reference.js";
 import { setPanelMarkup } from "./sara-dom.js";
 import { icon } from "./icons.js";
+import { getClassModule, usesSheetShell } from "../characters.js";
+import { getAttunementLimit, isAttunableItem, isEquippableItem } from "../rules/item-rules.js";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -11,7 +13,6 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
-const ATTUNEMENT_SLOTS = 3;
 const INVENTORY_FILTERS = ["all", "equipped", "weapon", "consumable", "other"];
 const INVENTORY_FILTER_LABELS = { all: "Всё", equipped: "Используется", weapon: "Оружие", consumable: "Расходники", other: "Прочее" };
 let activeInventoryFilter = "all";
@@ -235,19 +236,7 @@ export function formatCurrencySummary(currency = {}) {
   return parts.join(" · ");
 }
 
-const ALWAYS_EQUIPPABLE_IDS = new Set([
-  "amulet-of-health",
-  "dragonhide-belt-plus-2",
-  "insignia-of-claws",
-]);
-
-export function isEquippableItem(item) {
-  if (!item) return false;
-  return Boolean(item.weapon || item.armor || item.focus) ||
-    ["weapon", "armor", "focus"].includes(item.type) ||
-    item.requiresAttunement === true ||
-    ALWAYS_EQUIPPABLE_IDS.has(item.id);
-}
+export { isEquippableItem };
 
 function renderSaraInventoryItemCard(item, isExpanded) {
   const itemId = String(item.id ?? "");
@@ -309,7 +298,7 @@ function renderSaraInventoryItemCard(item, isExpanded) {
           </section>
         </details>
         <div class="row inventory-item-actions">
-          ${item.requiresAttunement || item.id === "amulet-of-health"
+          ${isAttunableItem(item)
             ? `<button type="button" data-action="inventory-toggle-attuned"
                 data-desired="${item.attuned ? "unattune" : "attune"}" data-item-id="${safeId}"
                 aria-pressed="${item.attuned ? "true" : "false"}">${item.attuned ? "Снять настройку" : "Настроить"}</button>` : ""}
@@ -379,7 +368,7 @@ function renderInventoryItemCard(item, expandedItemIds = [], isSara = false) {
                 <input class="inventory-input inventory-input--qty" type="text" inputmode="numeric" pattern="[0-9]*" data-number="true" min="0" step="1"
                   value="${escapeHtml(item.quantity ?? 1)}" data-bind-item-field="quantity"
                   data-item-id="${escapeHtml(itemId)}" placeholder="Кол-во"></label>
-              ${item.requiresAttunement || item.id === "amulet-of-health"
+              ${isAttunableItem(item)
                 ? `<button type="button" class="btn btn--utility" data-action="inventory-toggle-attuned"
                     data-desired="${item.attuned ? "unattune" : "attune"}"
                     data-item-id="${escapeHtml(itemId)}" aria-pressed="${item.attuned ? "true" : "false"}">${item.attuned ? "Снять настройку" : "Настроить"}</button>`
@@ -403,7 +392,8 @@ function renderInventoryItemCard(item, expandedItemIds = [], isSara = false) {
 export function renderInventoryMarkup(state) {
   const inventory = state.inventory ?? {};
   const itemsList = Array.isArray(inventory.items) ? inventory.items : [];
-  const isSara = state.profile?.id === "sara-velaris";
+  const isSara = usesSheetShell(state.profile?.id, "sheet");
+  const attunementLimit = getAttunementLimit(state);
   const attunedCount = itemsList.filter((item) => item?.attuned === true).length;
   const currency = inventory.currency ?? { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 };
   const currencyMarkup = inventory.currencyStatus === "Не заполнено"
@@ -446,7 +436,7 @@ export function renderInventoryMarkup(state) {
             <button type="button" data-action="open-currency-editor">${icon("wrench", { size: "sm" })} Изменить</button>
           </section>
           <section class="stat sara-inventory-stat">
-            <span class="sara-inventory-summary">Настроено<br><b>${attunedCount} / ${ATTUNEMENT_SLOTS}</b></span>
+            <span class="sara-inventory-summary">Настроено<br><b>${attunedCount} / ${attunementLimit}</b></span>
           </section>
         </div>
         <input type="search" data-sara-inventory-search placeholder="Поиск предмета" aria-label="Поиск предмета">
@@ -454,7 +444,7 @@ export function renderInventoryMarkup(state) {
         <div class="inventory-list${filter === "all" ? "" : " inventory-list--flat"}">${listMarkup}</div>
         <p class="note sara-empty-state" data-inventory-search-empty hidden>По этому запросу предметы не найдены.</p>
       <div class="sara-inventory-footer">
-        ${hasBelt ? "" : `<button type="button" data-action="add-sara-canonical-belt">Добавить Пояс из драконьей кожи +2</button>`}
+        ${hasBelt || getClassModule(state.profile?.id) !== "monk" ? "" : `<button type="button" data-action="add-sara-canonical-belt">Добавить Пояс из драконьей кожи +2</button>`}
         <details class="sara-details sara-inventory-editors">
           <summary>Заметки о снаряжении</summary>
           <section class="info-card"><h3>Заметки</h3>
@@ -482,7 +472,7 @@ export function renderInventoryMarkup(state) {
         <p class="sara-inventory-summary">Настроено: ${attunedCount}</p>
         <p class="sara-inventory-wallet">Кошелёк: <strong>${escapeHtml(currencySummary)}</strong></p>
         <button type="button" class="btn btn--utility" data-action="open-currency-editor">Изменить деньги</button>
-        ${!itemsList.some((item) => item?.id === "dragonhide-belt-plus-2")
+        ${getClassModule(state.profile?.id) === "monk" && !itemsList.some((item) => item?.id === "dragonhide-belt-plus-2")
           ? `<button type="button" class="btn btn--utility" data-action="add-sara-canonical-belt">Добавить Пояс из драконьей кожи +2</button>`
           : ""}
         <details class="sara-details sara-inventory-editors">
@@ -691,12 +681,13 @@ export function renderInventoryPanel(state) {
   const inventoryPanel = document.getElementById("inventoryPanel");
   if (!inventoryPanel) return;
   const markup = renderInventoryMarkup(state);
-  const movingStates = state.profile?.id === "sara-velaris"
+  const isSheetShell = usesSheetShell(state.profile?.id, "sheet");
+  const movingStates = isSheetShell
     ? captureMovingItemStates(inventoryPanel, state.inventory?.items ?? [])
     : [];
   setPanelMarkup(inventoryPanel, markup, state.profile?.id);
   restoreMovingItemStates(inventoryPanel, movingStates);
-  if (state.profile?.id === "sara-velaris") {
+  if (isSheetShell) {
     updateInventorySearchVisibility(inventoryPanel);
   }
 }
