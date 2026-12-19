@@ -35,6 +35,7 @@ export function getSheetHudModel(state, derived = getDerivedStats(state)) {
     bonusActionAvailable: budget.bonusActionAvailable,
     reactionAvailable: budget.reactionAvailable,
     battlePhase: state?.battleConsole?.current?.phase ?? null,
+    speed: derived.monk?.speedFeet ?? state?.profile?.speedFeet ?? null,
     resources: getClassResources(classModule, state, derived).filter((resource) => resource.showInHud),
     slotUnit: getClassDefinition(classModule)?.hudSlotUnit ?? "кр.",
     concentration: concentrationLabelRu(state?.combat?.concentration),
@@ -121,7 +122,7 @@ export function renderSaraHud(model, {
   }
   const layout = ["scene", "header", "task"].includes(presentation) ? presentation : "scene";
   const format = (value) => escapeHtml(value ?? "—");
-  const resource = (label, current, maximum, kind) => {
+  const resource = (label, current, maximum, kind, extra = {}) => {
     const valid = typeof current === "number" && Number.isFinite(current) && current >= 0 &&
       typeof maximum === "number" && Number.isFinite(maximum) && maximum > 0;
     const currentText = typeof current === "number" && Number.isFinite(current)
@@ -141,14 +142,30 @@ export function renderSaraHud(model, {
       ? `<span class="sara-hud__segments" aria-hidden="true" style="--sara-segment-count:${maximum}">${Array.from({ length: maximum }, (_, index) =>
         `<span class="${index < Math.min(current, maximum) ? "is-filled" : ""}"></span>`).join("")}</span>`
       : "";
+    const pips = kind === "pips" && Number.isSafeInteger(maximum) && maximum >= 0 && maximum <= 40
+      ? `<div class="sara-hud__pips" aria-label="${escapeHtml(label)}: ${format(current)} / ${format(maximum)}">${Array.from({ length: maximum }, (_, index) => {
+        const pipIndex = index + 1;
+        return `<button type="button" class="sara-hud__pip ${index < current ? "is-filled" : ""}"${extra.pipAction ? ` data-action="${escapeHtml(extra.pipAction)}" data-charge-index="${pipIndex}"` : ""} aria-label="Установить значение ${pipIndex} из ${maximum}" aria-pressed="${index < current ? "true" : "false"}"></button>`;
+      }).join("")}</div>`
+      : "";
+    const control = extra.control && typeof extra.control.resourceAttribute === "string" &&
+      typeof extra.control.deltaAttribute === "string"
+      ? `<div class="sara-hud__extra-control" role="group" aria-label="${escapeHtml(label)}">
+          <button type="button" class="btn btn--utility" ${extra.control.resourceAttribute}="${escapeHtml(extra.resourceId ?? "")}" ${extra.control.deltaAttribute}="-1" aria-label="Уменьшить: ${escapeHtml(label)}">−</button>
+          <strong>${valueText}</strong>
+          <button type="button" class="btn btn--utility" ${extra.control.resourceAttribute}="${escapeHtml(extra.resourceId ?? "")}" ${extra.control.deltaAttribute}="1" aria-label="Увеличить: ${escapeHtml(label)}">+</button>
+        </div>`
+      : "";
     return `<article class="sara-hud__resource sara-hud__resource--${kind}">
       <div class="sara-hud__resource-heading">${icon(kind === "hp" ? "heart" : "ki")}<span>${label}</span><strong>${kind === "hp" ? (current === 0 ? "0 ХП" : currentText) : valueText}${temp}</strong></div>
       <div class="sara-hud__track"${valid ? ` role="meter" aria-label="${label}" ${meterAttributes}` : ` aria-label="${label}: нет корректных данных"`} style="--sara-resource-fill:${percent}%">
         <span class="sara-hud__fill"></span>
         ${segments}
+        ${pips}
       </div>
       ${valid ? "" : `<span class="sara-hud__invalid">Нет корректных данных</span>`}
       ${kind === "hp" ? quickActionsMarkup : ""}
+      ${control}
     </article>`;
   };
   const effects = (model.effects ?? []).map((effect) => `<li>
@@ -157,6 +174,10 @@ export function renderSaraHud(model, {
       typeof value === "string" && value.trim()).map((value) =>
       `<span>${format(value)}</span>`).join("")}
   </li>`).join("");
+  const slotTotals = (model.spellSlots ?? []).reduce((totals, slot) => ({
+    available: totals.available + (Number.isSafeInteger(slot.available) ? slot.available : 0),
+    max: totals.max + (Number.isSafeInteger(slot.max) ? slot.max : 0),
+  }), { available: 0, max: 0 });
   const isHeader = layout === "header";
   const includeResources = section !== "status";
   const includeStatus = section !== "resources";
@@ -170,15 +191,16 @@ export function renderSaraHud(model, {
     : isHeader
       ? `<div class="sara-hud__secondary">
           ${battleChips}
-          <span>Отработано <strong>${format(model.practiced?.current)}/${format(model.practiced?.maximum)}</strong></span>
+          ${model.practiced ? `<span>Отработано <strong>${format(model.practiced?.current)}/${format(model.practiced?.maximum)}</strong></span>` : ""}
         </div>`
       : compact
         ? ""
         : `${battleChips}<div class="sara-hud__secondary" aria-label="Показатели боя">
             ${[
               ["КД", model.armorClass, "shield", ""],
-              ["Приёмы", `${format(model.practiced?.current)}/${format(model.practiced?.maximum)}`, "fist", ""],
+              ...(model.practiced ? [["Приёмы", `${format(model.practiced?.current)}/${format(model.practiced?.maximum)}`, "fist", ""]] : []),
               ["Скорость", format(model.speed), "wind", "sara-hud__tile--speed"],
+              ...(slotTotals.max > 0 ? [["Ячейки", `${slotTotals.available}/${slotTotals.max}`, "scroll", ""]] : []),
               ["Иниц.", model.initiative ? format(model.initiative.total) : "-", "d20", model.initiative ? "" : "sara-hud__tile--muted"],
               ["Реакция", model.reactionAvailable ? "есть" : "нет", "react", hideReaction || !model.reactionAvailable ? "sara-hud__tile--muted" : ""],
             ].filter(([, , , ,]) => true).filter((tile) => !(tile[0] === "Реакция" && hideReaction)).map(([label, value, iconName, extra]) =>
@@ -193,7 +215,16 @@ export function renderSaraHud(model, {
   return `<section class="sara-hud sara-hud--${layout}${compact ? " sara-hud--compact" : ""}" aria-label="Показатели Сары">
     ${includeResources && showZeroHpBanner && model.hp === 0 ? `<p class="sara-hud__zero" role="status">0 ХП: Сара без сознания. Лечение возвращает сознание.</p>` : ""}
     ${includeResources ? `<div class="sara-hud__primary">${resource("ХП", model.hp, model.maxHp, "hp")}
-      ${resource("Ци", model.ki?.current, model.ki?.maximum, "ki")}</div>` : ""}
+      ${model.ki ? resource("Ци", model.ki?.current, model.ki?.maximum, "ki") : ""}
+      ${(model.resources ?? []).map((item) => resource(
+        item.hudLabel ?? item.label,
+        item.current,
+        item.max,
+        item.kind === "pips" ? "pips" : "counter",
+        item.kind === "pips"
+          ? { pipAction: item.pipAction }
+          : { control: item.control, resourceId: item.id },
+      ).replace('sara-hud__resource--counter', 'sara-hud__resource--counter')).join("")}</div>` : ""}
     ${statusMarkup}
   </section>`;
 }

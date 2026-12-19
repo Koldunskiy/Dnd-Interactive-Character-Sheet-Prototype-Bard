@@ -16,6 +16,7 @@ export const bardClass = Object.freeze({
       subtitle: bardic.dice ?? "",
       refresh: bardic.refresh,
       showInMelee: true,
+      pipAction: "bardic-set-current",
       showInHud: true,
       raw: bardic,
     }];
