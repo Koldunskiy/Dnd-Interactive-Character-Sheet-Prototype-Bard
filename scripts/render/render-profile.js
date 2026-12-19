@@ -685,7 +685,7 @@ function renderRaceDetails(raceDetails, characterId = null) {
       <div class="ref">
         <p class="meta">${escapeHtml(raceReference.source)} · ${escapeHtml(raceReference.size)} · базовая скорость ${raceReference.speedFeet} фт</p>
         ${fields.length ? `<div class="info-grid">${fields.map(([label, value]) => `<div class="info-card"><div class="info-label">${escapeHtml(label)}</div><div class="info-value">${escapeHtml(value)}</div></div>`).join("")}</div>` : ""}
-        ${raceFeatures.map((feature) => `<div class="f"><b>${escapeHtml(feature.name)}</b><p>${escapeHtml(feature.text)}</p></div>`).join("")}
+        ${raceFeatures.map((feature) => `<div class="f"><b>${escapeHtml(feature.name)}</b><p>${escapeHtml(feature.text)}</p></div>`).join("\n        ")}
       </div>`;
     return renderSaraFold("race", `Раса: ${raceDetails.name}`, bodyMarkup);
   }
