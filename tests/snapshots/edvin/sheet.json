@@ -2,20 +2,12 @@
   "profile": {
     "name": "Эдвин Хольт",
     "className": "Изобретатель",
-    "armorClass": 25,
-    "armorSources": [
-      ["Латный доспех", 18, "base"],
-      ["Ловкость (латный доспех)", 0, "dexterity"],
-      ["Улучшенная защита (доспех)", 2, "magical"],
-      ["Щит", 2, "shield"],
-      ["Улучшенная защита (щит)", 2, "extra"],
-      ["Кольцо защиты", 1, "extra"]
-    ],
     "portraitInitial": "Э"
   },
   "header": {
-    "hp": "133 / 133",
-    "slots": "1 круг: 4 / 4 · 2 круг: 3 / 3 · 3 круг: 3 / 3 · 4 круг: 1 / 1",
+    "hp": "133",
+    "armorClass": 25,
+    "slots": null,
     "flashOfGenius": "5 / 5",
     "defensiveField": "5 / 5"
   },

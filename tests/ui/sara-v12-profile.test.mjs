@@ -132,10 +132,10 @@ test("V12 profile uses full ability and skill markup", () => {
   }
 });
 
-test("V12 Aurelia shell uses full profile tables and non-roll skill markup", () => {
+test("V12 Aurelia shell uses full profile tables and skill roll markup", () => {
   setSaraUxV12(true);
   const character = structuredClone(aurelia);
-  character.ui = { ...(character.ui ?? {}), abilitiesEditable: true };
+  character.ui = { ...(character.ui ?? {}), abilitiesEditable: false };
   resetProfileEditing(character.profile.id);
   const root = { innerHTML: "", dataset: {}, querySelector: () => null };
   const previousDocument = globalThis.document;
@@ -161,13 +161,13 @@ test("V12 Aurelia shell uses full profile tables and non-roll skill markup", () 
     assert.equal((root.innerHTML.match(/role="columnheader"/g) ?? []).length, 3);
     assert.equal((root.innerHTML.match(/role="cell"/g) ?? []).length, 12);
     assert.equal((root.innerHTML.match(/data-sara-skill=/g) ?? []).length, 18);
-    assert.equal((root.innerHTML.match(/data-open-character-roll/g) ?? []).length, 0);
+    assert.equal((root.innerHTML.match(/data-open-character-roll/g) ?? []).length, 30);
     assert.match(root.innerHTML, /data-sara-skill-search/);
-    assert.equal((root.innerHTML.match(/profile-skill-card--editing/g) ?? []).length, 18);
+    assert.equal((root.innerHTML.match(/profile-skill-card--editing/g) ?? []).length, 0);
     assert.equal((root.innerHTML.match(/class="stats five/g) ?? []).length, 1);
     assert.equal((root.innerHTML.match(/class="stats three"/g) ?? []).length, 1);
     assert.doesNotMatch(root.innerHTML, /profile-summary-tiles|profile-passive-senses/);
-    assert.equal((root.innerHTML.match(/Сводка персонажа/g) ?? []).length, 1);
+    assert.equal((root.innerHTML.match(/Сводка персонажа/g) ?? []).length, 0);
   } finally {
     setSaraUxV12(false);
     if (previousDocument === undefined) delete globalThis.document;
@@ -328,10 +328,10 @@ test("V12 profile roll shortcut follows battleConsole capability", () => {
   };
   try {
     renderHeader(structuredClone(aurelia), getDerivedStats(aurelia));
-    assert.equal(rollShortcut.hidden, true);
+    assert.equal(rollShortcut.hidden, false);
 
     renderHeader(structuredClone(edvin), getDerivedStats(edvin));
-    assert.equal(rollShortcut.hidden, true);
+    assert.equal(rollShortcut.hidden, false);
 
     renderHeader(structuredClone(sara), getDerivedStats(sara));
     assert.equal(rollShortcut.hidden, false);
@@ -358,8 +358,8 @@ test("J-08 shell flag is applied before configuration and render", () => {
 test("shell presentation restores sidebar and sets battle tab by capability", () => {
   for (const fixture of [
     { id: "sara-velaris", title: "Действия" },
-    { id: "aurelia", title: "Бой" },
-    { id: "edvin-kholt", title: "Бой" },
+    { id: "aurelia", title: "Действия" },
+    { id: "edvin-kholt", title: "Действия" },
   ]) {
     const isBattleConsole = hasCapability(fixture.id, "battleConsole");
     const summary = { parent: null };
@@ -418,7 +418,7 @@ test("H-06/H-07 shell passive and main balance guards", () => {
       assert.match(root.innerHTML, /data-sara-key="profile-skills"/);
       assert.doesNotMatch(root.innerHTML, /stats five stats--editing|stats five"[^>]*stats--editing/);
       assert.equal((root.innerHTML.match(/data-sara-skill=/g) ?? []).length, 18);
-      assert.equal((root.innerHTML.match(/data-open-character-roll/g) ?? []).length, 0);
+      assert.equal((root.innerHTML.match(/data-open-character-roll/g) ?? []).length, 30);
       for (const skillId of ["insight", "investigation"]) {
         const skillMatch = root.innerHTML.match(
           new RegExp(`data-sara-skill="${skillId}"[\\s\\S]*?<strong[^>]*>([+-]?\\d+)`),

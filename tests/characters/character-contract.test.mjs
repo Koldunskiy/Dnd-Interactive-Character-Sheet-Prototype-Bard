@@ -49,7 +49,7 @@ test("character descriptor contract is consistent for every registered character
     theme: "teal-slate",
   });
   assert.deepEqual(CHARACTER_DESCRIPTORS.aurelia.capabilities, {
-    battleConsole: false,
+    battleConsole: true,
     techniques: false,
     spells: true,
     spellLibrary: true,
@@ -71,7 +71,7 @@ test("character descriptor contract is consistent for every registered character
     theme: "steel-brass",
   });
   assert.deepEqual(CHARACTER_DESCRIPTORS["edvin-kholt"].capabilities, {
-    battleConsole: false,
+    battleConsole: true,
     techniques: false,
     spells: true,
     spellLibrary: true,

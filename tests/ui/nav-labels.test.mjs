@@ -71,7 +71,8 @@ test("visible labels match index.html and the shell presentation, independent of
   }
   assert.deepEqual(counts, { aurelia: 6, "sara-velaris": 5, "edvin-kholt": 7 });
   assert.ok(visibleLabels("sara-velaris").includes("Действия"));
-  assert.ok(visibleLabels("aurelia").includes("Бой"));
+  assert.ok(visibleLabels("aurelia").includes("Действия"));
+  assert.ok(visibleLabels("edvin-kholt").includes("Действия"));
   assert.ok(visibleLabels("edvin-kholt").includes("Инфузии"));
 });
 

@@ -43,13 +43,14 @@ test("UX-R6 Aurelia preview flip enables sheet shell", () => {
   assert.doesNotMatch(legacy.innerHTML, /aurelia-profile-shell|Пассивные чувства/);
 });
 
-test("UX-R6 explicit Aurelia shell renders bard resources and profile summary", () => {
+test("UX-R6 explicit Aurelia shell renders bard resources without profile summary", () => {
   setSaraUxV12(true);
   const derived = getDerivedStats(aurelia);
   const model = getSheetHudModel(aurelia, derived);
   const hud = renderSaraHud(model, { presentation: "header" });
-  assert.match(hud, /Ячейки заклинаний/);
-  assert.match(hud, /Вдохновение барда/);
+  assert.match(hud, /Вдохновение барда<\/span><strong>5 \/ 5/);
+  const slots = model.spellSlots.reduce((sum, slot) => sum + slot.available, 0);
+  assert.equal(slots, 16);
   assert.match(hud, /ХП/);
 
   const root = { innerHTML: "", dataset: {}, querySelector: () => null };
@@ -75,7 +76,7 @@ test("UX-R6 explicit Aurelia shell renders bard resources and profile summary", 
   }
   assert.match(root.innerHTML, /aurelia-profile-shell/);
   assert.match(root.innerHTML, /Пассивные чувства|Восприятие/);
-  assert.match(root.innerHTML, /Сводка персонажа/);
+  assert.doesNotMatch(root.innerHTML, /Сводка персонажа/);
 });
 
 test("UX-R6 shell follows the registry and the sheet screen, not the flag", () => {
