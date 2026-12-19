@@ -149,9 +149,9 @@ function createSequenceRecord(character, sequenceId, kind = "attack-action", inp
     actionFlagApplied: false,
     creationStatsSnapshot: {
       level: derived.level,
-      martialDieSides: derived.monk.martialDieSides,
-      unarmed: derived.saraAttackProfiles.unarmed,
-      returnedProjectile: derived.saraAttackProfiles.returnedProjectile
+      martialDieSides: derived.monk?.martialDieSides ?? null,
+      unarmed: derived.attackProfiles?.unarmed ?? null,
+      returnedProjectile: derived.attackProfiles?.returnedProjectile ?? null
     }
   };
 }
@@ -693,7 +693,7 @@ export function recordAttackOutcome(context, actionId, attackId, input, operatio
       const derived = getDerivedStats(draft);
       const profileId = input.profileId ?? "unarmed";
       if (!isAttackProfileEligible(sequence.kind, profileId,
-        derived.saraAttackProfiles, draft)) {
+        derived.attackProfiles, draft)) {
         throw new Error("Этот профиль атаки недопустим для текущей последовательности.");
       }
       if (sequence.kind === "returned-projectile") {
@@ -1145,7 +1145,7 @@ export function commitCompletedOpportunityAttack(context, request, operationId) 
       creationStatsSnapshot: {
         level: getDerivedStats(draft).level,
         martialDieSides: getDerivedStats(draft).monk.martialDieSides,
-        unarmed: getDerivedStats(draft).saraAttackProfiles.unarmed,
+        unarmed: getDerivedStats(draft).attackProfiles?.unarmed ?? null,
       },
     };
     const attack = {
@@ -1296,7 +1296,7 @@ export function commitCompletedBonusAttack(context, request, operationId) {
       }
     }
     if (!isAttackProfileEligible(input.sequenceKind, input.attack.profileId,
-        getDerivedStats(draft).saraAttackProfiles, draft)) {
+        getDerivedStats(draft).attackProfiles, draft)) {
       throw new Error("Этот профиль атаки недопустим для бонусной последовательности.");
     }
     if (sequence.resolvedAttacks.some((entry) => entry.id === input.attackId) ||
@@ -1457,7 +1457,7 @@ export function commitCompletedNormalAttack(context, request, operationId) {
       assistant.activeSequences.push(sequence);
     }
     if (!isAttackProfileEligible("attack-action", input.attack.profileId,
-        getDerivedStats(draft).saraAttackProfiles, draft)) {
+        getDerivedStats(draft).attackProfiles, draft)) {
       throw new Error("Этот профиль атаки недопустим для последовательности Attack.");
     }
     if (sequence.resolvedAttacks.some((entry) => entry.id === input.attackId) ||

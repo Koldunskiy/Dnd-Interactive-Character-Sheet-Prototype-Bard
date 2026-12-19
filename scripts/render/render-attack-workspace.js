@@ -56,11 +56,11 @@ function renderAttackForm(session, state) {
     .find((entry) => entry.id === session.sequenceId);
   const actionUsed = state.ui?.turn?.actionUsed === true &&
     (!session.isExistingSequence || sequence?.actionFlagApplied !== true);
-  const allProfiles = getDerivedStats(state).saraAttackProfiles;
+  const allProfiles = getDerivedStats(state).attackProfiles;
   const profiles = Object.fromEntries(getEligibleAttackProfiles(
     session.sequenceKind ?? "attack-action", allProfiles, state,
   ));
-  const profileId = values.profileId ?? "unarmed";
+  const profileId = values.profileId ?? (Object.hasOwn(profiles, "unarmed") ? "unarmed" : Object.keys(profiles)[0]);
   const profile = profiles[profileId] ?? profiles.unarmed;
   const preview = calculateWorkspaceAttackPreview(state, {
     profileId,
@@ -516,7 +516,7 @@ export function renderAttackWorkspace(session, state) {
     ? getUsedAttackSlots(sequence) + 1
     : attackNumberOrNext(state, session);
   const activeProfileId = session.rawInputsByStep?.[session.currentStepKey]?.profileId ?? "unarmed";
-  const activeProfileName = derived.saraAttackProfiles?.[activeProfileId]?.name ??
+  const activeProfileName = derived.attackProfiles?.[activeProfileId]?.name ??
     (activeProfileId === "unarmed" ? "безоружный" : activeProfileId);
   const heading = session.opportunityIntent && session.currentStep === "attack-input"
     ? "Провоцированная атака · один удар"

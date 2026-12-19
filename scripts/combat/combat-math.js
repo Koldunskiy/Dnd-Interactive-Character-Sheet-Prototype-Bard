@@ -6,10 +6,10 @@ import { hasCapability } from "../characters.js";
 export { parsePhysicalInteger };
 
 export function getSaraAttackProfiles(character, derived = getDerivedStats(character)) {
-  if (!hasCapability(character?.profile?.id, "battleConsole") || !derived?.saraAttackProfiles) {
+  if (!hasCapability(character?.profile?.id, "battleConsole") || !derived?.attackProfiles) {
     return null;
   }
-  return structuredClone(derived.saraAttackProfiles);
+  return structuredClone(derived.attackProfiles);
 }
 
 export function calculateAttackPreview(character, input) {
