@@ -12,9 +12,9 @@ test("Aurelia and Edvin sheet spell headings use the Sara tab heading marker", a
     const derived = getDerivedStats(character);
     const spellsRoot = { innerHTML: "" };
     renderSpells(spellsRoot, structuredClone(character), derived);
-    assert.match(spellsRoot.innerHTML, /sara-tab-heading/);
+    assert.equal((spellsRoot.innerHTML.match(/sara-tab-heading/g) ?? []).length, 1);
     const libraryRoot = { innerHTML: "" };
     renderSpellLibrary(libraryRoot, structuredClone(character), derived);
-    assert.match(libraryRoot.innerHTML, /sara-tab-heading/);
+    assert.equal((libraryRoot.innerHTML.match(/sara-tab-heading/g) ?? []).length, 1);
   }
 });

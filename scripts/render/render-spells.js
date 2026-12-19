@@ -347,9 +347,7 @@ function renderSpellSection(title, spells, emptyText, options = {}) {
     <section class="panel-section panel-section--spells">
       <div class="section-heading-row">
         <div>
-          ${usesSheetShell(cardOptions.characterId, "sheet")
-            ? `<header class="head sara-tab-heading"><h2 class="section-title">${escapeHtml(title)}</h2></header>`
-            : `<h2 class="section-title">${escapeHtml(title)}</h2>`}
+          <h2 class="section-title">${escapeHtml(title)}</h2>
           ${
             options.subtitle
               ? `<p class="section-subtitle">${escapeHtml(options.subtitle)}</p>`
