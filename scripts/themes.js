@@ -1,6 +1,12 @@
 import { getCharacterDescriptor } from "./characters.js";
 
-export const THEME_IDS = Object.freeze(["teal-slate", "wine-gold"]);
+export const THEME_IDS = Object.freeze(["teal-slate", "wine-gold", "steel-brass"]);
+
+const THEME_COLORS = Object.freeze({
+  "teal-slate": "#101722",
+  "wine-gold": "#090607",
+  "steel-brass": "#12151a",
+});
 
 const runtimeOverrides = new Map();
 
@@ -47,6 +53,6 @@ export function applyResolvedTheme(themeId, documentRef = globalThis.document) {
   if (!isThemeId(themeId) || !documentRef?.documentElement) return false;
   documentRef.documentElement.dataset.theme = themeId;
   const themeColor = documentRef.querySelector?.('meta[name="theme-color"]');
-  if (themeColor) themeColor.content = themeId === "teal-slate" ? "#101722" : "#090607";
+  if (themeColor) themeColor.content = THEME_COLORS[themeId];
   return true;
 }
