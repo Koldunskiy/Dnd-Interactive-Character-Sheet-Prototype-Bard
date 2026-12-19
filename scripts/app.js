@@ -1009,7 +1009,7 @@ function syncThemePreferenceControl(characterId) {
 function handleThemePreferenceChange(control) {
   const characterId = getState().profile?.id;
   const status = document.getElementById("themePreferenceStatus");
-  if (!characterId ||   !["character", "teal-slate", "wine-gold", "steel-brass"].includes(control.value)) {
+  if (!characterId || !["character", "teal-slate", "wine-gold", "steel-brass"].includes(control.value)) {
     if (status) {
       status.textContent = "Не удалось изменить оформление: выбрана неизвестная тема.";
       status.hidden = false;
