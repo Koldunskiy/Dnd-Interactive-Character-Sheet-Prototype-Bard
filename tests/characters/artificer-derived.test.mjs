@@ -11,6 +11,7 @@ import {
   restoreArtificerResources,
 } from "../../scripts/rules/artificer.js";
 import { getDerivedStats } from "../../scripts/derived-stats.js";
+import { getClassResources } from "../../scripts/classes/registry.js";
 import { getCharacterDescriptor, usesSheetShell } from "../../scripts/characters.js";
 import { openCharacterSession } from "../../scripts/state.js";
 import { loadCharacterState } from "../../scripts/storage.js";
@@ -345,9 +346,10 @@ test("Edvin profile, header and infusions render snapshots", () => {
 
   const infusions = renderInfusionsPanel(character);
   assert.doesNotMatch(infusions, /\sstyle=/);
-  assert.equal((infusions.match(/data-artificer-delta="-1"/g) ?? []).length >= 3, true);
-  assert.equal((infusions.match(/aria-label="Уменьшить:/g) ?? []).length >= 3, true);
-  assert.equal((infusions.match(/aria-label="Увеличить:/g) ?? []).length >= 3, true);
+  assert.doesNotMatch(infusions, /data-artificer-delta/);
+  const classResources = getClassResources("artificer", character, derived);
+  assert.equal(classResources.length, 3);
+  assert.equal(classResources.every((resource) => resource.control?.deltaAttribute === "data-artificer-delta"), true);
   assert.match(infusions, /Предметов<\/span><strong>5 из 6/);
   assert.match(infusions, /Настроек<\/span><strong>3 из 4/);
   for (const phrase of [
@@ -357,9 +359,6 @@ test("Edvin profile, header and infusions render snapshots", () => {
     "Улучшенное оружие +2",
     "Настройка:</strong> Да",
     "Настройка:</strong> Нет",
-    "Вспышка гениальности",
-    "Защитное поле",
-    "Хранилище заклинаний",
   ]) {
     assert.ok(infusions.includes(phrase), `missing Edvin infusion snapshot text: ${phrase}`);
   }

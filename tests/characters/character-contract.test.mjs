@@ -68,7 +68,7 @@ test("character descriptor contract is consistent for every registered character
   assert.equal(CHARACTER_DESCRIPTORS["edvin-kholt"].classModule, "artificer");
   assert.deepEqual(CHARACTER_DESCRIPTORS["edvin-kholt"].ui, {
     shell: "sheet",
-    theme: "teal-slate",
+    theme: "steel-brass",
   });
   assert.deepEqual(CHARACTER_DESCRIPTORS["edvin-kholt"].capabilities, {
     battleConsole: false,

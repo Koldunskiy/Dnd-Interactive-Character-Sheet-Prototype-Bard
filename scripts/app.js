@@ -20,12 +20,12 @@ import {
   resetState
 } from "./state.js";
 import {
-  CHARACTER_DESCRIPTORS,
   getCharacterDescriptor,
   getClassModule,
   hasCapability,
   usesSheetShell,
 } from "./characters.js";
+import { ensureCharacterLoaded, listCharacterChoices } from "./character-registry.js";
 import { loadCharacterState } from "./storage.js";
 import { getDerivedStats } from "./derived-stats.js";
 import { renderPortraitMedia, initPortraitControls, resetPortraitForCharacter } from "./media.js";
@@ -652,7 +652,12 @@ function bindSpellsControls(root = document) {
 }
 
 function bindArtificerResourceControls() {
-  const panel = document.getElementById("infusionsPanel");
+  for (const panelId of ["infusionsPanel", "meleePanel"]) {
+    bindArtificerResourcePanel(document.getElementById(panelId));
+  }
+}
+
+function bindArtificerResourcePanel(panel) {
   if (!panel || boundArtificerResourceRoots.has(panel)) return;
   panel.addEventListener("click", (event) => {
     const target = event.target?.closest?.("[data-artificer-resource][data-artificer-delta]");
@@ -1004,7 +1009,7 @@ function syncThemePreferenceControl(characterId) {
 function handleThemePreferenceChange(control) {
   const characterId = getState().profile?.id;
   const status = document.getElementById("themePreferenceStatus");
-  if (!characterId || !["character", "teal-slate", "wine-gold"].includes(control.value)) {
+  if (!characterId || !["character", "teal-slate", "wine-gold", "steel-brass"].includes(control.value)) {
     if (status) {
       status.textContent = "Не удалось изменить оформление: выбрана неизвестная тема.";
       status.hidden = false;
@@ -1150,7 +1155,7 @@ function flushEditableFields() {
 }
 
 function getAllowedTabs(characterId) {
-  return CHARACTER_DESCRIPTORS[characterId].tabs;
+  return getCharacterDescriptor(characterId).tabs;
 }
 
 function configureTabs(characterId) {
@@ -1200,16 +1205,16 @@ function showPicker(message = "", isError = false) {
   status.textContent = message;
   status.classList.toggle("character-picker__error", isError);
   choices.replaceChildren();
-  Object.values(CHARACTER_DESCRIPTORS).forEach((descriptor) => {
+  listCharacterChoices().forEach((choice) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "character-picker__button";
     const name = document.createElement("strong");
-    name.textContent = descriptor.defaults.profile.name;
+    name.textContent = choice.title;
     const subtitle = document.createElement("span");
-    subtitle.textContent = `${descriptor.defaults.profile.className} · ${descriptor.defaults.profile.subclass}`;
+    subtitle.textContent = choice.subtitle;
     button.append(name, subtitle);
-    button.addEventListener("click", () => selectCharacter(descriptor.id));
+    button.addEventListener("click", () => selectCharacter(choice.id));
     choices.append(button);
   });
 }
@@ -1307,7 +1312,7 @@ function showSaraSetup(context) {
       form.querySelector("[data-setup-cancel]").disabled = true;
       return;
     }
-    completeCharacterOpen("sara-velaris");
+    completeCharacterOpen(context.characterId);
   });
   retry.addEventListener("click", () => {
     if (!confirmedInMemory || !isCurrentSession(context)) return;
@@ -1316,7 +1321,7 @@ function showSaraSetup(context) {
       formStatus.textContent = "Сохранение не удалось; попробуйте ещё раз.";
       return;
     }
-    completeCharacterOpen("sara-velaris");
+    completeCharacterOpen(context.characterId);
   });
 }
 
@@ -1334,8 +1339,13 @@ function configureSaraPresentation(characterId) {
   const isMonk = getClassModule(characterId) === "monk";
   const actionsTab = document.querySelector('.tab-btn[data-tab="melee"]');
   if (page) {
-    if (characterId) page.dataset.characterId = characterId;
-    else delete page.dataset.characterId;
+    if (characterId) {
+      page.dataset.characterId = characterId;
+      page.dataset.shell = isSheetShell ? "sheet" : "legacy";
+    } else {
+      delete page.dataset.characterId;
+      delete page.dataset.shell;
+    }
     syncSaraUxClass();
     if (isMonk) {
       const preferences = readAppPreferences();
@@ -1446,6 +1456,14 @@ async function selectCharacter(characterId) {
   switchingCharacter = true;
   closeConfirmationSheet();
   try {
+    try {
+      await ensureCharacterLoaded(characterId);
+    } catch (error) {
+      const reason = `Не удалось загрузить персонажа ${characterId}: ${error?.message ?? "ошибка загрузки"}`;
+      if (isSheetVisible) showPersistenceWarning(reason);
+      else showPicker(reason, true);
+      return;
+    }
     const activeContext = getSessionContext();
     if (!isCurrentSession(activeContext)) return;
     const discardChangedDraft = isSheetVisible && hasChangedTechniqueDraft(activeContext)

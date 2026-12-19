@@ -9,7 +9,7 @@ import { icon } from "./icons.js";
 import { setPanelMarkup } from "./sara-dom.js";
 import { SKILL_GROUPS } from "./shared/sara-skills.js";
 import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
-import { getClassModule, hasCapability, usesSheetShell } from "../characters.js";
+import { getCharacterDescriptor, getClassModule, hasCapability, usesSheetShell } from "../characters.js";
 import { renderArmorClassBreakdown } from "./render-infusions.js";
 
 const ABILITY_META = {
@@ -651,17 +651,41 @@ function renderRaceDetails(raceDetails, characterId = null) {
     .filter(([, value]) => value && value !== "—");
   if (!fields.length && !traits.length) return "";
 
+  if (getClassModule(characterId) !== "monk" && (usesSheetShell(characterId, "sheet") || isSaraUxV12())) {
+    const meta = [
+      raceDetails.source,
+      raceDetails.size,
+      Number.isFinite(Number(raceDetails.speedFeet)) ? `базовая скорость ${raceDetails.speedFeet} фт` : "",
+    ].filter(Boolean).join(" · ");
+    const bodyMarkup = `
+      <div class="ref">
+        ${meta ? `<p class="meta">${escapeHtml(meta)}</p>` : ""}
+        ${fields.length ? `<div class="info-grid">${fields.map(([label, value]) => `<div class="info-card"><div class="info-label">${escapeHtml(label)}</div><div class="info-value">${escapeHtml(value)}</div></div>`).join("")}</div>` : ""}
+        ${traits.map((trait) => {
+          const reference = getRaceTraitReference(trait);
+          return `<div class="f"><b>${escapeHtml(trait.name)}</b><p>${escapeHtml(reference ?? trait.text)}</p></div>`;
+        }).join("")}
+      </div>`;
+    return renderSaraFold("race", `Раса: ${raceDetails.name}`, bodyMarkup);
+  }
+
   if (getClassModule(characterId) === "monk") {
-    const raceReference = getSaraProfileRaceReference(raceDetails);
+    const profileReference = getCharacterDescriptor(characterId)?.defaults?.profileReference?.race;
+    const raceReference = profileReference ?? getSaraProfileRaceReference(raceDetails);
+    const raceFeatures = profileReference?.features?.length
+      ? profileReference.features
+      : [
+          { name: "Тёмное зрение", text: "В пределах 60 футов тёмное зрение позволяет видеть как при тусклом свете, а при тусклом свете — как при ярком; в темноте различаются только оттенки серого." },
+          { name: "Сопротивление магии", text: "Преимущество на спасброски против заклинаний." },
+          { name: "Стойкость к яду", text: "Преимущество на спасброски против состояния «Отравлен» и его окончания; сопротивление урону ядом." },
+          { name: "Змеиная магия", text: "Известны расовые заклинания; характеристика заклинаний определяется описанием наследия." },
+          { name: "Языки", text: "Общий, Драконий (согласовать)." },
+        ];
     const bodyMarkup = `
       <div class="ref">
         <p class="meta">${escapeHtml(raceReference.source)} · ${escapeHtml(raceReference.size)} · базовая скорость ${raceReference.speedFeet} фт</p>
         ${fields.length ? `<div class="info-grid">${fields.map(([label, value]) => `<div class="info-card"><div class="info-label">${escapeHtml(label)}</div><div class="info-value">${escapeHtml(value)}</div></div>`).join("")}</div>` : ""}
-        <div class="f"><b>Тёмное зрение</b><p>В пределах 60 футов тёмное зрение позволяет видеть как при тусклом свете, а при тусклом свете — как при ярком; в темноте различаются только оттенки серого.</p></div>
-        <div class="f"><b>Сопротивление магии</b><p>Преимущество на спасброски против заклинаний.</p></div>
-        <div class="f"><b>Стойкость к яду</b><p>Преимущество на спасброски против состояния «Отравлен» и его окончания; сопротивление урону ядом.</p></div>
-        <div class="f"><b>Змеиная магия</b><p>Известны расовые заклинания; характеристика заклинаний определяется описанием наследия.</p></div>
-        <div class="f"><b>Языки</b><p>Общий, Драконий (согласовать).</p></div>
+        ${raceFeatures.map((feature) => `<div class="f"><b>${escapeHtml(feature.name)}</b><p>${escapeHtml(feature.text)}</p></div>`).join("\n        ")}
       </div>`;
     return renderSaraFold("race", `Раса: ${raceDetails.name}`, bodyMarkup);
   }
@@ -741,8 +765,22 @@ function renderBackgroundDetails(backgroundDetails, characterId = null) {
   if (!backgroundDetails.name && !backgroundDetails.feature && !skills && !tools &&
     !personaFields.length) return "";
 
+  if (getClassModule(characterId) !== "monk" && (usesSheetShell(characterId, "sheet") || isSaraUxV12())) {
+    const feature = backgroundDetails.feature;
+    const bodyMarkup = `
+      <div class="ref">
+        ${backgroundDetails.source ? `<p class="meta">${escapeHtml(backgroundDetails.source)}</p>` : ""}
+        ${skills || tools ? `<div class="f"><b>Владения</b><p>${[skills ? `Навыки: ${escapeHtml(skills)}` : "", tools ? `Инструменты: ${escapeHtml(tools)}` : ""].filter(Boolean).join(". ")}.</p></div>` : ""}
+        ${feature ? `<div class="f"><b>Особенность: ${escapeHtml(feature.name)}</b><p>${escapeHtml(feature.text)}</p></div>` : ""}
+        ${backgroundDetails.membership ? `<div class="f"><b>Принадлежность</b><p>${escapeHtml(backgroundDetails.membership)}</p></div>` : ""}
+        ${personaFields.map(([label, value]) => `<div class="f"><b>${escapeHtml(label)}</b><p>${escapeHtml(value)}</p></div>`).join("")}
+      </div>`;
+    return renderSaraFold("background", `Предыстория: ${backgroundDetails.name}`, bodyMarkup);
+  }
+
   if (getClassModule(characterId) === "monk") {
-    const backgroundReference = getSaraProfileBackgroundReference();
+    const backgroundReference = getCharacterDescriptor(characterId)?.defaults?.profileReference?.background
+      ?? getSaraProfileBackgroundReference();
     const bodyMarkup = `
       <div class="ref">
         <p class="meta">${escapeHtml(backgroundReference.source)}</p>
@@ -839,8 +877,27 @@ function renderClassFeatures(features, character, derived) {
   }
   if (!projectedFeatures.length) return "";
 
+  if (getClassModule(character.profile?.id) !== "monk" &&
+      (usesSheetShell(character.profile?.id, "sheet") || isSaraUxV12())) {
+    const featureEntries = projectedFeatures.filter((feature) => Number(feature.level ?? 1) <= level);
+    const bodyMarkup = `
+      <div class="ref">
+        ${featureEntries.map((feature, index) => {
+          const reference = getFeatureReference(feature, character, derived);
+          return `
+          <details class="feature-card feat" data-profile-disclosure="class-feature-${index}">
+            <summary><span>${escapeHtml(feature.name)}</span><small>ур. ${escapeHtml(feature.level ?? "—")}</small></summary>
+            <p>${escapeHtml(reference?.headline ?? feature.text)}</p>
+            ${renderFeatureRulesToggle(feature, character)}
+          </details>`;
+        }).join("")}
+      </div>`;
+    return renderSaraFold("class-features", `Черты и умения (${featureEntries.length})`, bodyMarkup);
+  }
+
   if (getClassModule(character.profile?.id) === "monk") {
-    const availableFeatures = SARA_PROFILE_FEATS.filter((feature) =>
+    const referenceFeatures = getCharacterDescriptor(character.profile?.id)?.defaults?.profileReference?.features;
+    const availableFeatures = (Array.isArray(referenceFeatures) ? referenceFeatures : SARA_PROFILE_FEATS).filter((feature) =>
       Number(feature.level) <= level);
     const featureEntries = availableFeatures.length
       ? availableFeatures.map((feature) => ({ ...feature, category: "Черта", id: `reference-${feature.level}-${feature.name}` }))
@@ -1083,7 +1140,7 @@ export function renderProfile(root, character, derived) {
 
     ${renderAbilitiesSection(character, derived)}
     ${renderSkillsSection(character, derived)}
-    ${isSara ? `
+    ${isSara || isShellProfile ? `
     <h2>Подробнее</h2>
     ${renderRaceDetails(character.raceDetails, characterId)}
     ${renderBackgroundDetails(character.backgroundDetails, characterId)}

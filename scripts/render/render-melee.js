@@ -3,7 +3,8 @@ import {
 } from "./shared/spell-card.js";
 import { getBladeFlourishReference } from "../rules/reference.js";
 import { updateBattleConsole } from "./render-battle-console.js";
-import { hasCapability } from "../characters.js";
+import { getClassModule, hasCapability } from "../characters.js";
+import { getClassResources } from "../classes/registry.js";
 
 const EMPTY_COMBAT_CARDS = Object.freeze({
   weapons: [],
@@ -203,9 +204,49 @@ function renderHpCard(state, derived) {
   `;
 }
 
+function renderClassResourceCard(resource) {
+  const title = escapeHtml(resource.label);
+  if (resource.kind === "pips") {
+    return `
+        <article class="resource-card">
+          <div class="resource-card-header">
+            <div>
+              <div class="eyebrow">${escapeHtml(resource.eyebrow ?? "Класс")}</div>
+              <h3 class="resource-card-title">${title}</h3>
+            </div>
+            <div class="resource-card-subtle">${escapeHtml(resource.subtitle || "")}</div>
+          </div>
+
+          <div class="resource-stack">
+            ${renderBardicPips(resource.raw)}
+          </div>
+        </article>`;
+  }
+  const control = resource.control ?? {};
+  return `
+        <article class="resource-card" data-class-resource="${escapeHtml(resource.id)}">
+          <div class="resource-card-header">
+            <div>
+              <div class="eyebrow">${escapeHtml(resource.eyebrow ?? "Класс")}</div>
+              <h3 class="resource-card-title">${title}</h3>
+            </div>
+            <div class="resource-card-subtle">${escapeHtml(resource.refresh || "")}</div>
+          </div>
+
+          <div class="resource-stack">
+            <div class="artificer-resource__controls" role="group" aria-label="${title}">
+              <button type="button" class="btn btn--utility" ${control.resourceAttribute}="${escapeHtml(resource.id)}" ${control.deltaAttribute}="-1" aria-label="Уменьшить: ${title}">−</button>
+              <strong aria-live="polite">${escapeHtml(resource.current)} / ${escapeHtml(resource.max)}</strong>
+              <button type="button" class="btn btn--utility" ${control.resourceAttribute}="${escapeHtml(resource.id)}" ${control.deltaAttribute}="1" aria-label="Увеличить: ${title}">+</button>
+            </div>
+          </div>
+        </article>`;
+}
+
 function renderCombatResources(state, derived) {
   const concentration = state?.combat?.concentration || "";
-  const bardic = derived?.bardicInspiration || null;
+  const classResources = getClassResources(getClassModule(state?.profile?.id), state, derived)
+    .filter((resource) => resource.showInMelee);
 
   return `
     <section class="panel-section">
@@ -222,19 +263,7 @@ function renderCombatResources(state, derived) {
       <div class="combat-resource-grid">
         ${renderHpCard(state, derived)}
 
-        <article class="resource-card">
-          <div class="resource-card-header">
-            <div>
-              <div class="eyebrow">Класс</div>
-              <h3 class="resource-card-title">Бардское вдохновение</h3>
-            </div>
-            <div class="resource-card-subtle">${escapeHtml(derived?.bardicInspiration?.dice || "")}</div>
-          </div>
-
-          <div class="resource-stack">
-            ${bardic ? renderBardicPips(bardic) : `<p class="empty-copy">Ресурс не задан.</p>`}
-          </div>
-        </article>
+        ${classResources.map(renderClassResourceCard).join("")}
 
         <article class="resource-card">
           <div class="resource-card-header">

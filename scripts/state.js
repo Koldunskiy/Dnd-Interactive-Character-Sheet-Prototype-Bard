@@ -13,6 +13,7 @@ import {
 } from "./characters.js";
 import { isThemeId } from "./themes.js";
 import { getDerivedStats } from "./derived-stats.js";
+import { clampClassState } from "./classes/registry.js";
 import {
   adoptStarter,
   initializeNewSara,
@@ -56,21 +57,9 @@ function setByPath(obj, path, value) {
 }
 
 function commit(nextState, metadata = null) {
-  if (getClassModule(state.profile?.id) === "monk" &&
-      getClassModule(nextState.profile?.id) === "monk") {
-    const derived = getDerivedStats(nextState);
-    nextState.combat.hp.current = Math.min(
-      Math.max(0, Number(nextState.combat.hp.current)),
-      derived.maxHitPoints
-    );
-    nextState.combat.ki.current = Math.min(
-      Math.max(0, Number(nextState.combat.ki.current)),
-      derived.monk.kiMaximum
-    );
-    nextState.combat.practiced.current = Math.min(
-      Math.max(0, Number(nextState.combat.practiced.current)),
-      derived.monk.practicedMaximum
-    );
+  const previousClass = getClassModule(state.profile?.id);
+  if (previousClass && previousClass === getClassModule(nextState.profile?.id)) {
+    clampClassState(previousClass, nextState, getDerivedStats);
   }
   state = nextState;
   stateRevision += 1;
@@ -115,21 +104,7 @@ export function openCharacterSession(characterId, loadState = loadCharacterState
   } else {
     nextState = mergeCharacterState(descriptor.defaults, loaded.state);
   }
-  if (getClassModule(characterId) === "monk") {
-    const derived = getDerivedStats(nextState);
-    nextState.combat.hp.current = Math.min(
-      Math.max(0, Number(nextState.combat.hp.current)),
-      derived.maxHitPoints
-    );
-    nextState.combat.ki.current = Math.min(
-      Math.max(0, Number(nextState.combat.ki.current)),
-      derived.monk.kiMaximum
-    );
-    nextState.combat.practiced.current = Math.min(
-      Math.max(0, Number(nextState.combat.practiced.current)),
-      derived.monk.practicedMaximum
-    );
-  }
+  clampClassState(getClassModule(characterId), nextState, getDerivedStats);
   state = nextState;
   activeCharacterId = characterId;
   sessionGeneration += 1;

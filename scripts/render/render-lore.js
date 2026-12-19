@@ -2,6 +2,7 @@ import { getState } from "../state.js";
 import { validateNoteEntries } from "../lore-notes.js";
 import { setPanelMarkup } from "./sara-dom.js";
 import { icon } from "./icons.js";
+import { usesSheetShell } from "../characters.js";
 
 const expandedNoteIdsByCharacter = new Map();
 const noteStatusByCharacter = new Map();
@@ -183,7 +184,8 @@ function createLoreSearchBox() {
   input.setAttribute("aria-label", "Поиск по лору");
   input.setAttribute("data-lore-search", "");
   const apply = () => {
-    loreSearchQueries.set("sara-velaris", input.value);
+    const characterId = getState().profile?.id ?? "aurelia";
+    loreSearchQueries.set(characterId, input.value);
     renderLorePanel(getState());
   };
   input.addEventListener("input", (event) => {
@@ -194,7 +196,7 @@ function createLoreSearchBox() {
   return wrap;
 }
 
-function applyNoteSearch(notesRoot, lore, query) {
+function applyNoteSearch(notesRoot, lore, query, characterId) {
   const needleRaw = String(query ?? "").trim();
   const needle = needleRaw.toLocaleLowerCase("ru");
   const entries = Array.isArray(lore?.noteEntries) ? lore.noteEntries : [];
@@ -207,10 +209,10 @@ function applyNoteSearch(notesRoot, lore, query) {
     if (!note) continue;
     if (needleRaw) {
       if (title) title.innerHTML = highlightText(note.title.trim() || "Без названия", needleRaw);
-      if (preview) preview.innerHTML = highlightText(loreNotePreview(note.text, "sara-velaris"), needleRaw);
+      if (preview) preview.innerHTML = highlightText(loreNotePreview(note.text, characterId), needleRaw);
     } else {
       if (title) title.textContent = note.title.trim() || "Без названия";
-      if (preview) preview.textContent = loreNotePreview(note.text, "sara-velaris");
+      if (preview) preview.textContent = loreNotePreview(note.text, characterId);
     }
   }
 }
@@ -236,10 +238,10 @@ export function setNoteToggleState(toggle, expanded, isSara) {
 
 function createNoteCard(note, characterId) {
   const card = document.createElement("article");
-  card.className = characterId === "sara-velaris" ? "card lore-note-card" : "lore-note-card";
+  card.className = usesSheetShell(characterId, "sheet") ? "card lore-note-card" : "lore-note-card";
   card.dataset.noteId = note.id;
 
-  if (characterId === "sara-velaris") {
+  if (usesSheetShell(characterId, "sheet")) {
     const toggle = document.createElement("button");
     toggle.type = "button";
     toggle.className = "ntop";
@@ -352,7 +354,7 @@ function createNoteCard(note, characterId) {
 }
 
 function loreNotePreview(text, characterId) {
-  if (characterId !== "sara-velaris") {
+  if (!usesSheetShell(characterId, "sheet")) {
     const preview = String(text ?? "").replace(/\s+/g, " ").trim();
     return preview.length > 180 ? `${preview.slice(0, 180)}…` : preview || "Нет текста.";
   }
@@ -364,7 +366,7 @@ function updateNoteCard(card, note, transient, characterId) {
   card.querySelector(".lore-note-title").textContent = note.title.trim() || "Без названия";
   card.querySelector(".lore-note-preview").textContent = loreNotePreview(note.text, characterId);
   const toggle = card.querySelector("[data-note-toggle]");
-  setNoteToggleState(toggle, isExpanded, characterId === "sara-velaris");
+  setNoteToggleState(toggle, isExpanded, usesSheetShell(characterId, "sheet"));
   card.querySelector(".lore-note-editor").hidden = !isExpanded;
 
   for (const [field, value] of [["title", note.title], ["text", note.text]]) {
@@ -463,7 +465,7 @@ function renderLoreNotes(lore, characterId, root = null) {
     root = document.createElement("section");
     root.id = "loreNotesRoot";
     root.className = "lore-notes";
-    root.innerHTML = characterId === "sara-velaris" ? `
+    root.innerHTML = usesSheetShell(characterId, "sheet") ? `
       <h2>Заметки <button type="button" class="gold" data-note-add>${icon("plus", { size: "sm" })} Добавить</button></h2>
       <p class="lore-notes-issue" role="status" hidden></p>
       <p class="lore-notes-empty" role="status">Заметок пока нет</p>
@@ -497,12 +499,37 @@ function renderSaraBiography(biography, isSara) {
     </section>`;
 }
 
+const LORE_FIELD_TITLES = Object.freeze([
+    ["appearance", "Внешний вид"],
+    ["order", "Орден"],
+    ["motivation", "Цель"],
+    ["personality", "Характер"],
+    ["racePerspective", "Расовая перспектива"],
+    ["performerIdentity", "Сценический образ"],
+    ["trauma", "Травма"],
+    ["gmTriggers", "Триггеры для мастера"],
+    ["bond", "Привязанность"],
+    ["flaw", "Слабость"],
+]);
+
+export function resolveLoreBiography(lore) {
+    if (lore?.biography && typeof lore.biography === "object" && Array.isArray(lore.biography.sections)) {
+      return lore.biography;
+    }
+    const sections = LORE_FIELD_TITLES
+      .map(([key, title]) => ({ title, text: typeof lore?.[key] === "string" ? lore[key].trim() : "" }))
+      .filter((section) => section.text);
+    if (!sections.length) return null;
+    return { title: "", subtitle: "", disclaimer: "", sections };
+}
+
 export function renderLorePanel(state) {
   const lorePanel = document.getElementById("lorePanel");
   if (!lorePanel) return;
   const lore = state.lore ?? {};
   const characterId = state.profile?.id ?? "aurelia";
-  const isSaraLore = characterId === "sara-velaris" && Boolean(lore.biography);
+  const biography = usesSheetShell(characterId, "sheet") ? resolveLoreBiography(lore) : null;
+  const isSaraLore = Boolean(biography);
   const query = isSaraLore ? String(loreSearchQueries.get(characterId) ?? "").trim() : "";
   const searching = query !== "";
   if (activeLoreCharacterId === characterId && !loreWasSearching.has(characterId)) {
@@ -513,7 +540,7 @@ export function renderLorePanel(state) {
   }
   const disclosureState = loreDisclosureStates.get(characterId) ?? new Map();
   const compact = window.matchMedia("(max-width: 899px)").matches;
-  const defaultOpen = characterId === "sara-velaris" ? false : !compact;
+  const defaultOpen = usesSheetShell(characterId, "sheet") ? false : !compact;
   let cardsRoot = lorePanel.querySelector("#loreCardsRoot");
   let notesRoot = lorePanel.querySelector("#loreNotesRoot");
   let mount = lorePanel.querySelector("#loreNotesMount");
@@ -527,7 +554,7 @@ export function renderLorePanel(state) {
     heading = document.createElement("h2");
     heading.textContent = "Лор";
   }
-  if (characterId === "sara-velaris") {
+  if (usesSheetShell(characterId, "sheet")) {
     heading.removeAttribute("id");
     heading.className = "sara-tab-heading";
   } else {
@@ -597,7 +624,7 @@ export function renderLorePanel(state) {
   }
   const noteMatches = countMatchingNotes(lore, query);
   const biographyMarkup = isSaraLore
-    ? renderSaraLoreMarkup(lore.biography, query, noteMatches).markup
+    ? renderSaraLoreMarkup(biography, query, noteMatches).markup
     : lore.biography ? renderSaraBiography(lore.biography, false) : [
     renderInfoCard("appearance", "Внешний вид", lore.appearance),
     renderInfoCard("order", "Орден", lore.order),
@@ -640,7 +667,7 @@ export function renderLorePanel(state) {
   else loreWasSearching.delete(characterId);
   notesRoot = renderLoreNotes(lore, characterId, notesRoot);
   if (notesRoot.parentElement !== mount) mount.append(notesRoot);
-  if (isSaraLore) applyNoteSearch(notesRoot, lore, query);
+  if (isSaraLore) applyNoteSearch(notesRoot, lore, query, characterId);
   activeLoreCharacterId = characterId;
 }
 

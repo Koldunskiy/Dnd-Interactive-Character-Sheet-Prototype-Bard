@@ -770,16 +770,16 @@
     min-height: 44px;
   }
 
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .ability-adjust-btn,
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .save-toggle-btn,
+  :where(.page:not([data-shell="sheet"])) #profilePanel .ability-adjust-btn,
+  :where(.page:not([data-shell="sheet"])) #profilePanel .save-toggle-btn,
   #profilePanel .skill-toggle-btn--compact,
   #profilePanel .feature-toggle-btn,
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .level-inline-btn{
+  :where(.page:not([data-shell="sheet"])) #profilePanel .level-inline-btn{
     min-width: 44px;
     min-height: 44px;
   }
 
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .level-inline-btn{
+  :where(.page:not([data-shell="sheet"])) #profilePanel .level-inline-btn{
     width: 44px;
     height: 44px;
     flex-basis: 44px;
@@ -792,7 +792,7 @@
     gap: 8px;
   }
 
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .hero-stat-card{
+  :where(.page:not([data-shell="sheet"])) #profilePanel .hero-stat-card{
     min-height: 96px;
     padding: 12px;
   }
@@ -802,7 +802,7 @@
     gap: 6px;
   }
 
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .level-stat-row__controls{
+  :where(.page:not([data-shell="sheet"])) #profilePanel .level-stat-row__controls{
     grid-template-rows: repeat(2, 44px);
     gap: 4px;
   }
@@ -860,13 +860,13 @@
     padding: 6px;
   }
 
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .ability-adjust-btn{
+  :where(.page:not([data-shell="sheet"])) #profilePanel .ability-adjust-btn{
     flex: 0 0 44px;
     width: 44px;
     height: 44px;
   }
 
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .ability-card-score{
+  :where(.page:not([data-shell="sheet"])) #profilePanel .ability-card-score{
     min-height: 44px;
     padding: 4px;
   }
@@ -924,7 +924,7 @@
   min-width: 0;
 }
 
-:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-groups{
+:where(.page:not([data-shell="sheet"])) #profilePanel .profile-skill-groups{
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: 12px;
@@ -942,14 +942,14 @@
   margin: 0 0 8px;
 }
 
-:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-grid{
+:where(.page:not([data-shell="sheet"])) #profilePanel .profile-skill-grid{
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   min-width: 0;
 }
 
-:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-card{
+:where(.page:not([data-shell="sheet"])) #profilePanel .profile-skill-card{
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -971,11 +971,11 @@
   white-space: nowrap;
 }
 
-:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-controls{
+:where(.page:not([data-shell="sheet"])) #profilePanel .profile-skill-controls{
   grid-column: 1 / -1;
 }
 
-:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .ability-card-score,
+:where(.page:not([data-shell="sheet"])) #profilePanel .ability-card-score,
 #profilePanel .ability-card-mod,
 #profilePanel .ability-card-stat-inline {
   border: 0;
@@ -998,7 +998,7 @@
   overflow-wrap: anywhere;
 }
 
-:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-status,
+:where(.page:not([data-shell="sheet"])) #profilePanel .profile-skill-status,
 #profilePanel .save-proficiency-indicator {
   color: rgba(240, 201, 123, 0.9);
   font-size: 0.78rem;
@@ -1024,12 +1024,12 @@
   cursor: pointer;
 }
 
-:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-value{
+:where(.page:not([data-shell="sheet"])) #profilePanel .profile-skill-value{
   font-size: 1.35rem;
   white-space: nowrap;
 }
 
-:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-controls{
+:where(.page:not([data-shell="sheet"])) #profilePanel .profile-skill-controls{
   display: flex;
   grid-column: 1 / -1;
   flex-wrap: wrap;
@@ -1037,12 +1037,12 @@
 }
 
 @media (max-width: 899px) {
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-controls{
+  :where(.page:not([data-shell="sheet"])) #profilePanel .profile-skill-controls{
     min-width: 0;
     max-width: 100%;
   }
 
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-controls .skill-toggle-btn{
+  :where(.page:not([data-shell="sheet"])) #profilePanel .profile-skill-controls .skill-toggle-btn{
     box-sizing: border-box;
     min-width: 44px;
     min-height: 44px;
@@ -1079,20 +1079,20 @@
 }
 
 @media (max-width: 359px) {
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-grid{
+  :where(.page:not([data-shell="sheet"])) #profilePanel .profile-skill-grid{
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 767px) {
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-grid{ grid-template-columns: minmax(0, 1fr); gap: 0; }
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-card{
+  :where(.page:not([data-shell="sheet"])) #profilePanel .profile-skill-grid{ grid-template-columns: minmax(0, 1fr); gap: 0; }
+  :where(.page:not([data-shell="sheet"])) #profilePanel .profile-skill-card{
     grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px 12px;
     padding: 8px 0; border-radius: 0; background: transparent;
     border-bottom: 1px solid rgba(213, 171, 146, .12);
   }
   #profilePanel .profile-skill-card:last-child { border-bottom: 0; }
   #profilePanel .profile-skill-name { overflow-wrap: normal; word-break: normal; hyphens: manual; }
-  :where(.page:not([data-character-id="sara-velaris"])) #profilePanel .profile-skill-value{ min-width: 2.2ch; text-align: right; white-space: nowrap; }
+  :where(.page:not([data-shell="sheet"])) #profilePanel .profile-skill-value{ min-width: 2.2ch; text-align: right; white-space: nowrap; }
 }
 #profilePanel .profile-skill-group { padding: 10px 12px; }
 #profilePanel .ability-card-stat-inline,
@@ -1104,60 +1104,60 @@
 #profilePanel .ability-card-stat-inline .ability-card-stat-label {
   grid-area: label; min-width: 0; font-size: .78rem; letter-spacing: .04em; white-space: nowrap;
 }
-:where(.page:not([data-character-id="sara-velaris"])) #profilePanel .ability-card-stat-inline .ability-card-stat-badge{
+:where(.page:not([data-shell="sheet"])) #profilePanel .ability-card-stat-inline .ability-card-stat-badge{
   display: block; margin-top: 2px; color: var(--gold, #d2a85d); font-size: .75rem; letter-spacing: 0; text-transform: none;
 }
 #profilePanel .ability-card-stat-inline .ability-card-stat-value { grid-area: value; text-align: right; }
 #profilePanel .ability-card-stat-inline > .profile-roll-button { grid-area: roll; justify-self: end; min-height: 44px; }
-.page[data-character-id="sara-velaris"] .profile-hero-stats {
+.page[data-shell="sheet"] .profile-hero-stats {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.page[data-character-id="sara-velaris"] .profile-ability-table {
+.page[data-shell="sheet"] .profile-ability-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0 8px;
   table-layout: fixed;
 }
 
-.page[data-character-id="sara-velaris"] .profile-ability-table th,
-.page[data-character-id="sara-velaris"] .profile-ability-table td {
+.page[data-shell="sheet"] .profile-ability-table th,
+.page[data-shell="sheet"] .profile-ability-table td {
   border: 0;
   text-align: left;
 }
 
-.page[data-character-id="sara-velaris"] .profile-ability-row th,
-.page[data-character-id="sara-velaris"] .profile-ability-row td {
+.page[data-shell="sheet"] .profile-ability-row th,
+.page[data-shell="sheet"] .profile-ability-row td {
   min-height: 48px;
   padding: 8px;
   background: rgba(255, 255, 255, 0.025);
 }
 
-.page[data-character-id="sara-velaris"] .profile-ability-row th {
+.page[data-shell="sheet"] .profile-ability-row th {
   width: 34%;
   border-radius: 12px 0 0 12px;
 }
 
-.page[data-character-id="sara-velaris"] .profile-ability-row td {
+.page[data-shell="sheet"] .profile-ability-row td {
   width: 33%;
 }
 
-.page[data-character-id="sara-velaris"] .profile-ability-row td:last-child {
+.page[data-shell="sheet"] .profile-ability-row td:last-child {
   border-radius: 0 12px 12px 0;
 }
 
-.page[data-character-id="sara-velaris"] .profile-ability-name {
+.page[data-shell="sheet"] .profile-ability-name {
   display: grid;
   gap: 4px;
 }
 
-.page[data-character-id="sara-velaris"] .profile-ability-roll {
+.page[data-shell="sheet"] .profile-ability-roll {
   width: 100%;
   min-height: 48px;
   justify-content: center;
 }
 
-.page[data-character-id="sara-velaris"] .profile-skill-card--button {
+.page[data-shell="sheet"] .profile-skill-card--button {
   width: 100%;
   min-height: 48px;
   display: grid;
@@ -1171,7 +1171,7 @@
   text-align: left;
 }
 
-.page[data-character-id="sara-velaris"] .profile-skill-card--editing {
+.page[data-shell="sheet"] .profile-skill-card--editing {
   min-height: 48px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -1180,24 +1180,24 @@
 }
 
 @media (max-width: 699px) {
-  .page[data-character-id="sara-velaris"] .profile-hero-stats {
+  .page[data-shell="sheet"] .profile-hero-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .page[data-character-id="sara-velaris"] .profile-ability-grid {
+  .page[data-shell="sheet"] .profile-ability-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .page[data-character-id="sara-velaris"] .profile-ability-table thead {
+  .page[data-shell="sheet"] .profile-ability-table thead {
     display: none;
   }
 
-  .page[data-character-id="sara-velaris"] .profile-ability-row {
+  .page[data-shell="sheet"] .profile-ability-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .page[data-character-id="sara-velaris"] .profile-ability-row th {
+  .page[data-shell="sheet"] .profile-ability-row th {
     grid-column: 1 / -1;
   }
 }

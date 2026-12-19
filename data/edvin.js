@@ -1,4 +1,4 @@
-// UX-R6 assumptions: teal-slate theme; plate armor AC 25 is the default and needsConfirmation.
+// UX-R6 assumptions: steel-brass theme; plate armor AC 25 is the default and needsConfirmation.
 // Infusions and source details marked [РЕШЕНИЕ] remain needsConfirmation; unresolved choices stay explicit.
 export const edvin = {
   schemaVersion: 1,

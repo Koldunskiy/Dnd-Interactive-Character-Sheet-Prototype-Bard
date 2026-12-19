@@ -1,5 +1,6 @@
 import { migrateLoreNotes } from "./lore-notes.js";
 import { getCharacterDescriptor } from "./characters.js";
+import { getClassDefinition } from "./classes/registry.js";
 import {
   validateFunctionalRuntime,
   validateStarterManifest,
@@ -157,47 +158,54 @@ function isKnownStateShape(value) {
     (value.schemaVersion == null || Number.isInteger(value.schemaVersion));
 }
 
-function validatePersistedIdentity(parsed, descriptor) {
-  if (!isKnownStateShape(parsed)) return "Saved character shape is invalid.";
-  if (parsed.profile.id !== descriptor.id) return "Saved character ID does not match its storage key.";
-  if (descriptor.id === "aurelia") {
-    if (parsed.schemaVersion != null && parsed.schemaVersion !== 1) {
-      return `Unsupported Aurelia schema version: ${parsed.schemaVersion}.`;
-    }
-    if (parsed.profile.rulesetId != null && parsed.profile.rulesetId !== descriptor.rulesetId) {
-      return `Unsupported Aurelia ruleset: ${parsed.profile.rulesetId}.`;
-    }
-    return null;
+const ABILITY_IDS = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"];
+
+const LEGACY_VALIDATOR_BY_ID = Object.freeze({
+  aurelia: "legacy-aurelia",
+  "edvin-kholt": "legacy-artificer",
+});
+
+function validateLegacyAurelia(parsed, descriptor) {
+  if (parsed.schemaVersion != null && parsed.schemaVersion !== 1) {
+    return `Unsupported Aurelia schema version: ${parsed.schemaVersion}.`;
   }
-  if (descriptor.id === "edvin-kholt") {
-    if (parsed.schemaVersion !== 1) {
-      return `Unsupported character schema version: ${parsed.schemaVersion ?? "missing"}.`;
-    }
-    if (parsed.profile.rulesetId !== descriptor.rulesetId) {
-      return `Unsupported character ruleset: ${parsed.profile.rulesetId ?? "missing"}.`;
-    }
-    if (!["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
-      .every((ability) => Number.isInteger(parsed.abilities[ability]) &&
-        parsed.abilities[ability] >= 1 && parsed.abilities[ability] <= 30)) {
-      return "Edvin saved ability scores are invalid.";
-    }
-    if (!Number.isInteger(parsed.profile.level) || parsed.profile.level < 1 || parsed.profile.level > 20) {
-      return "Edvin saved artificer level is invalid.";
-    }
-    if (!parsed.artificer || parsed.artificer.rulesetId !== descriptor.rulesetId ||
-        !Array.isArray(parsed.artificer.infusions) ||
-        !parsed.combat?.artificerResources ||
-        !Array.isArray(parsed.spellcasting?.cantripIds) ||
-        !Array.isArray(parsed.spellcasting?.preparedSpellIds) ||
-        !Array.isArray(parsed.spellcasting?.grantedSpellIds) ||
-        !Array.isArray(parsed.inventory?.items) ||
-        !Array.isArray(parsed.skills) || parsed.skills.length !== 18 ||
-        !Array.isArray(parsed.lore?.noteEntries) ||
-        parsed.lore.notesMigrationVersion !== 1) {
-      return "Edvin saved state is missing required schema fields.";
-    }
-    return null;
+  if (parsed.profile.rulesetId != null && parsed.profile.rulesetId !== descriptor.rulesetId) {
+    return `Unsupported Aurelia ruleset: ${parsed.profile.rulesetId}.`;
   }
+  return null;
+}
+
+function validateLegacyArtificer(parsed, descriptor) {
+  if (parsed.schemaVersion !== 1) {
+    return `Unsupported character schema version: ${parsed.schemaVersion ?? "missing"}.`;
+  }
+  if (parsed.profile.rulesetId !== descriptor.rulesetId) {
+    return `Unsupported character ruleset: ${parsed.profile.rulesetId ?? "missing"}.`;
+  }
+  if (!ABILITY_IDS.every((ability) =>
+    Number.isInteger(parsed.abilities[ability]) &&
+    parsed.abilities[ability] >= 1 && parsed.abilities[ability] <= 30)) {
+    return "Edvin saved ability scores are invalid.";
+  }
+  if (!Number.isInteger(parsed.profile.level) || parsed.profile.level < 1 || parsed.profile.level > 20) {
+    return "Edvin saved artificer level is invalid.";
+  }
+  if (!parsed.artificer || parsed.artificer.rulesetId !== descriptor.rulesetId ||
+      !Array.isArray(parsed.artificer.infusions) ||
+      !parsed.combat?.artificerResources ||
+      !Array.isArray(parsed.spellcasting?.cantripIds) ||
+      !Array.isArray(parsed.spellcasting?.preparedSpellIds) ||
+      !Array.isArray(parsed.spellcasting?.grantedSpellIds) ||
+      !Array.isArray(parsed.inventory?.items) ||
+      !Array.isArray(parsed.skills) || parsed.skills.length !== 18 ||
+      !Array.isArray(parsed.lore?.noteEntries) ||
+      parsed.lore.notesMigrationVersion !== 1) {
+    return "Edvin saved state is missing required schema fields.";
+  }
+  return null;
+}
+
+function validateLegacyMonk(parsed, descriptor) {
   try {
     validateFunctionalRuntime(parsed);
     validateStarterManifest(parsed);
@@ -208,9 +216,9 @@ function validatePersistedIdentity(parsed, descriptor) {
   if (parsed.profile.rulesetId !== descriptor.rulesetId) {
     return `Unsupported character ruleset: ${parsed.profile.rulesetId ?? "missing"}.`;
   }
-  const abilities = parsed.abilities;
-  if (!["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
-    .every((ability) => Number.isInteger(abilities[ability]) && abilities[ability] >= 1 && abilities[ability] <= 30)) {
+  if (!ABILITY_IDS.every((ability) =>
+    Number.isInteger(parsed.abilities[ability]) &&
+    parsed.abilities[ability] >= 1 && parsed.abilities[ability] <= 30)) {
     return "Sara saved ability scores are invalid.";
   }
   if (!Number.isInteger(parsed.profile.level) || parsed.profile.level < 1 || parsed.profile.level > 20) {
@@ -232,6 +240,52 @@ function validatePersistedIdentity(parsed, descriptor) {
     return "Sara saved state is missing required schema fields.";
   }
   return null;
+}
+
+function validateGenericCharacter(parsed, descriptor) {
+  const expectedVersion = descriptor.persistence?.schemaVersion ?? 1;
+  if (parsed.schemaVersion !== expectedVersion) {
+    return `Unsupported character schema version: ${parsed.schemaVersion ?? "missing"}.`;
+  }
+  if (parsed.profile.rulesetId !== descriptor.rulesetId) {
+    return `Unsupported character ruleset: ${parsed.profile.rulesetId ?? "missing"}.`;
+  }
+  const name = descriptor.defaults?.profile?.name ?? descriptor.id;
+  if (!ABILITY_IDS.every((ability) => Number.isInteger(parsed.abilities?.[ability]) &&
+      parsed.abilities[ability] >= 1 && parsed.abilities[ability] <= 30)) {
+    return `${name} saved ability scores are invalid.`;
+  }
+  if (!Number.isInteger(parsed.profile.level) || parsed.profile.level < 1 || parsed.profile.level > 20) {
+    return `${name} saved level is invalid.`;
+  }
+  if (!Number.isInteger(parsed.combat?.hp?.current) || parsed.combat.hp.current < 0 ||
+      !Array.isArray(parsed.inventory?.items) ||
+      !Array.isArray(parsed.skills) || parsed.skills.length !== 18 ||
+      !parsed.lore || typeof parsed.lore !== "object") {
+    return `${name} saved state is missing required schema fields.`;
+  }
+  const classDefinition = getClassDefinition(descriptor.classModule);
+  if (typeof classDefinition?.validateState === "function") {
+    return classDefinition.validateState(parsed, descriptor) ?? null;
+  }
+  return null;
+}
+
+const PERSISTENCE_VALIDATORS = Object.freeze({
+  "legacy-aurelia": validateLegacyAurelia,
+  "legacy-artificer": validateLegacyArtificer,
+  "legacy-monk": validateLegacyMonk,
+  generic: validateGenericCharacter,
+});
+
+function validatePersistedIdentity(parsed, descriptor) {
+  if (!isKnownStateShape(parsed)) return "Saved character shape is invalid.";
+  if (parsed.profile.id !== descriptor.id) return "Saved character ID does not match its storage key.";
+  const validatorId = descriptor.persistence?.validator ??
+    LEGACY_VALIDATOR_BY_ID[descriptor.id] ?? "legacy-monk";
+  const validator = PERSISTENCE_VALIDATORS[validatorId];
+  if (!validator) return `Unknown persistence validator: ${validatorId}.`;
+  return validator(parsed, descriptor);
 }
 
 export function loadCharacterState(descriptor, { storage } = {}) {

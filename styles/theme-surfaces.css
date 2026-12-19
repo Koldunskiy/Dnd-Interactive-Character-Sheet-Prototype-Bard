@@ -73,13 +73,15 @@
   color: var(--on-accent, var(--text-strong));
 }
 
-:root[data-theme="teal-slate"] .btn--primary {
+:root[data-theme="teal-slate"] .btn--primary,
+:root[data-theme="steel-brass"] .btn--primary {
   border-color: var(--accent-strong);
   color: var(--on-accent);
   background: var(--accent);
 }
 
-:root[data-theme="teal-slate"] .btn--primary:hover:not(:disabled) {
+:root[data-theme="teal-slate"] .btn--primary:hover:not(:disabled),
+:root[data-theme="steel-brass"] .btn--primary:hover:not(:disabled) {
   color: var(--on-accent);
   background: var(--accent-strong);
 }
@@ -91,7 +93,8 @@
   opacity: 1;
 }
 
-:root[data-theme="teal-slate"] .battle-console {
+:root[data-theme="teal-slate"] .battle-console,
+:root[data-theme="steel-brass"] .battle-console {
   background: var(--surface-2);
 }
 
@@ -183,44 +186,68 @@
 }
 
 :root[data-theme="teal-slate"] body,
+:root[data-theme="steel-brass"] body,
 :root[data-theme="teal-slate"] .page,
+:root[data-theme="steel-brass"] .page,
 :root[data-theme="teal-slate"] .app-shell,
+:root[data-theme="steel-brass"] .app-shell,
 :root[data-theme="teal-slate"] .action-workspace,
+:root[data-theme="steel-brass"] .action-workspace,
 :root[data-theme="teal-slate"] .action-workspace__header,
+:root[data-theme="steel-brass"] .action-workspace__header,
 :root[data-theme="teal-slate"] .action-workspace__footer,
+:root[data-theme="steel-brass"] .action-workspace__footer,
 :root[data-theme="teal-slate"] .battle-console,
+:root[data-theme="steel-brass"] .battle-console,
 :root[data-theme="teal-slate"] .battle-player-console,
+:root[data-theme="steel-brass"] .battle-player-console,
 :root[data-theme="teal-slate"] .battle-category-panel,
+:root[data-theme="steel-brass"] .battle-category-panel,
 :root[data-theme="teal-slate"] dialog,
+:root[data-theme="steel-brass"] dialog,
 :root[data-theme="teal-slate"] .topbar,
+:root[data-theme="steel-brass"] .topbar,
 :root[data-theme="teal-slate"] .card,
+:root[data-theme="steel-brass"] .card,
 :root[data-theme="teal-slate"] [class*="-card"]:not([class*="__"]),
+:root[data-theme="steel-brass"] [class*="-card"]:not([class*="__"]),
 :root[data-theme="teal-slate"] [class*="-panel"]:not([class*="__"]),
-:root[data-theme="teal-slate"] .battle-command-card {
+:root[data-theme="steel-brass"] [class*="-panel"]:not([class*="__"]),
+:root[data-theme="teal-slate"] .battle-command-card,
+:root[data-theme="steel-brass"] .battle-command-card {
   background: linear-gradient(180deg, var(--surface), var(--surface-2));
 }
 
-:root[data-theme="teal-slate"] body {
+:root[data-theme="teal-slate"] body,
+:root[data-theme="steel-brass"] body {
   background: linear-gradient(180deg, var(--bg-elevated), var(--bg) 42%, var(--bg-deep));
 }
 
 :root[data-theme="teal-slate"] .page,
-:root[data-theme="teal-slate"] .app-shell {
+:root[data-theme="steel-brass"] .page,
+:root[data-theme="teal-slate"] .app-shell,
+:root[data-theme="steel-brass"] .app-shell {
   background: linear-gradient(180deg, var(--bg), var(--bg-deep));
 }
 
 :root[data-theme="teal-slate"] .action-workspace,
-:root[data-theme="teal-slate"] dialog {
+:root[data-theme="steel-brass"] .action-workspace,
+:root[data-theme="teal-slate"] dialog,
+:root[data-theme="steel-brass"] dialog {
   background: var(--surface-2);
 }
 
 :root[data-theme="teal-slate"] .action-workspace__header,
+:root[data-theme="steel-brass"] .action-workspace__header,
 :root[data-theme="teal-slate"] .action-workspace__footer,
-:root[data-theme="teal-slate"] .topbar {
+:root[data-theme="steel-brass"] .action-workspace__footer,
+:root[data-theme="teal-slate"] .topbar,
+:root[data-theme="steel-brass"] .topbar {
   background: var(--surface-2);
 }
 
-:root[data-theme="teal-slate"] .workspace-error {
+:root[data-theme="teal-slate"] .workspace-error,
+:root[data-theme="steel-brass"] .workspace-error {
   border-inline-start: 3px solid var(--error);
 }
 

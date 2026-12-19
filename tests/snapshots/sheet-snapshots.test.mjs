@@ -73,7 +73,7 @@ function checkSnapshot(character, directory, renameMap, shell) {
   assert.ok(fs.existsSync(snapshotPath), `missing snapshot: ${snapshotPath}`);
   assert.equal(
     html,
-    fs.readFileSync(snapshotPath, "utf8"),
+    fs.readFileSync(snapshotPath, "utf8").replace(/\r\n/g, "\n"),
     `snapshot mismatch: ${snapshotPath}`,
   );
 }
@@ -88,7 +88,7 @@ function checkHtmlSnapshot(relativePath, html, renameMap) {
   assert.ok(fs.existsSync(snapshotPath), `missing snapshot: ${snapshotPath}`);
   assert.equal(
     normalized,
-    fs.readFileSync(snapshotPath, "utf8"),
+    fs.readFileSync(snapshotPath, "utf8").replace(/\r\n/g, "\n"),
     `snapshot mismatch: ${snapshotPath}`,
   );
 }
