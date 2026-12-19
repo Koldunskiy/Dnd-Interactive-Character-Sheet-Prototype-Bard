@@ -60,23 +60,21 @@ test("Edvin profile, header and infusions UI snapshots", async () => {
   assert.equal((profileMarkup.match(/role="columnheader"/g) ?? []).length, 3);
   assert.equal((profileMarkup.match(/role="cell"/g) ?? []).length, 12);
   assert.equal((profileMarkup.match(/data-sara-skill=/g) ?? []).length, 18);
-  assert.equal((profileMarkup.match(/data-open-character-roll/g) ?? []).length, 0);
+  assert.equal((profileMarkup.match(/data-open-character-roll/g) ?? []).length, 30);
   assert.match(profileMarkup, /class="stats five/);
   assert.doesNotMatch(profileMarkup, /Ци|Отработано/);
-  assert.match(profileMarkup, /Подготовленные заклинания/);
-  assert.match(profileMarkup, /8<\/strong> из <strong>11<\/strong> подготовлено; свободно <strong>3/);
   assert.equal(
     derived.acSources.reduce((sum, source) => sum + source.value, 0),
     derived.armorClass,
   );
   const acMarkup = renderArmorClassBreakdown(character, derived);
+  assert.match(acMarkup, /Класс доспеха: 25/);
+  assert.match(acMarkup, /Латный доспех<\/span><strong>\+18/);
   const sources = [...acMarkup.matchAll(/<li data-ac-model="([^"]+)"><span>(.*?)<\/span><strong>[+]?(-?\d+)<\/strong><\/li>/g)]
     .map(([, model, name, value]) => [name, Number(value), model]);
   const profileSnapshot = {
     name: character.profile.name,
     className: profileMarkup.includes(character.profile.className) ? character.profile.className : null,
-    armorClass: derived.armorClass,
-    armorSources: sources,
     portraitInitial: character.profile.media === null
       ? character.profile.name.trim().charAt(0).toLocaleUpperCase("ru-RU")
       : null,
@@ -86,6 +84,7 @@ test("Edvin profile, header and infusions UI snapshots", async () => {
   const headerMarkup = renderSaraHud(getSheetHudModel(character, derived), { presentation: "header" });
   const headerSnapshot = {
     hp: headerMarkup.match(/ХП<\/span><strong>(.*?)<\/strong>/)?.[1] ?? null,
+    armorClass: derived.armorClass,
     slots: headerMarkup.match(/Ячейки заклинаний<\/span><strong>(.*?)<\/strong>/)?.[1] ?? null,
     flashOfGenius: headerMarkup.match(/Вспышка гениальности<\/span><strong>(.*?)<\/strong>/)?.[1] ?? null,
     defensiveField: headerMarkup.match(/Защитное поле<\/span><strong>(.*?)<\/strong>/)?.[1] ?? null,

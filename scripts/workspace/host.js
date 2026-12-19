@@ -1,3 +1,5 @@
+import { hasCapability } from "../characters.js";
+
 let hostState = null;
 let callbacks = null;
 let activeHost = null;
@@ -15,8 +17,9 @@ function getDialog() {
 
 function getEmbeddedHost() {
   const page = document.querySelector(".page");
-  if (page?.dataset.characterId === "sara-velaris") {
-    return document.querySelector("[data-sara-task-dock][data-combat-workspace-root]");
+  if (hasCapability(page?.dataset.characterId, "battleConsole")) {
+    const saraDock = document.querySelector("[data-sara-task-dock][data-combat-workspace-root]");
+    if (saraDock) return saraDock;
   }
   const panel = document.querySelector('[data-panel="melee"].is-active');
   return panel?.querySelector("[data-combat-workspace-root]") ?? null;

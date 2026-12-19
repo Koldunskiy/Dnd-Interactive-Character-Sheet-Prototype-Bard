@@ -1,3 +1,4 @@
+import { hasCapability } from "../characters.js";
 import {
   CLERIC_CANTRIPS,
   MONK_TECHNIQUES,
@@ -112,6 +113,7 @@ export function getTechniqueCollections(character, {
 }
 
 export function getEffectiveTechniqueIds(character) {
+  if (!hasCapability(character?.profile?.id, "techniques")) return [];
   const ids = [...getEffectiveSelectedTechniqueIds(character)];
   const level = Number(character.profile?.level ?? 1);
   if (level >= 1) ids.push("base:martial-arts", "base:unarmored-defense");

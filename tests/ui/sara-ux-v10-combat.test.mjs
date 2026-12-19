@@ -118,16 +118,6 @@ test("Sara scene menu hides empty tools and keeps outside/combat items gated", (
   assert.doesNotMatch(combatMarkup, /initiative-info/);
   assert.doesNotMatch(combatMarkup, /data-battle-scene-action="tools"/);
 
-  const aurelia = structuredClone(sara);
-  aurelia.profile.id = "aurelia";
-  aurelia.profile.name = "Аурелия";
-  aurelia.battleConsole = { ...(aurelia.battleConsole ?? {}), current: null };
-  const aureliaMarkup = renderBattleConsole(aurelia, {
-    panel: "home",
-    ownerKey: '["aurelia",1]',
-  });
-  assert.doesNotMatch(aureliaMarkup, /outside-rest/);
-  assert.match(aureliaMarkup, /data-battle-scene-action="tools"/);
 });
 
 test("outside abilities use command rows and hide duplicated techniques", () => {

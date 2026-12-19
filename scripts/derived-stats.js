@@ -13,6 +13,7 @@ import {
   ARTIFICER_RULESET_ID,
   getArtificerDerived,
 } from "./rules/artificer.js";
+import { withCombatCore } from "./rules/combat-core.js";
 
 function getAbilityModifier(score = 10) {
   return Math.floor((Number(score) - 10) / 2);
@@ -451,7 +452,7 @@ function getBardicInspirationState(character, bardProgression, abilityModifiers)
   };
 }
 
-export function getDerivedStats(character) {
+function getDerivedStatsCore(character) {
   if (character.profile?.rulesetId === ARTIFICER_RULESET_ID) {
     return getArtificerDerived(character);
   }
@@ -519,4 +520,8 @@ export function getDerivedStats(character) {
     maxHpLegacy: maxHitPoints,
     currentHp: currentHitPoints,
   };
+}
+
+export function getDerivedStats(character) {
+  return withCombatCore(character, getDerivedStatsCore(character));
 }

@@ -102,7 +102,7 @@ export function getNormalAttackFingerprint(state, sequenceId, isFirstAttempt) {
   const sequence = getNormalAttackSequence(state, sequenceId);
   const battle = state.battleConsole?.current;
   return JSON.stringify({
-    profiles: derived.saraAttackProfiles,
+    profiles: derived.attackProfiles,
     maximumAttacks: sequence?.maximumAttacks ?? getSaraAttackCount(state),
     sequence: sequence ? {
       id: sequence.id,
@@ -129,7 +129,7 @@ export function getWorkspaceAttackFingerprint(state, sequenceId, kind, isFirstAt
   const battle = state.battleConsole?.current;
   return JSON.stringify({
     kind,
-    profiles: derived.saraAttackProfiles,
+    profiles: derived.attackProfiles,
     sequence: sequence ? {
       id: sequence.id,
       kind: sequence.kind,

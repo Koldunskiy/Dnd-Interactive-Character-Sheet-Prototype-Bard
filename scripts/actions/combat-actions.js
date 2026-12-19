@@ -22,7 +22,9 @@ import {
   writeSeekingHistory,
 } from "../combat/seeking-history.js";
 import { readIncomingEventReceipt } from "./incoming-event.js";
-import { hasCapability } from "../characters.js";
+import { getClassModule, hasCapability } from "../characters.js";
+import { getAttacksPerAction } from "../rules/combat-core.js";
+import { BASIC_ACTION_BY_ID } from "../battle/basic-actions.js";
 
 const SAVE_ABILITIES = Object.freeze({
   "ll-monk:empowered-strike": "strength",
@@ -148,9 +150,9 @@ function createSequenceRecord(character, sequenceId, kind = "attack-action", inp
     actionFlagApplied: false,
     creationStatsSnapshot: {
       level: derived.level,
-      martialDieSides: derived.monk.martialDieSides,
-      unarmed: derived.saraAttackProfiles.unarmed,
-      returnedProjectile: derived.saraAttackProfiles.returnedProjectile
+      martialDieSides: derived.monk?.martialDieSides ?? null,
+      unarmed: derived.attackProfiles?.unarmed ?? null,
+      returnedProjectile: derived.attackProfiles?.returnedProjectile ?? null
     }
   };
 }
@@ -202,7 +204,7 @@ export function getUsedAttackSlots(sequence) {
 
 export function getSaraAttackCount(character, kind = "attack-action") {
   const level = Number(character?.profile?.level ?? 1);
-  if (kind === "attack-action") return level >= 5 ? 2 : 1;
+  if (kind === "attack-action") return getAttacksPerAction(character);
   if (kind === "flurry") return level >= 17 ? 3 : 2;
   if (kind === "reaction-unarmed") return level >= 17 ? 2 : 1;
   return 1;
@@ -692,7 +694,7 @@ export function recordAttackOutcome(context, actionId, attackId, input, operatio
       const derived = getDerivedStats(draft);
       const profileId = input.profileId ?? "unarmed";
       if (!isAttackProfileEligible(sequence.kind, profileId,
-        derived.saraAttackProfiles, draft)) {
+        derived.attackProfiles, draft)) {
         throw new Error("Этот профиль атаки недопустим для текущей последовательности.");
       }
       if (sequence.kind === "returned-projectile") {
@@ -1144,7 +1146,7 @@ export function commitCompletedOpportunityAttack(context, request, operationId) 
       creationStatsSnapshot: {
         level: getDerivedStats(draft).level,
         martialDieSides: getDerivedStats(draft).monk.martialDieSides,
-        unarmed: getDerivedStats(draft).saraAttackProfiles.unarmed,
+        unarmed: getDerivedStats(draft).attackProfiles?.unarmed ?? null,
       },
     };
     const attack = {
@@ -1295,7 +1297,7 @@ export function commitCompletedBonusAttack(context, request, operationId) {
       }
     }
     if (!isAttackProfileEligible(input.sequenceKind, input.attack.profileId,
-        getDerivedStats(draft).saraAttackProfiles, draft)) {
+        getDerivedStats(draft).attackProfiles, draft)) {
       throw new Error("Этот профиль атаки недопустим для бонусной последовательности.");
     }
     if (sequence.resolvedAttacks.some((entry) => entry.id === input.attackId) ||
@@ -1456,7 +1458,7 @@ export function commitCompletedNormalAttack(context, request, operationId) {
       assistant.activeSequences.push(sequence);
     }
     if (!isAttackProfileEligible("attack-action", input.attack.profileId,
-        getDerivedStats(draft).saraAttackProfiles, draft)) {
+        getDerivedStats(draft).attackProfiles, draft)) {
       throw new Error("Этот профиль атаки недопустим для последовательности Attack.");
     }
     if (sequence.resolvedAttacks.some((entry) => entry.id === input.attackId) ||
@@ -2603,12 +2605,11 @@ export function recordTargetSaveOutcome(context, applicationId, outcome, operati
 }
 
 export function recordBasicSaraAction(context, actionId, operationId) {
-  if (!["dash", "disengage"].includes(actionId)) {
+  if (!BASIC_ACTION_BY_ID.has(actionId)) {
     return reject("Неизвестное базовое боевое действие.");
   }
   return commit(context, operationId, { kind: "sara-basic-action", actionId },
     (draft) => {
-      if (!isSara(draft)) throw new Error("Это действие доступно только в листе Сары.");
       const battle = draft.battleConsole?.current;
       if (battle && battle.phase !== "own-turn") {
         throw new Error("Это действие можно отметить только в свой ход.");
@@ -2617,15 +2618,15 @@ export function recordBasicSaraAction(context, actionId, operationId) {
         throw new Error("Действие уже использовано в этом ходу.");
       }
       draft.ui.turn.actionUsed = true;
-      draft.ui.turn.martialArtsBonusEnabled = true;
+      if (["dash", "disengage"].includes(actionId) && getClassModule(draft.profile?.id) === "monk") {
+        draft.ui.turn.martialArtsBonusEnabled = true;
+      }
       const assistant = ensureCombatAssistant(draft);
       rememberSummary(assistant, {
         id: operationId,
         kind: "basic-action",
         actionId,
-        reminder: actionId === "dash"
-          ? "Рывок отмечен; пройденное расстояние определяется за столом."
-          : "Отход отмечен; фактические взаимодействия с угрозами определяются за столом."
+        reminder: BASIC_ACTION_BY_ID.get(actionId).reminderRu
       });
       return draft;
     },

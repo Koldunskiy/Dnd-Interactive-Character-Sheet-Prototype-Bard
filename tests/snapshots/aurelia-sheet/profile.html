@@ -21,13 +21,11 @@
         <div class="hero-stat-card stat"><small>Проницательность</small><b>12</b></div>
         <div class="hero-stat-card stat"><small>Расследование</small><b>12</b></div>
       </div>
-      <details class="profile-summary-shell profile-responsive-disclosure" data-profile-disclosure="hero-summary" open><summary class="profile-disclosure-summary">Сводка персонажа</summary><p>Тифлинг-бард Коллегии Мечей, прошедшая путь от сценической интриганки до опасной дуэлянтки и полевого контроллера. Character Two сочетает психологическое давление, иллюзии, фехтование и сценическое самообладание, превращая бой в хищный перформанс.</p></details>
-      
     
 
     
     <section class="panel-section" data-sara-key="profile-abilities">
-      <h2>Характеристики</h2>
+      <h2>Характеристики <span class="sara-hint">нажми значение, чтобы бросить</span></h2>
       <table class="profile-ability-table" role="table">
         <thead role="rowgroup"><tr class="colh" role="row"><th role="columnheader">Характеристика</th><th role="columnheader">Проверка</th><th role="columnheader">Спасбросок</th></tr></thead>
         <tbody role="rowgroup">
@@ -39,8 +37,12 @@
         </strong>
         
       </th>
-      <td role="cell"><strong>+1</strong></td>
-      <td role="cell"><strong class="">-1</strong></td>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="ability-check" data-roll-id="strength"
+    aria-label="Бросить проверку: Сила, +1"><b>+1</b></button></td>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="saving-throw" data-roll-id="strength"
+    aria-label="Бросить спасбросок: Сила, -1"><b>-1</b></button></td>
     </tr>
     <tr class="profile-ability-row" data-sara-ability="dexterity" role="row">
       <th scope="row" class="profile-ability-name" role="rowheader">
@@ -50,8 +52,12 @@
         </strong>
         
       </th>
-      <td role="cell"><strong>+6</strong></td>
-      <td role="cell"><strong class="prof">+8<span class="ability-card-stat-badge" aria-hidden="true"></span></strong></td>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="ability-check" data-roll-id="dexterity"
+    aria-label="Бросить проверку: Ловкость, +6"><b>+6</b></button></td>
+      <td role="cell"><button type="button" class="prof profile-ability-roll"
+    data-open-character-roll data-roll-kind="saving-throw" data-roll-id="dexterity"
+    title="Владение" aria-label="Бросить спасбросок: Ловкость, +8, владение"><b>+8</b><span class="ability-card-stat-badge" aria-hidden="true"></span></button></td>
     </tr>
     <tr class="profile-ability-row" data-sara-ability="constitution" role="row">
       <th scope="row" class="profile-ability-name" role="rowheader">
@@ -61,8 +67,12 @@
         </strong>
         
       </th>
-      <td role="cell"><strong>+6</strong></td>
-      <td role="cell"><strong class="">+4</strong></td>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="ability-check" data-roll-id="constitution"
+    aria-label="Бросить проверку: Телосложение, +6"><b>+6</b></button></td>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="saving-throw" data-roll-id="constitution"
+    aria-label="Бросить спасбросок: Телосложение, +4"><b>+4</b></button></td>
     </tr>
     <tr class="profile-ability-row" data-sara-ability="intelligence" role="row">
       <th scope="row" class="profile-ability-name" role="rowheader">
@@ -72,8 +82,12 @@
         </strong>
         
       </th>
-      <td role="cell"><strong>+2</strong></td>
-      <td role="cell"><strong class="">+0</strong></td>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="ability-check" data-roll-id="intelligence"
+    aria-label="Бросить проверку: Интеллект, +2"><b>+2</b></button></td>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="saving-throw" data-roll-id="intelligence"
+    aria-label="Бросить спасбросок: Интеллект, +0"><b>+0</b></button></td>
     </tr>
     <tr class="profile-ability-row" data-sara-ability="wisdom" role="row">
       <th scope="row" class="profile-ability-name" role="rowheader">
@@ -83,8 +97,12 @@
         </strong>
         
       </th>
-      <td role="cell"><strong>+2</strong></td>
-      <td role="cell"><strong class="">+0</strong></td>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="ability-check" data-roll-id="wisdom"
+    aria-label="Бросить проверку: Мудрость, +2"><b>+2</b></button></td>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="saving-throw" data-roll-id="wisdom"
+    aria-label="Бросить спасбросок: Мудрость, +0"><b>+0</b></button></td>
     </tr>
     <tr class="profile-ability-row" data-sara-ability="charisma" role="row">
       <th scope="row" class="profile-ability-name" role="rowheader">
@@ -94,8 +112,12 @@
         </strong>
         
       </th>
-      <td role="cell"><strong>+7</strong></td>
-      <td role="cell"><strong class="prof">+9<span class="ability-card-stat-badge" aria-hidden="true"></span></strong></td>
+      <td role="cell"><button type="button" class="profile-ability-roll"
+    data-open-character-roll data-roll-kind="ability-check" data-roll-id="charisma"
+    aria-label="Бросить проверку: Харизма, +7"><b>+7</b></button></td>
+      <td role="cell"><button type="button" class="prof profile-ability-roll"
+    data-open-character-roll data-roll-kind="saving-throw" data-roll-id="charisma"
+    title="Владение" aria-label="Бросить спасбросок: Харизма, +9, владение"><b>+9</b><span class="ability-card-stat-badge" aria-hidden="true"></span></button></td>
     </tr></tbody>
       </table>
       <div class="legend"><span><i></i>владение спасброском</span><span>Мастерство +4</span></div>
@@ -109,184 +131,166 @@
     <section class="profile-skill-group" aria-labelledby="skill-group-strength">
       <h3 id="skill-group-strength">Сила</h3>
       <div class="profile-skill-grid">
-    <article class="profile-skill-card" data-sara-skill="athletics">
-      <div class="profile-skill-card-main">
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="athletics"
+        aria-label="Бросить проверку: Атлетика, +1"
+        data-sara-skill="athletics">
         <span class="profile-skill-name">Атлетика</span>
         
-      </div>
-      <strong class="profile-skill-value">+1</strong>
-      
-    </article>
-  </div>
+        <strong class="profile-skill-value">+1</strong>
+      </button></div>
     </section>
     <section class="profile-skill-group" aria-labelledby="skill-group-dexterity">
       <h3 id="skill-group-dexterity">Ловкость</h3>
       <div class="profile-skill-grid">
-    <article class="profile-skill-card" data-sara-skill="acrobatics">
-      <div class="profile-skill-card-main">
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="acrobatics"
+        aria-label="Бросить проверку: Акробатика, +12"
+        data-sara-skill="acrobatics">
         <span class="profile-skill-name">Акробатика</span>
         <span class="profile-skill-status">Экспертность</span>
-      </div>
-      <strong class="profile-skill-value">+12</strong>
-      
-    </article>
-  
-    <article class="profile-skill-card" data-sara-skill="sleightOfHand">
-      <div class="profile-skill-card-main">
+        <strong class="profile-skill-value">+12</strong>
+      </button>
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="sleightOfHand"
+        aria-label="Бросить проверку: Ловкость рук, +8"
+        data-sara-skill="sleightOfHand">
         <span class="profile-skill-name">Ловкость рук</span>
         <span class="profile-skill-status">Владение</span>
-      </div>
-      <strong class="profile-skill-value">+8</strong>
-      
-    </article>
-  
-    <article class="profile-skill-card" data-sara-skill="stealth">
-      <div class="profile-skill-card-main">
+        <strong class="profile-skill-value">+8</strong>
+      </button>
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="stealth"
+        aria-label="Бросить проверку: Скрытность, +6"
+        data-sara-skill="stealth">
         <span class="profile-skill-name">Скрытность</span>
         
-      </div>
-      <strong class="profile-skill-value">+6</strong>
-      
-    </article>
-  </div>
+        <strong class="profile-skill-value">+6</strong>
+      </button></div>
     </section>
     <section class="profile-skill-group" aria-labelledby="skill-group-intelligence">
       <h3 id="skill-group-intelligence">Интеллект</h3>
       <div class="profile-skill-grid">
-    <article class="profile-skill-card" data-sara-skill="arcana">
-      <div class="profile-skill-card-main">
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="arcana"
+        aria-label="Бросить проверку: Магия, +2"
+        data-sara-skill="arcana">
         <span class="profile-skill-name">Магия</span>
         
-      </div>
-      <strong class="profile-skill-value">+2</strong>
-      
-    </article>
-  
-    <article class="profile-skill-card" data-sara-skill="history">
-      <div class="profile-skill-card-main">
+        <strong class="profile-skill-value">+2</strong>
+      </button>
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="history"
+        aria-label="Бросить проверку: История, +2"
+        data-sara-skill="history">
         <span class="profile-skill-name">История</span>
         
-      </div>
-      <strong class="profile-skill-value">+2</strong>
-      
-    </article>
-  
-    <article class="profile-skill-card" data-sara-skill="investigation">
-      <div class="profile-skill-card-main">
+        <strong class="profile-skill-value">+2</strong>
+      </button>
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="investigation"
+        aria-label="Бросить проверку: Расследование, +2"
+        data-sara-skill="investigation">
         <span class="profile-skill-name">Расследование</span>
         
-      </div>
-      <strong class="profile-skill-value">+2</strong>
-      
-    </article>
-  
-    <article class="profile-skill-card" data-sara-skill="nature">
-      <div class="profile-skill-card-main">
+        <strong class="profile-skill-value">+2</strong>
+      </button>
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="nature"
+        aria-label="Бросить проверку: Природа, +2"
+        data-sara-skill="nature">
         <span class="profile-skill-name">Природа</span>
         
-      </div>
-      <strong class="profile-skill-value">+2</strong>
-      
-    </article>
-  
-    <article class="profile-skill-card" data-sara-skill="religion">
-      <div class="profile-skill-card-main">
+        <strong class="profile-skill-value">+2</strong>
+      </button>
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="religion"
+        aria-label="Бросить проверку: Религия, +2"
+        data-sara-skill="religion">
         <span class="profile-skill-name">Религия</span>
         
-      </div>
-      <strong class="profile-skill-value">+2</strong>
-      
-    </article>
-  </div>
+        <strong class="profile-skill-value">+2</strong>
+      </button></div>
     </section>
     <section class="profile-skill-group" aria-labelledby="skill-group-wisdom">
       <h3 id="skill-group-wisdom">Мудрость</h3>
       <div class="profile-skill-grid">
-    <article class="profile-skill-card" data-sara-skill="animalHandling">
-      <div class="profile-skill-card-main">
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="animalHandling"
+        aria-label="Бросить проверку: Уход за животными, +2"
+        data-sara-skill="animalHandling">
         <span class="profile-skill-name">Уход за животными</span>
         
-      </div>
-      <strong class="profile-skill-value">+2</strong>
-      
-    </article>
-  
-    <article class="profile-skill-card" data-sara-skill="insight">
-      <div class="profile-skill-card-main">
+        <strong class="profile-skill-value">+2</strong>
+      </button>
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="insight"
+        aria-label="Бросить проверку: Проницательность, +2"
+        data-sara-skill="insight">
         <span class="profile-skill-name">Проницательность</span>
         
-      </div>
-      <strong class="profile-skill-value">+2</strong>
-      
-    </article>
-  
-    <article class="profile-skill-card" data-sara-skill="medicine">
-      <div class="profile-skill-card-main">
+        <strong class="profile-skill-value">+2</strong>
+      </button>
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="medicine"
+        aria-label="Бросить проверку: Медицина, +2"
+        data-sara-skill="medicine">
         <span class="profile-skill-name">Медицина</span>
         
-      </div>
-      <strong class="profile-skill-value">+2</strong>
-      
-    </article>
-  
-    <article class="profile-skill-card" data-sara-skill="perception">
-      <div class="profile-skill-card-main">
+        <strong class="profile-skill-value">+2</strong>
+      </button>
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="perception"
+        aria-label="Бросить проверку: Восприятие, +2"
+        data-sara-skill="perception">
         <span class="profile-skill-name">Восприятие</span>
         
-      </div>
-      <strong class="profile-skill-value">+2</strong>
-      
-    </article>
-  
-    <article class="profile-skill-card" data-sara-skill="survival">
-      <div class="profile-skill-card-main">
+        <strong class="profile-skill-value">+2</strong>
+      </button>
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="survival"
+        aria-label="Бросить проверку: Выживание, +2"
+        data-sara-skill="survival">
         <span class="profile-skill-name">Выживание</span>
         
-      </div>
-      <strong class="profile-skill-value">+2</strong>
-      
-    </article>
-  </div>
+        <strong class="profile-skill-value">+2</strong>
+      </button></div>
     </section>
     <section class="profile-skill-group" aria-labelledby="skill-group-charisma">
       <h3 id="skill-group-charisma">Харизма</h3>
       <div class="profile-skill-grid">
-    <article class="profile-skill-card" data-sara-skill="deception">
-      <div class="profile-skill-card-main">
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="deception"
+        aria-label="Бросить проверку: Обман, +13"
+        data-sara-skill="deception">
         <span class="profile-skill-name">Обман</span>
         <span class="profile-skill-status">Экспертность</span>
-      </div>
-      <strong class="profile-skill-value">+13</strong>
-      
-    </article>
-  
-    <article class="profile-skill-card" data-sara-skill="intimidation">
-      <div class="profile-skill-card-main">
+        <strong class="profile-skill-value">+13</strong>
+      </button>
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="intimidation"
+        aria-label="Бросить проверку: Запугивание, +7"
+        data-sara-skill="intimidation">
         <span class="profile-skill-name">Запугивание</span>
         
-      </div>
-      <strong class="profile-skill-value">+7</strong>
-      
-    </article>
-  
-    <article class="profile-skill-card" data-sara-skill="performance">
-      <div class="profile-skill-card-main">
+        <strong class="profile-skill-value">+7</strong>
+      </button>
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="performance"
+        aria-label="Бросить проверку: Выступление, +13"
+        data-sara-skill="performance">
         <span class="profile-skill-name">Выступление</span>
         <span class="profile-skill-status">Экспертность</span>
-      </div>
-      <strong class="profile-skill-value">+13</strong>
-      
-    </article>
-  
-    <article class="profile-skill-card" data-sara-skill="persuasion">
-      <div class="profile-skill-card-main">
+        <strong class="profile-skill-value">+13</strong>
+      </button>
+      <button type="button" class="profile-skill-card profile-skill-card--button"
+        data-open-character-roll data-roll-kind="ability-check" data-roll-id="persuasion"
+        aria-label="Бросить проверку: Убеждение, +13"
+        data-sara-skill="persuasion">
         <span class="profile-skill-name">Убеждение</span>
         <span class="profile-skill-status">Экспертность</span>
-      </div>
-      <strong class="profile-skill-value">+13</strong>
-      
-    </article>
-  </div>
+        <strong class="profile-skill-value">+13</strong>
+      </button></div>
     </section>
       </div>
     </section>

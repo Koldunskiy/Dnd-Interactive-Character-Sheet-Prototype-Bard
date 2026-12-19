@@ -430,6 +430,7 @@ export function renderSpells(root, character, derived) {
             Сл спасброска: ${escapeHtml(derived?.spellSaveDc ?? "—")},
             атака заклинанием: ${escapeHtml(formatSigned(derived?.spellAttackBonus ?? 0))}
           </p>
+          ${derived?.preparedLimit != null ? `<p class="section-subtitle" data-spells-prepared>Подготовлено ${escapeHtml(derived.preparedCount ?? "—")} из ${escapeHtml(derived.preparedLimit)}; свободно ${escapeHtml(derived.preparedFreeCount ?? "—")}.</p>` : ""}
           <p class="section-subtitle">
             Проверка магии: ${escapeHtml(formatSigned(derived?.abilityChecks?.charisma ?? 0))}
           </p>

@@ -137,7 +137,7 @@ export function beginOwnTurn(character, { now = new Date().toISOString(), id = n
   }
   const derived = getDerivedStats(character);
   if (getEffectiveTechniqueIds(character).includes("base:warriors-spirit")) {
-    const maximum = derived.monk.kiMaximum;
+    const maximum = derived.monk?.kiMaximum;
     const current = Number(character.combat?.ki?.current);
     if (Number.isFinite(current) && current < maximum) {
       character.combat.ki.current = current + 1;

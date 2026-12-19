@@ -236,7 +236,7 @@ export function submitCommand() {
       expectedConcentration: session.expectedConcentration,
       operationId: operation,
     });
-  } else if (id === "dash" || id === "disengage") {
+  } else if (BASIC_ACTION_BY_ID.has(id)) {
     result = true
       ? recordBasicSaraAction(session.owner, id, operation)
       : { status: "rejected", reason: "Подтвердите ручное применение действия." };
@@ -571,3 +571,4 @@ export function submitMissileReturn() {
   session.resultMessage = `Возвращённый снаряд: ${attack.hitResult === "hit" ? "попадание" : "промах"}${attack.critical ? " (критическое)" : ""}.`;
   render();
 }
+import { BASIC_ACTION_BY_ID } from "../battle/basic-actions.js";

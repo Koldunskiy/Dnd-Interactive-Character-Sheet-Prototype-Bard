@@ -37,7 +37,7 @@ function renderMarkup(character, { characterId = character.profile.id, flag = tr
 }
 
 test("rolling hint and roll buttons appear together and only for characters with battleConsole", () => {
-  for (const [character, expected] of [[sara, true], [aurelia, false], [edvin, false]]) {
+  for (const [character, expected] of [[sara, true], [aurelia, true], [edvin, true]]) {
     const markup = renderMarkup(character);
     const id = character.profile.id;
     assert.equal(markup.includes("нажми значение, чтобы бросить"), expected, `${id}: hint`);
@@ -56,14 +56,15 @@ test("shell profile disclosure keys are unique", () => {
   }
 });
 
-test("Aurelia and Edvin shell profile shows the summary once", () => {
+test("Aurelia and Edvin shell profile has no summary", () => {
   const aureliaMarkup = renderMarkup(aurelia);
-  assert.equal(count(aureliaMarkup, "Сводка персонажа"), 1);
   assert.equal(count(aureliaMarkup, "Описание персонажа"), 0);
-  assert.equal(count(aureliaMarkup, 'data-profile-disclosure="hero-summary"'), 1);
+  assert.equal(count(aureliaMarkup, "Сводка персонажа"), 0);
+  assert.equal(count(aureliaMarkup, 'data-profile-disclosure="hero-summary"'), 0);
   const edvinMarkup = renderMarkup(edvin);
   assert.equal(count(edvinMarkup, "Описание персонажа"), 0);
-  assert.ok(count(edvinMarkup, 'data-profile-disclosure="hero-summary"') <= 1);
+  assert.equal(count(edvinMarkup, "Сводка персонажа"), 0);
+  assert.equal(count(edvinMarkup, 'data-profile-disclosure="hero-summary"'), 0);
 });
 
 test("legacy Aurelia fixture keeps its description block", () => {

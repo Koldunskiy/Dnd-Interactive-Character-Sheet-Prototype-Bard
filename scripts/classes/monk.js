@@ -1,6 +1,10 @@
 export const monkClass = Object.freeze({
   id: "monk",
   spellcasting: "none",
+  attacksPerAction(character) {
+    const level = Math.max(1, Number(character?.profile?.level ?? 1));
+    return level >= 5 ? 2 : 1;
+  },
   resources(_character, derived) {
     const entries = [
       { id: "ki", label: "Ци", value: derived?.ki },

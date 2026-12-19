@@ -14,7 +14,7 @@ export const CHARACTER_DESCRIPTORS = Object.freeze({
     persistence: Object.freeze({ validator: "legacy-aurelia", schemaVersion: 1 }),
     ui: Object.freeze({ shell: "sheet", theme: "wine-gold" }),
     capabilities: Object.freeze({
-      battleConsole: false,
+      battleConsole: true,
       techniques: false,
       spells: true,
       spellLibrary: true,
@@ -50,7 +50,7 @@ export const CHARACTER_DESCRIPTORS = Object.freeze({
     persistence: Object.freeze({ validator: "legacy-artificer", schemaVersion: 1 }),
     ui: Object.freeze({ shell: "sheet", theme: "steel-brass" }),
     capabilities: Object.freeze({
-      battleConsole: false,
+      battleConsole: true,
       techniques: false,
       spells: true,
       spellLibrary: true,

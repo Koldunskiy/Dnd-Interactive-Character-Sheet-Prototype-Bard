@@ -370,10 +370,10 @@ export function closeRestWindow(d, reason) {
   if (r && !['finished','superseded'].includes(r.phase)) {
     r.phase='superseded';r.supersededReason=reason;
   }
-  for (const e of d.monk.replacementEntitlements??[]) {
+  for (const e of d.monk?.replacementEntitlements??[]) {
     if(e.type==='rest'&&!e.consumed&&!e.declined&&!e.superseded) e.superseded=true;
   }
-  d.monk.ordinaryReplacementCredit=0;
+  if (d.monk) d.monk.ordinaryReplacementCredit=0;
 }
 export function previewPotion(s, request, derive) {
   sara(s);const p=POTIONS[request.potionId];assert(p,'Unknown potion');
