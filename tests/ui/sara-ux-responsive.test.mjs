@@ -116,6 +116,7 @@ test("UX-RESP-01: tablet and desktop unlock the 430 px caps", () => {
     assert.equal(inset.get("padding-left"), "var(--sx-resp-pad-left)", selector);
     assert.equal(inset.get("padding-right"), "var(--sx-resp-pad-right)", selector);
   }
+  assert.equal(ruleFor("wide", ".page > .topbar").get("max-width"), "none");
   const wideVars = ruleFor("wide", "");
   assert.match(wideVars.get("--sx-resp-pad-left"), /env\(safe-area-inset-left\).*calc\(\(100% - var\(--sx-resp-page-max\)\) \/ 2\)/);
   assert.match(wideVars.get("--sx-resp-pad-right"), /env\(safe-area-inset-right\).*calc\(\(100% - var\(--sx-resp-page-max\)\) \/ 2\)/);
@@ -148,15 +149,14 @@ test("UX-RESP-01: combat shell has explicit columns for tablet, wide landscape p
   const land2 = ruleFor("land2", ".sara-combat-shell");
   assert.equal(land2.get("grid-template-columns"), tablet.get("grid-template-columns"));
   const desktop = ruleFor("desktop", ".sara-combat-shell");
-  assert.equal(desktop.get("grid-template-columns"), "minmax(200px, 220px) minmax(0, 1fr)");
+  assert.equal(desktop.get("grid-template-columns"), "minmax(340px, 420px) minmax(0, 1fr)");
   assert.deepEqual(desktop.get("grid-template-areas").match(/"[^"]+"/g), [
-    '"heading heading"', '"resources resources"', '"status status"',
+    '"heading heading"', '"resources phase"', '"status phase"',
     '"budget phase"', '"navigation phase"', '"turn phase"', '"pending pending"',
   ]);
-  assert.equal(desktop.get("grid-template-rows"), "auto auto auto max-content max-content minmax(0, 1fr) auto");
-  for (const selector of [".sara-combat-shell [data-sara-home-hud]", ".sara-combat-shell [data-sara-combat-status]"]) {
-    assert.equal(ruleFor("desktop", selector).get("max-width"), "760px", selector);
-  }
+  assert.equal(desktop.get("grid-template-rows"), "auto max-content max-content max-content max-content 1fr auto");
+  assert.equal(desktop.get("align-items"), "start");
+  assert.equal(ruleFor("desktop", ".sara-combat-shell [data-sara-task-region]").get("align-self"), "stretch");
 });
 
 test("UX-RESP-01: desktop profile uses two columns and card lists use two columns", () => {
@@ -164,6 +164,7 @@ test("UX-RESP-01: desktop profile uses two columns and card lists use two column
   assert.equal(main.get("display"), "grid");
   assert.match(main.get("grid-template-columns"), /minmax\(360px, 440px\) minmax\(0, 1fr\)/);
   assert.match(main.get("grid-template-rows"), /repeat\(5, max-content\) minmax\(0, 1fr\)/);
+  assert.equal(ruleFor("desktop", "#profilePanel .main > *").get("grid-column"), "2");
   const skills = ruleFor("desktop", '#profilePanel .main > [data-sara-key="profile-skills"]');
   assert.equal(skills.get("grid-column"), "2");
   assert.equal(skills.get("grid-row"), "1 / span 6");
