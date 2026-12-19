@@ -109,12 +109,22 @@ test("UX-RESP-01: media queries never match portrait phones and split the other 
 
 test("UX-RESP-01: tablet and desktop unlock the 430 px caps", () => {
   const page = ruleFor("wide", ".page");
-  assert.equal(page.get("max-width"), "var(--sx-resp-page-max)");
+  assert.equal(page.get("max-width"), "none");
   assert.match(page.get("min-height"), /100dvh/);
+  for (const selector of [".page > .topbar", ".app-layout > .content"]) {
+    const inset = ruleFor("wide", selector);
+    assert.equal(inset.get("padding-left"), "var(--sx-resp-pad-left)", selector);
+    assert.equal(inset.get("padding-right"), "var(--sx-resp-pad-right)", selector);
+  }
+  const wideVars = ruleFor("wide", "");
+  assert.match(wideVars.get("--sx-resp-pad-left"), /env\(safe-area-inset-left\).*calc\(\(100% - var\(--sx-resp-page-max\)\) \/ 2\)/);
+  assert.match(wideVars.get("--sx-resp-pad-right"), /env\(safe-area-inset-right\).*calc\(\(100% - var\(--sx-resp-page-max\)\) \/ 2\)/);
   const tabs = ruleFor("wide", ".content > nav.tabs");
   assert.equal(tabs.get("position"), "static");
   assert.equal(tabs.get("max-width"), "none");
   assert.equal(tabs.get("transform"), "none");
+  assert.equal(tabs.get("flex-direction"), "row");
+  assert.equal(tabs.get("max-height"), "none");
   assert.equal(ruleFor("wide", "").get("--sx-resp-page-max"), "900px");
   assert.equal(ruleFor("desktop", "").get("--sx-resp-page-max"), "1520px");
   const footer = ruleFor("wide", ".combat-primary-footer");
@@ -138,8 +148,15 @@ test("UX-RESP-01: combat shell has explicit columns for tablet, wide landscape p
   const land2 = ruleFor("land2", ".sara-combat-shell");
   assert.equal(land2.get("grid-template-columns"), tablet.get("grid-template-columns"));
   const desktop = ruleFor("desktop", ".sara-combat-shell");
-  assert.equal(desktop.get("grid-template-columns"), "minmax(200px, 220px) minmax(0, 1fr) minmax(230px, 260px)");
-  assert.match(desktop.get("grid-template-areas"), /"budget phase status"/);
+  assert.equal(desktop.get("grid-template-columns"), "minmax(200px, 220px) minmax(0, 1fr)");
+  assert.deepEqual(desktop.get("grid-template-areas").match(/"[^"]+"/g), [
+    '"heading heading"', '"resources resources"', '"status status"',
+    '"budget phase"', '"navigation phase"', '"turn phase"', '"pending pending"',
+  ]);
+  assert.equal(desktop.get("grid-template-rows"), "auto auto auto max-content max-content minmax(0, 1fr) auto");
+  for (const selector of [".sara-combat-shell [data-sara-home-hud]", ".sara-combat-shell [data-sara-combat-status]"]) {
+    assert.equal(ruleFor("desktop", selector).get("max-width"), "760px", selector);
+  }
 });
 
 test("UX-RESP-01: desktop profile uses two columns and card lists use two columns", () => {
@@ -156,8 +173,10 @@ test("UX-RESP-01: desktop profile uses two columns and card lists use two column
   for (const selector of ["#inventoryPanel .inventory-list", "#spellsPanel .spell-grid", "#lorePanel .lore-note-cards"]) {
     assert.match(ruleFor("desktop", selector).get("grid-template-columns"), /^repeat\(2, minmax\(0, 1fr\)\)$/, selector);
   }
-  const tabs = ruleFor("desktop", ".content > nav.tabs .tab-btn");
-  assert.match(tabs.get("flex"), /190px/);
+  const tabButtons = ruleFor("desktop", ".content > nav.tabs .tab-btn");
+  assert.equal(tabButtons.get("flex"), "1 1 0");
+  assert.equal(tabButtons.get("max-width"), "190px");
+  assert.equal(ruleFor("desktop", ".content > nav.tabs").get("flex-wrap"), "nowrap");
 });
 
 test("UX-RESP-01: landscape phone gets a left rail, compact header and shifted footer", () => {
