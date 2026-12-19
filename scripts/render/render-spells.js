@@ -10,6 +10,7 @@ import {
   renderSpellCombatStats,
   getSpellGeometryFactItem,
 } from "./shared/spell-card.js";
+import { usesSheetShell } from "../characters.js";
 import { buildCharacterSpellCollections } from "../selectors/spellcasting.js";
 import {
   formatSpellSave,
@@ -346,7 +347,9 @@ function renderSpellSection(title, spells, emptyText, options = {}) {
     <section class="panel-section panel-section--spells">
       <div class="section-heading-row">
         <div>
-          <h2 class="section-title">${escapeHtml(title)}</h2>
+          ${usesSheetShell(cardOptions.characterId, "sheet")
+            ? `<header class="head sara-tab-heading"><h2 class="section-title">${escapeHtml(title)}</h2></header>`
+            : `<h2 class="section-title">${escapeHtml(title)}</h2>`}
           ${
             options.subtitle
               ? `<p class="section-subtitle">${escapeHtml(options.subtitle)}</p>`
@@ -422,7 +425,9 @@ export function renderSpells(root, character, derived) {
     <section class="panel-section panel-section--spells">
       <div class="section-heading-row">
         <div>
-          <h2 class="section-title">Магия</h2>
+          ${usesSheetShell(character.profile?.id, "sheet")
+            ? `<header class="head sara-tab-heading"><h2 class="section-title">Магия</h2></header>`
+            : `<h2 class="section-title">Магия</h2>`}
           <p class="section-subtitle">
             Сл спасброска: ${escapeHtml(derived?.spellSaveDc ?? "—")},
             атака заклинанием: ${escapeHtml(formatSigned(derived?.spellAttackBonus ?? 0))}

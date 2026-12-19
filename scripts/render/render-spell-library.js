@@ -16,6 +16,7 @@ import {
   buildCharacterSpellCollections,
   getCharacterSpellLibrary,
 } from "../selectors/spellcasting.js";
+import { usesSheetShell } from "../characters.js";
 
 
 function sortSpells(spells) {
@@ -280,7 +281,9 @@ function renderToolbar(character) {
   return `
     <div class="section-heading-row">
       <div>
-        <h2 class="section-title">Библиотека заклинаний</h2>
+        ${usesSheetShell(character.profile?.id, "sheet")
+          ? `<header class="head sara-tab-heading"><h2 class="section-title">Библиотека заклинаний</h2></header>`
+          : `<h2 class="section-title">Библиотека заклинаний</h2>`}
         <p class="section-subtitle">
           Заговоры: ${escapeHtml(collections.counts.cantrips)} всего, ${escapeHtml(collections.counts.classCantrips)}/${escapeHtml(collections.limits.classCantrips)} классовых; известных заклинаний: ${escapeHtml(collections.counts.knownSpells)}/${escapeHtml(collections.limits.knownSpells)}.
           ${collections.counts.classCantrips > collections.limits.classCantrips || collections.counts.knownSpells > collections.limits.knownSpells
