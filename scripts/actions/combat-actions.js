@@ -23,6 +23,7 @@ import {
 } from "../combat/seeking-history.js";
 import { readIncomingEventReceipt } from "./incoming-event.js";
 import { hasCapability } from "../characters.js";
+import { getAttacksPerAction } from "../rules/combat-core.js";
 
 const SAVE_ABILITIES = Object.freeze({
   "ll-monk:empowered-strike": "strength",
@@ -202,7 +203,7 @@ export function getUsedAttackSlots(sequence) {
 
 export function getSaraAttackCount(character, kind = "attack-action") {
   const level = Number(character?.profile?.level ?? 1);
-  if (kind === "attack-action") return level >= 5 ? 2 : 1;
+  if (kind === "attack-action") return getAttacksPerAction(character);
   if (kind === "flurry") return level >= 17 ? 3 : 2;
   if (kind === "reaction-unarmed") return level >= 17 ? 2 : 1;
   return 1;

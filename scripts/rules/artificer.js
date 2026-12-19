@@ -246,7 +246,6 @@ export function getArtificerDerived(character) {
     preparedCount,
     preparedFreeCount: preparedLimit == null ? null : Math.max(0, preparedLimit - preparedCount),
     unsupportedLevel,
-    attacksPerAttackAction: level >= 5 ? 2 : 1,
     artificer: {
       preparedLimit,
       preparedCount,
