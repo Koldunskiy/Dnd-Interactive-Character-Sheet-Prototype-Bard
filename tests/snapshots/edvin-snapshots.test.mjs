@@ -12,6 +12,7 @@ import {
 } from "../../scripts/render/render-infusions.js";
 import { isSaraUxV12, setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 import { usesSheetShell } from "../../scripts/characters.js";
+import { getClassResources } from "../../scripts/classes/registry.js";
 import { findBlocks } from "../helpers/css-blocks.mjs";
 
 function renderEdvinProfileMarkup(character, derived) {
@@ -101,9 +102,9 @@ test("Edvin profile, header and infusions UI snapshots", async () => {
       card.match(/Настройка:<\/strong> (.*?)<\/p>/)?.[1] ?? null,
       card.match(/Статус:<\/strong> (.*?)<\/p>/)?.[1] ?? null,
     ]);
-  const resourcesMarkup = infusionMarkup.match(/<section class="artificer-infusions__resources"[\s\S]*?<\/section>/)?.[0] ?? "";
-  const resourceValues = [...resourcesMarkup.matchAll(/<strong aria-live="polite">(.*?)<\/strong>/g)]
-    .map(([, value]) => value);
+  assert.doesNotMatch(infusionMarkup, /artificer-infusions__resources/);
+  const resourceValues = getClassResources("artificer", character, derived)
+    .map((resource) => `${resource.current} / ${resource.max}`);
   const v12Css = await readFile(new URL("../../styles/sara-ux-v12.css", import.meta.url), "utf8");
   const prefix = "body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 ";
   const resourceButtons = findBlocks(v12Css, [".artificer-resource__controls button"], prefix);
