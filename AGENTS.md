@@ -43,8 +43,10 @@
 - Модули `scripts/workspace/*.js` не должны создавать циклические локальные импорты; импорты идут только к более ранним workspace-слоям.
 - Правила находятся в `scripts/rules/`: `core.js` и `reference.js`.
 - Сборщики данных находятся в `tools/data-build/`.
-- Печатные листы находятся в `tools/print-sheets/`.
+- Печатные листы (PDF) создаются генераторами из `tools/data-build/` в `tools/print-sheets/`; каталог не отслеживается Git (`tools/**/*.pdf` в `.gitignore`).
 - Telegram-интеграция находится в `integrations/telegram/`.
+- Завершённые рабочие пакеты находятся в `docs/archive/`, старые эталоны оформления - в `design/archive/`; действующий эталон `design/sara-unified-template-v11.html` остаётся на месте.
+- Файл `.assetsignore` в корне задаёт, что не публикуется на Cloudflare; при добавлении в корень каталога с рантайм-файлами приложения его нужно проверить.
 
 ## UX-V11 для Сары
 

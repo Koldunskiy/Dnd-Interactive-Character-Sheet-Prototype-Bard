@@ -1,4 +1,4 @@
-/* Sara UX v10: CSS эталона design/sara-unified-template-v10.html. Все селекторы под body.sara-ux.sara-ux.sara-ux. Не править вручную без правки эталона. */
+/* Sara UX v10: CSS эталона design/archive/sara-unified-template-v10.html. Все селекторы под body.sara-ux.sara-ux.sara-ux. Не править вручную без правки эталона. */
 
 body.sara-ux.sara-ux.sara-ux,body.sara-ux.sara-ux.sara-ux *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body.sara-ux.sara-ux.sara-ux{margin:0;background:var(--bg-deep);color:var(--sx-text);font:16px/1.4 system-ui,sans-serif;}
