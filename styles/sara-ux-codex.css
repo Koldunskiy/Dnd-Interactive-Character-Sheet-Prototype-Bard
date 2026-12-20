@@ -310,3 +310,54 @@ body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tab-btn__lab
 body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 {
   --sx-head-h: 0px;
 }
+
+/* ---------- кнопка «наверх» ---------- */
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .scroll-top {
+  --scroll-top-base: 72px;
+  position: fixed;
+  z-index: 90;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: max(calc(var(--scroll-top-base) + env(safe-area-inset-bottom)), calc(var(--scroll-top-lift, 0px) + 12px));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--sx-accent) 40%, var(--sx-line));
+  border-radius: 12px;
+  background: var(--sx-card);
+  color: var(--sx-accent);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity var(--sx-t2, 200ms), transform var(--sx-t2, 200ms), visibility 0s linear var(--sx-t2, 200ms);
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .scroll-top[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .scroll-top svg {
+  width: 22px;
+  height: 22px;
+}
+@media (min-width: 700px) and (min-height: 501px) {
+  body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .scroll-top {
+    --scroll-top-base: 24px;
+    right: calc(24px + env(safe-area-inset-right));
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .scroll-top {
+    --scroll-top-base: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .scroll-top {
+    transition: none;
+  }
+}
