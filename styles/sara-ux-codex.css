@@ -1,0 +1,308 @@
+/* UX-VIS-01: оформление «Эпический кодекс». Только CSS, разметка и логика не меняются.
+   Селекторы с повышенной специфичностью (6 x sara-ux): файл подключается перед sara-ux-v12.css,
+   чтобы порядок последних трёх файлов (v12, rest, responsive) не менялся, и всё равно перекрывает их. */
+
+:root {
+  --cx-serif: "Cormorant Garamond", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+
+.page[data-shell="sheet"]:not([data-sara-theme]) {
+  --sara-surrounding: var(--bg-deep);
+  --sara-background: var(--bg);
+  --sara-card: var(--surface);
+  --sara-control: var(--bg-deep);
+  --sara-border: var(--line);
+  --sara-text: var(--text);
+  --sara-muted: var(--muted);
+  --sara-accent: var(--accent);
+  --sara-selected: var(--selected-surface);
+  --sara-warm: var(--accent-secondary);
+  --sara-error: var(--error);
+  --sara-error-surface: var(--error-surface);
+}
+.page[data-shell="sheet"]:not([data-sara-theme]) .sara-combat-shell {
+  --sara-bg: var(--bg);
+  --sara-surround: var(--bg-deep);
+  --sara-panel: var(--surface);
+  --sara-field: var(--bg-deep);
+  --sara-line: var(--line);
+  --sara-ink: var(--text);
+  --sara-muted: var(--muted);
+  --sara-accent: var(--accent);
+  --sara-active: var(--selected-surface);
+}
+body:has(.page[data-shell="sheet"]:not([data-sara-theme])) .sara-task-dock {
+  --sara-background: var(--bg);
+  --sara-card: var(--surface);
+  --sara-control: var(--bg-deep);
+  --sara-border: var(--line);
+  --sara-text: var(--text);
+  --sara-muted: var(--muted);
+  --sara-accent: var(--accent);
+  --sara-selected: var(--selected-surface);
+  --sara-warm: var(--accent-secondary);
+  --sara-error: var(--error);
+  --sara-error-surface: var(--error-surface);
+}
+
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar.card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 10px;
+  border-color: color-mix(in srgb, var(--sx-accent) 38%, var(--sx-line));
+  background-image: none;
+  box-shadow: none;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #heroName {
+  font-family: var(--cx-serif);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: .01em;
+  color: var(--text-strong, var(--sx-text));
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-head__tags .tag {
+  letter-spacing: .03em;
+  color: var(--sx-muted);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--sx-accent) 38%, var(--sx-line));
+  border-radius: 3px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .card:not(.topbar):not(.tabs),
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__tile,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-stat-card {
+  border-radius: 8px;
+  border-color: color-mix(in srgb, var(--sx-accent) 22%, var(--sx-line));
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .card h2,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .panel-section h2,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-app-head__title h2 {
+  font-family: var(--cx-serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--sx-accent);
+}
+
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource-heading strong,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__tile strong,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-stat-card .stat,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-stat-card strong,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-value,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .ability-card-score {
+  font-family: var(--cx-serif);
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--sx-accent2, var(--sx-accent));
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource-heading strong { font-size: 30px; line-height: 1; }
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__tile strong { font-size: 26px; line-height: 1.05; }
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__track {
+  height: 8px;
+  border-radius: 0;
+  border: 1px solid color-mix(in srgb, var(--sx-accent) 35%, var(--sx-line));
+  padding: 1px;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__fill { border-radius: 0; }
+
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .btn,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .qbtn,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-command-grid button {
+  border-radius: 6px;
+  letter-spacing: .02em;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .btn--primary,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .btn.primary,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 button.primary,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 button.gold {
+  background: var(--sx-accent);
+  border-color: var(--sx-accent);
+  color: var(--sx-on-accent);
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-card { border-radius: 6px; }
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-value { font-size: 20px; }
+
+@media (min-width: 900px) {
+  body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #heroName { font-size: 44px; }
+}
+
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-head__ava {
+  box-shadow: 0 0 0 1.5px var(--sx-accent);
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-head__ava .cam {
+  width: 22px;
+  height: 22px;
+  right: -2px;
+  bottom: -2px;
+  background: var(--sx-bg);
+  border: 1px solid var(--sx-line);
+  color: var(--sx-muted);
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-head__ava .cam svg {
+  width: 12px;
+  height: 12px;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .rest-menu__summary,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .service-menu__summary {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--sx-accent) 40%, var(--sx-line));
+  background: transparent;
+  color: var(--sx-accent);
+  box-shadow: none;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .rest-menu__summary svg {
+  width: 22px;
+  height: 22px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  margin: 0 0 8px;
+  border: 1px solid var(--sx-line);
+  border-radius: 14px;
+  background: var(--sx-card);
+  box-shadow: inset 3px 0 0 var(--sx-primary2, var(--sx-accent));
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-card-header,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-card-header,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-card-heading,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-card-heading,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-badges,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-badges {
+  display: contents;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-card-title,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-card-title {
+  order: 1;
+  flex: 1 1 100%;
+  margin: 0 0 2px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-strong, var(--sx-text));
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-badge,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-badge {
+  order: 2;
+  flex: 0 1 auto;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--sx-line);
+  background: var(--sx-card);
+  color: var(--sx-muted);
+  font-size: 12px;
+  line-height: 1.25;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-card-compact-meta,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-card-compact-meta,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-card-summary,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-card-summary {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--sx-muted);
+  font-size: 12.5px;
+  font-style: normal;
+  line-height: 1.4;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-card-compact-meta,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-card-compact-meta { order: 3; margin-top: 4px; }
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-card-summary,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-card-summary { order: 4; }
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-card-original,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-card-original {
+  order: 5;
+  flex: 1 1 100%;
+  font-size: 12px;
+  color: var(--sx-muted);
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-card-original summary,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-card-original summary { min-height: 0; padding: 0; font-size: 12px; }
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-card-footer,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-card-footer {
+  order: 6;
+  flex: 1 1 100%;
+  margin-top: 4px;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-card-footer-actions,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-card-footer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-apply-btn,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-apply-btn {
+  flex: 0 1 auto;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid var(--sx-accent);
+  background: color-mix(in srgb, var(--sx-accent) 14%, transparent);
+  color: var(--text-strong, var(--sx-text));
+  font-weight: 700;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-card-toggle,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-card-toggle {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--sx-muted);
+  font-size: 13px;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card .spell-card-expandable,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card .spell-card-expandable {
+  order: 7;
+  flex: 1 1 100%;
+}
+
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 * {
+  text-shadow: none;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .card,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .info-card,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .feature-card,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .resource-card,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-stat-card,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .ability-card,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__resource,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__tile,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .profile-skill-card {
+  background-image: none;
+  box-shadow: none;
+}
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .spell-card *,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .spell-card * {
+  background-image: none;
+  box-shadow: none;
+  text-shadow: none;
+  filter: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tab-btn__label {
+  letter-spacing: .06em;
+}
