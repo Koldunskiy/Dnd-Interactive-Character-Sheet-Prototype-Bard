@@ -7,6 +7,7 @@ import {
   setConfirmationMode,
   withConfirmationGrant,
 } from "./ui/confirm-sheet.js";
+import { bindHeaderMenus, isRestAction, resolveRestInvoker } from "./ui/header-menus.js";
 import {
   getState,
   subscribe,
@@ -306,9 +307,10 @@ function bindActionButtons(root = document) {
       const target = event.currentTarget;
       if (!isActiveSheetTarget(target)) return;
       const action = target.dataset.action;
+      const restInvoker = isRestAction(action) ? resolveRestInvoker(target) : target;
       if (["short-rest", "long-rest"].includes(action) &&
           getClassModule(getState().profile?.id) === "monk") {
-        const opened = openSaraBattleCommand("completed-rest", target, {
+        const opened = openSaraBattleCommand("completed-rest", restInvoker, {
           restKind: action === "short-rest" ? "short" : "long",
         });
         if (!opened.ok) showPersistenceWarning(`Задачу отдыха нельзя открыть: ${opened.reason}`);
@@ -1648,6 +1650,7 @@ function initApp() {
     setConfirmationMode("sheet");
   }
   bindAppControls();
+  bindHeaderMenus();
   const preferences = readAppPreferences();
   if (preferences.status === "loaded" && preferences.preferences.lastCharacterId) {
     selectCharacter(preferences.preferences.lastCharacterId);
