@@ -33,12 +33,12 @@
 - Зарегистрированы Аурелия, Сара Веларис и Эдвин Хольт. Эдвин использует тему `steel-brass`.
 - Нового персонажа следует добавлять по шаблону `docs/character-template.md`.
 
-- `data/` содержит 8 рабочих JS-модулей данных: `character.js`, `sara.js`, `sara-lore.js`, `monk-techniques.js`, `monk-support-spells.js`, `spell-library.js`, `bard-spells.generated.js` и `extra-spells.js`.
+- `data/` содержит 10 рабочих JS-модулей данных: `character.js`, `sara.js`, `edvin.js`, `sara-lore.js`, `monk-techniques.js`, `monk-support-spells.js`, `artificer-spells.js`, `spell-library.js`, `bard-spells.generated.js` и `extra-spells.js`.
 - Исходный и сгенерированный файлы заклинаний барда находятся в `tools/data-build/bard_spells_parsed.json` и `data/bard-spells.generated.js`.
 
 ## Стили
 
-- В каталоге `styles/` находится 39 CSS-файлов.
+- В каталоге `styles/` находится 40 CSS-файлов.
 - Порядок подключения базовых и Sara UX файлов в `index.html`: `fonts.css`, `tokens.css`, `reset.css`, `layout.css`, `components.css`, `tabs.css`, `profile.css`, `melee.css`, `spells.css`, `spell-library.css`, `inventory.css`, `utilities.css`, `responsive.css`, `characters.css`, `techniques.css`, `battle-console.css`, `action-workspace.css`, `theme-surfaces.css`, `sara-ui.css`, `preview-03.css`, `sara-ux-v10.css`, `sara-ux-bridge.css`, `sara-ux-lore.css`, `sara-ux-inventory.css`, `sara-ux-profile.css`, `sara-ux-techniques.css`, `sara-ux-combat.css`, `sara-ux-workspace.css`, затем UX-V11 `sara-ux-icons.css`, `sara-ux-motion.css`, `sara-ux-v11-combat.css`, `sara-ux-v11-profile.css`, `sara-ux-v11-attack.css`, `sara-ux-v11-commands.css`, `sara-ux-v11-tabs.css`, затем `sara-ux-codex.css`, затем `sara-ux-grimoire.css`, затем `sara-ux-v12.css`, `sara-ux-rest.css`, `sara-ux-responsive.css`.
 - Правила оформления Sara UX-V11 включаются флагом `<body class="sara-ux sx-v11">`; флаг ставится и снимается вместе с `sara-ux` функцией `syncSaraUxClass` в `scripts/app.js` только для `sara-velaris`.
 - Откат UX-V11 выполняется одним отключением переключателя `document.body.classList.toggle("sx-v11", ...)` в `syncSaraUxClass`; существующие Sara UX-V10 стили остаются прежними.
@@ -63,9 +63,11 @@
 - `tools/prepare-web.mjs` остаётся в `tools/`.
 - `tools/get-fonts.ps1` остаётся в `tools/`.
 - `tools/data-build/` содержит Python-сборщики карточек и библиотек заклинаний.
-- `tools/print-sheets/` содержит PDF-листы и печатные карточки.
+- `tools/print-sheets/` создаётся генераторами из `tools/data-build/` при запуске; PDF не коммитятся (`tools/**/*.pdf` в `.gitignore`).
 - `integrations/telegram/` содержит Telegram-интеграцию и её README.
 - Публикация web-копии выполняется без изменения рабочей структуры приложения в `scripts/`, `styles/`, `data/` и `index.html`.
+- `.assetsignore` в корне исключает из раздачи Cloudflare (`wrangler.jsonc`, `assets.directory: "."`) всё, что не нужно приложению в рантайме: `tests/`, `tools/`, `docs/`, `design/`, `android/`, `integrations/`, `.github/` и служебные файлы корня. Приложению нужны только `index.html`, `bardfav.png`, `scripts/`, `styles/`, `data/` и `assets/`.
+- `docs/archive/` хранит завершённые рабочие пакеты (`docs/archive/ux-v11/`), `design/archive/` хранит старые эталоны оформления. Действующий эталон `design/sara-unified-template-v11.html` остаётся в `design/`: его читает `tests/ui/sara-v11-foundation.test.mjs`.
 
 ## Известные структурные проблемы
 
