@@ -8,6 +8,7 @@ import {
   withConfirmationGrant,
 } from "./ui/confirm-sheet.js";
 import { bindHeaderMenus, isRestAction, resolveRestInvoker } from "./ui/header-menus.js";
+import { bindScrollTop } from "./ui/scroll-top.js";
 import {
   getState,
   subscribe,
@@ -1649,6 +1650,7 @@ function initApp() {
   if (typeof document !== "undefined" && document.body && !isConfirmationTestMode()) {
     setConfirmationMode("sheet");
   }
+  bindScrollTop();
   bindAppControls();
   bindHeaderMenus();
   const preferences = readAppPreferences();

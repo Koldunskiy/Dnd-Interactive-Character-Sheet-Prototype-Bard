@@ -44,6 +44,7 @@
 - Откат UX-V11 выполняется одним отключением переключателя `document.body.classList.toggle("sx-v11", ...)` в `syncSaraUxClass`; существующие Sara UX-V10 стили остаются прежними.
 - Иконки для новых шаблонов централизованы в `scripts/render/icons.js`; имя неизвестной иконки считается ошибкой модуля.
 - Иконки `swords`, `shield`, `scroll`, `d20`, `heart`, `bag` переопределены картой `ICON_OVERRIDES` в `scripts/render/icons.js`; `ICON_PATHS` остаётся дословной копией шаблона. Файл `styles/sara-ux-codex.css` использует повышенную специфичность (6 x sara-ux) и подключается перед `sara-ux-v12.css`.
+- Шапка листа не липкая: правило `position: sticky` в `sara-ux-bridge.css` перекрыто в `sara-ux-codex.css`; там же `--sx-head-h` обнулён на `body`. Кнопка «наверх» (`scripts/ui/scroll-top.js`, разметка `[data-scroll-top]` в `index.html`) стилизована в `sara-ux-codex.css`.
 
 ## Отложено
 

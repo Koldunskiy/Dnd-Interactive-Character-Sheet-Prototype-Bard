@@ -45,6 +45,11 @@ function bindCompactHeader() {
   const update = () => {
     const topbar = document.querySelector(".topbar");
     if (!topbar) return;
+    if (window.getComputedStyle(topbar).position !== "sticky") {
+      compact = false;
+      topbar.removeAttribute("data-compact");
+      return;
+    }
     const y = window.scrollY ?? 0;
     compact = nextCompactState(compact, y);
     topbar.toggleAttribute("data-compact", compact);
