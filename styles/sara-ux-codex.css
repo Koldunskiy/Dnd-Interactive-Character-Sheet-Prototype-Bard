@@ -47,8 +47,7 @@ body:has(.page[data-shell="sheet"]:not([data-sara-theme])) .sara-task-dock {
 
 body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar.card {
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
+  top: auto;
   border-radius: 10px;
   border-color: color-mix(in srgb, var(--sx-accent) 38%, var(--sx-line));
   background-image: none;
@@ -305,4 +304,9 @@ body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel 
 
 body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tab-btn__label {
   letter-spacing: .06em;
+}
+
+/* ---------- шапка не липкая: уезжает вместе с контентом, липкие блоки считают от верха экрана ---------- */
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 {
+  --sx-head-h: 0px;
 }

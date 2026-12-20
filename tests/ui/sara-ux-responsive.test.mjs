@@ -169,8 +169,8 @@ test("UX-RESP-01: desktop profile uses two columns and card lists use two column
   assert.equal(skills.get("grid-column"), "2");
   assert.equal(skills.get("grid-row"), "1 / span 6");
   const abilities = ruleFor("desktop", '#profilePanel .main > [data-sara-key="profile-abilities"]');
-  assert.equal(abilities.get("position"), "sticky");
-  assert.match(abilities.get("top"), /--sx-head-h/);
+  assert.equal(abilities.has("position"), false);
+  assert.equal(abilities.has("top"), false);
   for (const selector of ["#inventoryPanel .inventory-list", "#spellsPanel .spell-grid", "#lorePanel .lore-note-cards"]) {
     assert.match(ruleFor("desktop", selector).get("grid-template-columns"), /^repeat\(2, minmax\(0, 1fr\)\)$/, selector);
   }

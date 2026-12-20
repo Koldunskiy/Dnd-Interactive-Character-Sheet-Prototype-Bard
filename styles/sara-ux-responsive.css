@@ -214,8 +214,6 @@
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main > [data-sara-key="profile-abilities"] {
     grid-column: 1;
     grid-row: 5 / span 2;
-    position: sticky;
-    top: calc(var(--sx-head-h, 0px) + 12px);
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main > [data-sara-key="profile-skills"] {
