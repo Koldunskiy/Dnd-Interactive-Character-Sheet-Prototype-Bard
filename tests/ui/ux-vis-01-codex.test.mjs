@@ -30,11 +30,12 @@ test("UX-VIS-01: icon overrides do not touch the verbatim ICON_PATHS contract", 
   assert.throws(() => icon("unknown"), /Unknown icon/);
 });
 
-test("UX-VIS-01: codex stylesheet sits right before sara-ux-v12.css and the last three links stay in order", () => {
+test("UX-VIS-01: codex stylesheet sits right before sara-ux-grimoire.css and sara-ux-v12.css and the last three links stay in order", () => {
   assert.equal(links.filter((name) => name === "sara-ux-codex.css").length, 1);
   const index = links.indexOf("sara-ux-codex.css");
   assert.equal(links[index - 1], "sara-ux-v11-tabs.css");
-  assert.equal(links[index + 1], "sara-ux-v12.css");
+  assert.equal(links[index + 1], "sara-ux-grimoire.css");
+  assert.equal(links[index + 2], "sara-ux-v12.css");
   assert.deepEqual(links.slice(-3), ["sara-ux-v12.css", "sara-ux-rest.css", "sara-ux-responsive.css"]);
 });
 
