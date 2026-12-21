@@ -515,6 +515,19 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 .combat-home-task h2 { margin: 0 2px 4px; fo
 body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row { border-left: 3px solid var(--sx-accent); }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row:disabled { border-left-color: var(--sx-line); opacity: .6; }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row > em { padding: 2px 8px; border: 1px solid var(--sx-line); border-radius: 8px; background: var(--sx-card2); }
+/* UX-FIX-ATTACK-BTN-01: карточка «Атаковать» не должна закрашиваться сплошным акцентом общего button.primary */
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-home-action.battle-home-action--primary:not(:disabled) {
+  background: linear-gradient(110deg, var(--sx-sel), var(--sx-card));
+  border-color: var(--sx-accent);
+  color: var(--sx-text);
+  font-weight: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+/* UX-FIX-ATTACK-BTN-01: подпись стоимости переносится внутри колонки, а не выходит за рамку кнопки */
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-command-row > em { white-space: normal; overflow-wrap: anywhere; }
+/* UX-FIX-ATTACK-BTN-01: вертикальный зазор между кнопками быстрых команд 9px вместо 6px */
+body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-quick-rolls > button { margin-bottom: 9px; }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-skill-chip { border-top: 2px solid var(--sx-accent); }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .outside-skill-chip strong { color: var(--sx-accent2); }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .battle-unavailable { margin: 8px 0; }
