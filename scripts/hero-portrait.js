@@ -1,6 +1,7 @@
 import { getState as getAppState } from "./state.js";
 import { getAvatarMedia as getCurrentAvatarMedia, getMediaKind as getAvatarMediaKind } from "./portrait-avatar.js";
 import { openPortraitEditor as openEditor } from "./portrait-editor.js";
+import { readPortraitViewRaw } from "./portrait-view.js";
 
 export function getState() {
   return getAppState();
@@ -45,6 +46,111 @@ export function buildMedia(media) {
   return image;
 }
 
+const HERO_FRAME_ASPECT = 3 / 4;
+const CLASS_TAIL = /\s*\(.*\)\s*$/;
+
+function clampNumber(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function percent(value) {
+  return `${Number(value.toFixed(3))}%`;
+}
+
+export function clampHeroView(view, aspect = HERO_FRAME_ASPECT) {
+  const ratio = Number.isFinite(Number(aspect)) && Number(aspect) > 0
+    ? Number(aspect) : HERO_FRAME_ASPECT;
+  const scale = clampNumber(Number(view?.scale) || 1, 1, 3);
+  const widthFactor = Math.max(ratio / HERO_FRAME_ASPECT, 1) * scale;
+  const heightFactor = Math.max(HERO_FRAME_ASPECT / ratio, 1) * scale;
+  const limitX = Math.max(0, (widthFactor - 1) * 50);
+  const limitY = Math.max(0, (heightFactor - 1) * 50);
+  return {
+    scale,
+    x: clampNumber(Number(view?.x) || 0, -limitX, limitX) || 0,
+    y: clampNumber(Number(view?.y) || 0, -limitY, limitY) || 0,
+    widthPercent: Number((widthFactor * 100).toFixed(3)),
+    heightPercent: Number((heightFactor * 100).toFixed(3)),
+  };
+}
+
+export function applyHeroView(media, view, aspect = HERO_FRAME_ASPECT) {
+  if (!media?.style) return null;
+  const clean = clampHeroView(view, aspect);
+  media.style.width = percent(clean.widthPercent);
+  media.style.height = percent(clean.heightPercent);
+  media.style.left = percent(50 + clean.x);
+  media.style.top = percent(50 + clean.y);
+  return clean;
+}
+
+function mediaAspect(media) {
+  const width = Number(media?.naturalWidth || media?.videoWidth);
+  const height = Number(media?.naturalHeight || media?.videoHeight);
+  return width > 0 && height > 0 ? width / height : HERO_FRAME_ASPECT;
+}
+
+export function heroCaption(state) {
+  const profile = state?.profile ?? {};
+  const strip = (value) => String(value ?? "").replace(CLASS_TAIL, "").trim();
+  const subclass = String(profile.subclass ?? "").trim();
+  const level = Number(profile.level);
+  return {
+    name: String(profile.name ?? "").trim(),
+    classLine: [strip(profile.className), subclass].filter(Boolean).join(" · "),
+    originLine: [strip(profile.race), strip(profile.background)].filter(Boolean).join(" · "),
+    level: Number.isFinite(level) && level > 0 ? `Уровень ${level}` : "",
+  };
+}
+
+function buildCaption(caption) {
+  if (!caption.name && !caption.classLine && !caption.originLine && !caption.level) return null;
+  const box = document.createElement("div");
+  box.className = "hero-portrait__caption";
+  const add = (tag, className, text) => {
+    if (!text) return;
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    box.append(node);
+  };
+  add("p", "hero-portrait__name", caption.name);
+  add("p", "hero-portrait__line", caption.classLine);
+  add("p", "hero-portrait__line", caption.originLine);
+  add("span", "hero-portrait__level", caption.level);
+  return box;
+}
+
+function buildEditButton(kind, onClick) {
+  const label = kind === "placeholder" ? "Добавить портрет" : "Изменить портрет";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "hero-portrait__tool hero-portrait__tool--edit";
+  button.textContent = label;
+  button.setAttribute("aria-label", label);
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+function buildPauseButton(video) {
+  let paused = false;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "hero-portrait__tool hero-portrait__tool--pause";
+  button.textContent = "Пауза";
+  button.setAttribute("aria-label", "Поставить портрет на паузу");
+  button.setAttribute("aria-pressed", "false");
+  button.addEventListener("click", () => {
+    paused = !paused;
+    if (paused) video.pause?.();
+    else video.play?.()?.catch?.(() => {});
+    button.textContent = paused ? "Играть" : "Пауза";
+    button.setAttribute("aria-label", paused ? "Воспроизвести портрет" : "Поставить портрет на паузу");
+    button.setAttribute("aria-pressed", paused ? "true" : "false");
+  });
+  return button;
+}
+
 const heroPortraitKeys = new WeakMap();
 
 export function renderHeroPortrait(state) {
@@ -56,21 +162,32 @@ export function renderHeroPortrait(state) {
   const kind = getMediaKind(media);
   const src = media?.src ? String(media.src) : "";
   const characterId = state?.profile?.id ?? "";
-  const renderKey = `${characterId}:${kind}:${src}`;
+  const view = readPortraitViewRaw(characterId);
+  const caption = heroCaption(state);
+  const renderKey = [
+    characterId, kind, src, view.x, view.y, view.scale,
+    caption.name, caption.classLine, caption.originLine, caption.level,
+  ].join(":");
   root.dataset.mediaKind = kind;
   root.dataset.renderKey = renderKey;
   if (heroPortraitKeys.get(root) === renderKey) return;
   heroPortraitKeys.set(root, renderKey);
 
+  const openEditorForState = () => openPortraitEditor(characterId, initialOf(state));
+
   const frame = document.createElement("button");
   frame.type = "button";
   frame.className = "hero-portrait__frame";
   frame.setAttribute("aria-label", "Портрет: изменить");
-  frame.addEventListener("click", () => openPortraitEditor(characterId, initialOf(state)));
+  frame.addEventListener("click", openEditorForState);
 
   const built = buildMedia(media);
   if (built) {
     frame.append(built);
+    const reapply = () => applyHeroView(built, view, mediaAspect(built));
+    reapply();
+    built.addEventListener?.("load", reapply);
+    built.addEventListener?.("loadedmetadata", reapply);
   } else {
     const placeholder = document.createElement("span");
     placeholder.className = "hero-portrait__placeholder";
@@ -78,7 +195,13 @@ export function renderHeroPortrait(state) {
     placeholder.setAttribute("aria-hidden", "true");
     frame.append(placeholder);
   }
-  root.replaceChildren(frame);
+
+  const children = [frame];
+  const captionBox = buildCaption(caption);
+  if (captionBox) children.push(captionBox);
+  children.push(buildEditButton(kind, openEditorForState));
+  if (kind === "video" && built) children.push(buildPauseButton(built));
+  root.replaceChildren(...children);
 }
 
 let heroPortraitBound = false;
