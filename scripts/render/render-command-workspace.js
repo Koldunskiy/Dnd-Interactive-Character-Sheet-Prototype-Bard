@@ -47,7 +47,7 @@ function selectField(name, label, options, value = "") {
 
 function renderCommandForm(session, state) {
   const id = session.scenarioId;
-  const die = getDerivedStats(state).monk.martialDieSides;
+  const die = getDerivedStats(state).monk?.martialDieSides ?? null;
   const draft = session.rawInputsByStep?.[session.currentStepKey] ?? {};
   const number = (name, label, min = 1, max = null) =>
     numberField(name, label, min, max, draft[name] ?? "");
@@ -121,7 +121,7 @@ function renderCommandForm(session, state) {
       ${number("damage", "Полученный урон", 0)}`;
   }
   if (id === "external-healing") {
-    return `<p>Лечение получает Сару как внешний эффект. Ци, действия и предметы не расходуются.</p>
+    return `<p>Внешнее лечение: восстанавливает ХП персонажа. Ци, действия и предметы не расходуются.</p>
       ${number("amount", "Количество полученного лечения", 0)}
       <section class="workspace-entry-result" aria-live="polite">
         <span class="workspace-attack-result__label">Предпросмотр ХП</span>
@@ -740,7 +740,7 @@ export function renderCommandWorkspace(session, state) {
       <p>${escapeHtml(stepLabel)}</p></div>
     <div class="workspace-resources">
       <span>ХП <b data-workspace-hp>${state.combat?.hp?.current ?? "—"}/${derived.maxHitPoints}</b></span>
-      <span>Ци <b data-workspace-ki>${state.combat?.ki?.current ?? "—"}</b></span>
+      ${Number.isInteger(state.combat?.ki?.current) ? `<span>Ци <b data-workspace-ki>${state.combat.ki.current}</b></span>` : ""}
     </div>`;
   const body = session.currentStep === "confirm-close"
     ? `<section class="workspace-close-confirmation">
