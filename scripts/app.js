@@ -31,6 +31,7 @@ import { ensureCharacterLoaded, listCharacterChoices } from "./character-registr
 import { loadCharacterState } from "./storage.js";
 import { getDerivedStats } from "./derived-stats.js";
 import { renderPortraitMedia, initPortraitControls, resetPortraitForCharacter } from "./media.js";
+import { bindHeroPortrait, renderHeroPortrait } from "./hero-portrait.js";
 
 import { renderHeader } from "./render/render-header.js";
 import { getSaraHudModel, updateSaraHudRegion, renderSaraEndBattleButton } from "./render/sara-hud.js";
@@ -331,6 +332,21 @@ function bindActionButtons(root = document) {
         toggleProfileEditing(getState().profile?.id);
         renderProfilePanels(getState(), getDerivedStats(getState()));
         bindUi(target.closest("#sheetPanel") ?? target.closest("#profilePanel") ?? document);
+        return;
+      }
+      if (action === "open-lore-from-hero") {
+        const page = document.querySelector(".page");
+        if (page) page.dataset.loreFrom = "hero";
+        if (!activeTabsController?.("lore", true)) {
+          if (page) delete page.dataset.loreFrom;
+          showPersistenceWarning("Вкладка «Лор» недоступна.");
+        }
+        return;
+      }
+      if (action === "hero-back") {
+        if (!activeTabsController?.("profile", true)) {
+          showPersistenceWarning("Вкладка «Герой» недоступна.");
+        }
         return;
       }
       if (action === "inventory-quantity-adjust" &&
@@ -893,7 +909,15 @@ function renderSpellLibraryIfNeeded(state, derived) {
   spellLibraryDirty = false;
 }
 
+function syncLoreBackButton(tabId) {
+  const page = document.querySelector(".page");
+  if (tabId !== "lore" && page) delete page.dataset.loreFrom;
+  const button = document.querySelector("[data-action='hero-back']");
+  if (button) button.hidden = !(tabId === "lore" && page?.dataset.loreFrom === "hero");
+}
+
 function handleTabActivation(tabId) {
+  syncLoreBackButton(tabId);
   const state = getState();
   if (getClassModule(state.profile?.id) === "monk") {
     renderSaraTab(tabId, state, getDerivedStats(state));
@@ -951,6 +975,8 @@ function renderApp() {
   renderHeader(state, derived);
   syncThemePreferenceControl(state.profile?.id);
   renderPortraitMedia(state);
+  bindHeroPortrait();
+  renderHeroPortrait(state);
   renderQuickStats(state, derived);
   renderSidebarSummary(state);
 

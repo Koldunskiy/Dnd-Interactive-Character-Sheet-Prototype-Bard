@@ -161,6 +161,35 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+export function truncateHeroStory(text, limit = 280) {
+  const clean = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (clean.length <= limit) return clean;
+
+  const head = clean.slice(0, limit);
+  const sentenceEnd = Math.max(
+    head.lastIndexOf(". "),
+    head.lastIndexOf("! "),
+    head.lastIndexOf("? "),
+  );
+  if (sentenceEnd >= 60) return head.slice(0, sentenceEnd + 1);
+
+  const wordEnd = head.lastIndexOf(" ");
+  if (wordEnd > 0) return `${head.slice(0, wordEnd).trim()}…`;
+  return `${head.trim()}…`;
+}
+
+export function renderHeroStory(summary) {
+  if (!String(summary ?? "").trim()) return "";
+  const story = truncateHeroStory(summary);
+  if (!story) return "";
+  return `
+    <section class="panel-section hero-story" data-sara-key="hero-story">
+      <h3 class="hero-story__title">История</h3>
+      <p class="hero-story__text">${escapeHtml(story)}</p>
+      <button type="button" class="btn hero-story__more" data-action="open-lore-from-hero">Читать полностью</button>
+    </section>`;
+}
+
 function formatSigned(value) {
   if (typeof value !== "number" || Number.isNaN(value)) {
     return "—";
@@ -1079,9 +1108,12 @@ export function renderProfile(root, character, derived, options = {}) {
     </div>` : "";
 
   const editButtonMarkup = `<button type="button" class="btn profile-edit-toggle${editing ? " gold" : ""}" data-action="toggle-profile-edit">${editing ? "Готово" : "Править"}</button>`;
+  const heroStoryMarkup = part === "summary" && (isSara || isShellProfile)
+    ? renderHeroStory(profile.summary)
+    : "";
   const sheetBanner = editing
     ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>${isSara
-      ? "Можно менять исходные значения характеристик, владение спасбросками и навыками; расчёты пересчитываются сразу. Уровень меняется на вкладке «Профиль»."
+      ? "Можно менять исходные значения характеристик, владение спасбросками и навыками; расчёты пересчитываются сразу. Уровень меняется на вкладке «Герой»."
       : "Изменения характеристик пересчитываются сразу."}</div>`
     : "";
   const sheetHeadMarkup = `<div class="head sara-tab-heading" data-sara-key="sheet-heading">
@@ -1097,7 +1129,7 @@ export function renderProfile(root, character, derived, options = {}) {
   const markup = `
     ${!showSummary ? sheetHeadMarkup : isSara ? `<div class="head sara-tab-heading" data-sara-key="profile-heading">
       <div class="sara-profile-heading-text">
-        <h2>Профиль</h2>
+        <h2>${part === "summary" ? "Герой" : "Профиль"}</h2>
         <div class="sub">Монах ${escapeHtml(profile.level ?? "—")} · ${escapeHtml(profile.subclass ?? "Открытая ладонь")}</div>
       </div>
       ${part === "all" ? editButtonMarkup : ""}
@@ -1107,7 +1139,7 @@ export function renderProfile(root, character, derived, options = {}) {
       ${saraStats}
     ` : isShellProfile ? `<div class="head sara-tab-heading" data-sara-key="profile-heading">
       <div class="sara-profile-heading-text">
-        <h2>Профиль</h2>
+        <h2>${part === "summary" ? "Герой" : "Профиль"}</h2>
         <div class="sub">${escapeHtml(profile.className ?? "Бард")} · ${escapeHtml(profile.subclass ?? "")}</div>
       </div>
       ${part === "all" ? editButtonMarkup : ""}
@@ -1165,7 +1197,7 @@ export function renderProfile(root, character, derived, options = {}) {
     ${renderBackgroundDetails(character.backgroundDetails, characterId)}
     ${renderClassFeatures(character.classFeatures, character, derived)}
     `}
-    ${isSara || isShellProfile ? `</div>` : ""}
+    ${isSara || isShellProfile ? `${heroStoryMarkup}</div>` : ""}
   `;
 
   setPanelMarkup(root, markup, characterId);

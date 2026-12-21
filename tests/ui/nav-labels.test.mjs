@@ -23,7 +23,7 @@ for (const button of nav.match(/<button\b[\s\S]*?<\/button>/g) ?? []) {
 }
 
 const EXPECTED_STATIC = {
-  profile: "Профиль",
+  profile: "Герой",
   sheet: "Лист",
   techniques: "Техники",
   spells: "Магия",
