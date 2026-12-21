@@ -44,6 +44,7 @@
   <link rel="stylesheet" href="./styles/sara-ux-v11-profile.css">
   <link rel="stylesheet" href="./styles/sara-ux-v11-attack.css">
   <link rel="stylesheet" href="./styles/sara-ux-v11-commands.css">
+  <link rel="stylesheet" href="./styles/sara-ux-sheet-tab.css">
   <link rel="stylesheet" href="./styles/sara-ux-v11-tabs.css">
   <link rel="stylesheet" href="./styles/sara-ux-codex.css">
   <link rel="stylesheet" href="./styles/sara-ux-grimoire.css">
@@ -169,6 +170,17 @@
 
           <button
             class="tab-btn"
+            data-tab="sheet"
+            type="button"
+            aria-label="Лист"
+            data-tooltip="Лист"
+          >
+            <span class="tab-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 12h7"/><path d="M9 16h7"/></svg></span>
+            <span class="tab-btn__label">Лист</span>
+          </button>
+
+          <button
+            class="tab-btn"
             data-tab="melee"
             type="button"
             aria-label="Бой"
@@ -249,6 +261,10 @@
           <article class="tab-panel is-active card section" data-panel="profile">
             <div id="profilePanel"></div>
             <div class="sara-profile-media-slot" id="saraProfileMediaSlot" hidden></div>
+          </article>
+
+          <article class="tab-panel card section" data-panel="sheet">
+            <div id="sheetPanel"></div>
           </article>
 
           <article class="tab-panel card section" data-panel="melee">

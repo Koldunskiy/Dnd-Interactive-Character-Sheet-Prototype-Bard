@@ -88,11 +88,13 @@ function getProfileDisclosureNodes(characterId) {
   if (usesSheetShell(characterId, "sheet") || isSaraUxV12()) {
     return [
       ...document.querySelectorAll("#profilePanel details[data-profile-disclosure]"),
+      ...document.querySelectorAll("#sheetPanel details[data-profile-disclosure]"),
       ...document.querySelectorAll("#saraProfileMediaSlot details[data-profile-disclosure]"),
     ];
   }
   return [
     ...document.querySelectorAll("#profilePanel details[data-profile-disclosure]"),
+    ...document.querySelectorAll("#sheetPanel details[data-profile-disclosure]"),
     ...document.querySelectorAll(".sidebar details[data-profile-disclosure]"),
   ];
 }
@@ -1005,7 +1007,7 @@ function renderHeroStat(label, value) {
   `;
 }
 
-export function renderProfile(root, character, derived) {
+export function renderProfile(root, character, derived, options = {}) {
   if (!root) return;
 
   if (currentDisclosureCharacterId) {
@@ -1017,6 +1019,9 @@ export function renderProfile(root, character, derived) {
 
   const isSara = getClassModule(characterId) === "monk";
   const isShellProfile = usesSheetShell(characterId, "sheet") || isSaraUxV12();
+  const part = isShellProfile ? (options?.part ?? "all") : "all";
+  const showSummary = part !== "sheet";
+  const showSheet = part !== "summary";
   const editable = Boolean(character.ui?.abilitiesEditable);
   const editing = isProfileEditing(characterId);
   const speedFeet = derived?.monk?.speedFeet ?? character.combat?.speedFeet ??
@@ -1073,15 +1078,31 @@ export function renderProfile(root, character, derived) {
       <div class="hero-stat-card stat"><small>Расследование</small><b>${escapeHtml(derived?.passiveInvestigation ?? "—")}</b></div>
     </div>` : "";
 
+  const editButtonMarkup = `<button type="button" class="btn profile-edit-toggle${editing ? " gold" : ""}" data-action="toggle-profile-edit">${editing ? "Готово" : "Править"}</button>`;
+  const sheetBanner = editing
+    ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>${isSara
+      ? "Можно менять исходные значения характеристик, владение спасбросками и навыками; расчёты пересчитываются сразу. Уровень меняется на вкладке «Профиль»."
+      : "Изменения характеристик пересчитываются сразу."}</div>`
+    : "";
+  const sheetHeadMarkup = `<div class="head sara-tab-heading" data-sara-key="sheet-heading">
+      <div class="sara-profile-heading-text">
+        <h2>Лист</h2>
+        <div class="sub">Характеристики, навыки и умения</div>
+      </div>
+      ${editButtonMarkup}
+    </div>
+    <div class="main${isSara ? "" : " aurelia-profile-shell"}" data-sara-key="sheet-main">
+      ${sheetBanner}`;
+
   const markup = `
-    ${isSara ? `<div class="head sara-tab-heading" data-sara-key="profile-heading">
+    ${!showSummary ? sheetHeadMarkup : isSara ? `<div class="head sara-tab-heading" data-sara-key="profile-heading">
       <div class="sara-profile-heading-text">
         <h2>Профиль</h2>
         <div class="sub">Монах ${escapeHtml(profile.level ?? "—")} · ${escapeHtml(profile.subclass ?? "Открытая ладонь")}</div>
       </div>
-      <button type="button" class="btn profile-edit-toggle${editing ? " gold" : ""}" data-action="toggle-profile-edit">${editing ? "Готово" : "Править"}</button>
+      ${part === "all" ? editButtonMarkup : ""}
     </div>
-    <div class="main">
+    <div class="main${part === "summary" ? " profile-part-summary" : ""}">
       ${editing ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>Можно менять уровень, исходные значения характеристик, владение спасбросками и навыками; расчёты пересчитываются сразу.</div>` : ""}
       ${saraStats}
     ` : isShellProfile ? `<div class="head sara-tab-heading" data-sara-key="profile-heading">
@@ -1089,10 +1110,10 @@ export function renderProfile(root, character, derived) {
         <h2>Профиль</h2>
         <div class="sub">${escapeHtml(profile.className ?? "Бард")} · ${escapeHtml(profile.subclass ?? "")}</div>
       </div>
-      <button type="button" class="btn profile-edit-toggle${editing ? " gold" : ""}" data-action="toggle-profile-edit">${editing ? "Готово" : "Править"}</button>
+      ${part === "all" ? editButtonMarkup : ""}
     </div>
-    <div class="main aurelia-profile-shell">
-      ${editing ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>Изменения характеристик пересчитываются сразу.</div>` : ""}
+    <div class="main aurelia-profile-shell${part === "summary" ? " profile-part-summary" : ""}">
+      ${editing && part === "all" ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>Изменения характеристик пересчитываются сразу.</div>` : ""}
       <div class="stats five">
         <div class="hero-stat-card stat level-stat-card"><span class="stat-icon" aria-hidden="true">${icon("flag")}</span><small>Уровень</small><b>${escapeHtml(profile.level ?? "—")}</b></div>
         <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("shield")}</span><small>КД</small><b>${escapeHtml(derived?.armorClass ?? "—")}</b></div>
@@ -1129,9 +1150,9 @@ export function renderProfile(root, character, derived) {
       </div>
     </section>`}
 
-    ${renderAbilitiesSection(character, derived)}
-    ${renderSkillsSection(character, derived)}
-    ${isSara || isShellProfile ? `
+    ${showSheet ? renderAbilitiesSection(character, derived) : ""}
+    ${showSheet ? renderSkillsSection(character, derived) : ""}
+    ${!showSheet ? "" : isSara || isShellProfile ? `
     <h2>Подробнее</h2>
     ${renderRaceDetails(character.raceDetails, characterId)}
     ${renderBackgroundDetails(character.backgroundDetails, characterId)}
