@@ -599,6 +599,7 @@ export function commitIncomingEvent(context, request, operationId) {
         techniqueResult: applied.result,
       };
     }
+    draft.monk ??= {};
     draft.monk.combatAssistant ??= {
       schemaVersion: 1, activeSequences: [], pendingApplications: [], recentlyCompletedSummaries: [],
     };
