@@ -38,6 +38,8 @@ import {
 } from "../selectors/techniques.js";
 import { session, appInstanceId, createId } from "./session-store.js";
 import { stepKey } from "./session-helpers.js";
+import { getDerivedStats } from "../derived-stats.js";
+import { resolveAttackProfileId } from "../combat/attack-profile-eligibility.js";
 import { getRelevantFingerprint, getSequence, sequenceCurrentForAttack } from "./command-descriptors.js";
 import { canOpenNewSequence } from "./session-queries.js";
 import { render, setStep } from "./view.js";
@@ -257,7 +259,9 @@ export function submitAttack(outcome, button = null) {
   const parsed = parseForm(form);
   const previous = session.rawInputsByStep[session.currentStepKey] ?? {};
   const raw = {
-    profileId: parsed.profileId ?? previous.profileId ?? "unarmed",
+    profileId: parsed.profileId ?? previous.profileId ?? resolveAttackProfileId(
+      session.sequenceKind ?? "attack-action", getDerivedStats(state).attackProfiles, null, state,
+    ),
     rollMode: parsed.rollMode || previous.rollMode || "normal",
     firstD20: parsed.firstD20 ?? previous.firstD20 ?? "",
     secondD20: parsed.secondD20 ?? previous.secondD20 ?? "",

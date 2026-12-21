@@ -10,6 +10,8 @@ const boundHosts = new WeakSet();
 const deferredHostMarkup = new Map();
 let viewportFrame = 0;
 let blurFrame = 0;
+let pointerHoldTarget = null;
+let pointerListenersBound = false;
 
 function getDialog() {
   return document.getElementById("actionWorkspaceRoot");
@@ -142,7 +144,22 @@ function observeActiveHost() {
 
 function bindHost(host) {
   if (!host || boundHosts.has(host)) return;
+  if (!pointerListenersBound && typeof document?.addEventListener === "function") {
+    pointerListenersBound = true;
+    const releasePointerHold = () => {
+      setTimeout(() => {
+        pointerHoldTarget = null;
+        if (activeHost) flushDeferredHostMarkup(activeHost);
+      }, 0);
+    };
+    document.addEventListener("pointerup", releasePointerHold, true);
+    document.addEventListener("pointercancel", releasePointerHold, true);
+  }
+  host.addEventListener("pointerdown", (event) => {
+    pointerHoldTarget = event.target.closest?.("[data-workspace-action]") ?? null;
+  }, true);
   host.addEventListener("click", (event) => {
+    pointerHoldTarget = null;
     const button = event.target.closest("[data-workspace-action]");
     if (!button || !host.contains(button)) return;
     callbacks?.onAction?.(button.dataset.workspaceAction, button);
@@ -185,7 +202,7 @@ function bindHost(host) {
     if (blurFrame) cancelAnimationFrame(blurFrame);
     blurFrame = requestAnimationFrame(() => {
       blurFrame = 0;
-      flushDeferredHostMarkup(host);
+      if (!pointerHoldTarget?.isConnected) flushDeferredHostMarkup(host);
       if (!host.contains(document.activeElement)) {
         host.dataset.editing = "false";
         host.dataset.focusedFieldKey = "";
@@ -309,7 +326,8 @@ function updateHostMarkup(node, markup, host, immediate = false) {
   }
   const activeElement = document.activeElement;
   const focusedTitle = activeElement?.matches?.("[data-workspace-title]");
-  if (!immediate && node.contains(activeElement) && !focusedTitle) {
+  const pointerHeld = pointerHoldTarget?.isConnected === true && node.contains(pointerHoldTarget);
+  if ((pointerHeld || (!immediate && node.contains(activeElement))) && !focusedTitle) {
     deferredHostMarkup.set(node, markup);
     return;
   }

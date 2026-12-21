@@ -25,6 +25,7 @@ import {
 } from "../actions/combat-actions.js";
 import { calculateAttackDamage, calculateAttackPreview } from "../combat/combat-math.js";
 import { getSessionContext, getState, isCurrentSession } from "../state.js";
+import { resolveAttackProfileId } from "../combat/attack-profile-eligibility.js";
 
 export { getSaraAttackCount };
 
@@ -154,7 +155,10 @@ export function getWorkspaceAttackFingerprint(state, sequenceId, kind, isFirstAt
 }
 
 export function calculateWorkspaceAttackPreview(state, input) {
-  return calculateAttackPreview(state, { ...input, profileId: input.profileId ?? "unarmed" });
+  const profileId = input.profileId ?? resolveAttackProfileId(
+    "attack-action", getDerivedStats(state).attackProfiles, null, state,
+  );
+  return calculateAttackPreview(state, { ...input, profileId });
 }
 
 export function calculateWorkspaceDamagePreview(profile, rolls, critical) {
@@ -240,7 +244,13 @@ export function submitWorkspaceAttack(owner, sequenceId, attackId, input, operat
     getWorkspaceAttackContext(),
     sequenceId,
     attackId,
-    { ...input, kind: "attack-action", profileId: input.profileId ?? "unarmed" },
+    {
+      ...input,
+      kind: "attack-action",
+      profileId: input.profileId ?? resolveAttackProfileId(
+        "attack-action", getDerivedStats(getState()).attackProfiles, null, getState(),
+      ),
+    },
     operationId,
   );
 }
@@ -251,7 +261,13 @@ export function submitWorkspaceSequenceAttack(owner, sequenceId, attackId, kind,
     getWorkspaceAttackContext(),
     sequenceId,
     attackId,
-    { ...input, kind, profileId: input.profileId ?? "unarmed" },
+    {
+      ...input,
+      kind,
+      profileId: input.profileId ?? resolveAttackProfileId(
+        kind, getDerivedStats(getState()).attackProfiles, null, getState(),
+      ),
+    },
     operationId,
   );
 }

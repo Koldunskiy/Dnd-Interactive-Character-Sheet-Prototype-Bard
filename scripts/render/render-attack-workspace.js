@@ -12,7 +12,7 @@ import { gentlingPreview } from "../functional-mutations.js";
 import { MONK_TECHNIQUES, MONK_TECHNIQUE_BY_ID } from "../../data/monk-techniques.js";
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
 import { getWorkspaceHost } from "../workspace/host.js";
-import { getEligibleAttackProfiles } from "../combat/attack-profile-eligibility.js";
+import { getEligibleAttackProfiles, resolveAttackProfileId } from "../combat/attack-profile-eligibility.js";
 import { featureTitle } from "../presentation/ru.js";
 import { getUsedAttackSlots } from "../actions/combat-actions.js";
 import { pendingSeeking, readSeekingHistory } from "../combat/seeking-history.js";
@@ -515,7 +515,10 @@ export function renderAttackWorkspace(session, state) {
   const currentAttackNumber = session.currentStep === "attack-input"
     ? getUsedAttackSlots(sequence) + 1
     : attackNumberOrNext(state, session);
-  const activeProfileId = session.rawInputsByStep?.[session.currentStepKey]?.profileId ?? "unarmed";
+  const activeProfileId = session.rawInputsByStep?.[session.currentStepKey]?.profileId ??
+    resolveAttackProfileId(
+      session.sequenceKind ?? "attack-action", derived.attackProfiles, null, state,
+    );
   const activeProfileName = derived.attackProfiles?.[activeProfileId]?.name ??
     (activeProfileId === "unarmed" ? "безоружный" : activeProfileId);
   const heading = session.opportunityIntent && session.currentStep === "attack-input"
@@ -558,7 +561,7 @@ export function renderAttackWorkspace(session, state) {
     const disabled = session.submitting || session.appliedUnsaved || session.readOnly;
     const attackValues = currentInputs(session);
     const attackPreview = calculateWorkspaceAttackPreview(state, {
-      profileId: attackValues.profileId ?? "unarmed",
+      profileId: attackValues.profileId,
       rollMode: attackValues.rollMode || "normal",
       firstD20: attackValues.firstD20 ?? "",
       secondD20: attackValues.secondD20 ?? "",
@@ -861,7 +864,7 @@ export function renderWorkspaceAttackPreview(session, state) {
   if (!totalNode || !formulaNode || !statusNode || !validationNode) return;
   const inputs = session.rawInputsByStep[session.currentStepKey] ?? {};
   const preview = calculateWorkspaceAttackPreview(state, {
-    profileId: inputs.profileId ?? "unarmed",
+    profileId: inputs.profileId,
     firstD20: inputs.firstD20 ?? "",
     secondD20: inputs.secondD20 ?? "",
     rollMode: inputs.rollMode || "normal",
