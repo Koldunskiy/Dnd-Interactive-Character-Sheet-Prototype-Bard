@@ -9,27 +9,75 @@ body.sara-ux.sara-ux.sara-ux #sheetPanel {
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main.profile-part-summary {
     display: block;
   }
+}
 
-  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #sheetPanel .main {
-    display: grid;
-    grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
-    column-gap: 24px;
-    row-gap: 12px;
-    align-items: start;
-  }
+/* UX-SHEET-02: карточки характеристик с навыками внутри. */
+body.sara-ux.sara-ux.sara-ux .sheet-ability-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 10px;
+}
 
-  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #sheetPanel .main > * {
-    grid-column: 1 / -1;
-    min-width: 0;
+@media (min-width: 760px) {
+  body.sara-ux.sara-ux.sara-ux .sheet-ability-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #sheetPanel .main > [data-sara-key="profile-abilities"] {
-    grid-column: 1;
-  }
+body.sara-ux.sara-ux.sara-ux .sheet-ability-card {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--sx-line, var(--line));
+  border-radius: 14px;
+  background: var(--sx-card, var(--surface-2));
+}
 
-  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #sheetPanel .main > [data-sara-key="profile-skills"] {
-    grid-column: 2;
-  }
+body.sara-ux.sara-ux.sara-ux .sheet-ability-card[hidden] {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux .sheet-ability-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux .sheet-ability-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux .sheet-ability-name {
+  font-weight: 600;
+}
+
+body.sara-ux.sara-ux.sara-ux .sheet-ability-rolls {
+  display: flex;
+  gap: 10px;
+}
+
+body.sara-ux.sara-ux.sara-ux .sheet-ability-roll {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+body.sara-ux.sara-ux.sara-ux .sheet-ability-roll small {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+body.sara-ux.sara-ux.sara-ux .sheet-ability-skills {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 6px;
 }
 
 /* UX-HERO-01: вкладка «Герой». Портрет 3:4 с рамкой по теме и краткая «История». */
