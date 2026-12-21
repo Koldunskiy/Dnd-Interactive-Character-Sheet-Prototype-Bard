@@ -56,8 +56,8 @@ function runtime(d) {
   d.monk.functionalRuntime ??= {version:1, operations:{}, rest:null};
   return d.monk.functionalRuntime;
 }
-export function recordedMutation(state, intent, mutate) {
-  sara(state); validateFunctionalRuntime(state);
+export function recordedMutation(state, intent, mutate, { anySheet = false } = {}) {
+  if (anySheet) assert(state?.profile?.id, 'Character required'); else sara(state); validateFunctionalRuntime(state);
   const id = text(intent.id, 'operation ID');
   const kind = text(intent.kind, 'operation kind');
   const requestKey = stable({kind, payload:intent.payload});
@@ -76,7 +76,7 @@ export function recordedMutation(state, intent, mutate) {
 }
 
 export function previewExternalHealing(state, rawAmount, derive) {
-  sara(state);
+  assert(state?.profile?.id, 'Character required');
   const amount = integer(rawAmount, 0);
   const hp = integer(state.combat?.hp?.current, 0);
   const maximum = integer(derive(state).maxHitPoints, 0);
@@ -106,7 +106,7 @@ export function receiveExternalHealing(state, request, derive) {
     const outcome = previewExternalHealing(draft, payload.amount, derive);
     draft.combat.hp.current = outcome.hpAfter;
     return { ...outcome, source: payload.source };
-  });
+  }, { anySheet: true });
 }
 
 export function useDragonhideBelt(state, request, derive) {
