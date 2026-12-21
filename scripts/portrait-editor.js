@@ -79,6 +79,9 @@ export function openPortraitEditor(characterId, initial = "С") {
     document.removeEventListener("sara:portrait-changed", refreshMedia);
     document.removeEventListener("keydown", onKey);
     root.remove();
+    if (typeof CustomEvent === "function") {
+      document.dispatchEvent?.(new CustomEvent("sara:portrait-changed"));
+    }
   };
   const onKey = (event) => { if (event.key === "Escape") close(); };
   document.addEventListener("sara:portrait-changed", refreshMedia);
