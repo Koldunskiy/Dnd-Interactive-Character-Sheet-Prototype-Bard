@@ -20,7 +20,7 @@ export const CHARACTER_DESCRIPTORS = Object.freeze({
       spellLibrary: true,
       infusions: false
     }),
-    tabs: Object.freeze(["profile", "melee", "spells", "inventory", "lore", "spell-library"])
+    tabs: Object.freeze(["profile", "sheet", "melee", "spells", "inventory", "lore", "spell-library"])
   }),
   "sara-velaris": Object.freeze({
     id: "sara-velaris",
@@ -38,7 +38,7 @@ export const CHARACTER_DESCRIPTORS = Object.freeze({
       spellLibrary: false,
       infusions: false
     }),
-    tabs: Object.freeze(["profile", "melee", "techniques", "inventory", "lore"])
+    tabs: Object.freeze(["profile", "sheet", "melee", "techniques", "inventory", "lore"])
   }),
   "edvin-kholt": Object.freeze({
     id: "edvin-kholt",
@@ -56,7 +56,7 @@ export const CHARACTER_DESCRIPTORS = Object.freeze({
       spellLibrary: true,
       infusions: true
     }),
-    tabs: Object.freeze(["profile", "melee", "spells", "inventory", "lore", "spell-library", "infusions"])
+    tabs: Object.freeze(["profile", "sheet", "melee", "spells", "inventory", "lore", "spell-library", "infusions"])
   })
 });
 
@@ -64,6 +64,7 @@ export const APP_PREFERENCES_KEY = "character-sheet:app:v1";
 
 export const TAB_CATALOG = Object.freeze([
   "profile",
+  "sheet",
   "melee",
   "techniques",
   "spells",

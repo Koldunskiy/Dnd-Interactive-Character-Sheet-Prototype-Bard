@@ -329,8 +329,8 @@ function bindActionButtons(root = document) {
       }
       if (action === "toggle-profile-edit") {
         toggleProfileEditing(getState().profile?.id);
-        renderProfile(target.closest("#profilePanel"), getState(), getDerivedStats(getState()));
-        bindUi(target.closest("#profilePanel") ?? document);
+        renderProfilePanels(getState(), getDerivedStats(getState()));
+        bindUi(target.closest("#sheetPanel") ?? target.closest("#profilePanel") ?? document);
         return;
       }
       if (action === "inventory-quantity-adjust" &&
@@ -841,8 +841,7 @@ function bindUi(root = document) {
   bindSaraFilters();
 }
 
-function bindSaraFilters() {
-  const profile = document.getElementById("profilePanel");
+function bindProfileRoot(profile) {
   if (profile && profile.dataset.saraSkillSearchBound !== "true") {
     profile.addEventListener("input", (event) => {
       handleLegacySkillSearchInput(profile, event);
@@ -858,6 +857,11 @@ function bindSaraFilters() {
     profile.dataset.saraSkillSearchBound = "true";
   }
   applyLegacySkillSearchOnRender(profile);
+}
+
+function bindSaraFilters() {
+  bindProfileRoot(document.getElementById("profilePanel"));
+  bindProfileRoot(document.getElementById("sheetPanel"));
   const inventory = document.getElementById("inventoryPanel");
   if (inventory && inventory.dataset.saraInventorySearchBound !== "true") {
     inventory.addEventListener("input", (event) => {
@@ -902,9 +906,16 @@ function handleTabActivation(tabId) {
   renderSpellLibraryIfNeeded(state, getDerivedStats(state));
 }
 
+function renderProfilePanels(state, derived) {
+  renderProfile(document.getElementById("profilePanel"), state, derived, { part: "summary" });
+  renderProfile(document.getElementById("sheetPanel"), state, derived, { part: "sheet" });
+}
+
 function renderSaraTab(tabId, state, derived) {
   if (tabId === "profile") {
-    renderProfile(document.getElementById("profilePanel"), state, derived);
+    renderProfile(document.getElementById("profilePanel"), state, derived, { part: "summary" });
+  } else if (tabId === "sheet") {
+    renderProfile(document.getElementById("sheetPanel"), state, derived, { part: "sheet" });
   } else if (tabId === "melee") {
     const meleePanel = document.getElementById("meleePanel");
     renderMeleePanel(state, derived);
@@ -962,7 +973,7 @@ function renderApp() {
   const sceneControls = document.querySelector("[data-sara-task-scene-controls]");
   if (sceneControls) sceneControls.replaceChildren();
 
-  renderProfile(profilePanel, state, derived);
+  renderProfilePanels(state, derived);
   const armorBreakdown = renderArmorClassBreakdown(state, derived);
   if (profilePanel && armorBreakdown) {
     profilePanel.insertAdjacentHTML("beforeend", armorBreakdown);

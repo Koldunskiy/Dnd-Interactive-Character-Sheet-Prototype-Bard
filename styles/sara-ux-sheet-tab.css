@@ -1,0 +1,33 @@
+/* UX-SHEET-01: вкладка «Лист». Панель #sheetPanel получает разметку профиля с part="sheet". */
+body.sara-ux.sara-ux.sara-ux #sheetPanel {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (min-width: 1100px) and (min-height: 501px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #profilePanel .main.profile-part-summary {
+    display: block;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #sheetPanel .main {
+    display: grid;
+    grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
+    column-gap: 24px;
+    row-gap: 12px;
+    align-items: start;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #sheetPanel .main > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #sheetPanel .main > [data-sara-key="profile-abilities"] {
+    grid-column: 1;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #sheetPanel .main > [data-sara-key="profile-skills"] {
+    grid-column: 2;
+  }
+}

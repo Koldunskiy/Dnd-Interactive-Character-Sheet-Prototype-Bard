@@ -16,10 +16,10 @@ test("Sara UX v10 shell class, tabs, and stylesheet links", async () => {
 
   assert.deepEqual(
     CHARACTER_DESCRIPTORS["sara-velaris"].tabs,
-    ["profile", "melee", "techniques", "inventory", "lore"],
+    ["profile", "sheet", "melee", "techniques", "inventory", "lore"],
   );
   assert.deepEqual(CHARACTER_DESCRIPTORS.aurelia.tabs, [
-    "profile", "melee", "spells", "inventory", "lore", "spell-library",
+    "profile", "sheet", "melee", "spells", "inventory", "lore", "spell-library",
   ]);
 
   const previewIndex = html.indexOf('href="./styles/preview-03.css"');

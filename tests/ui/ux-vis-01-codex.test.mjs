@@ -76,7 +76,7 @@ test("UX-VIS-01: spell cards use the technique-card look", () => {
 
 test("UX-VIS-01: every tab has an svg icon, the glyph placeholders are gone and the rest-menu moon is untouched", () => {
   const tabs = [...html.matchAll(/data-tab="([^"]+)"[\s\S]*?<span class="tab-btn__icon" aria-hidden="true">([\s\S]*?)<\/span>\s*<span class="tab-btn__label">/g)];
-  assert.deepEqual(tabs.map((match) => match[1]), ["profile", "melee", "techniques", "spells", "inventory", "lore", "spell-library", "infusions"]);
+  assert.deepEqual(tabs.map((match) => match[1]), ["profile", "sheet", "melee", "techniques", "spells", "inventory", "lore", "spell-library", "infusions"]);
   for (const [, name, inner] of tabs) {
     assert.match(inner, /<svg /, name);
     assert.doesNotMatch(inner, /[✦✧]/u, name);

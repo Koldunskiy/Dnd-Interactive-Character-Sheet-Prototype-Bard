@@ -78,7 +78,7 @@ test("character descriptor contract is consistent for every registered character
     infusions: true,
   });
   assert.deepEqual(CHARACTER_DESCRIPTORS["edvin-kholt"].tabs, [
-    "profile", "melee", "spells", "inventory", "lore", "spell-library", "infusions",
+    "profile", "sheet", "melee", "spells", "inventory", "lore", "spell-library", "infusions",
   ]);
   assert.equal(getCharacterDescriptor("missing-character"), null);
 });
