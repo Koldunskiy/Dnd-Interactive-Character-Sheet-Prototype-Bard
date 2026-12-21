@@ -98,8 +98,9 @@ for (const [id, character] of CHARACTERS) {
   test(`${id}: part "sheet" has abilities, skills, details, rolls and the edit toggle`, () => {
     const sheet = renderPart(character, "sheet");
     assert.match(sheet, /data-sara-key="sheet-heading"/);
-    assert.match(sheet, /data-sara-key="profile-abilities"/);
-    assert.match(sheet, /data-sara-key="profile-skills"/);
+    assert.match(sheet, /data-sara-key="sheet-abilities"/);
+    assert.doesNotMatch(sheet, /data-sara-key="profile-abilities"/);
+    assert.doesNotMatch(sheet, /data-sara-key="profile-skills"/);
     assert.match(sheet, /data-open-character-roll/);
     assert.match(sheet, /data-action="toggle-profile-edit"/);
     assert.match(sheet, /<h2>Подробнее<\/h2>/);
