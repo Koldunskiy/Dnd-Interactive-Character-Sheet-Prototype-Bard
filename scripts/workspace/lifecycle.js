@@ -29,6 +29,7 @@ import { beginGentlingTouchRoute, cancelGentlingDraft, submitGentlingTouch } fro
 import {
   getDerivedStats,
 } from "../derived-stats.js";
+import { resolveAttackProfileId } from "../combat/attack-profile-eligibility.js";
 import {
   requestConfirmation as requestConfirmSheet,
 } from "../ui/confirm-sheet.js";
@@ -818,7 +819,9 @@ export function openSaraBattleCommand(commandId, invoker = null, options = {}) {
       state, session.sequenceId, true,
     );
     session.rawInputsByStep[session.currentStepKey] = {
-      profileId: "unarmed",
+      profileId: resolveAttackProfileId(
+        "attack-action", getDerivedStats(state).attackProfiles, null, state,
+      ),
       rollMode: "normal",
       firstD20: "",
       secondD20: "",
