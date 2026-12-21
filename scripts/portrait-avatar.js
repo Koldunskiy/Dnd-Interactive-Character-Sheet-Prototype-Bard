@@ -10,6 +10,10 @@ export function getMediaKind(media) {
     source.endsWith(".gif") ? "gif" : "image";
 }
 
+export function getAvatarMedia() {
+  return currentDisplayedMedia;
+}
+
 export function setAvatarMedia(media) {
   currentDisplayedMedia = media ?? null;
 }
