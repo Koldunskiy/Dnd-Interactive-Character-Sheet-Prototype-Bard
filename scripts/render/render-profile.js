@@ -561,6 +561,18 @@ export function buildSaraSkillsContent(characterOrContext, derivedArg, optionsAr
   }).join("");
 }
 
+function rebuildSkillsContent(content, context, query) {
+  const options = {
+    character: context.character,
+    derived: context.derived,
+    editing: Boolean(context.editing),
+    query,
+  };
+  content.innerHTML = content.hasAttribute?.("data-sheet-grouped")
+    ? buildSheetCardsContent(options)
+    : buildSaraSkillsContent(options);
+}
+
 export function bindSaraV12SkillDisclosure(root, character, derived) {
   if (!root) return;
   const editing = getProfilePresentationEditing(character);
@@ -579,24 +591,14 @@ export function bindSaraV12SkillDisclosure(root, character, derived) {
         saraSkillsUiState.set(id, { query });
         const content = root.querySelector("[data-sara-skills-content]");
         if (content) {
-          content.innerHTML = buildSaraSkillsContent({
-            character: context.character,
-            derived: context.derived,
-            editing: true,
-            query,
-          });
+          rebuildSkillsContent(content, context, query);
         }
         return;
       }
       saraSkillsUiState.set(id, { query });
       const content = root.querySelector("[data-sara-skills-content]");
       if (content) {
-        content.innerHTML = buildSaraSkillsContent({
-          character: context.character,
-          derived: context.derived,
-          editing: false,
-          query,
-        });
+        rebuildSkillsContent(content, context, query);
       }
     });
   }
@@ -635,6 +637,94 @@ function renderSkillsSection(character, derived) {
       </section>
     </section>
   `;
+}
+
+function renderSheetAbilityCard(card, skillsMarkup, canRoll, hidden = false) {
+  const isConstitution = card.id === "constitution";
+  const canEdit = card.profileEditing && card.editable && isConstitution;
+  const canToggleSave = card.profileEditing && card.editable;
+  const saveProficient = card.saveProficient;
+  const proficiencyTitle = saveProficient
+    ? isConstitution && card.level >= 13 ? "Владение (13 ур.)" : "Владение"
+    : "";
+  const badge = saveProficient
+    ? `<span class="ability-card-stat-badge" aria-hidden="true"></span>` : "";
+  const checkControl = canRoll
+    ? renderSaraAbilityRollButton(card, "ability-check", card.checkValue)
+    : `<strong>${escapeHtml(formatSigned(card.checkValue))}</strong>`;
+  const saveControl = canToggleSave
+    ? `<button type="button" class="save-toggle-btn${card.saveProficient ? " save-toggle-btn--active prof" : ""}"
+        data-action="saving-throw-toggle" data-ability-id="${escapeHtml(card.id)}"
+        aria-pressed="${card.saveProficient ? "true" : "false"}"
+        aria-label="Владение спасброском ${escapeHtml(card.label)}"
+        title="Владение спасброском ${escapeHtml(card.label)}">
+        ${escapeHtml(formatSigned(card.saveValue))}
+        ${badge}
+      </button>`
+    : canRoll
+      ? renderSaraAbilityRollButton(card, "saving-throw", card.saveValue, card.saveProficient ? "prof" : "", badge, proficiencyTitle)
+      : `<strong class="${card.saveProficient ? "prof" : ""}">${escapeHtml(formatSigned(card.saveValue))}${badge}</strong>`;
+  return `
+    <article class="sheet-ability-card"${hidden ? " hidden" : ""} data-sara-key="sheet-ability-${escapeHtml(card.id)}" data-sara-ability="${escapeHtml(card.id)}">
+      <header class="sheet-ability-head">
+        <div class="sheet-ability-title">
+          <span class="sheet-ability-name">${escapeHtml(card.label)}</span>
+          <strong class="ability-card-score" title="${card.effectiveScore !== card.score ? `Базовое значение: ${escapeHtml(card.score)}` : ""}">${escapeHtml(card.effectiveScore)} · ${escapeHtml(formatSigned(card.mod))}</strong>
+        </div>
+        <div class="sheet-ability-rolls">
+          <span class="sheet-ability-roll"><small>Проверка</small>${checkControl}</span>
+          <span class="sheet-ability-roll"><small>Спасбросок</small>${saveControl}</span>
+        </div>
+        ${canEdit ? `<details class="ability-card-base-editor">
+          <summary>Изменить исходное значение · ${escapeHtml(card.score)}</summary>
+          <div class="ability-card-base-editor__actions">
+            <button type="button" class="ability-adjust-btn" data-action="ability-adjust" data-ability-id="constitution" data-delta="-1" aria-label="Уменьшить исходное значение: Телосложение">${icon("minus", { size: "sm" })}</button>
+            <button type="button" class="ability-adjust-btn" data-action="ability-adjust" data-ability-id="constitution" data-delta="1" aria-label="Увеличить исходное значение: Телосложение">${icon("plus", { size: "sm" })}</button>
+          </div>
+        </details>` : ""}
+      </header>
+      ${skillsMarkup ? `<div class="profile-skill-grid sheet-ability-skills">${skillsMarkup}</div>` : ""}
+    </article>`;
+}
+
+export function buildSheetCardsContent(characterOrContext, derivedArg, optionsArg = {}) {
+  const context = characterOrContext && characterOrContext.character
+    ? characterOrContext
+    : { character: characterOrContext, derived: derivedArg, ...optionsArg };
+  const character = context.character ?? {};
+  const derived = context.derived ?? {};
+  const editing = Boolean(context.editing);
+  const normalized = String(context.query ?? "").trim().toLocaleLowerCase("ru");
+  const canRoll = hasCapability(character.profile?.id, "battleConsole");
+  const groupsByAbility = new Map(SKILL_GROUPS.map(([id, , skillIds]) => [id, skillIds]));
+  return getAbilityCardsData(character, derived).map((card) => {
+    const skillIds = groupsByAbility.get(card.id) ?? [];
+    const abilityMatches = !normalized || card.label.toLocaleLowerCase("ru").includes(normalized);
+    const matches = (skillId) => abilityMatches ||
+      (SKILL_LABELS[skillId] ?? "").toLocaleLowerCase("ru").includes(normalized);
+    const visibleSkills = skillIds.filter(matches);
+    const skillsMarkup = visibleSkills
+      .map((skillId) => renderSkillCard(skillId, character, derived, editing, false))
+      .join("");
+    const hidden = Boolean(normalized) && !abilityMatches && !visibleSkills.length;
+    return renderSheetAbilityCard(card, skillsMarkup, canRoll, hidden);
+  }).join("");
+}
+
+function renderSheetAbilitiesSection(character, derived) {
+  const characterId = character.profile?.id;
+  const canRoll = hasCapability(characterId, "battleConsole");
+  const editing = getProfilePresentationEditing(character);
+  const query = saraSkillsUiState.get(characterId ?? "default")?.query ?? "";
+  return `
+    <section class="panel-section sheet-abilities" data-sara-key="sheet-abilities">
+      <h2>Характеристики и навыки${canRoll ? ` <span class="sara-hint">нажми значение, чтобы бросить</span>` : ""}</h2>
+      <input type="search" data-sara-skill-search value="${escapeHtml(query)}" placeholder="Поиск навыка" aria-label="Поиск навыка">
+      <div class="sheet-ability-grid" id="saraSkillsContent" data-sara-skills-content data-sheet-grouped>
+        ${buildSheetCardsContent({ character, derived, editing, query })}
+      </div>
+      <div class="legend"><span><i></i>владение спасброском</span><span>Мастерство ${escapeHtml(formatSigned(derived?.proficiencyBonus))}</span></div>
+    </section>`;
 }
 
 function renderRaceDetails(raceDetails, characterId = null) {
@@ -1182,8 +1272,8 @@ export function renderProfile(root, character, derived, options = {}) {
       </div>
     </section>`}
 
-    ${showSheet ? renderAbilitiesSection(character, derived) : ""}
-    ${showSheet ? renderSkillsSection(character, derived) : ""}
+    ${!showSheet ? "" : part === "sheet" ? renderSheetAbilitiesSection(character, derived) : renderAbilitiesSection(character, derived)}
+    ${showSheet && part !== "sheet" ? renderSkillsSection(character, derived) : ""}
     ${!showSheet ? "" : isSara || isShellProfile ? `
     <h2>Подробнее</h2>
     ${renderRaceDetails(character.raceDetails, characterId)}
@@ -1202,7 +1292,7 @@ export function renderProfile(root, character, derived, options = {}) {
 
   setPanelMarkup(root, markup, characterId);
   applyProfileDisclosureState(disclosureState, characterId);
-  if (isSara && isSaraUxV12()) {
+  if (isSaraUxV12() && (isSara || part === "sheet")) {
     bindSaraV12SkillDisclosure(root, character, derived);
   }
 }
