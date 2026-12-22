@@ -12,6 +12,7 @@ import { previewSaraPotion } from "../actions/sara-functional.js";
 import { previewExternalHealing } from "../functional-mutations.js";
 import { changeCurrency } from "../functional-mutations.js";
 import { renderDiePicker, renderNumericField, renderChoice } from "./workspace-inputs.js";
+import { setHeaderResultState } from "./header-result-state.js";
 import { asFlag } from "../workspace/flags.js";
 import { BASIC_ACTION_BY_ID } from "../battle/basic-actions.js";
 import {
@@ -220,10 +221,11 @@ function renderCommandForm(session, state) {
           <input type="hidden" data-workspace-field="rollMode" name="rollMode" value="preselected">
           <input type="hidden" data-workspace-field="secondD20" name="secondD20" value="">
           <section class="workspace-entry-result workspace-attack-result workspace-roll-result" aria-live="polite">
-            <div class="workspace-header-result" data-header-result="roll" aria-live="polite">
+            <div class="workspace-header-result" data-header-result="roll" data-tone="" aria-live="polite">
               <span class="workspace-attack-result__label" data-roll-label>${escapeHtml(selectedLabel)}</span>
               <output class="workspace-attack-result__total sx-pop" data-roll-total>—</output>
               <span class="workspace-attack-result__formula" data-roll-formula></span>
+              <span class="workspace-header-result__chip" data-roll-chip></span>
             </div>
             <span class="workspace-input-message" data-roll-validation role="status"></span>
           </section>
@@ -234,10 +236,11 @@ function renderCommandForm(session, state) {
             ${renderDiePicker({ name:"firstD20", label:"Физический к20 (итог, который вы выбрали)", sides:20, value:draft.firstD20 ?? "" })}
           </div>
           <section class="workspace-entry-result workspace-attack-result workspace-roll-result" aria-live="polite">
-            <div class="workspace-header-result" data-header-result="roll" aria-live="polite">
+            <div class="workspace-header-result" data-header-result="roll" data-tone="" aria-live="polite">
               <span class="workspace-attack-result__label" data-roll-label>${escapeHtml(selectedLabel)}</span>
               <output class="workspace-attack-result__total sx-pop" data-roll-total>—</output>
               <span class="workspace-attack-result__formula" data-roll-formula></span>
+              <span class="workspace-header-result__chip" data-roll-chip></span>
             </div>
             <span class="workspace-roll-result__selected" data-roll-selected></span>
             <span class="workspace-roll-result__modifiers" data-roll-modifiers></span>
@@ -420,7 +423,7 @@ export function renderWorkspaceRollPreview(session, state) {
   const draft = session.rawInputsByStep?.[session.currentStepKey] ?? {};
   const breakdown = getSaraRollBreakdown(state, draft.kind, draft.id);
   const preview = breakdown.ok
-    ? calculateCharacterRoll(getRollPreviewInput(draft), breakdown)
+    ? calculateCharacterRoll(getRollPreviewInput(draft), breakdown, { criticalRule: true })
     : { ok: false, reason: breakdown.reason };
   session.rollPreviewValid = preview.ok;
   const totalNode = root.querySelector("[data-roll-total]");
@@ -440,8 +443,16 @@ export function renderWorkspaceRollPreview(session, state) {
   if (totalNode) totalNode.textContent = preview.ok ? String(preview.total) : "—";
   if (formulaNode) {
     formulaNode.textContent = preview.ok
-      ? `${preview.chosenD20} ${formatRollModifier(preview.totalModifier)} = ${preview.total}` : "";
+      ? preview.naturalRule
+        ? "без модификаторов"
+        : `${preview.chosenD20} ${formatRollModifier(preview.totalModifier)} = ${preview.total}`
+      : "";
   }
+  const naturalSuccess = preview.ok && preview.naturalRule === "critical-success";
+  const naturalFailure = preview.ok && preview.naturalRule === "critical-failure";
+  setHeaderResultState(root, "roll", naturalSuccess ? "КРИТ · УСПЕХ" : naturalFailure ? "КРИТ · ПРОВАЛ" : "",
+    naturalSuccess ? "crit" : naturalFailure ? "fail" : "",
+  );
 
   if (selectedNode) {
     selectedNode.textContent = preview.ok
@@ -473,12 +484,13 @@ export function renderWorkspaceRollPreview(session, state) {
     const ki = Number(state.combat?.ki?.current ?? 0);
     mantleButton.disabled = !preview.ok || session.submitting || session.appliedUnsaved ||
       !Number.isInteger(preview.chosenD20) || preview.chosenD20 >= Number(state.profile.level) ||
-      ki < 1;
+      ki < 1 || Boolean(preview.naturalRule);
   }
   const spiritButton = root.querySelector('[data-workspace-action="roll-amend-spirit-preview"]');
   if (spiritButton) {
     spiritButton.disabled = !preview.ok || session.submitting || session.appliedUnsaved ||
-      draft.timingConfirmed !== true || Number(state.combat?.ki?.current ?? 0) < 1;
+      draft.timingConfirmed !== true || Number(state.combat?.ki?.current ?? 0) < 1 ||
+      Boolean(preview.naturalRule);
   }
 }
 

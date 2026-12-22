@@ -13,6 +13,7 @@ import { MONK_TECHNIQUES, MONK_TECHNIQUE_BY_ID } from "../../data/monk-technique
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
 import { getWorkspaceHost } from "../workspace/host.js";
 import { getEligibleAttackProfiles, resolveAttackProfileId } from "../combat/attack-profile-eligibility.js";
+import { setHeaderResultState } from "./header-result-state.js";
 import { featureTitle } from "../presentation/ru.js";
 import { getUsedAttackSlots } from "../actions/combat-actions.js";
 import { pendingSeeking, readSeekingHistory } from "../combat/seeking-history.js";
@@ -79,9 +80,9 @@ function renderAttackForm(session, state) {
       ? "По обычному правилу это натуральная 20 и попадание. Нажмите «Промах» ещё раз, чтобы подтвердить исключение, назначенное мастером."
       : "";
   const naturalOutcome = preview.ok && preview.naturalMiss
-    ? { kind:"bad", title:"Натуральная 1 · автоматический промах", value:"ПРОМАХ" }
+    ? { kind:"bad", title:"Натуральная 1 · автоматический промах", value:"1", chip:"ПРОМАХ" }
     : preview.ok && preview.critical
-      ? { kind:"good", title:"Натуральная 20 · критическое попадание", value:"КРИТ" }
+      ? { kind:"good", title:"Натуральная 20 · критическое попадание", value:"20", chip:"КРИТ" }
       : null;
   return `<form data-workspace-form="attack" novalidate>
     ${Object.keys(profiles).length > 1 ? `<label class="workspace-field">Профиль атаки
@@ -96,10 +97,11 @@ function renderAttackForm(session, state) {
       ${renderDiePicker({ name:"firstD20", label:"Физический к20 (итог, который вы выбрали)", sides:20, value:values.firstD20 ?? "" })}
       </div>
       <section class="workspace-entry-result workspace-attack-result${naturalOutcome ? ` workspace-attack-result--${naturalOutcome.kind}` : ""}" aria-label="Итог атаки">
-      <div class="workspace-header-result" data-header-result="attack">
+      <div class="workspace-header-result" data-header-result="attack" data-tone="${naturalOutcome ? (naturalOutcome.kind === "good" ? "crit" : "fail") : ""}">
         <span class="workspace-attack-result__label">${naturalOutcome?.title ?? "Итог атаки"}</span>
         <output class="workspace-attack-result__total" data-attack-total aria-live="polite">${naturalOutcome?.value ?? "—"}</output>
-        <span class="workspace-attack-result__formula" data-attack-formula></span>
+        <span class="workspace-attack-result__formula" data-attack-formula>${naturalOutcome ? "без модификаторов" : ""}</span>
+        <span class="workspace-header-result__chip" data-attack-chip>${naturalOutcome?.chip ?? ""}</span>
       </div>
       <p class="workspace-attack-result__status" data-attack-status role="status">${naturalOutcome ? naturalOutcome.title : ""}</p>
       ${preview.ok && preview.critical && profileId === "unarmed"
@@ -877,6 +879,7 @@ export function renderWorkspaceAttackPreview(session, state) {
     totalNode.textContent = "—";
     formulaNode.textContent = "";
     statusNode.textContent = "";
+    setHeaderResultState(root, "attack", "", "");
     statusNode.dataset.state = "pending";
     validationNode.textContent = preview.reason;
     validationNode.dataset.state = "invalid";
@@ -886,7 +889,7 @@ export function renderWorkspaceAttackPreview(session, state) {
   const naturalHit = preview.critical;
   const naturalMiss = preview.naturalMiss;
   const formula = naturalHit || naturalMiss
-    ? ""
+    ? "без модификаторов"
     : `${preview.chosenD20} ${formatSigned(preview.attackBonusSnapshot)} = ${preview.attackTotal}`;
   const rolls = preview.rawD20Rolls.length > 1
     ? `К20 ${preview.rawD20Rolls.join(" и ")} · выбран ${preview.chosenD20}.`
@@ -896,8 +899,12 @@ export function renderWorkspaceAttackPreview(session, state) {
     : preview.critical
       ? "Натуральная 20 — критическое попадание по обычному правилу."
       : "Исход определяет ведущий.";
-  totalNode.textContent = naturalHit ? "КРИТ" : naturalMiss ? "ПРОМАХ" : String(preview.attackTotal);
+  totalNode.textContent = naturalHit || naturalMiss
+    ? String(preview.chosenD20) : String(preview.attackTotal);
   formulaNode.textContent = formula;
+  setHeaderResultState(root, "attack", naturalHit ? "КРИТ" : naturalMiss ? "ПРОМАХ" : "",
+    naturalHit ? "crit" : naturalMiss ? "fail" : "",
+  );
   statusNode.textContent = naturalMiss
     ? "Натуральная 1 · автоматический промах"
     : naturalHit

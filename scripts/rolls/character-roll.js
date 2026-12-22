@@ -1,6 +1,6 @@
 import { parsePhysicalInteger } from "../combat/physical-input.js";
 
-export function calculateCharacterRoll(input, breakdown) {
+export function calculateCharacterRoll(input, breakdown, { criticalRule = false } = {}) {
   if (!breakdown || !["ability-check", "saving-throw"].includes(input?.kind)) {
     return { ok: false, reason: "Выберите проверку характеристики, навык или спасбросок." };
   }
@@ -44,7 +44,9 @@ export function calculateCharacterRoll(input, breakdown) {
     : input.rollMode === "advantage" ? Math.max(...rawRolls)
       : input.rollMode === "disadvantage" ? Math.min(...rawRolls) : first.value;
   const modifier = breakdown.totalModifier;
-  const total = chosenD20 + modifier;
+  const naturalRule = criticalRule === true && chosenD20 === 20 ? "critical-success"
+    : criticalRule === true && chosenD20 === 1 ? "critical-failure" : null;
+  const total = naturalRule ? chosenD20 : chosenD20 + modifier;
   const dc = input.dc == null || String(input.dc).trim() === ""
     ? null
     : parsePhysicalInteger(input.dc, 1, 99, "Сложность");
@@ -75,8 +77,9 @@ export function calculateCharacterRoll(input, breakdown) {
     modifierSnapshot: structuredClone(breakdown.sources),
     totalModifier: modifier,
     total,
+    ...(naturalRule ? { naturalRule } : {}),
     dc: dc?.value ?? null,
-    dcResult: dc ? total >= dc.value : null,
+    dcResult: dc ? (naturalRule ? naturalRule === "critical-success" : total >= dc.value) : null,
     incomingDamage: incomingDamage?.value ?? null,
     consequenceProfile,
     evasionEligible: breakdown.evasionAvailable === true &&
