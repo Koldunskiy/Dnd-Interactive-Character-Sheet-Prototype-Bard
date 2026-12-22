@@ -66,6 +66,11 @@ let currentDisclosureCharacterId = null;
 const profileDisclosureStates = new Map();
 export const saraSkillsUiState = new Map();
 const profileEditingModes = new Map();
+const SHEET_OPEN_BY_DEFAULT = new Set([
+  "sara-fold-race",
+  "sara-fold-background",
+  "sara-fold-class-features",
+]);
 export const SHEET_SEGMENTS = Object.freeze(["abilities", "feats", "misc"]);
 const SHEET_SEGMENT_LABELS = Object.freeze({
   abilities: "Характеристики",
@@ -159,15 +164,15 @@ function applyProfileDisclosureState(previousState, characterId) {
   }
 
   const useDefaults = !profileDisclosureStates.has(characterId);
-  const defaultOpen = (usesSheetShell(characterId, "sheet") || isSaraUxV12())
-    ? false
-    : !profileDisclosureMediaQuery.matches;
+  const sheetShell = usesSheetShell(characterId, "sheet") || isSaraUxV12();
+  const defaultOpen = sheetShell ? false : !profileDisclosureMediaQuery.matches;
+  const defaultOpenFor = (key) => (sheetShell && SHEET_OPEN_BY_DEFAULT.has(key) ? true : defaultOpen);
   getProfileDisclosureNodes(characterId).forEach((details) => {
       const key = details.dataset.profileDisclosure;
       details.open =
         !useDefaults && previousState.has(key)
           ? previousState.get(key)
-          : defaultOpen;
+          : defaultOpenFor(key);
     });
   const nextState = new Map(
     getProfileDisclosureNodes(characterId).map((details) =>
@@ -1360,7 +1365,7 @@ function renderHeroStat(label, value) {
 export function renderProfile(root, character, derived, options = {}) {
   if (!root) return;
 
-  if (currentDisclosureCharacterId) {
+  if (currentDisclosureCharacterId && !profileDisclosureStates.has(currentDisclosureCharacterId)) {
     profileDisclosureStates.set(currentDisclosureCharacterId, getProfileDisclosureState());
   }
   const characterId = character.profile?.id ?? "unknown";
