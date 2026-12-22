@@ -1,0 +1,492 @@
+/* Reference tabs share the same switching controls and compact resource row. */
+#adventure :is(#sheetPanel,#techniquesPanel) :is(.main,.head,.hud) {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+#adventure #sheetPanel {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+#adventure #sheetPanel .main { display: contents; }
+#adventure #sheetPanel .main > h2,
+#adventure #sheetPanel .main:not([data-sheet-active="abilities"]) .sheet-abilities { display: none; }
+#adventure #sheetPanel .main > * { grid-column: 1 / -1; margin: 0; }
+#adventure #sheetPanel .sara-profile-heading-text,
+#adventure #techniquesPanel .sara-tab-heading > h2 { display: none; }
+#adventure #sheetPanel .head {
+  grid-area: 1 / 2;
+  min-height: 0;
+  gap: 8px;
+  margin: 0;
+}
+#adventure #sheetPanel .main .sheet-mini {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  position: static;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+#adventure #sheetPanel .sheet-mini__name { display: none; }
+#adventure #sheetPanel .sheet-mini span {
+  color: var(--text-strong);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.3;
+}
+#adventure #sheetPanel .sheet-mini span + span {
+  margin-left: 14px;
+  padding-left: 14px;
+  border-left: 1px solid var(--gold-line);
+}
+#adventure #sheetPanel .profile-edit-toggle {
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--gold);
+  border: 1px solid var(--gold-line);
+  min-height: 44px;
+  padding-inline: 18px;
+}
+#adventure #sheetPanel .profile-edit-toggle.gold {
+  background: var(--gold);
+  color: var(--bg);
+}
+#adventure #sheetPanel .sheet-seg,
+#adventure #techniquesPanel .sara-subtabs {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  border-radius: 6px;
+  border: 1px solid var(--gold-line);
+  background: var(--bg-elevated);
+  gap: 3px;
+  padding: 4px;
+  margin: 0;
+}
+#adventure #techniquesPanel .sara-subtabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+#adventure #sheetPanel .sheet-seg button,
+#adventure #techniquesPanel .sara-subtabs button {
+  min-height: 44px;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 3px;
+  box-shadow: none;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font: 500 clamp(11px,3vw,15px)/1.2 Inter,sans-serif;
+}
+#adventure #techniquesPanel .sara-subtabs button { position: relative; }
+#adventure #techniquesPanel .sara-subtabs .dot {
+  position: absolute;
+  top: auto;
+  bottom: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--accent);
+}
+#adventure #sheetPanel .sheet-seg button.is-on,
+#adventure #techniquesPanel .sara-subtabs button.sel {
+  background: var(--selected-surface);
+  border-color: var(--accent-border);
+  color: var(--text-strong);
+}
+#adventure :is(#sheetPanel,#techniquesPanel) h2,
+#adventure #sheetPanel .fold > summary {
+  font: 700 26px/1.1 var(--book);
+  text-transform: none;
+  color: var(--text-strong);
+  letter-spacing: 0;
+  margin: 0;
+}
+#adventure #sheetPanel .sheet-abilities {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+#adventure #sheetPanel .sheet-abilities::before,
+#adventure #sheetPanel .sheet-abilities::after,
+#adventure #sheetPanel .sheet-abilities > h2::after { display: none; }
+#adventure #sheetPanel .sheet-abilities > h2 {
+  display: flex;
+  gap: 4px;
+  flex-direction: column;
+  align-items: start;
+}
+#adventure #sheetPanel .sara-hint {
+  font: 400 13px/1.4 Inter,sans-serif;
+  color: var(--muted);
+}
+#adventure #sheetPanel .sara-hint::first-letter { text-transform: uppercase; }
+#adventure :is(#sheetPanel,#techniquesPanel) input[type="search"] {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 5px;
+  border-color: var(--gold-line);
+  padding-left: 40px;
+  font-size: 16px;
+  background: #080f1bee url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e7c888' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") 12px center/19px no-repeat;
+}
+#adventure #sheetPanel [data-sheet-active="abilities"] .sheet-abilities {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: 12px;
+}
+#adventure #sheetPanel .sheet-ability-grid {
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  margin: 0;
+}
+#adventure #sheetPanel .sheet-ability-grid:not(:has(.sheet-ability-card:not([hidden])))::before {
+  content: "Нет совпадений. Попробуйте другое название.";
+  color: var(--muted);
+  padding: 16px;
+  background: var(--surface);
+}
+#adventure #sheetPanel .sheet-ability-card {
+  background: var(--paper);
+  border-radius: 6px;
+  border: 1px solid var(--gold-line);
+  padding: 12px 16px;
+}
+#adventure #sheetPanel .sheet-ability-head {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: 10px;
+  margin: 0;
+}
+#adventure #sheetPanel .sheet-ability-title {
+  display: grid;
+  gap: 4px;
+}
+#adventure #sheetPanel .sheet-ability-name {
+  font: 700 23px/1 var(--book);
+  color: var(--text-strong);
+}
+#adventure #sheetPanel .ability-card-score {
+  display: block;
+  padding: 0;
+  min-height: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--accent);
+  font: 600 18px/1.1 Inter,sans-serif;
+  text-align: left;
+}
+#adventure #sheetPanel .sheet-ability-rolls { gap: 7px; }
+#adventure #sheetPanel .sheet-ability-roll {
+  width: 80px;
+  gap: 5px;
+}
+#adventure #sheetPanel .sheet-ability-roll small { color: var(--muted); opacity: 1; font-size: 12px; }
+#adventure #sheetPanel .sheet-ability-roll button {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 4px;
+  font: 600 19px/1 Inter,sans-serif;
+  color: var(--text-strong);
+  background: var(--surface-3);
+}
+#adventure #sheetPanel .sheet-ability-roll button b { font: inherit; }
+#adventure #sheetPanel .sheet-ability-skills {
+  margin-top: 12px;
+  grid-template-columns: repeat(auto-fit,minmax(min(158px,100%),1fr));
+  gap: 6px;
+}
+#adventure #sheetPanel .sheet-ability-skills .profile-skill-card--button {
+  background: #080f1996;
+  min-height: 48px;
+  padding: 6px 10px;
+  gap: 3px;
+  align-content: center;
+}
+#adventure #sheetPanel .profile-skill-name { font: 500 14px/1.2 Inter,sans-serif; }
+#adventure #sheetPanel .profile-skill-value { font: 600 17px/1 Inter,sans-serif; color: var(--accent); }
+#adventure #sheetPanel .profile-skill-status {
+  font: 400 11px/1.2 Inter,sans-serif;
+  background: none;
+  border: none;
+  color: var(--gold);
+  padding: 0;
+  margin: 0;
+}
+#adventure #sheetPanel .profile-skill-card:not(:has(.profile-skill-status)) .profile-skill-value { grid-row: 1; }
+#adventure #sheetPanel .sheet-ability-skills:has(.profile-skill-card--editing) {
+  grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr));
+}
+#adventure #sheetPanel .ability-card-base-editor,
+#adventure #sheetPanel .legend { grid-column: 1 / -1; }
+#adventure #sheetPanel .legend { margin: 0; font-size: 13px; }
+#adventure #sheetPanel .fold { background: var(--paper); border-radius: 6px; border-color: var(--gold-line); }
+#adventure #sheetPanel .fold .ref { padding: 14px; }
+#adventure #sheetPanel .fold .feat { background: var(--bg-elevated); border-radius: 4px; }
+#adventure #sheetPanel .fold .feat summary { min-height: 44px; }
+#adventure #sheetPanel .fold .ref p { font: 400 15px/1.55 Inter,sans-serif; color: var(--muted); }
+#adventure #sheetPanel .info-label { color: var(--muted); font-weight: 500; }
+#adventure #sheetPanel .fold .info-card { background: var(--bg-elevated); border: 1px solid var(--line); box-shadow: none; }
+#adventure #sheetPanel .fold .feat summary { gap: 12px; }
+#adventure #sheetPanel .fold .feat summary small { white-space: nowrap; color: var(--gold); }
+#adventure #sheetPanel .ability-planner { border-radius: 6px; background: var(--paper); }
+#adventure #sheetPanel .ability-planner__budget--over { color: #ffaca8; }
+#adventure #sheetPanel .ability-planner__rows {
+  grid-template-columns: repeat(auto-fit,minmax(min(345px,100%),1fr));
+  gap: 8px 20px;
+}
+#adventure #sheetPanel .ability-planner__row {
+  grid-template-columns: minmax(0,1fr) 32px 48px 44px 44px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--line);
+  gap: 6px;
+}
+#adventure #sheetPanel :is(.ability-adjust-btn,.level-inline-btn) { width: 44px; min-height: 44px; }
+@media (max-width:399px) {
+  #adventure #sheetPanel .ability-planner__row { grid-template-columns: minmax(0,1fr) 32px 44px 44px; }
+  #adventure #sheetPanel .ability-planner__cost { grid-area: 2 / 1; text-align: left; }
+  #adventure #sheetPanel .ability-planner__row > :not(span) { grid-row: 1 / 3; }
+}
+@media (min-width:760px) {
+  #adventure #sheetPanel [data-sheet-active="abilities"] .sheet-abilities { grid-template-columns: minmax(0,1fr) 38%; }
+  #adventure #sheetPanel .sheet-ability-card:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(300px,32%) minmax(0,1fr);
+    gap: 20px;
+    align-items: center;
+  }
+  #adventure #sheetPanel .sheet-ability-skills {
+    margin-top: 0;
+    border-left: 1px solid var(--gold-line);
+    padding-left: 20px;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+}
+@media (min-width:760px) and (max-width:970px) {
+  #adventure #sheetPanel .sheet-ability-skills { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width:760px) {
+  #adventure #sheetPanel .sheet-ability-card:not(:has(.sheet-ability-skills))::after {
+    content: "Нет связанных навыков";
+    border-left: 1px solid var(--gold-line);
+    color: var(--muted-2);
+    font-size: 13px;
+    padding: 18px 20px;
+  }
+}
+@media (max-width:759px) {
+  #adventure #sheetPanel .sheet-ability-card { padding: 10px; }
+  #adventure #sheetPanel .sheet-ability-roll { width: clamp(62px,19vw,78px); }
+  #adventure #sheetPanel .sheet-ability-roll small { font-size: 11px; }
+  #adventure #sheetPanel .sheet-ability-name { font-size: 20px; }
+  #adventure #sheetPanel .sheet-ability-skills { grid-template-columns: repeat(auto-fit,minmax(min(144px,100%),1fr)); }
+  #adventure #sheetPanel .sheet-mini span + span { margin-left: 7px; padding-left: 7px; }
+  #adventure #sheetPanel .sheet-mini span { font-size: 12px; }
+  #adventure #sheetPanel:has(.sheet-level-control) .head { grid-area: 1 / 1 / 2 / -1; justify-content: space-between; }
+  #adventure #sheetPanel:has(.sheet-level-control) .sheet-mini { grid-area: 2 / 1 / 3 / -1; }
+}
+@media (hover:hover) {
+  #adventure #sheetPanel :is(.profile-skill-card--button,.sheet-ability-roll button,.sheet-seg button,.profile-edit-toggle):hover,
+  #adventure #techniquesPanel :is(.technique-row__toggle,.sara-chip,.sara-subtabs button):hover {
+    border-color: var(--accent);
+    background-color: var(--selected-surface);
+    color: var(--text-strong);
+    cursor: pointer;
+  }
+}
+
+/* Technique timing groups and reference cards. */
+#adventure #techniquesPanel .sara-technique-hud {
+  position: static;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+#adventure #techniquesPanel .sara-tab-heading {
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+}
+#adventure #techniquesPanel .sara-tab-heading .res {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  align-items: center;
+}
+#adventure #techniquesPanel .res .chip {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 14px;
+}
+#adventure #techniquesPanel .res .chip small { font-size: 12px; }
+#adventure #techniquesPanel .sara-technique-main { margin: 14px 0 0; }
+#adventure #techniquesPanel .sara-technique-summary {
+  margin: 0 0 14px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 14px;
+}
+#adventure #techniquesPanel .sara-technique-mine:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  gap: 10px;
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  background: var(--paper);
+}
+#adventure #techniquesPanel .sara-technique-mine h2 { font-size: 22px; }
+#adventure #techniquesPanel .sara-technique-mine .chips { margin: 0; }
+#adventure #techniquesPanel .technique-controls.chips button {
+  min-height: 44px;
+  font-size: 14px;
+  border-radius: 5px;
+  font-weight: 500;
+  padding-inline: 12px;
+}
+#adventure #techniquesPanel .sara-chip[aria-pressed="true"] { background: var(--selected-surface); color: var(--accent-strong); }
+#adventure #techniquesPanel .technique-group:not([hidden]),
+#adventure #techniquesPanel .technique-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(345px,100%),1fr));
+  align-items: start;
+  gap: 12px;
+  margin: 18px 0 0;
+}
+#adventure #techniquesPanel .technique-list > :is(h2,input),
+#adventure #techniquesPanel .technique-group > h2 { grid-column: 1 / -1; }
+#adventure #techniquesPanel .technique-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 0;
+  box-shadow: none;
+}
+#adventure #techniquesPanel .technique-card--selected { border-color: var(--gold-line); }
+#adventure #techniquesPanel .technique-row__toggle {
+  position: relative;
+  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-radius: 5px;
+}
+#adventure #techniquesPanel .technique-row__toggle::after { position: absolute; top: 20px; right: 16px; }
+#adventure #techniquesPanel .technique-row__title { padding-right: 22px; }
+#adventure #techniquesPanel .technique-row__toggle :is(.tt,.sub) { display: contents; }
+#adventure #techniquesPanel .technique-row__title,
+#adventure #techniquesPanel .technique-card__heading h3 {
+  flex: 1 1 100%;
+  color: var(--text-strong);
+  font: 700 24px/1.1 var(--book);
+}
+#adventure #techniquesPanel .technique-card__badge {
+  font: 500 12px/1.4 Inter,sans-serif;
+  border-radius: 3px;
+  background: var(--bg);
+  padding: 3px 6px;
+  color: var(--muted);
+}
+#adventure #techniquesPanel .technique-card__badge--save { color: var(--gold); border-color: var(--gold-line); }
+#adventure #techniquesPanel .technique-card__badge--new { color: var(--ki); }
+#adventure #techniquesPanel .technique-row__essence,
+#adventure #techniquesPanel .technique-card__description {
+  font: 400 14px/1.48 Inter,sans-serif;
+  color: var(--muted);
+  white-space: normal;
+}
+#adventure #techniquesPanel [aria-expanded="true"] .technique-row__essence { display: none; }
+#adventure #techniquesPanel .technique-row__details { padding: 12px 16px; }
+#adventure #techniquesPanel .technique-list .tcard { padding: 6px 6px 14px; }
+#adventure #techniquesPanel .technique-card__status { font-size: 13px; overflow-wrap: anywhere; }
+#adventure #techniquesPanel .sara-technique-preparation .row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(224px,100%),1fr));
+  align-items: center;
+}
+#adventure #techniquesPanel .cntbox b { white-space: nowrap; }
+#adventure #techniquesPanel .sara-technique-preparation .row button { min-height: 44px; }
+@media (max-width:480px) {
+  #adventure #techniquesPanel .sara-subtabs button { padding: 2px; }
+  #adventure #techniquesPanel .res .chip { font-size: 12px; }
+  #adventure #techniquesPanel .sara-technique-mine:not([hidden]) { padding: 12px; }
+  #adventure #techniquesPanel .technique-controls.chips button { padding-inline: 7px; font-size: 12px; }
+}
+
+/* The armorer's equipment register. */
+#adventure #infusionsPanel .artificer-infusions,
+#adventure #infusionsPanel .artificer-infusions__summary,
+#adventure #infusionsPanel .artificer-infusions__list {
+  display: grid;
+  gap: 12px;
+}
+#adventure #infusionsPanel .artificer-infusions__tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 12px 18px;
+  background: var(--paper);
+  border-color: var(--gold-line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 15px;
+}
+#adventure #infusionsPanel .artificer-infusions__tile strong { color: var(--gold); font: 700 27px/1.1 var(--book); }
+#adventure #infusionsPanel .artificer-infusion {
+  display: grid;
+  grid-template-columns: 58px minmax(0,1.4fr) minmax(0,1fr);
+  align-items: center;
+  gap: 6px 16px;
+  background: var(--paper);
+  border-radius: 6px;
+  border-color: var(--gold-line);
+  box-shadow: none;
+  padding: 18px;
+}
+#adventure #infusionsPanel .infusion-emblem {
+  width: 58px;
+  padding: 10px;
+  grid-row: 1 / 3;
+  color: var(--gold);
+  border: 1px solid var(--gold-line);
+  background: #e7c88809;
+  border-radius: 50%;
+}
+#adventure #infusionsPanel h3 { font: 700 24px/1.1 var(--book); color: var(--text-strong); margin: 0; }
+#adventure #infusionsPanel p {
+  margin: 0;
+  font: 400 14px/1.45 Inter,sans-serif;
+  color: var(--muted);
+}
+#adventure #infusionsPanel p:first-of-type { grid-area: 2 / 2; }
+#adventure #infusionsPanel p:first-of-type strong { display: none; }
+#adventure #infusionsPanel p strong { font-weight: 500; color: var(--text); }
+#adventure #infusionsPanel p:last-child { color: var(--ki); }
+#adventure #infusionsPanel [data-needs-confirmation] p:last-child { color: var(--gold); }
+@media (max-width:840px) {
+  #adventure #infusionsPanel .artificer-infusions__tile { padding: 10px; font-size: 13px; flex-wrap: wrap; }
+  #adventure #infusionsPanel .artificer-infusions__tile strong { font-size: 21px; }
+  #adventure #infusionsPanel .artificer-infusion {
+    grid-template-columns: 38px minmax(0,1fr);
+    gap: 6px 10px;
+    padding: 14px;
+  }
+  #adventure #infusionsPanel .infusion-emblem { width: 38px; padding: 6px; grid-row: 1; }
+  #adventure #infusionsPanel p { grid-column: 1 / -1; }
+  #adventure #infusionsPanel p:first-of-type { grid-area: 2 / 1 / 3 / -1; }
+}

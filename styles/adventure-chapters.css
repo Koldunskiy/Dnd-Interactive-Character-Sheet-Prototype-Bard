@@ -1,0 +1,418 @@
+/* Illustrated headings in the shared sheet shell. */
+.chapter { display: none; }
+#adventure.sara-ux [data-panel="sheet"] { --scene: url("../assets/chapters/sheet.webp"); }
+#adventure.sara-ux [data-panel="spells"] { --scene: url("../assets/chapters/spells.webp"); }
+#adventure.sara-ux [data-panel="inventory"] { --scene: url("../assets/chapters/inventory.webp"); }
+#adventure.sara-ux [data-panel="lore"] { --scene: url("../assets/chapters/lore.webp"); }
+#adventure.sara-ux [data-panel="melee"] { --scene: url("../assets/chapters/melee.webp"); }
+#adventure.sara-ux [data-panel="spell-library"] { --scene: url("../assets/chapters/library.webp"); }
+#adventure.sara-ux [data-panel="techniques"] { --scene: url("../assets/chapters/techniques.webp"); }
+#adventure.sara-ux [data-panel="infusions"] { --scene: url("../assets/chapters/infusions.webp"); }
+
+#adventure.sara-ux .tab-panel.is-active:not([data-panel="profile"]) {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+#adventure.sara-ux .chapter,
+#adventure #meleePanel .sara-app-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: clamp(110px,10vw,148px);
+  margin: 0 0 16px;
+  padding: 20px 34px;
+  border-radius: 6px;
+  border: 1px solid var(--gold-line);
+  background: linear-gradient(90deg, #060d18f2, #070e19a8 28%, transparent 68%),
+    var(--scene) center 50% / cover no-repeat, var(--surface-2);
+  box-shadow: 0 6px 15px #0003;
+}
+#adventure.sara-ux .chapter::after,
+#adventure #meleePanel .sara-app-head::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  border: 1px solid #e7c88849;
+  --gem: radial-gradient(circle,#fde4af 1.5px, transparent 2px);
+  background: var(--gem) top left,var(--gem) top right,var(--gem) bottom left,var(--gem) bottom right;
+  background-size: 9px 9px;
+  background-repeat: no-repeat;
+}
+#adventure.sara-ux .tab-panel .chapter h2,
+#adventure #meleePanel #battleConsoleTitle {
+  display: block;
+  font: 700 clamp(38px,3.8vw,52px)/1.08 var(--book);
+  text-transform: none;
+  color: var(--text-strong);
+  margin: 0;
+  padding: 0;
+  text-shadow: 0 2px 6px #050913;
+  letter-spacing: 0;
+  max-width: 22ch;
+}
+#adventure.sara-ux .chapter h2::after,
+#adventure #meleePanel #battleConsoleTitle::after {
+  content: "";
+  display: block;
+  width: 124px;
+  height: 9px;
+  margin-top: 10px;
+  background: linear-gradient(90deg, var(--gold) 28%, transparent);
+  clip-path: polygon(0 50%,4% 5%,8% 50%,16% 43%,20% 5%,24% 43%,100% 42%,100% 58%,24% 57%,20% 95%,16% 57%,8% 50%,4% 95%);
+}
+#adventure #spellsPanel .relic-icon,
+#adventure #spellLibraryPanel .relic-icon,
+.relic-icon,
+#inventoryPanel .inventory-item-toggle::before {
+  display: inline-block;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--gold-line);
+  border-radius: 5px;
+  background: #0a111d url("../assets/relics.webp") calc(var(--relic-x,0) * 100% / 3) calc(var(--relic-y,0) * 100% / 3) / 400% 400% no-repeat;
+}
+@media (max-width: 699px), (max-height: 500px) {
+  #adventure.sara-ux .chapter,
+  #adventure #meleePanel .sara-app-head {
+    min-height: 90px;
+    margin: 10px 0 12px;
+    padding: 14px 18px;
+  }
+  #adventure.sara-ux .tab-panel .chapter h2,
+  #adventure #meleePanel #battleConsoleTitle {
+    font-size: clamp(26px,7vw,34px);
+    max-width: 72%;
+    text-wrap: balance;
+  }
+  #adventure.sara-ux .chapter h2::after,
+  #adventure #meleePanel #battleConsoleTitle::after { margin-top: 5px; width: 82px; }
+}
+
+/* A shared search above the biography and session notebook. */
+#adventure #lorePanel .hud {
+  position: static;
+  background: none;
+  padding: 0;
+  border: none;
+  margin-bottom: 14px;
+}
+#adventure #lorePanel .sara-tab-heading,
+#adventure #loreCardsRoot:has(> .sara-biography:empty),
+#adventure #loreCardsRoot:empty { display: none; }
+#adventure #lorePanel .sara-lore-search { display: block; margin: 0; }
+#adventure #lorePanel :is(input,textarea) {
+  font-size: 16px;
+  min-height: 46px;
+  border-radius: 5px;
+  border-color: var(--gold-line);
+  background: var(--bg);
+  color: var(--text-strong);
+}
+#adventure #lorePanel [data-lore-search] {
+  width: 100%;
+  background: var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e7c888' stroke-width='1.8'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") 14px center / 20px no-repeat;
+  padding-left: 44px;
+}
+#adventure #lorePanel .main {
+  display: grid;
+  padding: 0;
+  align-items: start;
+  gap: 16px;
+}
+#adventure #lorePanel :is(#loreCardsRoot,#loreNotesMount) {
+  background: var(--paper);
+  min-width: 0;
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  padding: 16px 20px;
+}
+#adventure #lorePanel :is(.sara-biography,.sara-lore-group__body,#loreNotesRoot) {
+  padding: 0;
+  margin: 0;
+  background: none;
+  gap: 8px;
+  border: none;
+}
+#adventure #lorePanel :is(details,.lore-note-card) {
+  background: var(--surface-2);
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  box-shadow: none;
+}
+#adventure #lorePanel .sara-lore-group[data-default-open] {
+  border: none;
+  background: none;
+}
+#adventure #lorePanel details > summary {
+  background: none;
+  font-size: 15px;
+  color: var(--text-strong);
+  min-height: 48px;
+}
+#adventure #lorePanel .sara-lore-section > summary { justify-content: flex-start; }
+#adventure #lorePanel .sara-lore-section > summary::after { margin-left: auto; }
+#adventure #lorePanel .sara-lore-section > summary::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 6px 0 2px;
+  transform: rotate(45deg);
+  border: 1px solid var(--gold);
+}
+#adventure #lorePanel details[open] > summary { color: var(--gold); }
+#adventure #lorePanel :is(.txt,.sara-lore-text) {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+  padding: 6px 16px 16px;
+}
+#adventure #lorePanel h2,
+#adventure #lorePanel .sara-lore-group[data-default-open] > summary,
+#adventure #meleePanel [data-sara-phase-content] > h2,
+#adventure #meleePanel .outside-quick-rolls__title,
+#adventure #meleePanel .battle-console-init-form header strong {
+  font: 700 29px/1.1 var(--book);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--gold);
+  padding: 0;
+  margin: 0 0 10px;
+}
+#adventure #lorePanel .cnt { font: 600 16px/1.4 Inter,sans-serif; margin-right: auto; }
+#adventure #lorePanel [data-note-add] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 0 14px;
+  font: 700 14px/1.1 Inter,sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+#adventure #lorePanel .lore-notes-empty {
+  padding: 28px 8px;
+  font-size: 15px;
+  color: var(--muted);
+  border-radius: 4px;
+  background: #070e195e;
+}
+#adventure #lorePanel .lore-notes-empty::before {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23e7c888' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M6 39 36 9M12 33C9 13 29 5 43 4Q40 15 36 18L29 20H34Q30 28 27 29L21 30H25Q21 34 12 33ZM3 43H34M37 43H44'/%3E%3C/svg%3E") center/contain;
+}
+#adventure #lorePanel .lore-note-cards { grid-template-columns: minmax(0,1fr); }
+#adventure #lorePanel .lore-note-editor { padding: 12px; }
+#adventure #lorePanel textarea { min-height: 156px; line-height: 1.55; }
+#adventure #lorePanel .lore-note-card { scroll-margin-block: 140px; }
+#adventure #lorePanel .lore-note-actions button { min-height: 44px; border-radius: 4px; }
+@media (min-width: 900px) {
+  #adventure #lorePanel .main:has(.sara-biography:not(:empty)) {
+    grid-template-columns: minmax(0,1fr) minmax(0,1.3fr);
+  }
+}
+@media (max-width: 699px) {
+  #adventure #lorePanel :is(#loreCardsRoot,#loreNotesMount) { padding: 10px 12px; }
+  #adventure #lorePanel .lore-notes-empty { padding: 8px; margin: 0; }
+  #adventure #lorePanel .lore-notes-empty::before { display: none; }
+  #adventure #lorePanel [data-lore-search] { padding-left: 35px; background-position-x: 9px; }
+  #adventure #lorePanel h2,
+  #adventure #lorePanel .sara-lore-group[data-default-open] > summary { font-size: 26px; }
+  #adventure #lorePanel .sara-lore-group[data-default-open] > summary { margin: 0; }
+}
+
+/* The turn controls live under the resource column on wide screens.
+   On phones the primary action stays just above the tab bar. */
+#adventure #meleePanel .sara-combat-shell {
+  background: none;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  gap: 0 16px;
+  overflow: visible;
+}
+#adventure #meleePanel .sara-combat-shell::before,
+#adventure #meleePanel .sara-combat-shell::after,
+#adventure #meleePanel [data-sara-phase-content] > h2:has(+ .outside-quick-rolls__title),
+#adventure #meleePanel .outside-abilities:not(:has(button,details)),
+#adventure #meleePanel .sara-hud__turn-chips:has(~ .sara-hud__secondary) { display: none; }
+#adventure #meleePanel [data-sara-hud-heading] {
+  position: relative;
+  margin: 0;
+}
+#adventure #meleePanel :is(.sara-app-head,.sara-app-head__title) { width: 100%; }
+#adventure #meleePanel .battle-scene-menu {
+  position: absolute;
+  top: calc(50% - 30px);
+  right: 18px;
+  z-index: 4;
+}
+#adventure #meleePanel .battle-scene-menu > summary { border: 1px solid var(--gold-line); border-radius: 4px; }
+#adventure #meleePanel .endb {
+  min-height: 44px;
+  border-radius: 4px;
+  margin-right: 36px;
+  padding: 6px 12px;
+  background: #290f19f2;
+  color: #ffb8b8;
+  border: 1px solid #aa5a65;
+}
+#adventure #meleePanel :is([data-sara-home-hud],[data-sara-combat-status],[data-sara-budget],[data-sara-navigation]):not(:empty) {
+  margin-bottom: 12px;
+}
+#adventure #meleePanel :is(.sara-hud__resource,.sara-hud__tile,[data-sara-phase-content]) {
+  border-radius: 6px;
+  background: var(--paper);
+  border: 1px solid var(--gold-line);
+}
+#adventure #meleePanel .sara-hud__track { border: none; border-radius: 2px; }
+#adventure #meleePanel .sara-hud__resource { gap: 8px; }
+#adventure #meleePanel .sara-hud__secondary { margin: 0; }
+#adventure #meleePanel [data-sara-phase-content] { padding: 18px 20px; }
+#adventure #meleePanel [data-sara-phase-content]:empty { display: none; }
+#adventure #meleePanel [data-sara-phase-content] > h2 .s { font: 600 13px/1.2 Inter,sans-serif; }
+#adventure #meleePanel .outside-quick-rolls__title { text-transform: none; }
+#adventure #meleePanel :is(.outside-quick-tabs button,.outside-skill-chip,.battle-command-row,.battle-home-action,.combat-budget__item,.die-picker__face) {
+  border-radius: 4px;
+}
+#adventure #meleePanel .outside-skill-chip { font-size: 15px; }
+#adventure #meleePanel .outside-skill-chip strong { color: var(--accent-strong); }
+#adventure #meleePanel .battle-command-row em:empty { display: none; }
+#adventure #meleePanel .battle-console-init-form { padding: 0; background: none; border: 0; }
+#adventure #meleePanel .battle-console-init-actions button { min-height: 46px; }
+#adventure #meleePanel .combat-primary-footer button {
+  background: linear-gradient(165deg, #ffe5ad, #c99c53);
+  color: #201300;
+  border-radius: 4px;
+  text-shadow: none;
+}
+@media (min-width: 700px) and (min-height: 501px) {
+  #adventure #meleePanel .combat-primary-footer {
+    position: static;
+    background: none;
+    border: 0;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    transform: none;
+    box-shadow: none;
+  }
+  #adventure #meleePanel .battle-quick-rolls:has(.battle-command-row) {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  #adventure #meleePanel .battle-quick-rolls > :not(.battle-command-row) { grid-column: 1/-1; }
+}
+@media (max-width: 699px), (max-height: 500px) {
+  #adventure #meleePanel .sara-app-head { margin: 0 0 10px; }
+  #adventure #meleePanel .battle-scene-menu { right: 12px; top: calc(50% - 27px); }
+  #adventure #meleePanel .endb { padding: 4px 6px; margin-right: 46px; font-size: 12px; max-width: 95px; }
+  #adventure #meleePanel #battleConsoleTitle { max-width: none; }
+  #adventure #meleePanel #battleConsoleTitle:has(+ .endb) { font-size: clamp(20px,5.8vw,28px); }
+  #adventure #meleePanel [data-sara-phase-content] { padding: 12px 10px; }
+  #adventure #meleePanel :is(.sara-hud__resource,.sara-hud__tile) { padding: 6px 9px; gap: 5px; }
+  #adventure #meleePanel .sara-hud__tile { min-height: 66px; padding: 5px 0; gap: 1px; }
+  #adventure #meleePanel .sara-hud__resource-heading strong { font-size: 24px; }
+  #adventure #meleePanel .outside-skill-chip { font-size: 13px; padding-inline: 8px; }
+  #adventure #meleePanel [data-sara-phase-content] > h2,
+  #adventure #meleePanel .outside-quick-rolls__title { font-size: 25px; }
+  #adventure #meleePanel .battle-command-row { min-height: 48px; }
+}
+
+/* Menus and the full-height action dialog. */
+#adventure.sara-ux .topbar :is(.rest-menu__content,.service-menu__content) {
+  background: var(--paper),var(--bg);
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  padding: 14px;
+  box-shadow: 0 15px 40px #020711aa;
+}
+#adventure.sara-ux .topbar :is(.rest-menu__content,.service-menu__content) :is(button,select) {
+  min-height: 44px;
+  border-radius: 4px;
+  font-size: 15px;
+}
+#adventure.sara-ux .topbar [data-action="reset-runtime"] { color: #ffabb2; }
+#adventure.sara-ux .sara-task-dock:not(:has(.workspace-roll-selected-label)) {
+  background: var(--paper),var(--bg);
+  border-inline: 1px solid var(--gold-line);
+  max-width: 760px;
+}
+#adventure.sara-ux .sara-task-dock:not(:has(.workspace-roll-selected-label)) .action-workspace__header {
+  background: linear-gradient(90deg, #090e1afa 6%, #090e1a90),url("../assets/chapters/melee.webp") center / cover;
+  border-block: 1px solid var(--gold-line);
+  padding: 12px 16px;
+}
+#adventure.sara-ux .sara-task-dock:not(:has(.workspace-roll-selected-label)) #workspaceDialogTitle {
+  font: 700 clamp(23px,3vw,30px)/1.07 var(--book);
+  color: var(--text-strong);
+}
+#adventure.sara-ux .sara-task-dock [data-workspace-header]:has(:is([data-header-result="attack"],[data-header-result="damage"])) {
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+}
+#adventure.sara-ux .sara-task-dock .sara-hud__primary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr));
+  padding: 6px;
+  gap: 6px;
+}
+#adventure.sara-ux .sara-task-dock .sara-hud__resource {
+  padding: 6px 9px;
+  gap: 6px;
+  border: none;
+  background: none;
+}
+#adventure.sara-ux .sara-task-dock .sara-hud__resource-heading { gap: 6px; min-height: 24px; }
+#adventure.sara-ux .sara-task-dock .sara-hud__resource-heading strong { font-size: 23px; white-space: nowrap; }
+#adventure.sara-ux .sara-task-dock .sara-hud__track { border: 0; border-radius: 2px; }
+#adventure.sara-ux .sara-task-dock :is(.die-picker__face,button) { border-radius: 5px; }
+#adventure.sara-ux .sara-task-dock :is([data-workspace-form="attack"],[data-workspace-form="damage"]) {
+  align-content: start;
+  gap: 18px;
+}
+#adventure.sara-ux .sara-task-dock :is([data-workspace-form="attack"],[data-workspace-form="damage"]) .die-picker__face { min-height: clamp(44px,6.6vh,60px); }
+#adventure.sara-ux .sara-task-dock :is([data-workspace-form="attack"],[data-workspace-form="damage"]) .die-picker__legend {
+  font: 700 22px/1.2 var(--book);
+  color: var(--text-strong);
+  margin-bottom: 10px;
+}
+@media (max-width: 359px), (max-height: 500px) {
+  #adventure.sara-ux .sara-task-dock .sara-hud__primary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #adventure.sara-ux .sara-task-dock .sara-hud__resource-heading svg { display: none; }
+}
+#adventure.sara-ux .sara-task-dock [data-workspace-form="command"]:has(select[name="kind"]) {
+  align-content: start;
+  gap: 20px;
+}
+#adventure.sara-ux .sara-task-dock:has(select[name="kind"]) .action-workspace__header {
+  background-image: linear-gradient(90deg, #090e1afa 6%, #090e1a60),url("../assets/chapters/lore.webp");
+}
+#adventure.sara-ux .sara-task-dock [data-workspace-form="command"] select[name="kind"] {
+  min-height: 48px;
+  padding-inline: 14px;
+  border-color: var(--gold-line);
+  background-color: var(--surface-3);
+}
+#adventure.sara-ux .sara-task-dock [data-workspace-form="damage"] .workspace-hint {
+  color: var(--gold);
+  border: none;
+  padding: 0;
+  background: none;
+  font: 700 24px/1.2 var(--book);
+}
+#adventure.sara-ux .sara-task-dock [data-sara-task-scene-controls]:has(button) { padding: 8px 12px 0; }
+#adventure #meleePanel .battle-console-init-actions > button[data-battle-menu="home"] { grid-column: 1 / -1; }

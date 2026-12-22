@@ -4,6 +4,7 @@ import {
   buildPathModel, defaultPinIds, featureSlug, getHeroOpenKeys, readStoredPins, renderHeroSections,
   resetHeroOpenState, resolvePins, setHeroSectionOpen, shortenText, togglePin, writeStoredPins,
 } from "../../scripts/hero-sections.js";
+import { characterEmblem } from "../../scripts/render/character-choice.js";
 import { icon } from "../../scripts/render/icons.js";
 
 const KEY = "character-sheet:hero-pins:v1";
@@ -136,7 +137,7 @@ test("pins render with a picker whose buttons carry the feature ids and default 
   const notPinned = ENTRIES[4];
   assert.match(html, new RegExp(`data-hero-pin="${notPinned.id}"[^>]*aria-pressed="false"`));
   assert.match(html, /data-hero-default-pins="f\d+,f\d+,f\d+"/);
-  assert.match(html, /Выбрать визитные умения/);
+  assert.match(html, /Настроить умения/);
 });
 
 test("empty data gives honest empty states", () => {
@@ -157,4 +158,14 @@ test("section headers use the app line icons, not emoji", () => {
   assert.equal(icons.length, 4);
   assert.deepEqual(icons, [icon("wrench"), icon("flag"), icon("user"), icon("scroll")]);
   assert.doesNotMatch(html, /[\u2B50\u{1F9ED}\u{1FAAA}\u{1F4D6}]/u);
+});
+
+
+test("the pinned skills heading carries each playable character's emblem", () => {
+  const ids = ["aurelia", "edvin-kholt", "sara-velaris"];
+  assert.equal(new Set(ids.map((id) => characterEmblem(id))).size, ids.length);
+  for (const characterId of ids) {
+    const html = renderHeroSections(model({ characterId }));
+    assert.ok(html.includes(characterEmblem(characterId)));
+  }
 });

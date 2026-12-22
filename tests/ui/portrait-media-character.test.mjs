@@ -77,19 +77,26 @@ function pickFile() {
 test("renderPortraitMedia takes the default portrait from the character, not from another one", () => {
   const { stage, restore } = installDocument();
   try {
-    renderPortraitMedia(structuredClone(edvin));
-    assert.equal(stage.children.length, 1);
+    renderPortraitMedia({ profile: { id: "unknown" } });
     assert.equal(stage.children.at(0).className, "portrait-placeholder");
     assert.equal(hasMediaElement(stage), false);
-    assert.deepEqual(collectSources(stage), []);
+
+    renderPortraitMedia({ profile: { id: "sara-velaris" } });
+    assert.deepEqual(collectSources(stage), ["./assets/sara.webp"]);
+
+    renderPortraitMedia(structuredClone(edvin));
+    assert.equal(stage.children.length, 1);
+    assert.equal(stage.children.at(0).className, "portrait-media");
+    assert.equal(hasMediaElement(stage), true);
+    assert.deepEqual(collectSources(stage), ["./assets/edvin.webp"]);
 
     renderPortraitMedia(structuredClone(aurelia));
     assert.equal(hasMediaElement(stage), true);
     assert.ok(collectSources(stage).includes(String(aurelia.profile.media.src)));
 
     renderPortraitMedia(structuredClone(edvin));
-    assert.equal(stage.children.at(0).className, "portrait-placeholder");
-    assert.deepEqual(collectSources(stage), []);
+    assert.equal(stage.children.at(0).className, "portrait-media");
+    assert.deepEqual(collectSources(stage), ["./assets/edvin.webp"]);
   } finally {
     restore();
   }
@@ -111,8 +118,8 @@ test("an uploaded portrait wins over the default and reset restores the characte
     assert.ok(uploadedEdvin.src.startsWith("blob:"));
     handlers.reset();
     await tick();
-    assert.equal(stage.children.at(0).className, "portrait-placeholder");
-    assert.deepEqual(collectSources(stage), []);
+    assert.equal(stage.children.at(0).className, "portrait-media");
+    assert.deepEqual(collectSources(stage), ["./assets/edvin.webp"]);
 
     openCharacterSession("aurelia", () => ({ status: "missing" }));
     renderPortraitMedia(structuredClone(aurelia));

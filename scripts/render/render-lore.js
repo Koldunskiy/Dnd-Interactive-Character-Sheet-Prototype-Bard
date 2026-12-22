@@ -166,9 +166,11 @@ export function renderSaraLoreMarkup(biography, query = "", noteMatches = 0) {
     const matchingCount = needle
       ? group.sections.filter((section) => matchesSection(section)).length
       : group.sections.length;
-    return `<details class="card grp sara-lore-group profile-responsive-disclosure" data-sara-key="lore-group-${group.id}" data-profile-disclosure="sara-lore-group-${group.id}" data-lore-match="${matchFlag}"><summary>${escapeHtml(group.label)}<span class="cnt">${matchingCount}</span></summary><div class="inner sara-lore-group__body">${inner}</div></details>`;
+    const unnumbered = group.sections.every((section) => section.number === null);
+    const initiallyOpen = unnumbered ? ' data-default-open="true" open' : "";
+    return `<details class="card grp sara-lore-group profile-responsive-disclosure" data-sara-key="lore-group-${group.id}" data-profile-disclosure="sara-lore-group-${group.id}" data-lore-match="${matchFlag}"${initiallyOpen}><summary>${unnumbered ? "Биография" : escapeHtml(group.label)}<span class="cnt">${matchingCount}</span></summary><div class="inner sara-lore-group__body">${inner}</div></details>`;
   }).join("");
-  const about = needle ? "" : `<details class="card sara-lore-about profile-responsive-disclosure" data-sara-key="lore-about" data-profile-disclosure="sara-lore-about"><summary>О биографии</summary><div class="txt"><p>${escapeHtml(biography.title)} · ${escapeHtml(biography.subtitle)}</p><p>${escapeHtml(biography.disclaimer)}</p></div></details>`;
+  const about = needle || !(biography.title || biography.subtitle || biography.disclaimer) ? "" : `<details class="card sara-lore-about profile-responsive-disclosure" data-sara-key="lore-about" data-profile-disclosure="sara-lore-about"><summary>О биографии</summary><div class="txt"><p>${escapeHtml(biography.title)} · ${escapeHtml(biography.subtitle)}</p><p>${escapeHtml(biography.disclaimer)}</p></div></details>`;
   const empty = needle && matches === 0 && noteMatches === 0
     ? `<p class="note sara-empty-state" role="status">Ничего не найдено</p>` : "";
   return { markup: `<section class="sara-biography">${briefMarkup}${groupMarkup}${empty}${about}</section>`, matches };
@@ -590,8 +592,8 @@ export function renderLorePanel(state) {
       main.setAttribute("data-sara-lore-main", "");
       main.className = "main";
     }
-    if (cardsRoot.parentElement !== main) main.append(cardsRoot);
     if (mount.parentElement !== main) main.append(mount);
+    if (cardsRoot.parentElement !== main) main.append(cardsRoot);
     if (main.parentElement !== lorePanel) lorePanel.append(main);
     const input = searchBox.querySelector("[data-lore-search]");
     const stored = loreSearchQueries.get(characterId) ?? "";

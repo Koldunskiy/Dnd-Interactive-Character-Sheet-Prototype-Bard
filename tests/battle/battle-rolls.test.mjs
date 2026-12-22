@@ -86,6 +86,23 @@ test("battle pause, resume, correction, and end do not restore resources", () =>
   assert.equal(character.combat.ki.current, 5);
 });
 
+test("bard ability checks match the sheet and include Jack of All Trades only when active", () => {
+  const bard = structuredClone(CHARACTER_DESCRIPTORS.aurelia.defaults);
+  const input = { kind: "ability-check", rollMode: "normal", firstD20: "10" };
+  const check = () => calculateCharacterRoll(input, getSaraRollBreakdown(bard, input.kind, "strength"));
+  const roll = check();
+  assert.equal(roll.totalModifier, getDerivedStats(bard).abilityChecks.strength);
+  assert.deepEqual(roll.modifierSnapshot.map(({ id, value }) => [id, value]), [
+    ["ability-modifier", -1], ["jack-of-all-trades", 2],
+  ]);
+  assert.equal(roll.total, 11);
+
+  bard.ui.rulesOverrides = { disableJackOfAllTrades: true };
+  const withoutBonus = check();
+  assert.equal(withoutBonus.modifierSnapshot.length, 1);
+  assert.equal(withoutBonus.total, 9);
+});
+
 test("general checks and saves use provider breakdowns and strict physical dice", () => {
   const character = cloneSara();
   const athletics = getSaraRollBreakdown(character, "ability-check", "athletics");

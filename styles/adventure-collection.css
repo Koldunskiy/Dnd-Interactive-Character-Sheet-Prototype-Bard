@@ -1,0 +1,355 @@
+/* Inventory and spellbook in the illustrated sheet. */
+#adventure.sara-ux :is(#inventoryPanel,#spellsPanel,#spellLibraryPanel) .sara-tab-heading h2 {
+  display: none;
+}
+
+#adventure #inventoryPanel {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+#adventure #inventoryPanel :is(.sara-inventory-main,.sara-tab-heading) { display: contents; }
+#adventure #inventoryPanel [data-action="inventory-add-item"] {
+  grid-area: 2 / 2;
+  min-height: 44px;
+  color: var(--gold);
+  border: 1px solid var(--gold-line);
+  background: var(--surface-3);
+  border-radius: 5px;
+  padding-inline: 16px;
+}
+#adventure #inventoryPanel [data-action="inventory-add-item"]::before { content: "+ "; }
+#adventure #inventoryPanel .sara-inventory-summary-row {
+  grid-area: 1 / 1 / 2 / -1;
+  margin: 0;
+  gap: 12px;
+}
+#adventure #inventoryPanel .sara-inventory-stat {
+  padding: 10px 16px;
+  color: var(--muted);
+}
+#adventure #inventoryPanel .sara-inventory-stat b { color: var(--gold); }
+#adventure.sara-ux :is(#inventoryPanel,#spellLibraryPanel) input[type="search"] {
+  padding: 0 12px 0 40px;
+  height: 44px;
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23e7c888' stroke-width='1.8' fill='none'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15L22 22'/%3E%3C/svg%3E") 13px center / 18px no-repeat;
+  border-radius: 5px;
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+#adventure #inventoryPanel input[type="search"] { grid-area: 2 / 1; }
+#adventure #inventoryPanel :is(.inventory-list,.sara-inventory-footer,.sara-empty-state,.sara-inventory-filters) {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+}
+#adventure #inventoryPanel .inventory-list {
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,415px),1fr));
+}
+#adventure #inventoryPanel .item.inventory-item-card {
+  padding: 0;
+  --relic-x: 3;
+  --relic-y: 1;
+  margin: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  align-content: center;
+}
+#adventure #inventoryPanel .item[data-inventory-equipped="true"] { border-color: var(--gold-line); }
+#adventure #inventoryPanel .item[data-inventory-category="weapon"] { --relic-x: 0; --relic-y: 0; }
+#adventure #inventoryPanel .item[data-inventory-category="consumable"] { --relic-x: 3; --relic-y: 0; }
+#adventure #inventoryPanel .item:is([data-item-id$="armor"],[data-item-id="costume"],[data-item-id*="helm"],[data-item-id*="belt"]) { --relic-x: 1; --relic-y: 0; }
+#adventure #inventoryPanel .item:is([data-item-id*="gloves"],[data-item-id*="gauntlets"],[data-item-id*="claws"]) { --relic-x: 2; --relic-y: 0; }
+#adventure #inventoryPanel .item:is([data-item-id*="ring"],[data-item-id="fan-gift"]) { --relic-x: 0; --relic-y: 1; }
+#adventure #inventoryPanel .item[data-item-id*="boots"] { --relic-x: 1; --relic-y: 1; }
+#adventure #inventoryPanel .item[data-item-id="instrument"] { --relic-x: 2; --relic-y: 1; }
+#adventure #inventoryPanel .item[data-item-id="makeup-kit"] { --relic-x: 1; --relic-y: 2; }
+#adventure #inventoryPanel .item[data-item-id="shield"] { --relic-x: 3; --relic-y: 3; }
+#adventure #inventoryPanel .item[data-item-id="floating-sphere"] { --relic-x: 2; --relic-y: 2; }
+#adventure #inventoryPanel .inventory-item-main { padding: 14px; gap: 12px; }
+#adventure #inventoryPanel .inventory-item-toggle {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  align-items: center;
+  gap: 4px 14px;
+  padding: 0;
+  cursor: pointer;
+}
+#adventure #inventoryPanel .inventory-item-toggle::before {
+  content: "";
+  grid-row: 1 / 3;
+  width: 64px;
+  height: 64px;
+}
+#adventure #inventoryPanel .inventory-item-title {
+  color: var(--text-strong);
+  font: 700 23px/1.1 var(--book);
+  align-self: end;
+  overflow-wrap: anywhere;
+}
+#adventure #inventoryPanel .inventory-item-title::after { content: "  ›"; color: var(--gold); }
+#adventure #inventoryPanel [aria-expanded="true"] .inventory-item-title::after { content: "  ‹"; }
+#adventure #inventoryPanel .inventory-item-summary {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+  align-self: start;
+  overflow-wrap: anywhere;
+}
+#adventure #inventoryPanel .inventory-main-button {
+  border-radius: 5px;
+  color: var(--text);
+  border-color: var(--line);
+  background: var(--surface-3);
+}
+#adventure #inventoryPanel .inventory-main-button.on {
+  color: var(--accent-strong);
+  border-color: var(--gold-line);
+  background: var(--selected-surface);
+}
+#adventure #inventoryPanel .inventory-item-expandable:not([hidden]) { padding: 14px; }
+
+#adventure :is(#spellsPanel,#spellLibraryPanel) .sara-tab-heading { display: none; }
+#adventure :is(#spellsPanel,#spellLibraryPanel) .panel-section {
+  background: none;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  scroll-margin-top: 16px;
+}
+#adventure :is(#spellsPanel,#spellLibraryPanel) .panel-section::before,
+#adventure :is(#spellsPanel,#spellLibraryPanel) .panel-section::after { content: none; }
+#adventure #spellsPanel .panel-section:first-child .section-heading-row > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  width: 100%;
+  padding: 12px 18px;
+  background: var(--paper);
+  border: 1px solid var(--gold-line);
+  border-radius: 5px;
+}
+#adventure #spellsPanel .magic-stats {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  min-width: min(100%,440px);
+  text-align: center;
+}
+#adventure #spellsPanel .magic-stats span {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+#adventure #spellsPanel .magic-stats span + span { border-left: 1px solid var(--gold-line); }
+#adventure #spellsPanel .magic-stats b { font: 700 30px/1 var(--book); color: var(--gold); }
+#adventure #spellsPanel .magic-counts { color: var(--muted); line-height: 1.65; font-size: 13px; }
+#adventure #spellsPanel .panel-section + .panel-section { margin-top: 24px; }
+#adventure #spellsPanel .panel-section:not(:first-child) .section-heading-row > div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+#adventure #spellsPanel .section-title { margin: 0; }
+#adventure #spellsPanel .magic-circles,
+#adventure #spellLibraryPanel :is(.spell-library-filters,.spell-library-selection-filters) {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: visible;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+}
+#adventure #spellsPanel .magic-circles a,
+#adventure #inventoryPanel .sara-chip,
+#adventure #spellLibraryPanel :is(.library-filter summary,.spell-filter-chip) {
+  border-radius: 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font: 500 14px/1.2 Inter,sans-serif;
+}
+#adventure #spellsPanel .magic-circles a:hover,
+#adventure #inventoryPanel .sara-chip[aria-pressed="true"],
+#adventure #spellLibraryPanel :is(.spell-filter-chip[aria-pressed="true"],.library-filter[open] summary) {
+  color: var(--accent-strong);
+  background: var(--selected-surface);
+  border-color: var(--accent);
+}
+#adventure #spellLibraryPanel .section-heading-row { margin: 0 0 10px; }
+#adventure #spellLibraryPanel .spell-library-toolbar {
+  display: grid;
+  grid-template-columns: 1fr 180px 180px;
+  gap: 10px;
+  margin: 0;
+}
+#adventure #spellLibraryPanel .spell-library-search { width: 100%; max-width: none; margin: 0; }
+#adventure #spellLibraryPanel .library-filter summary {
+  width: 100%;
+  min-height: 44px;
+  justify-content: space-between;
+  background: var(--surface-3);
+}
+#adventure #spellLibraryPanel .library-filter summary::after { content: "⌄"; color: var(--gold); }
+#adventure #spellLibraryPanel .library-filter[open] summary::after { transform: rotate(180deg); }
+#adventure #spellLibraryPanel .library-filter[open] { grid-column: 1 / -1; }
+#adventure #spellLibraryPanel .library-filter[open] .spell-library-filters { padding-top: 6px; }
+#adventure #spellLibraryPanel .spell-library-selection-filters { grid-column: 1 / -1; }
+#adventure #spellLibraryPanel .library-count {
+  color: var(--gold);
+  font: 600 20px/1.2 var(--book);
+  margin: 16px 0 10px;
+}
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,340px),1fr));
+  align-items: stretch;
+  gap: 12px;
+}
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  min-width: 0;
+  padding: 14px;
+  gap: 8px;
+  margin: 0;
+  background: var(--paper);
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card--selected,
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card--expanded { border-color: var(--gold-line); }
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card > * {
+  flex: none;
+  margin: 0;
+}
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card .spell-card-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 5px;
+  min-height: 56px;
+  padding: 0 0 0 68px;
+  order: 0;
+}
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card .relic-icon {
+  margin-bottom: -60px;
+  align-self: start;
+}
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card .spell-card-title {
+  font: 700 23px/1.1 var(--book);
+  margin: 0;
+  flex: none;
+  text-align: left;
+}
+#adventure #spellsPanel .spell-card .spell-card-title::before { content: none; }
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card .spell-badges {
+  order: 2;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card .spell-badge { border-radius: 3px; }
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card .spell-card-original { flex: none; }
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card .spell-card-original summary { color: var(--muted-2); cursor: pointer; }
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card .spell-card-original summary::after { content: " ▾"; }
+#adventure #spellsPanel .spell-card :is(.spell-card-compact-meta,.spell-card-summary,.spell-personal-hint) {
+  display: block;
+  flex: none;
+  margin: 0;
+  font-size: 13px;
+}
+#adventure #spellLibraryPanel .spell-library-compact-meta {
+  display: flex;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+#adventure #spellLibraryPanel .spell-library-compact-meta strong { color: var(--muted-2); }
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card > .spell-card-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card-footer-actions { flex-wrap: wrap; }
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card .spell-card-toggle { margin-left: auto; }
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card .spell-card-toggle::after { content: "  ›"; color: var(--gold); }
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card .spell-card-toggle[aria-expanded="true"]::after { content: "  ‹"; }
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card :is(.spell-apply-btn,.spell-card-select) {
+  font: 600 14px/1.3 Inter,sans-serif;
+  padding: 6px 12px;
+  border-radius: 5px;
+  min-height: 42px;
+}
+#adventure #spellLibraryPanel .spell-card-select:not(:disabled) {
+  background: var(--selected-surface);
+  color: var(--accent-strong);
+  border: 1px solid var(--gold-line);
+}
+#adventure #spellLibraryPanel .spell-card-select:disabled { opacity: 1; color: var(--muted-2); }
+#adventure #spellsPanel .spell-slot-select-label { width: 100%; font-size: 13px; }
+
+
+#adventure #spellsPanel .magic-circles { margin-bottom: 16px; }
+#adventure #spellLibraryPanel .spell-library-toolbar:has(.library-filter[open]) > * { grid-column: 1 / -1; }
+#adventure #inventoryPanel .inventory-item-card:has(.inventory-item-toggle:hover) { border-color: var(--gold); }
+#adventure #inventoryPanel .inventory-item-card[hidden] { display: none; }
+#adventure :is(#spellsPanel,#spellLibraryPanel) .spell-card .spell-badges:empty { display: none; }
+#adventure #spellsPanel .resource-stack { margin: 0 0 12px; }
+#adventure #spellsPanel .resource-stack .resource-row-title { display: none; }
+
+@media (min-width: 960px) {
+  #adventure #inventoryPanel { grid-template-columns: minmax(0,1fr) auto auto; }
+  #adventure #inventoryPanel [data-action="inventory-add-item"] { grid-area: 2 / 3; }
+  #adventure #inventoryPanel .sara-inventory-filters { grid-area: 2 / 2; }
+}
+@media (max-width: 720px) {
+  #adventure #inventoryPanel .sara-inventory-stat { padding: 9px; }
+  #adventure #inventoryPanel [data-action="inventory-add-item"] { padding-inline: 10px; }
+  #adventure #inventoryPanel .inventory-item-main { padding: 10px; gap: 8px; }
+  #adventure #inventoryPanel .inventory-item-toggle { gap: 5px 9px; }
+  #adventure #inventoryPanel .inventory-item-toggle::before { width: 48px; height: 48px; }
+  #adventure #inventoryPanel .inventory-item-title { font-size: 20px; }
+  #adventure #inventoryPanel .inventory-item-summary { font-size: 12px; }
+  #adventure #inventoryPanel .inventory-main-button { min-width: 70px; padding: 5px 8px; font-size: 13px; }
+  #adventure #spellsPanel .panel-section:first-child .section-heading-row > div { padding: 10px 6px; }
+  #adventure #spellsPanel .magic-stats span { font-size: 12px; padding: 0 4px; text-wrap: balance; }
+  #adventure #spellsPanel .magic-counts { font-size: 12px; padding: 0 6px; }
+  #adventure #spellsPanel .magic-circles a { flex: auto; min-width: 36px; padding: 4px 8px; font-size: 13px; }
+  #adventure #spellLibraryPanel .spell-library-toolbar { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  #adventure #spellLibraryPanel .spell-library-search { grid-column: 1 / -1; }
+  #adventure #spellLibraryPanel .spell-filter-chip { flex: auto; padding: 6px 8px; font-size: 13px; }
+  #adventure #spellLibraryPanel .spell-library-selection-filters {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  #adventure #inventoryPanel .sara-inventory-filters { gap: 4px; }
+  #adventure #inventoryPanel .sara-inventory-filters .sara-chip { flex: auto; padding: 4px; font-size: 12px; min-width: 0; }
+  #adventure #spellsPanel .magic-circles:has(a[href="#magic-racial"]) a:first-child,
+  #adventure #spellsPanel .magic-circles a[href="#magic-racial"] { order: -1; flex-basis: calc(50% - 3px); }
+}
+@media (max-width: 374px) {
+  #adventure #inventoryPanel .sara-inventory-filters .sara-chip { flex: 1 1 28%; }
+}

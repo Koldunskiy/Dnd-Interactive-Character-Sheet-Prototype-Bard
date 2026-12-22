@@ -145,7 +145,7 @@ export function renderSaraHud(model, {
           : ""}></span>`).join("")}</span>`
       : "";
     return `<article class="sara-hud__resource sara-hud__resource--${kind}">
-      <div class="sara-hud__resource-heading">${icon(kind === "hp" ? "heart" : "ki")}<span>${label}</span><strong>${kind === "hp" ? (current === 0 ? "0 ХП" : currentText) : valueText}${temp}</strong></div>
+      <div class="sara-hud__resource-heading">${icon(kind === "hp" ? "heart" : "ki")}<span>${label}</span><strong>${kind === "hp" && !isHeader ? (current === 0 ? "0 ХП" : currentText) : valueText}${temp}</strong></div>
       <div class="sara-hud__track"${valid ? ` role="meter" aria-label="${label}" ${meterAttributes}` : ` aria-label="${label}: нет корректных данных"`} style="--sara-resource-fill:${percent}%">
         <span class="sara-hud__fill"></span>
         ${segments}
@@ -204,13 +204,13 @@ export function renderSaraHud(model, {
           </div>
           ${model.concentration ? `<p class="sara-hud__concentration">Концентрация: <strong>${format(model.concentration)}</strong></p>` : ""}
           ${!isHeader && effects ? `<details class="sara-hud__effects"><summary>Эффекты · ${model.effects.length}</summary><ul>${effects}</ul></details>` : ""}`;
-  return `<section class="sara-hud sara-hud--${layout}${compact ? " sara-hud--compact" : ""}" aria-label="Показатели Сары">
+  return `<section class="sara-hud sara-hud--${layout}${compact ? " sara-hud--compact" : ""}" aria-label="Показатели персонажа">
     ${includeResources && showZeroHpBanner && model.hp === 0 ? `<p class="sara-hud__zero" role="status">0 ХП: Сара без сознания. Лечение возвращает сознание.</p>` : ""}
     ${includeResources ? `<div class="sara-hud__primary">${resource("ХП", model.hp, model.maxHp, "hp")}
       ${model.ki
         ? resource("Ци", model.ki.current, model.ki.maximum, "ki")
         : (model.resources ?? []).map((entry) => resource(entry.hudLabel ?? entry.label, entry.current, entry.max, "ki", {
-          id: entry.id, pipAction: entry.pipAction, control: entry.control,
+          id: entry.id, pipAction: isHeader ? null : entry.pipAction, control: isHeader ? null : entry.control,
         })).join("")}</div>` : ""}
     ${statusMarkup}
   </section>`;

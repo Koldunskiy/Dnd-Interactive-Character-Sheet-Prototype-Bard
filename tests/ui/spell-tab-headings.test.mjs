@@ -18,3 +18,14 @@ test("Aurelia and Edvin sheet spell headings use the Sara tab heading marker", a
     assert.equal((libraryRoot.innerHTML.match(/sara-tab-heading/g) ?? []).length, 1);
   }
 });
+
+test("Spell check displays the character's casting ability check", async () => {
+  const { renderSpells } = await import("../../scripts/render/render-spells.js");
+  for (const [character, ability] of [[aurelia, "charisma"], [edvin, "intelligence"]]) {
+    const derived = getDerivedStats(character);
+    const check = derived.abilityChecks[ability];
+    const root = { innerHTML: "" };
+    renderSpells(root, structuredClone(character), derived);
+    assert.ok(root.innerHTML.includes(`Проверка магии<b>${check >= 0 ? "+" : ""}${check}</b>`));
+  }
+});

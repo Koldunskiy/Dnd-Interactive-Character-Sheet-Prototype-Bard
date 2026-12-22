@@ -16,6 +16,7 @@ import {
   buildCharacterSpellCollections,
   getCharacterSpellLibrary,
 } from "../selectors/spellcasting.js";
+import { renderSpellIcon } from "./render-spells.js";
 import { usesSheetShell } from "../characters.js";
 
 
@@ -195,6 +196,7 @@ function renderSpellCard(spell, character, expandedSpellIds, spellStats) {
 
   return `
     <article class="spell-card spell-card--library ${isExpanded ? "spell-card--expanded" : "spell-card--collapsed"} ${state.isSelected ? "spell-card--selected" : ""} ${state.isGranted ? "spell-card--granted" : ""}">
+      ${renderSpellIcon(spell)}
       ${renderSpellCardHeader({
         name: spell.name,
         originalName: spell.originalName,
@@ -341,48 +343,52 @@ function renderSpellLibraryFilters(
         />
       </label>
 
-      <div class="spell-library-filters" aria-label="Уровень заклинания">
-        ${levels.map((level) => {
-          const active = String(selectedLevel) === String(level);
+      <details class="library-filter">
+        <summary>${selectedLevel === "all" ? "Все круги" : Number(selectedLevel) === 0 ? "Заговоры" : `${escapeHtml(selectedLevel)} круг`}</summary>
+        <div class="spell-library-filters" aria-label="Уровень заклинания">
+          ${levels.map((level) => {
+            const active = String(selectedLevel) === String(level);
 
-          const label = level === "all"
-            ? "Все"
-            : Number(level) === 0
-              ? "Заговоры"
-              : `${level}`;
+            const label = level === "all"
+              ? "Все"
+              : Number(level) === 0
+                ? "Заговоры"
+                : `${level}`;
 
-          return `
-            <button
-              type="button"
-              class="spell-filter-chip ${active ? "is-active" : ""}"
-              data-spell-library-level="${escapeHtml(level)}"
-              aria-pressed="${active ? "true" : "false"}"
-            >
-              ${escapeHtml(label)}
-            </button>
-          `;
-        }).join("")}
-      </div>
+            return `
+              <button
+                type="button"
+                class="spell-filter-chip ${active ? "is-active" : ""}"
+                data-spell-library-level="${escapeHtml(level)}"
+                aria-pressed="${active ? "true" : "false"}"
+              >
+                ${escapeHtml(label)}
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </details>
+      <details class="library-filter">
+        <summary>${schoolFilter === "all" ? "Все школы" : escapeHtml(schoolFilter)}</summary>
+        <div class="spell-library-filters" aria-label="Школа магии">
+          ${schools.map((school) => {
+            const active = schoolFilter === school;
 
-      <div class="spell-library-filters" aria-label="Школа магии">
-        ${schools.map((school) => {
-          const active = schoolFilter === school;
-
-          return `
-            <button
-              type="button"
-              class="spell-filter-chip ${active ? "is-active" : ""}"
-              data-spell-library-school="${escapeHtml(school)}"
-              aria-pressed="${active ? "true" : "false"}"
-            >
-              ${escapeHtml(
-                school === "all" ? "Все школы" : school,
-              )}
-            </button>
-          `;
-        }).join("")}
-      </div>
-
+            return `
+              <button
+                type="button"
+                class="spell-filter-chip ${active ? "is-active" : ""}"
+                data-spell-library-school="${escapeHtml(school)}"
+                aria-pressed="${active ? "true" : "false"}"
+              >
+                ${escapeHtml(
+                  school === "all" ? "Все школы" : school,
+                )}
+              </button>
+            `;
+          }).join("")}
+        </div>
+      </details>
       <div class="spell-library-selection-filters">
         <button
           type="button"
@@ -567,7 +573,7 @@ export function renderSpellLibrary(root, character, derived = null) {
         },
       )}
 
-
+      <p class="library-count" role="status">Найдено ${filteredSpells.length} из ${allSpells.length}</p>
       <div class="spell-grid spell-grid--library">
         ${
           filteredSpells.length
@@ -577,7 +583,7 @@ export function renderSpellLibrary(root, character, derived = null) {
             : `<p class="empty-copy">${
                   selectionFilter === "selected"
                     ? "Нет выбранных заклинаний для текущего фильтра."
-                    : "Нет заклинаний для выбранного уровня."
+                    : "По этим условиям ничего не найдено. Измените запрос или фильтры."
                 }</p>`
         }
       </div>
