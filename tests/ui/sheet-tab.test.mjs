@@ -85,6 +85,7 @@ test("sheet-tab stylesheet is linked before the V12 layer and the last link is u
 });
 
 for (const [id, character] of CHARACTERS) {
+  const editAction = id === "sara-velaris" ? "toggle-profile-edit" : "toggle-abilities-edit";
   test(`${id}: part "summary" keeps heroes stats and drops the sheet sections`, () => {
     const summary = renderPart(character, "summary");
     assert.match(summary, /profile-passives-heading|profile-hero-stats|stats five/);
@@ -102,7 +103,7 @@ for (const [id, character] of CHARACTERS) {
     assert.doesNotMatch(sheet, /data-sara-key="profile-abilities"/);
     assert.doesNotMatch(sheet, /data-sara-key="profile-skills"/);
     assert.match(sheet, /data-open-character-roll/);
-    assert.match(sheet, /data-action="toggle-profile-edit"/);
+    assert.match(sheet, new RegExp(`data-action="${editAction}"`));
     assert.match(sheet, /<h2>Подробнее<\/h2>/);
     assert.doesNotMatch(sheet, /profile-passives-heading/);
     assert.doesNotMatch(sheet, /data-sara-key="profile-heading"/);
@@ -113,7 +114,7 @@ for (const [id, character] of CHARACTERS) {
     assert.match(all, /data-sara-key="profile-heading"/);
     assert.match(all, /data-sara-key="profile-abilities"/);
     assert.match(all, /data-sara-key="profile-skills"/);
-    assert.match(all, /data-action="toggle-profile-edit"/);
+    assert.match(all, new RegExp(`data-action="${editAction}"`));
     assert.doesNotMatch(all, /profile-part-summary/);
     assert.doesNotMatch(all, /data-sara-key="sheet-heading"/);
   });

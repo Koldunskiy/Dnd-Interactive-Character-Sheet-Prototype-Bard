@@ -621,3 +621,22 @@ body.sara-ux.sara-ux.sara-ux .hero-portrait__hint {
     color: var(--sx-on-accent, rgba(255, 255, 255, 0.96));
   }
 }
+
+/* UX-EDIT-01-E1E2: блок уровня в шапке «Листа» в режиме правки. */
+body.sara-ux.sara-ux.sara-ux .sheet-level-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux .sheet-level-control__label {
+  font-size: 13px;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+body.sara-ux.sara-ux.sara-ux .sheet-level-control .level-inline-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
