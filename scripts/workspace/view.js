@@ -42,6 +42,7 @@ import { stepKey } from "./session-helpers.js";
 import { getCommandDescriptor } from "./command-descriptors.js";
 import { syncIncomingPreviewFingerprint, syncSaveCompatibility } from "./incoming-support.js";
 import { findInvoker, rehydrateFromState } from "./rehydrate.js";
+import { hoistHeaderResult } from "./header-result.js";
 
 export function restoreParentSession({ validateBattleContext = false } = {}) {
   while (suspendedSessions.length) {
@@ -118,11 +119,14 @@ export function render() {
   session.completionLabel = parent
     ? `Вернуться к ${parent.command?.titleRu ?? "рабочей панели"}`
     : "Готово";
-  const view = session.workspaceType === "incoming"
+  const rawView = session.workspaceType === "incoming"
     ? renderIncomingWorkspace({ ...session, owner: getSessionContext() }, state)
     : session.workspaceType === "command"
       ? renderCommandWorkspace(session, state)
       : renderAttackWorkspace(session, state);
+  const view = hoistHeaderResult(rawView, {
+    enabled: getWorkspaceHost()?.matches?.("[data-sara-task-dock]") === true,
+  });
   renderWorkspaceHost({
     ...view,
     status: session.status ?? "",
