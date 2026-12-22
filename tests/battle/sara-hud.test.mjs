@@ -217,7 +217,7 @@ test("header delegates Sara resources to the shared model and clears them for an
     renderHeader(state, derived);
     const markup = nodes.saraHeaderResources.innerHTML;
     assert.equal(nodes.saraHeaderResources.hidden, false);
-    assert.match(markup, /<strong>37<\/strong>/);
+    assert.match(markup, /<strong>37 \/ 134<\/strong>/);
     assert.match(markup, /sara-hud--header/);
     assert.match(markup, /Отработано/);
     assert.deepEqual(state, stateBefore);

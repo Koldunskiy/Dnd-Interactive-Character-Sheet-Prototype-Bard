@@ -67,6 +67,17 @@ test("WP-C damage and series totals keep output hooks", () => {
     rawInputsByStep: { [key]: { damage1: "3" } },
     selectedDamage: { attack },
   }, state);
+  assert.match(view.body, /Попадание: к20 14/);
+  const draft = renderAttackWorkspace({
+    workspaceType: "attack",
+    currentStep: "damage-input",
+    currentStepKey: key,
+    rawInputsByStep: { [key]: {} },
+    selectedDamage: { attack: { ...attack, rawD20Rolls: [] } },
+    pendingAttackIntent: {},
+  }, state);
+  assert.match(draft.body, /Атака сохранится вместе с уроном/);
+  assert.doesNotMatch(draft.body, /итог атаки недоступен/);
   assert.match(view.body, /Урон удара/);
   assert.match(view.body, /data-damage-total/);
   assert.match(view.body, /data-damage-formula/);

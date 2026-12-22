@@ -2,6 +2,12 @@ import { getSessionContext, isCurrentSession } from "./state.js";
 import { deletePortrait, loadPortrait, savePortrait } from "./portrait-store.js";
 import { applyAvatarMedia, getMediaKind, setAvatarMedia } from "./portrait-avatar.js";
 
+// Visual defaults only. Keep character data and player uploads independent of the theme.
+const portraitDefaults = new Map([
+  ["sara-velaris", { type: "image", src: "./assets/sara.webp", alt: "Сара Веларис" }],
+  ["edvin-kholt", { type: "image", src: "./assets/edvin.webp", alt: "Эдвин Хольт" }],
+]);
+
 const localOverrides = new Map();
 let activeCharacterId = null;
 let activeDefaultMedia = null;
@@ -146,7 +152,7 @@ function releaseOverride(characterId) {
 
 export function renderPortraitMedia(state) {
   activeCharacterId = String(state.profile?.id ?? "aurelia");
-  activeDefaultMedia = structuredClone(state.profile?.media ?? null);
+  activeDefaultMedia = structuredClone(state.profile?.media ?? portraitDefaults.get(activeCharacterId) ?? null);
   const displayed = localOverrides.get(activeCharacterId)?.media ?? activeDefaultMedia;
   renderPortraitMarkup(displayed, activeCharacterId);
   if (!localOverrides.has(activeCharacterId)) restoreStoredPortrait(activeCharacterId);

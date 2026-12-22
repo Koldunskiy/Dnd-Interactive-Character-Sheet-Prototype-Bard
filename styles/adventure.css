@@ -1,0 +1,862 @@
+/* The sheet shares the character picker's sky, gilding and book type.
+   Scope the new presentation to the sheet shell without duplicating UX layer classes. */
+.party-return { display: none; }
+#adventure.sara-ux {
+  --bg: #090f19;
+  --bg-deep: #060c15;
+  --bg-elevated: #111a28;
+  --surface: #101927f5;
+  --surface-2: #101927;
+  --surface-3: #172335;
+  --text-strong: #fff4e0;
+  --text: #ebe9e6;
+  --muted: #bec6d1;
+  --muted-2: #a4afbe;
+  --gold: #e7c888;
+  --gold-line: #b89c6578;
+  --line: #aebdd32d;
+  --line-strong: var(--gold-line);
+  --hp: #ed6872;
+  --ki: #76cfcf;
+  --sx-resp-page-max: 1192px;
+  --book: "Cormorant Garamond", Georgia, serif;
+  --paper: linear-gradient(120deg, #162131f5, #0b121ff5 85%);
+  color: var(--text);
+  background: var(--bg);
+}
+[data-theme="wine-gold"] #adventure.sara-ux {
+  --accent: var(--gold);
+  --accent-strong: #ffe2a6;
+  --selected-surface: #5d2732;
+  --accent-wash: #ac3b4e29;
+  --accent-border: #b9975d80;
+}
+[data-theme="teal-slate"] #adventure.sara-ux {
+  --accent: #87d6c3;
+  --accent-strong: #aeefda;
+  --selected-surface: #184744;
+}
+[data-theme="steel-brass"] #adventure.sara-ux {
+  --accent: #ebb87a;
+  --accent-strong: #ffd298;
+  --selected-surface: #51402e;
+}
+#adventure.sara-ux::before {
+  background: linear-gradient(#060b16a3,#060b1663 45%,#060b15b0), url("../assets/realm.webp") center / cover;
+  mask: none;
+  opacity: 1;
+  z-index: 0;
+}
+#adventure.sara-ux::after,
+#adventure.sara-ux .topbar::after,
+#adventure.sara-ux .sara-head__ava { display: none; }
+
+#adventure.sara-ux .page {
+  --gutter: max(16px, env(safe-area-inset-left), (100% - var(--sx-resp-page-max)) / 2);
+  width: 100%;
+  max-width: none;
+  padding-inline: 0;
+  min-height: 100svh;
+}
+#adventure.sara-ux .app-layout .content {
+  padding-inline: var(--gutter);
+}
+#adventure.sara-ux .topbar.card {
+  padding: 18px var(--gutter);
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(325px, 40%) auto auto;
+  grid-template-rows: auto auto;
+  gap: 2px 14px;
+  background: linear-gradient(180deg, #070e19eb, #090f19bf);
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  backdrop-filter: none;
+}
+#adventure.sara-ux .party-return {
+  grid-area: 1 / 1 / 3;
+  display: block;
+  width: 66px;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: var(--gold);
+}
+#adventure.sara-ux .party-return svg { width: 100%; display: block; }
+#adventure.sara-ux .topbar #heroName {
+  grid-area: 1 / 2;
+  align-self: end;
+  font: 700 clamp(32px,3vw,42px)/1.07 var(--book);
+  color: var(--text-strong);
+}
+#adventure.sara-ux .topbar .sara-head__tags {
+  grid-area: 2 / 2;
+  display: block;
+  align-self: start;
+  gap: 0;
+  margin: 0;
+}
+#adventure.sara-ux .sara-head__tags .tag {
+  min-height: 0;
+  display: inline;
+  white-space: normal;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #d3dae2;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#adventure.sara-ux .sara-head__tags .tag:nth-child(2)::before { content: "·"; padding: 0 6px; color: var(--gold); }
+#adventure.sara-ux .sara-head__tags .tag:nth-child(n+3) { display: none; }
+#adventure.sara-ux .topbar .rest-menu { grid-area: 1 / 4 / 3; }
+#adventure.sara-ux .topbar .service-menu { grid-area: 1 / 5 / 3; }
+#adventure.sara-ux .topbar details > summary {
+  border-radius: 5px;
+  background: #101828b3;
+  border: 1px solid var(--gold-line);
+  color: var(--gold);
+}
+#adventure.sara-ux .topbar details[open] > summary,
+#adventure.sara-ux .topbar details > summary:hover { background: var(--selected-surface); }
+#adventure.sara-ux .rest-menu__summary { width: auto; padding: 0 16px; gap: 9px; }
+#adventure.sara-ux .rest-menu__summary::after { content: "Отдых"; font: 500 14px Inter,sans-serif; }
+#adventure.sara-ux .topbar details[open] > div { background: var(--surface-2); box-shadow: 0 12px 30px #0009; }
+
+/* Read-only resources on every tab. Editing stays in the action workspace. */
+#adventure.sara-ux .page:not([data-active-tab="melee"]) #saraHeaderResources:not([hidden]) {
+  display: block !important; /* legacy bridge hides this region */
+  grid-area: 1 / 3 / 3;
+  margin: 0;
+  padding: 0 20px 0 0;
+  min-width: 0;
+}
+#adventure #saraHeaderResources :is(.sara-hud,.sara-hud__primary,.sara-hud__resource) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  gap: 8px;
+  min-height: 0;
+  min-width: 0;
+}
+#adventure #saraHeaderResources .sara-hud__primary {
+  grid-auto-flow: column;
+  grid-template-columns: 0.9fr;
+  grid-auto-columns: minmax(0,1.1fr);
+  gap: 26px;
+  align-items: end;
+}
+#adventure #saraHeaderResources .sara-hud__secondary { display: none; }
+#adventure #saraHeaderResources .sara-hud__resource-heading {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font: 500 13px/1.3 Inter,sans-serif;
+  color: var(--text);
+}
+#adventure #saraHeaderResources .sara-hud__resource-heading > span {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  color: inherit;
+}
+#adventure #saraHeaderResources .sara-hud__resource-heading strong {
+  margin-left: auto;
+  font: 600 14px/1.2 Inter,sans-serif;
+  color: var(--text-strong);
+  white-space: nowrap;
+  order: 2;
+}
+#adventure #saraHeaderResources .sara-hud__temp { display: block; white-space: normal; font-size: 11px; }
+#adventure #saraHeaderResources .sara-hud__resource { --meter: var(--hp); }
+#adventure #saraHeaderResources .sara-hud__resource--ki { --meter: var(--ki); }
+#adventure #saraHeaderResources svg { width: 18px; height: 18px; flex: none; color: var(--meter); }
+#adventure #saraHeaderResources .sara-hud__track {
+  position: relative;
+  height: 7px;
+  padding: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 2px;
+  background: #ffffff20;
+  box-shadow: none;
+  overflow: hidden;
+}
+#adventure #saraHeaderResources .sara-hud__fill {
+  display: block;
+  height: 100%;
+  width: var(--sara-resource-fill);
+  background: linear-gradient(to bottom, var(--meter),color-mix(in srgb,var(--meter),black 26%));
+}
+#adventure #saraHeaderResources .sara-hud__segments { gap: 0; }
+#adventure #saraHeaderResources .sara-hud__segments span {
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#adventure #saraHeaderResources .sara-hud__segments span + span { border-left: 3px solid var(--bg); }
+
+/* Gilded navigation, with a bottom dock on phones. */
+#adventure.sara-ux .content nav.tabs {
+  gap: 0;
+  background: #090f19ed;
+  border: solid var(--gold-line);
+  border-width: 1px 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+#adventure.sara-ux .content nav.tabs .tab-btn {
+  max-width: none;
+  border: none;
+  border-radius: 0;
+  color: #ced4dd;
+  box-shadow: none;
+  min-width: 0;
+}
+#adventure.sara-ux .content nav.tabs .tab-btn.is-active {
+  color: var(--accent-strong);
+  background: linear-gradient(0deg,color-mix(in srgb,var(--selected-surface),transparent 14%),transparent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+#adventure.sara-ux .content nav.tabs .tab-btn__label { font-weight: 500; letter-spacing: 0; }
+@media (min-width:700px) and (min-height:501px) {
+  #adventure.sara-ux .content nav.tabs { margin-bottom: 24px; }
+  #adventure.sara-ux .content nav.tabs .tab-btn { height: 52px; gap: 10px; }
+  #adventure.sara-ux .content nav.tabs .tab-btn__label { font-size: 15px; }
+}
+#adventure #saraHeaderResources .sara-hud__resource-heading > span { line-height: 1.25; }
+#adventure #saraHeaderResources .sara-hud__resource-heading svg { padding: 0; background: none; }
+#adventure #saraHeaderResources .sara-hud__resource-heading { min-height: 0; }
+#adventure #saraHeaderResources .sara-hud__track { margin: 0; }
+#adventure #saraHeaderResources .sara-hud__primary:has(> :nth-child(3)) { gap: 12px; grid-template-columns: minmax(0,.82fr); }
+
+/* Hero portrait and combat stats form one panel at every width. */
+#adventure.sara-ux .tab-panels,
+#adventure.sara-ux [data-panel="profile"].is-active {
+  background: none;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+#adventure.sara-ux [data-panel="profile"].is-active {
+  display: grid;
+  grid-template-columns: minmax(290px,34%) minmax(0,1fr);
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  gap: 14px 26px;
+}
+#adventure.sara-ux #profilePanel,
+#adventure.sara-ux #profilePanel .main.profile-part-summary { display: contents; }
+#adventure.sara-ux #heroPortrait {
+  grid-area: 1 / 1;
+  width: 100%;
+  margin: 0;
+  isolation: isolate;
+}
+#adventure #heroPortrait .hero-portrait__frame {
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  box-shadow: 0 0 0 4px #060911bf, 0 10px 24px #02050863;
+}
+#adventure #heroPortrait::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid #e6bf777a;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 1;
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%23e7c888'%3E%3Cpath d='M1 43V1h42M1 28l7-7v-7l6-6h7l7-7M1 19 19 1M9 1 1 9'/%3E%3Cpath d='m16 13 3 3-3 3-3-3z' fill='%23e7c888'/%3E%3C/svg%3E");
+  background: var(--corner) top left / 44px 44px no-repeat;
+}
+#adventure #heroPortrait .hero-portrait__caption {
+  inset: auto 1px 1px;
+  padding: 100px 20px 26px;
+  background: linear-gradient(transparent, #070a13ed 73%, #080d16);
+  border-radius: 0 0 6px 6px;
+  text-align: center;
+}
+#adventure #heroPortrait .hero-portrait__name {
+  font: 700 38px/1.08 var(--book);
+  color: var(--text-strong);
+}
+#adventure #heroPortrait .hero-portrait__line { margin: 6px 0; font-size: 14px; }
+#adventure #heroPortrait .hero-portrait__line + .hero-portrait__line { display: none; }
+#adventure #heroPortrait .hero-portrait__level {
+  background: none;
+  color: var(--gold);
+  font: 600 14px/1.25 Inter,sans-serif;
+  margin: 6px 0 0;
+  padding: 0;
+  border: none;
+}
+#adventure #heroPortrait .hero-portrait__level::before,
+#adventure #heroPortrait .hero-portrait__level::after {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 56px;
+  height: 7px;
+  margin-inline: 12px;
+  background: linear-gradient(90deg, transparent,var(--gold));
+  clip-path: polygon(0 43%,86% 43%,93% 0,100% 50%,93% 100%,86% 57%,0 57%);
+}
+#adventure #heroPortrait .hero-portrait__level::after { transform: scaleX(-1); }
+#adventure #heroPortrait :is(.hero-portrait__badge,.hero-portrait__tool) {
+  top: 14px;
+  left: auto;
+  right: 14px;
+  min-height: 40px;
+  height: 40px;
+  width: 40px;
+  padding: 0;
+  border: 1px solid var(--gold-line);
+  background: #070b15cc;
+  color: var(--gold);
+  display: grid;
+  place-items: center;
+}
+#adventure #heroPortrait .hero-portrait__tool {
+  top: 60px;
+  font-size: 0;
+}
+#adventure #heroPortrait .hero-portrait__tool::before {
+  content: "";
+  width: 12px;
+  height: 14px;
+  background: linear-gradient(90deg,currentColor 33%,transparent 33% 67%,currentColor 67%);
+}
+#adventure #heroPortrait .hero-portrait__tool[aria-pressed=true]::before {
+  background: currentColor;
+  clip-path: polygon(0 0,100% 50%,0 100%);
+}
+#adventure #profilePanel .profile-part-summary .stats.five:not(.stats--editing) {
+  grid-area: 2 / 1;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  padding: 12px 0;
+  margin: 0;
+  gap: 0;
+  border: 1px solid var(--gold-line);
+  border-radius: 5px;
+  background: var(--paper);
+}
+#adventure #profilePanel .stats.five:not(.stats--editing) .hero-stat-card {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  padding: 2px;
+  gap: 4px;
+  justify-items: center;
+}
+#adventure #profilePanel .stats.five:not(.stats--editing) .stat:nth-child(n+3) { border-left: 1px solid var(--line); }
+#adventure #profilePanel .stats.five .stat b { font: 700 29px/1 var(--book); }
+#adventure #profilePanel .stats.five .stat small { font: 500 11px/1.3 Inter,sans-serif; }
+#adventure #profilePanel .stats.five .stat-icon,
+#adventure #profilePanel .stats.five .stat-icon svg.i {
+  position: static;
+  margin: auto;
+  width: 21px;
+  height: 21px;
+}
+#adventure #profilePanel .hero-sections {
+  grid-area: 1 / 2 / 4;
+  gap: 10px;
+  margin: 0;
+}
+#adventure #profilePanel :is(.hero-sec,.hero-abilities) {
+  background: var(--paper);
+  border: 1px solid var(--gold-line);
+  border-radius: 6px;
+  color: var(--text);
+  box-shadow: inset 0 0 0 3px #0a10197a, 0 4px 10px #02081145;
+}
+#adventure #profilePanel .hero-abilities { padding: 17px 22px 22px; }
+#adventure #profilePanel .hero-abilities__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+#adventure #profilePanel .hero-abilities__head span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font: 500 13px/1.3 Inter,sans-serif;
+}
+#adventure #profilePanel .hero-abilities__head svg { color: var(--accent); }
+#adventure #profilePanel :is(.hero-abilities__head h2,.hero-sec__tt b) {
+  margin: 0;
+  font: 700 26px/1.1 var(--book);
+  color: var(--text-strong);
+  letter-spacing: 0;
+  text-transform: none;
+}
+#adventure #profilePanel .hero-abilities__grid {
+  display: grid;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 14px;
+}
+#adventure #profilePanel .hero-ability {
+  display: grid;
+  position: relative;
+  place-items: center;
+  padding: 10px 0 0;
+  min-width: 0;
+  color: var(--text-strong);
+  cursor: pointer;
+  background: linear-gradient(155deg,#263345,#101725 75%);
+  border: 1px solid var(--gold-line);
+  border-radius: 4px 4px 28% 28% / 4px 4px 15% 15%;
+  margin-bottom: 10px;
+  box-shadow: inset 0 0 0 3px #0b1420;
+}
+#adventure #profilePanel .hero-ability__label { color: var(--gold); font: 600 13px/1.25 Inter,sans-serif; letter-spacing: .09em; }
+#adventure #profilePanel .hero-ability__score { font: 700 36px/1.05 var(--book); }
+#adventure #profilePanel .hero-ability__mod {
+  padding: 3px 6px;
+  width: min(45px,90%);
+  background: var(--selected-surface);
+  border: 1px solid var(--gold-line);
+  color: var(--text-strong);
+  border-radius: 100%;
+  font: 600 14px/1.25 Inter,sans-serif;
+  transform: translateY(9px);
+}
+#adventure #profilePanel .hero-sec__ic > svg { width: 23px; height: 23px; }
+#adventure #profilePanel .hero-sec__head {
+  min-height: 56px;
+  padding: 10px 22px;
+  gap: 12px;
+}
+#adventure #profilePanel .hero-sec__tt { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#adventure #profilePanel .hero-sec__tt small { font-size: 13px; color: var(--muted); opacity: 1; }
+#adventure #profilePanel .hero-sec__tt .hero-sec__hint { display: none; }
+#adventure #profilePanel .hero-sec__chev::after,
+#adventure #profilePanel .hero-pinrow > summary::after {
+  display: block;
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid var(--gold);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin: 0 4px 3px;
+  flex: none;
+}
+#adventure #profilePanel .hero-sec[open] .hero-sec__chev::after,
+#adventure #profilePanel .hero-pinrow[open] > summary::after {
+  transform: rotate(225deg);
+  margin-top: 6px;
+}
+#adventure #profilePanel .hero-sec__body { padding: 0 22px 8px; border: 0; }
+#adventure #profilePanel .hero-pinrow {
+  border: none;
+  border-top: 1px solid var(--line);
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border-radius: 0;
+}
+#adventure #profilePanel .hero-pinrow > summary { opacity: 1; gap: 12px; min-height: 48px; font-size: 15px; }
+#adventure #profilePanel .hero-pinrow > summary small { margin-left: auto; font-size: 13px; color: var(--muted); }
+#adventure #profilePanel .hero-pinrow > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--accent);
+  transform: rotate(45deg);
+  margin: 0 10px;
+  flex: none;
+}
+#adventure #profilePanel .hero-picker { border-top: 1px solid var(--line); }
+#adventure #profilePanel .hero-link { color: var(--accent); text-decoration: none; font-size: 14px; }
+#adventure.sara-ux :focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+@media (hover:hover) {
+  #adventure #profilePanel .hero-ability:hover { border-color: var(--gold); background: var(--selected-surface); }
+  #adventure #profilePanel :is(.hero-sec__head,.hero-pinrow summary,.hero-link):hover,
+  #adventure.sara-ux nav.tabs .tab-btn:hover { background-color: #e7c88812; }
+  #adventure.sara-ux .party-return:hover { color: var(--text-strong); }
+}
+
+@media (max-width: 1030px) {
+  #adventure.sara-ux .topbar.card {
+    grid-template-columns: auto minmax(0,1fr) auto auto;
+    gap: 2px 8px;
+    padding-block: 10px 16px;
+  }
+  #adventure.sara-ux .topbar .rest-menu { grid-column: 3; }
+  #adventure.sara-ux .topbar .service-menu { grid-column: 4; }
+  #adventure.sara-ux .page:not([data-active-tab="melee"]) #saraHeaderResources:not([hidden]) { grid-area: 3 / 1 / 4 / -1; margin-top: 12px; padding: 0; }
+  #adventure.sara-ux .tab-panel[data-panel="profile"].is-active { gap: 14px; }
+  #adventure #profilePanel .hero-abilities__grid { gap: 6px; }
+  #adventure #profilePanel .hero-abilities { padding: 14px; }
+  #adventure #profilePanel .hero-sec__head { padding-inline: 12px; }
+  #adventure #profilePanel .hero-sec__body { padding-inline: 14px; }
+  #adventure #profilePanel .stats.five:not(.stats--editing) .hero-stat-card.stat small { font-size: 10px; }
+}
+@media (max-width: 759px) {
+  #adventure.sara-ux .page { --gutter: max(12px,env(safe-area-inset-left)); }
+  #adventure.sara-ux .topbar.card { padding-block: 12px 16px; }
+  #adventure.sara-ux .party-return { width: 48px; }
+  #adventure.sara-ux .topbar #heroName { font-size: 30px; }
+  #adventure.sara-ux .sara-head__tags .tag { font-size: 11px; }
+  #adventure.sara-ux .topbar .rest-menu__summary { padding: 0; }
+  #adventure.sara-ux .rest-menu__summary::after { display: none; }
+  #adventure.sara-ux .topbar .rest-menu__content { right: -52px; }
+  #adventure #saraHeaderResources .sara-hud__primary { gap: 16px; grid-template-columns: minmax(0,.82fr); }
+  #adventure #saraHeaderResources .sara-hud__resource-heading { font-size: 11px; gap: 4px; }
+  #adventure #saraHeaderResources .sara-hud__resource-heading strong { font-size: 12px; }
+  #adventure #saraHeaderResources .sara-hud__resource-heading svg { width: 15px; height: 15px; }
+  #adventure.sara-ux [data-panel="profile"].is-active {
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows: auto auto;
+    padding-top: 12px;
+  }
+  #adventure.sara-ux #heroPortrait { max-width: 245px; align-self: center; }
+  #adventure #heroPortrait .hero-portrait__caption { padding: 36px 0 15px; }
+  #adventure #heroPortrait :is(.hero-portrait__name,.hero-portrait__line) { display: none; }
+  #adventure #heroPortrait .hero-portrait__level { font-size: 12px; }
+  #adventure #heroPortrait .hero-portrait__level::before,
+  #adventure #heroPortrait .hero-portrait__level::after { width: 22px; margin-inline: 6px; }
+  #adventure #heroPortrait :is(.hero-portrait__badge,.hero-portrait__tool) {
+    right: 7px;
+    top: 8px;
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+  #adventure #heroPortrait .hero-portrait__tool { top: 46px; }
+  #adventure #heroPortrait .hero-portrait__badge svg.i { width: 17px; height: 17px; }
+  #adventure #profilePanel .profile-part-summary .stats.five:not(.stats--editing) {
+    grid-area: 1 / 2;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    align-self: stretch;
+    padding: 0;
+    align-items: stretch;
+  }
+  #adventure #profilePanel .stats.five:not(.stats--editing) .stat:nth-child(even) { border-left: none; }
+  #adventure #profilePanel .stats.five:not(.stats--editing) .stat:nth-child(n+4) { border-top: 1px solid var(--line); }
+  #adventure #profilePanel .hero-sections { grid-area: 2 / 1 / 3 / -1; }
+  #adventure #profilePanel :is(.hero-abilities__head h2,.hero-sec__tt b) { font-size: 22px; }
+  #adventure #profilePanel .hero-abilities { padding: 13px 10px 14px; }
+  #adventure #profilePanel .hero-abilities__head { margin-bottom: 12px; }
+  #adventure #profilePanel .hero-abilities__head span { font-size: 11px; gap: 4px; }
+  #adventure #profilePanel .hero-ability { padding-top: 8px; }
+  #adventure #profilePanel .hero-ability__label { font-size: 11px; letter-spacing: 0; }
+  #adventure #profilePanel .hero-ability__score { font-size: 28px; }
+  #adventure #profilePanel .hero-ability__mod { font-size: 12px; width: min(36px,90%); padding: 2px; transform: translateY(6px); }
+  #adventure #profilePanel .hero-sec__head { gap: 6px; min-height: 49px; }
+  #adventure #profilePanel .hero-pinrow > summary { font-size: 14px; min-height: 45px; gap: 8px; }
+  #adventure #profilePanel .hero-pinrow > summary::before { margin: 0 6px; }
+  #adventure #profilePanel .hero-pinrow > summary small,
+  #adventure #profilePanel .hero-sec__tt small { font-size: 11px; }
+}
+@media (max-width:699px) and (orientation:portrait), (max-width:699px) and (min-height:501px) {
+  #adventure.sara-ux .content nav.tabs {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 62px;
+    padding-bottom: env(safe-area-inset-bottom);
+    background-color: #090f19;
+    box-shadow: 0 -8px 26px #05091080;
+  }
+  #adventure.sara-ux .content nav.tabs .tab-btn { gap: 5px; height: 60px; padding: 0; }
+  #adventure.sara-ux .content nav.tabs .tab-btn__label { font-size: clamp(9px,2.7vw,12px); }
+  #adventure.sara-ux .content nav.tabs .tab-btn.is-active { box-shadow: inset 0 2px var(--accent); }
+}
+@media (max-width:359px) {
+  #adventure.sara-ux .party-return { width: 40px; }
+  #adventure.sara-ux .topbar #heroName { font-size: 24px; }
+  #adventure #profilePanel .hero-abilities__grid { gap: 3px; }
+  #adventure #profilePanel .hero-abilities__head span { font-size: 10px; }
+  #adventure #profilePanel .hero-abilities__head svg { display: none; }
+  #adventure #profilePanel .stats.five:not(.stats--editing) .hero-stat-card.stat small { font-size: 9px; }
+}
+
+/* The action tab has its own live resource controls. */
+@media (min-width:1031px) {
+  #adventure.sara-ux [data-active-tab="melee"] .topbar.card { grid-template-columns: auto minmax(0,1fr) 0 auto auto; }
+}
+#adventure.sara-ux .outside-skill-chip span { font-size: 14px; text-align: left; }
+#adventure.sara-ux .outside-quick-tabs button { font-size: 14px; font-weight: 500; }
+#adventure.sara-ux .outside-skill-chip { border-radius: 5px; background: var(--surface-3); }
+#adventure.sara-ux .outside-skill-chip:hover { border-color: var(--accent); }
+#adventure.sara-ux .sara-quick-actions .heal { background: #15362f; border-color: #428577; color: #96efce; }
+#adventure.sara-ux .sara-quick-actions .dmg { color: #ff9398; }
+#adventure.sara-ux .combat-primary-footer button.primary {
+  background: linear-gradient(165deg, #f8dea0,#d4ad68);
+  border: 1px solid #f7da92;
+  border-radius: 5px;
+  color: #211709;
+  box-shadow: inset 0 0 0 3px #90643166;
+}
+#adventure.sara-ux .combat-primary-footer button.primary:disabled { opacity: .6; }
+@media (max-width: 940px) {
+  #adventure #profilePanel .hero-passives { grid-template-columns: minmax(0,1fr); }
+  #adventure #profilePanel .hero-passives > div { display: flex; justify-content: space-between; align-items: center; }
+}
+@media (max-width: 759px) {
+  #adventure.sara-ux .outside-quick-tabs button { font-size: 12px; }
+  #adventure.sara-ux .outside-skill-chip span { font-size: 12px; }
+  #adventure.sara-ux .topbar #heroName { display: block; }
+  #adventure.sara-ux .sara-head__tags .tag { line-height: 1.35; }
+  #adventure.sara-ux .sara-head__tags { line-height: 1; }
+  #adventure #saraHeaderResources .sara-hud__primary:has(> :nth-child(3)) {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-auto-flow: row;
+  }
+  #adventure #saraHeaderResources .sara-hud__primary:has(> :nth-child(3)) .sara-hud__resource--hp { grid-column: 1 / -1; }
+  #adventure #saraHeaderResources .sara-hud__resource { gap: 6px; }
+  #adventure.sara-ux .page:has([data-tab="infusions"]:not([hidden])) .tab-btn__label { font-size: clamp(8px,2.38vw,11px); }
+}
+/* In short landscape viewports the existing navigation is a left rail. */
+@media (orientation:landscape) and (max-height:500px) {
+  #adventure.sara-ux .page { padding-left: calc(var(--sx-resp-rail) + env(safe-area-inset-left)); }
+  #adventure.sara-ux .content nav.tabs {
+    padding-left: env(safe-area-inset-left);
+    background-color: var(--bg);
+    border-width: 0 1px 0 0;
+  }
+  #adventure.sara-ux .topbar.card { padding-block: 4px 8px; }
+  #adventure.sara-ux .party-return { width: 44px; }
+  #adventure.sara-ux .topbar #heroName { font-size: 24px; }
+  #adventure.sara-ux .page:not([data-active-tab="melee"]) #saraHeaderResources:not([hidden]) { margin: 4px 0; }
+}
+#adventure #profilePanel .profile-part-summary .stats.five.stats--editing {
+  grid-area: 2 / 1;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  margin: 0;
+}
+#adventure #profilePanel .stats--editing .level-stat-card {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+}
+#adventure #profilePanel .level-stat-card .level-stat-row__controls { order: 3; }
+#adventure #profilePanel .stats--editing .stat:not(.level-stat-card) {
+  justify-items: center;
+  padding-inline: 0;
+}
+#adventure #profilePanel .profile-edit-banner { grid-area: 3 / 1; margin: 0; }
+@media (max-width:759px) {
+  #adventure #profilePanel .profile-part-summary .stats.five.stats--editing {
+    grid-area: 1 / 2;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    align-self: stretch;
+  }
+  #adventure #profilePanel .stats--editing .level-stat-card { gap: 2px; padding: 2px; flex-wrap: wrap; }
+  #adventure #profilePanel .stats--editing .level-stat-card :is(.stat-icon,small) { display: none; }
+  #adventure #profilePanel .stats--editing .stat:not(.level-stat-card) { min-height: 70px; padding: 2px 0; }
+  #adventure #profilePanel .stats--editing .stat small { font-size: 10px; white-space: normal; }
+  #adventure #profilePanel .profile-edit-banner { grid-area: 2 / 1 / 3 / -1; }
+  #adventure #profilePanel .profile-part-summary:has(.profile-edit-banner) .hero-sections { grid-row: 3; }
+}
+#adventure #sheetPanel .sheet-ability-skills {
+  grid-template-columns: repeat(auto-fit,minmax(min(158px,100%),1fr));
+}
+#adventure #sheetPanel .sheet-ability-skills .profile-skill-card--button {
+  background: var(--surface-3);
+  border-radius: 5px;
+  box-shadow: none;
+  min-height: 50px;
+}
+#adventure #sheetPanel .profile-skill-name { margin-right: 0; }
+#adventure.sara-ux .outside-quick-tabs {
+  grid-template-columns: minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr);
+}
+#adventure.sara-ux .outside-quick-tabs button { padding-inline: 2px; }
+@media (max-width:359px) {
+  #adventure.sara-ux .outside-quick-tabs button { font-size: 10.5px; }
+  #adventure.sara-ux .sara-chip { min-width: max-content; }
+}
+
+/* Keep spell metadata below the title and use the full row for each filter. */
+#adventure.sara-ux .tab-panel .sara-tab-heading h2,
+#adventure :is(#spellsPanel,#spellLibraryPanel,#lorePanel) h2.section-title {
+  color: var(--text-strong);
+  font: 700 28px/1.12 var(--book);
+  letter-spacing: 0;
+  text-transform: none;
+}
+#adventure #spellsPanel .panel-section + .panel-section { margin-top: 16px; }
+#adventure #spellsPanel .section-heading-row { margin-bottom: 12px; }
+#adventure #spellsPanel .spell-grid { align-items: stretch; }
+#adventure #spellsPanel .spell-card {
+  background: var(--paper);
+  border-radius: 6px;
+  padding: 16px;
+  gap: 8px;
+  align-content: flex-start;
+  box-shadow: inset 2px 0 var(--gold-line);
+}
+#adventure #spellsPanel .spell-card .spell-card-title {
+  font: 700 23px/1.15 var(--book);
+}
+#adventure #spellsPanel .spell-card .spell-card-title::before {
+  content: "";
+  display: inline-block;
+  vertical-align: 1px;
+  margin-right: 8px;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  clip-path: polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%);
+}
+#adventure #spellsPanel .spell-personal-hint { order: 4; flex: 1 1 100%; margin: 0; font-size: 13px; }
+#adventure #spellsPanel .spell-apply-btn { color: var(--accent-strong); background: var(--selected-surface); }
+#adventure #spellLibraryPanel .spell-library-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+#adventure #spellLibraryPanel .spell-filter-chip { min-width: 40px; }
+#adventure #spellLibraryPanel :is(.spell-library-filters,.spell-library-selection-filters) {
+  display: flex;
+  flex-wrap: nowrap;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+#adventure #spellLibraryPanel .spell-filter-chip,
+#adventure #inventoryPanel .sara-chip {
+  flex: none;
+  border-radius: 5px;
+  font-weight: 500;
+}
+#adventure #inventoryPanel .sara-inventory-summary-row {
+  display: grid;
+  grid-template-columns: minmax(0,2fr) minmax(94px,1fr);
+}
+#adventure #inventoryPanel .sara-inventory-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  border: 1px solid var(--gold-line);
+  background: var(--paper);
+  border-radius: 6px;
+}
+#adventure #inventoryPanel .sara-inventory-wallet {
+  background: none;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+#adventure #inventoryPanel .sara-inventory-stat b { color: var(--text-strong); font: 700 24px/1.3 var(--book); }
+#adventure #inventoryPanel [data-action="open-currency-editor"] {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-width: max-content;
+  min-height: 40px;
+  padding: 6px;
+}
+#adventure #inventoryPanel .sara-inventory-filters,
+#adventure #techniquesPanel .technique-controls.chips {
+  flex-wrap: wrap;
+  max-height: none;
+  height: auto;
+  gap: 6px;
+}
+#adventure #inventoryPanel .sara-inventory-filters button { padding: 6px 9px; font-size: 13px; }
+#adventure #techniquesPanel .technique-controls.chips button { min-width: max-content; }
+@media (max-width: 480px) {
+  #adventure #inventoryPanel [data-action="open-currency-editor"] {
+    width: 40px;
+    min-width: 40px;
+    gap: 0;
+    font-size: 0;
+    justify-content: center;
+    color: var(--accent);
+  }
+  #adventure #inventoryPanel .sara-inventory-stat b { font-size: 20px; }
+  #adventure #inventoryPanel .sara-inventory-stat { padding: 8px; }
+}
+
+/* Physical d20 entry: show the components of a bard check alongside its total. */
+#adventure.sara-ux .sara-task-dock:has(.workspace-roll-selected-label) {
+  background: linear-gradient(160deg,#142133,#090f19 60%);
+  border: 1px solid var(--gold-line);
+}
+#adventure.sara-ux .sara-task-dock:has(.workspace-roll-selected-label) [data-sara-task-hud] {
+  display: none;
+}
+#adventure.sara-ux .sara-task-dock:has(.workspace-roll-selected-label) .action-workspace__header {
+  background: linear-gradient(90deg, #090e1ac9, #090e1aee), url("../assets/realm.webp") left 20% / cover;
+  border-bottom: 1px solid var(--gold-line);
+  padding: 14px 18px;
+}
+#adventure.sara-ux .sara-task-dock:has(.workspace-roll-selected-label) .workspace-nav { margin-bottom: 8px; }
+#adventure.sara-ux .sara-task-dock:has(.workspace-roll-selected-label) #workspaceDialogTitle {
+  font: 700 26px/1.1 var(--book);
+  color: var(--text-strong);
+}
+#adventure.sara-ux .roll-modifiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 14px;
+}
+#adventure.sara-ux .roll-modifiers b { color: var(--accent); }
+#adventure.sara-ux .sara-task-dock:has(.workspace-roll-selected-label) .action-workspace__body { padding: 16px; }
+#adventure.sara-ux .sara-task-dock:has(.workspace-roll-selected-label) form p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+#adventure.sara-ux .sx-d20-grid .die-picker__face {
+  border-radius: 6px;
+  font: 600 18px/1 Inter,sans-serif;
+}
+#adventure.sara-ux .sx-d20-grid .die-picker__input:checked + .die-picker__face {
+  background: linear-gradient(145deg,#ffe3a3,#d6ad61);
+  color: #281805;
+  box-shadow: inset 0 0 0 3px #8b5e2880;
+}
+#adventure.sara-ux .sara-task-dock [data-workspace-action="record-roll"] {
+  border-radius: 5px;
+  font-size: 15px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+#adventure.sara-ux .sara-task-dock:has(.workspace-roll-selected-label) [data-workspace-header] {
+  width: min(100%,620px);
+  margin-inline: auto;
+}
+#adventure.sara-ux .sara-task-dock:has(.workspace-roll-selected-label) [data-workspace-form] {
+  align-content: start;
+  gap: 20px;
+}
+#adventure.sara-ux .sara-task-dock:has(.workspace-roll-selected-label) .die-picker__legend {
+  font: 700 22px/1.2 var(--book);
+  color: var(--text-strong);
+}
+#adventure.sara-ux .sara-task-dock:has(.workspace-roll-selected-label) .die-picker__face { min-height: clamp(44px,6.6vh,60px); }
+#adventure.sara-ux .sara-task-dock:has(.workspace-roll-selected-label) .roll-modifiers {
+  padding: 12px;
+  background: var(--surface-3);
+  border-left: 2px solid var(--accent);
+}
+@media (min-width:700px) {
+  #adventure.sara-ux .sara-task-dock:has(.workspace-roll-selected-label) { max-width: 720px; }
+}

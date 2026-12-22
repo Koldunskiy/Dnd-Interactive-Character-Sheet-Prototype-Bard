@@ -13,6 +13,8 @@ for (const [label, character] of [["Aurelia", aurelia], ["Edvin", edvin]]) {
       assert.ok(section.text.trim() !== "" && section.text.trim() !== "—", section.title);
     }
     const markup = renderSaraLoreMarkup(biography, "", 0).markup;
+    assert.match(markup, /data-default-open="true" open><summary>Биография/);
+    assert.doesNotMatch(markup, /О биографии/);
     for (const section of biography.sections) {
       assert.ok(markup.includes(section.title), `${label}: ${section.title}`);
     }

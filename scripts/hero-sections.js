@@ -1,3 +1,4 @@
+import { characterEmblem } from "./render/character-choice.js";
 import { icon } from "./render/icons.js";
 
 const PINS_KEY = "character-sheet:hero-pins:v1";
@@ -134,6 +135,27 @@ export function buildPathModel(level, entries) {
   };
 }
 
+function abilitiesMarkup(abilities) {
+  if (!abilities?.length) return "";
+  const buttons = abilities.map(({ id, label, score, modifier, check }) => {
+    const short = id === "wisdom" ? "МДР" : label.slice(0, 3).toLocaleUpperCase("ru-RU");
+    const description = escapeHeroHtml(`${label} ${score}, модификатор ${modifier}. Бросить проверку ${check}`);
+    return `<button type="button" class="hero-ability" data-open-character-roll data-roll-kind="ability-check" data-roll-id="${escapeHeroHtml(id)}"
+        aria-label="${description}" title="${description}">
+      <span class="hero-ability__label">${escapeHeroHtml(short)}</span>
+      <strong class="hero-ability__score">${escapeHeroHtml(score)}</strong>
+      <span class="hero-ability__mod">${escapeHeroHtml(modifier)}</span>
+    </button>`;
+  });
+  return `<section class="hero-abilities" data-sara-key="hero-abilities">
+    <div class="hero-abilities__head">
+      <h2>Характеристики</h2>
+      <span>${icon("d20", { size: "sm" })} Бросок проверки</span>
+    </div>
+    <div class="hero-abilities__grid">${buttons.join("")}</div>
+  </section>`;
+}
+
 function section(key, iconMarkup, title, preview, bodyMarkup, openKeys) {
   const open = openKeys.has(key);
   return `<details class="hero-sec" data-hero-section="${key}" data-sara-key="hero-sec-${key}"${open ? " open" : ""}>
@@ -154,7 +176,7 @@ function pinMarkup(model) {
   const pickerOpen = model.openKeys.has("picker");
   const picker = model.entries.length
     ? `<details class="hero-picker" data-hero-section="picker" data-hero-default-pins="${escapeHeroHtml(model.defaultPins.join(","))}"${pickerOpen ? " open" : ""}>
-        <summary class="hero-link">Выбрать визитные умения</summary>
+        <summary class="hero-link">Настроить умения</summary>
         <ul class="hero-picker__list">${model.entries.map((entry) => {
           const on = model.pins.includes(entry.id);
           return `<li><button type="button" class="hero-picker__item${on ? " is-on" : ""}" data-hero-pin="${escapeHeroHtml(entry.id)}" aria-pressed="${on ? "true" : "false"}"><span>${escapeHeroHtml(entry.name)}</span><small>${escapeHeroHtml(entry.tag)}</small><b aria-hidden="true">${on ? "★" : "☆"}</b></button></li>`;
@@ -221,9 +243,10 @@ export function renderHeroSections(model) {
   const lorePreview = loreCount ? `${loreCount} ${plural(loreCount, "раздел", "раздела", "разделов")}` : "пока пусто";
   const pinsPreview = `${model.pins.length} закреплено`;
   return `<div class="hero-sections" data-sara-key="hero-sections">${[
-    section("pin", icon("wrench"), "Визитные умения", pinsPreview, pinMarkup(model), openKeys),
+    abilitiesMarkup(model.abilities),
+    section("pin", characterEmblem(model.characterId, icon("wrench")), "Ключевые умения", pinsPreview, pinMarkup(model), openKeys),
     section("path", icon("flag"), "Путь героя", `Уровень ${model.path.level} из 20`, pathMarkup(model), openKeys),
     section("about", icon("user"), "О герое", model.aboutPreview, aboutMarkup(model), openKeys),
-    section("lore", icon("scroll"), "История («Лор»)", lorePreview, loreMarkup(model), openKeys),
+    section("lore", icon("scroll"), "История", lorePreview, loreMarkup(model), openKeys),
   ].join("")}</div>`;
 }

@@ -35,6 +35,7 @@ import { bindHeroPortrait, renderHeroPortrait } from "./hero-portrait.js";
 import { bindHeroActions } from "./hero-actions.js";
 
 import { renderHeader } from "./render/render-header.js";
+import { renderCharacterChoice } from "./render/character-choice.js";
 import { getSaraHudModel, updateSaraHudRegion, renderSaraEndBattleButton } from "./render/sara-hud.js";
 import { resetSceneUi } from "./battle/scene-ui-state.js";
 import { renderQuickStats, renderSidebarSummary } from "./render/render-sidebar.js";
@@ -1252,18 +1253,14 @@ function showPicker(message = "", isError = false) {
   page.dataset.screen = "characters";
   syncSaraUxClass();
   picker.hidden = false;
+  document.title = "Выбор персонажа — D&D";
   status.textContent = message;
   status.classList.toggle("character-picker__error", isError);
   choices.replaceChildren();
   listCharacterChoices().forEach((choice) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "character-picker__button";
-    const name = document.createElement("strong");
-    name.textContent = choice.title;
-    const subtitle = document.createElement("span");
-    subtitle.textContent = choice.subtitle;
-    button.append(name, subtitle);
+    const descriptor = getCharacterDescriptor(choice.id);
+    const savedLevel = descriptor && loadCharacterState(descriptor).state?.profile?.level;
+    const button = renderCharacterChoice(choice, descriptor?.defaults.profile, savedLevel);
     button.addEventListener("click", () => selectCharacter(choice.id));
     choices.append(button);
   });
@@ -1711,7 +1708,7 @@ function initApp() {
       true,
     );
   } else {
-    showPicker("Выберите персонажа.");
+    showPicker();
   }
 }
 

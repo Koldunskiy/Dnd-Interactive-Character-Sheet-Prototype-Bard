@@ -21,6 +21,22 @@ import { renderSpellSlotPips } from "./shared/resource-pips.js";
 import { getSpellPersonalHint } from "../rules/reference.js";
 import { spellTitle } from "../presentation/ru.js";
 
+// Sprite coordinates are shared between the spellbook and prepared spells.
+const schoolArt = new Map([
+  ["Вызов", [0, 2]], ["Очарование", [3, 2]], ["Иллюзия", [2, 2]],
+  ["Воплощение", [0, 3]], ["Преобразование", [1, 3]], ["Ограждение", [3, 3]],
+  ["Некромантия", [1, 2]], ["Прорицание", [3, 1]],
+]);
+
+export function renderSpellIcon(spell) {
+  let art = schoolArt.get(spell.school) ?? [2, 2];
+  if (/vicious-mockery|disguise-self/.test(spell.id)) art = [1, 2];
+  if (/lightning|thunder|shocking|bolt|message/.test(spell.id)) art = [2, 3];
+  if (/heal|restoration|cure-wounds/.test(spell.id)) art = [1, 3];
+  if (/fire-|flame/.test(spell.id)) art = [0, 3];
+  return `<span class="relic-icon" style="--relic-x:${art[0]};--relic-y:${art[1]}" aria-hidden="true"></span>`;
+}
+
 const slotChoiceByCharacter = new Map();
 
 function getSlotChoices(characterId = "aurelia") {
@@ -280,6 +296,7 @@ function renderSpellCard(spell, spellStats, options = {}) {
 
   return `
     <article class="spell-card ${options.isGranted ? "spell-card--granted" : ""} ${isExpanded ? "spell-card--expanded" : "spell-card--collapsed"}">
+      ${renderSpellIcon(spell)}
       ${renderSpellCardHeader({
         name: spell.name,
         originalName: spell.originalName,
@@ -344,7 +361,7 @@ function renderSpellSection(title, spells, emptyText, options = {}) {
   const spellStats = cardOptions.spellStats ?? null;
 
   return `
-    <section class="panel-section panel-section--spells">
+    <section class="panel-section panel-section--spells" id="magic-${options.anchor}">
       <div class="section-heading-row">
         <div>
           <h2 class="section-title">${escapeHtml(title)}</h2>
@@ -383,6 +400,7 @@ export function renderSpells(root, character, derived) {
 
   const { cantrips, knownSpells, racialSpells, counts, limits, missingIds } = spellCollections;
 
+  const castingAbility = derived?.spellStats?.spellcastingAbility ?? "charisma";
   const sharedSpellStats = {
     spellSaveDc: derived?.spellStats?.spellSaveDc ?? derived?.spellSaveDc ?? null,
     spellcastingModifier: derived?.spellStats?.spellcastingModifier ?? null,
@@ -412,6 +430,7 @@ export function renderSpells(root, character, derived) {
     const levelSpells = knownSpells.filter((spell) => Number(spell.level) === slotLevel);
     const slot = slots.find((entry) => Number(entry.level) === slotLevel);
     return renderSpellSection(`${slotLevel} круг`, levelSpells, "Выбранных заклинаний этого круга нет.", {
+      anchor: slotLevel,
       resourceHtml: slot
         ? `<div class="resource-stack">${renderSpellSlotPips(slot)}</div>`
         : `<p class="empty-copy spell-slot-unavailable" role="status">Ячейки этого круга сейчас недоступны</p>`,
@@ -426,22 +445,29 @@ export function renderSpells(root, character, derived) {
           ${usesSheetShell(character.profile?.id, "sheet")
             ? `<header class="head sara-tab-heading"><h2 class="section-title">Магия</h2></header>`
             : `<h2 class="section-title">Магия</h2>`}
-          <p class="section-subtitle">
-            Сл спасброска: ${escapeHtml(derived?.spellSaveDc ?? "—")},
-            атака заклинанием: ${escapeHtml(formatSigned(derived?.spellAttackBonus ?? 0))}
-          </p>
-          ${derived?.preparedLimit != null ? `<p class="section-subtitle" data-spells-prepared>Подготовлено ${escapeHtml(derived.preparedCount ?? "—")} из ${escapeHtml(derived.preparedLimit)}; свободно ${escapeHtml(derived.preparedFreeCount ?? "—")}.</p>` : ""}
-          <p class="section-subtitle">
-            Проверка магии: ${escapeHtml(formatSigned(derived?.abilityChecks?.charisma ?? 0))}
-          </p>
-          <p class="section-subtitle">Обзор: ${escapeHtml(counts.cantrips)} заговоров · ${escapeHtml(counts.nonracialLevelledSpells)} уровневых · ${escapeHtml(counts.racialSpells)} расовых</p>
-          <p class="section-subtitle">Выбор: ${escapeHtml(counts.classCantrips)}/${escapeHtml(limits.classCantrips)} классовых заговоров · ${escapeHtml(counts.knownSpells)}/${escapeHtml(limits.knownSpells)} известных заклинаний</p>
+          <div class="magic-stats">
+            <span>Сл спасброска<b>${escapeHtml(derived?.spellSaveDc ?? "—")}</b></span>
+            <span>Атака заклинанием<b>${escapeHtml(formatSigned(derived?.spellAttackBonus ?? 0))}</b></span>
+            <span>Проверка магии<b>${escapeHtml(formatSigned(derived?.abilityChecks?.[castingAbility] ?? 0))}</b></span>
+          </div>
+          <div class="magic-counts">
+            ${derived?.preparedLimit != null ? `<p data-spells-prepared>Подготовлено ${escapeHtml(derived.preparedCount ?? "—")} из ${escapeHtml(derived.preparedLimit)}, свободно ${escapeHtml(derived.preparedFreeCount ?? "—")}.</p>` : ""}
+            <p>${escapeHtml(counts.cantrips)} заговоров · ${escapeHtml(counts.nonracialLevelledSpells)} уровневых · ${escapeHtml(counts.racialSpells)} расовых</p>
+            <p>${escapeHtml(counts.classCantrips)}/${escapeHtml(limits.classCantrips)} классовых заговоров · ${escapeHtml(counts.knownSpells)}/${escapeHtml(limits.knownSpells)} известных заклинаний</p>
+          </div>
         </div>
       </div>
       ${missingIds.length ? `<p class="spell-diagnostic" role="status">Неизвестные заклинания не применяются: ${escapeHtml(missingIds.join(", "))}</p>` : ""}
     </section>
 
+    <nav class="magic-circles" aria-label="Перейти к кругу заклинаний">
+      <a href="#magic-cantrips">Заговоры</a>
+      ${slotLevels.map((n) => `<a href="#magic-${n}" aria-label="${n} круг">${n}</a>`).join("")}
+      ${racialSpells.length ? '<a href="#magic-racial">Расовые</a>' : ""}
+    </nav>
+
     ${renderSpellSection("Заговоры", cantrips, "Заговоры не выбраны.", {
+      anchor: "cantrips",
       subtitle: `${counts.cantrips} всего · ${counts.classCantrips}/${limits.classCantrips} классовых`,
       cardOptions: cardsOptions,
     })}
@@ -451,6 +477,7 @@ export function renderSpells(root, character, derived) {
     ${
       racialSpells.length
         ? renderSpellSection("Расовая магия", racialSpells, "Расовых заклинаний нет.", {
+            anchor: "racial",
             cardOptions: cardsOptions,
           })
         : ""

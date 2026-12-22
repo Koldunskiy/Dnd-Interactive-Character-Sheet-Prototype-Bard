@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090607" />
+  <meta name="theme-color" content="#090f19" />
   <title>Аурелия — лист персонажа</title>
 
   <link rel="icon" type="image/png" href="./bardfav.png" />
@@ -44,6 +44,10 @@
   <link rel="stylesheet" href="./styles/sara-ux-v11-profile.css">
   <link rel="stylesheet" href="./styles/sara-ux-v11-attack.css">
   <link rel="stylesheet" href="./styles/sara-ux-v11-commands.css">
+  <link rel="stylesheet" href="./styles/adventure.css">
+  <link rel="stylesheet" href="./styles/adventure-chapters.css">
+  <link rel="stylesheet" href="./styles/adventure-collection.css">
+  <link rel="stylesheet" href="./styles/adventure-skills.css">
   <link rel="stylesheet" href="./styles/sara-ux-sheet-tab.css">
   <link rel="stylesheet" href="./styles/sara-ux-v11-tabs.css">
   <link rel="stylesheet" href="./styles/sara-ux-codex.css">
@@ -52,15 +56,39 @@
   <link rel="stylesheet" href="./styles/sara-ux-rest.css">
   <link rel="stylesheet" href="./styles/sara-ux-responsive.css">
 </head>
-<body>
+<body id="adventure">
   <div class="page">
     <section id="characterPicker" class="character-picker" hidden aria-labelledby="characterPickerTitle">
-      <h2 id="characterPickerTitle">Персонажи</h2>
+      <svg class="character-picker__crest" viewBox="0 0 360 78" aria-hidden="true" fill="none" stroke="currentColor">
+        <defs>
+          <g id="pickerFlourish">
+            <path fill="currentColor" stroke="none" d="M0 39l86-1v2zM122 39q9-1 10-11 1 10 10 11-9 1-10 11-1-10-10-11M92 36l3 3-3 3-3-3z"/>
+            <path d="M85 39l7-5 7 5-7 5zM99 39h20m-16-3 7 3-7 3M146 39a34 34 0 0 1 12-26m-12 26a34 34 0 0 0 12 26" />
+            <path d="M136 22l10 4m-10 30 10-4m-4-37 6 4m-6 44 6-4m3-53 8 9m-8 57 8-9" opacity=".8"/>
+          </g>
+        </defs>
+        <use href="#pickerFlourish"/>
+        <use href="#pickerFlourish" transform="translate(360) scale(-1 1)"/>
+        <g transform="translate(180 39)" stroke-width="1.5" stroke-linejoin="round">
+          <path fill="#0c1522" d="M0-29 25-14.5V14.5L0 29-25 14.5V-14.5Z"/>
+          <path d="M0-29v9l18 30-18 19-18-19 18-30m-25 5.5L0-20l25 5.5L18 10l7 4.5M18 10h-36l-7 4.5M-18 10l-7-24.5"/>
+          <text x="0" y="6" text-anchor="middle" fill="currentColor" stroke="none" font-family="Cormorant Garamond, serif" font-size="17" font-weight="700">20</text>
+        </g>
+      </svg>
+      <h2 id="characterPickerTitle">Выберите персонажа</h2>
       <p id="characterPickerStatus" role="status"></p>
       <div id="characterChoices" class="character-picker__choices"></div>
     </section>
 
     <header class="topbar card">
+      <button type="button" class="party-return" data-app-action="choose-characters" title="Выбрать персонажа" aria-label="Выбрать персонажа">
+        <svg viewBox="-38 -36 76 72" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+          <path d="M0-29 25-14.5V14.5L0 29-25 14.5V-14.5Z"/>
+          <path d="M0-29v9l18 30-18 19-18-19 18-30m-25 5.5L0-20l25 5.5L18 10l7 4.5M18 10h-36l-7 4.5M-18 10l-7-24.5"/>
+          <path d="M-32-7l-4 7 4 7M-19-24l8-5m30 5-8-5M-19 24l8 5m30-5-8 5"/>
+          <text y="6" text-anchor="middle" fill="currentColor" stroke="none" font-family="Cormorant Garamond, serif" font-size="18" font-weight="700">20</text>
+        </svg>
+      </button>
       <div class="brand">
         <div class="sigil" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -265,6 +293,7 @@
           </article>
 
           <article class="tab-panel card section" data-panel="sheet">
+            <header class="chapter"><h2>Лист персонажа</h2></header>
             <div id="sheetPanel"></div>
           </article>
 
@@ -273,27 +302,33 @@
           </article>
 
           <article class="tab-panel card section" data-panel="techniques">
+            <header class="chapter"><h2>Техники монаха</h2></header>
             <div id="techniquesPanel"></div>
           </article>
 
           <article class="tab-panel card section" data-panel="spells">
+            <header class="chapter"><h2>Магия</h2></header>
             <div id="spellsPanel"></div>
           </article>
 
           <article class="tab-panel card section" data-panel="inventory">
+            <header class="chapter"><h2>Снаряжение</h2></header>
             <div id="inventoryPanel"></div>
           </article>
 
           <article class="tab-panel card section" data-panel="lore">
+            <header class="chapter"><h2>История и заметки</h2></header>
             <button type="button" class="btn lore-back-btn" data-action="hero-back" hidden>← Герой</button>
             <div id="lorePanel"></div>
           </article>
 
           <article class="tab-panel card section" data-panel="spell-library">
+            <header class="chapter"><h2>Книга заклинаний</h2></header>
             <div id="spellLibraryPanel"></div>
           </article>
 
           <article class="tab-panel card section" data-panel="infusions">
+            <header class="chapter"><h2>Инфузии</h2></header>
             <div id="infusionsPanel"></div>
           </article>
         </section>

@@ -339,7 +339,7 @@ test("Edvin profile, header and infusions render snapshots", () => {
   assert.equal(character.profile.name.trim().charAt(0).toLocaleUpperCase("ru-RU"), "Э");
 
   const hud = renderSaraHud(getSheetHudModel(character, derived), { presentation: "header" });
-  assert.match(hud, /ХП<\/span><strong>133<\/strong>/);
+  assert.match(hud, /ХП<\/span><strong>133 \/ 133<\/strong>/);
   assert.match(hud, /Вспышка гениальности<\/span><strong>5 \/ 5/);
   assert.match(hud, /Защитное поле<\/span><strong>5 \/ 5/);
   assert.match(profile, /Класс доспеха: 25/);
