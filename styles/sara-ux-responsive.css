@@ -403,3 +403,18 @@
     cursor: pointer;
   }
 }
+
+/* PR34-T: наведение мыши на разделы вкладки Герой, ссылки и сегменты листа */
+@media (hover: hover) and (pointer: fine) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-sec__head:hover,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-pinrow > summary:hover,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sheet-seg__btn:not(.is-on):hover {
+    background: var(--sx-card2);
+    cursor: pointer;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-link:hover {
+    color: var(--sx-accent2);
+    cursor: pointer;
+  }
+}

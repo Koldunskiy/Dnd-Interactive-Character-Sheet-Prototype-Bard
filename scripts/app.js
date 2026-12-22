@@ -1252,6 +1252,7 @@ function showPicker(message = "", isError = false) {
   page.dataset.screen = "characters";
   syncSaraUxClass();
   picker.hidden = false;
+  document.title = "Выбор персонажа — D&D";
   status.textContent = message;
   status.classList.toggle("character-picker__error", isError);
   choices.replaceChildren();
@@ -1711,7 +1712,7 @@ function initApp() {
       true,
     );
   } else {
-    showPicker("Выберите персонажа.");
+    showPicker();
   }
 }
 
