@@ -189,3 +189,96 @@ body.sara-ux.sara-ux.sara-ux.sx-v11 [data-workspace-form="command"] textarea{
   border-radius:12px;
 }
 body.sara-ux.sara-ux.sara-ux.sx-v11 .incoming-deflect-reason { color: var(--sx-muted); font-size: 13px; }
+
+/* UX-ROLL-DOCK: итог броска, атаки и урона в шапке рабочей панели Сары; сжатая шапка и сетка к20 */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] .sara-hud__secondary,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] .sara-hud__turn-chips,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] .sara-hud__effects,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] .workspace-resources {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] .die-picker__face {
+  min-height: 44px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] [data-workspace-header]:has(> .workspace-header-result) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  column-gap: 12px;
+  align-items: center;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] [data-workspace-header]:has(> .workspace-header-result) > :not(.workspace-header-result) {
+  grid-column: 1;
+  min-width: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] [data-workspace-header] > .workspace-header-result {
+  grid-column: 2;
+  grid-row: 1 / span 6;
+  align-self: center;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  min-width: 92px;
+  max-width: 168px;
+  padding-left: 12px;
+  border-left: 2px solid var(--wr-tone, var(--sx-line));
+  text-align: right;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock]:has(.workspace-attack-result--good) [data-workspace-header] > .workspace-header-result {
+  --wr-tone: var(--sx-accent2);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock]:has(.workspace-attack-result--bad) [data-workspace-header] > .workspace-header-result {
+  --wr-tone: var(--sx-danger-text);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] [data-workspace-header] > .workspace-header-result::before {
+  content: "ИТОГ";
+  color: var(--sx-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] [data-workspace-header] > .workspace-header-result[data-header-result="attack"]::before {
+  content: "АТАКА";
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] [data-workspace-header] > .workspace-header-result[data-header-result="damage"]::before {
+  content: "УРОН";
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] [data-workspace-header] > .workspace-header-result .workspace-attack-result__label {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] [data-workspace-header] > .workspace-header-result output {
+  display: block;
+  color: var(--wr-tone, var(--text-strong));
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock]:has(.workspace-attack-result--good) [data-workspace-header] > .workspace-header-result [data-attack-total],
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock]:has(.workspace-attack-result--bad) [data-workspace-header] > .workspace-header-result [data-attack-total] {
+  font-size: 34px;
+  letter-spacing: 0.02em;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] [data-workspace-header] > .workspace-header-result .workspace-attack-result__formula {
+  color: var(--sx-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] .workspace-attack-result:has(> .workspace-attack-result__status:empty),
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] .workspace-damage-result:has(> .workspace-attack-result__status:empty) {
+  display: none;
+}

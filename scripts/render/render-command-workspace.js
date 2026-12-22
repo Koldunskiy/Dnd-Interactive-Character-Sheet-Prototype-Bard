@@ -220,9 +220,11 @@ function renderCommandForm(session, state) {
           <input type="hidden" data-workspace-field="rollMode" name="rollMode" value="preselected">
           <input type="hidden" data-workspace-field="secondD20" name="secondD20" value="">
           <section class="workspace-entry-result workspace-attack-result workspace-roll-result" aria-live="polite">
-            <span class="workspace-attack-result__label" data-roll-label>${escapeHtml(selectedLabel)}</span>
-            <output class="workspace-attack-result__total sx-pop" data-roll-total>—</output>
-            <span class="workspace-attack-result__formula" data-roll-formula></span>
+            <div class="workspace-header-result" data-header-result="roll" aria-live="polite">
+              <span class="workspace-attack-result__label" data-roll-label>${escapeHtml(selectedLabel)}</span>
+              <output class="workspace-attack-result__total sx-pop" data-roll-total>—</output>
+              <span class="workspace-attack-result__formula" data-roll-formula></span>
+            </div>
             <span class="workspace-input-message" data-roll-validation role="status"></span>
           </section>
         </div>`
@@ -232,9 +234,11 @@ function renderCommandForm(session, state) {
             ${renderDiePicker({ name:"firstD20", label:"Физический к20 (итог, который вы выбрали)", sides:20, value:draft.firstD20 ?? "" })}
           </div>
           <section class="workspace-entry-result workspace-attack-result workspace-roll-result" aria-live="polite">
-            <span class="workspace-attack-result__label" data-roll-label>${escapeHtml(selectedLabel)}</span>
-            <output class="workspace-attack-result__total sx-pop" data-roll-total>—</output>
-            <span class="workspace-attack-result__formula" data-roll-formula></span>
+            <div class="workspace-header-result" data-header-result="roll" aria-live="polite">
+              <span class="workspace-attack-result__label" data-roll-label>${escapeHtml(selectedLabel)}</span>
+              <output class="workspace-attack-result__total sx-pop" data-roll-total>—</output>
+              <span class="workspace-attack-result__formula" data-roll-formula></span>
+            </div>
             <span class="workspace-roll-result__selected" data-roll-selected></span>
             <span class="workspace-roll-result__modifiers" data-roll-modifiers></span>
             <span class="workspace-roll-result__mode" data-roll-mode-status></span>

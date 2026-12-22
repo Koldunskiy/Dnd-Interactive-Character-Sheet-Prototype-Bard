@@ -96,9 +96,11 @@ function renderAttackForm(session, state) {
       ${renderDiePicker({ name:"firstD20", label:"Физический к20 (итог, который вы выбрали)", sides:20, value:values.firstD20 ?? "" })}
       </div>
       <section class="workspace-entry-result workspace-attack-result${naturalOutcome ? ` workspace-attack-result--${naturalOutcome.kind}` : ""}" aria-label="Итог атаки">
-      <span class="workspace-attack-result__label">${naturalOutcome?.title ?? "Итог атаки"}</span>
-      <output class="workspace-attack-result__total" data-attack-total aria-live="polite">${naturalOutcome?.value ?? "—"}</output>
-      <span class="workspace-attack-result__formula" data-attack-formula></span>
+      <div class="workspace-header-result" data-header-result="attack">
+        <span class="workspace-attack-result__label">${naturalOutcome?.title ?? "Итог атаки"}</span>
+        <output class="workspace-attack-result__total" data-attack-total aria-live="polite">${naturalOutcome?.value ?? "—"}</output>
+        <span class="workspace-attack-result__formula" data-attack-formula></span>
+      </div>
       <p class="workspace-attack-result__status" data-attack-status role="status">${naturalOutcome ? naturalOutcome.title : ""}</p>
       ${preview.ok && preview.critical && profileId === "unarmed"
         ? `<p class="workspace-hint" role="note">Открытая ладонь: при критическом попадании у цели помеха на спасброски от этой атаки.</p>` : ""}
@@ -155,9 +157,11 @@ function renderDamageForm(session, state) {
     })).join("")}
       </div>
       <section class="workspace-entry-result workspace-damage-result" aria-label="Итог физического урона">
-      <span class="workspace-attack-result__label">Общий урон</span>
-      <output class="workspace-damage-result__total" data-damage-total aria-live="polite">—</output>
-      <span class="workspace-attack-result__formula" data-damage-formula></span>
+      <div class="workspace-header-result" data-header-result="damage">
+        <span class="workspace-attack-result__label">Общий урон</span>
+        <output class="workspace-damage-result__total" data-damage-total aria-live="polite">—</output>
+        <span class="workspace-attack-result__formula" data-damage-formula></span>
+      </div>
       <p class="workspace-attack-result__status" data-workspace-damage-preview role="status"></p>
       </section>
     </div>
