@@ -34,7 +34,7 @@ function buildRollRecord(input, options = {}) {
   const character = getState();
   const breakdown = getSaraRollBreakdown(character, input.kind, input.id);
   if (!breakdown.ok) return { ok: false, reason: breakdown.reason };
-  const calculated = calculateCharacterRoll(input, breakdown);
+  const calculated = calculateCharacterRoll(input, breakdown, { criticalRule: true });
   if (!calculated.ok) return calculated;
   if (options.outcome) {
     calculated.manualOutcome = options.outcome;
@@ -80,6 +80,9 @@ function applyAmendmentToRecord(draft, record, techniqueId, {
   strictTiming = false,
   timingConfirmed = false,
 } = {}) {
+  if (record.naturalRule) {
+    return { ok: false, reason: "Критический результат не меняется поправками." };
+  }
   if (!["ll-monk:mantle-of-courtesy", "ll-monk:indomitable-spirit"].includes(techniqueId) ||
       !getEffectiveSelectedTechniqueIds(draft).has(techniqueId)) {
     return { ok: false, reason: "Эта техника сейчас недоступна." };
