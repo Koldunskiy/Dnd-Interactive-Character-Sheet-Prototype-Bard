@@ -105,6 +105,9 @@ export function openCharacterSession(characterId, loadState = loadCharacterState
     nextState = mergeCharacterState(descriptor.defaults, loaded.state);
   }
   clampClassState(getClassModule(characterId), nextState, getDerivedStats);
+  if (getClassModule(characterId) !== "monk" && nextState.ui && typeof nextState.ui === "object") {
+    nextState.ui.abilitiesEditable = false;
+  }
   state = nextState;
   activeCharacterId = characterId;
   sessionGeneration += 1;

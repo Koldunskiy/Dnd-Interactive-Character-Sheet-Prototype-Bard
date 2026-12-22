@@ -1312,7 +1312,9 @@ export function renderProfile(root, character, derived, options = {}) {
   const showSummary = part !== "sheet";
   const showSheet = part !== "summary";
   const editable = Boolean(character.ui?.abilitiesEditable);
-  const editing = isProfileEditing(characterId);
+  const editing = getClassModule(characterId) === "monk"
+    ? isProfileEditing(characterId)
+    : getProfilePresentationEditing(character);
   const speedFeet = derived?.monk?.speedFeet ?? character.combat?.speedFeet ??
     character.raceDetails?.speedFeet;
   const passiveSkillValue = (skillId) => {
@@ -1367,7 +1369,8 @@ export function renderProfile(root, character, derived, options = {}) {
       <div class="hero-stat-card stat"><small>Расследование</small><b>${escapeHtml(derived?.passiveInvestigation ?? "—")}</b></div>
     </div>` : "";
 
-  const editButtonMarkup = `<button type="button" class="btn profile-edit-toggle${editing ? " gold" : ""}" data-action="toggle-profile-edit">${editing ? "Готово" : "Править"}</button>`;
+  const editToggleAction = getClassModule(characterId) === "monk" ? "toggle-profile-edit" : "toggle-abilities-edit";
+  const editButtonMarkup = `<button type="button" class="btn profile-edit-toggle${editing ? " gold" : ""}" data-action="${editToggleAction}">${editing ? "Готово" : "Править"}</button>`;
   const heroPassives = [
     ["Восприятие", derived?.passivePerception],
     ["Проницательность", passiveInsight],
@@ -1383,12 +1386,20 @@ export function renderProfile(root, character, derived, options = {}) {
       ? "Можно менять исходные значения характеристик, владение спасбросками и навыками; расчёты пересчитываются сразу. Уровень меняется на вкладке «Герой»."
       : "Изменения характеристик пересчитываются сразу."}</div>`
     : "";
+  const sheetLevelNow = Math.max(1, Number(profile.level ?? 1));
+  const sheetLevelControl = editing && getClassModule(characterId) !== "artificer"
+    ? `<div class="sheet-level-control" data-sara-key="sheet-level-control">
+      <span class="sheet-level-control__label">Уровень ${escapeHtml(profile.level ?? "—")}</span>
+      <button type="button" class="level-inline-btn" data-action="level-adjust" data-delta="-1" aria-label="Понизить уровень" title="Понизить уровень"${sheetLevelNow <= 1 ? " disabled" : ""}>${icon("minus", { size: "sm" })}</button>
+      <button type="button" class="level-inline-btn" data-action="level-adjust" data-delta="1" aria-label="Повысить уровень" title="Повысить уровень"${sheetLevelNow >= 20 ? " disabled" : ""}>${icon("plus", { size: "sm" })}</button>
+    </div>`
+    : "";
   const sheetHeadMarkup = `<div class="head sara-tab-heading" data-sara-key="sheet-heading">
       <div class="sara-profile-heading-text">
         <h2>Лист</h2>
         <div class="sub">Характеристики, навыки и умения</div>
       </div>
-      ${editButtonMarkup}
+      ${sheetLevelControl}${editButtonMarkup}
     </div>
     <div class="main${isSara ? "" : " aurelia-profile-shell"}" data-sara-key="sheet-main">
       ${sheetBanner}`;

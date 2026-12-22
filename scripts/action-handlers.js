@@ -784,10 +784,35 @@ function normalizeLevelDependentState(draft) {
   }
 }
 
+function adjustFixedMaxHp(draft, levelDelta) {
+  if (getClassModule(draft.profile?.id) === "monk") return;
+  const combat = ensureCombatState(draft);
+  const hp = combat.hp;
+  const hasValue = (value) => value != null && value !== "";
+  const field = hasValue(hp.maxOverride) ? "maxOverride" : hasValue(hp.max) ? "max" : null;
+  if (!field) return;
+  const hitDie = Number(combat.hitDie ?? 8);
+  const conMod = Number(getDerivedStats(draft).abilityModifiers?.constitution ?? 0);
+  const perLevel = Math.floor(hitDie / 2) + 1 + conMod;
+  hp[field] = Math.max(1, Number(hp[field]) + levelDelta * perLevel);
+}
+
+function adjustHitDice(draft, previousLevel, nextLevel) {
+  const hitDice = ensureCombatState(draft).hitDice;
+  if (!hitDice || typeof hitDice !== "object") return;
+  const gained = Math.max(0, nextLevel - previousLevel);
+  hitDice.total = nextLevel;
+  hitDice.remaining = clamp(Number(hitDice.remaining ?? nextLevel) + gained, 0, nextLevel);
+}
+
 function handleLevelAdjust(draft, target) {
   const delta = Number(target.dataset.delta || 0);
 
   if (!Number.isFinite(delta) || delta === 0) {
+    return;
+  }
+
+  if (getClassModule(draft.profile?.id) === "artificer") {
     return;
   }
 
@@ -812,7 +837,15 @@ function handleLevelAdjust(draft, target) {
     if (pending) return;
   }
 
+  const maxHpBefore = getMaxHp(getDerivedStats(draft));
   draft.profile.level = nextLevel;
+  adjustFixedMaxHp(draft, nextLevel - currentLevel);
+  adjustHitDice(draft, currentLevel, nextLevel);
+  const maxHpAfter = getMaxHp(getDerivedStats(draft));
+  if (maxHpAfter > maxHpBefore) {
+    const combat = ensureCombatState(draft);
+    combat.hp.current = Number(combat.hp.current || 0) + (maxHpAfter - maxHpBefore);
+  }
   normalizeLevelDependentState(draft);
   if (getClassModule(draft.profile?.id) === "monk" &&
       nextLevel > Number(draft.monk.processedLevel ?? currentLevel) &&
