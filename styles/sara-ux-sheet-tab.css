@@ -684,3 +684,77 @@ body.sara-ux.sara-ux.sara-ux .ability-planner .ability-adjust-btn:disabled {
   opacity: 0.4;
   cursor: default;
 }
+
+/* UX-SHEET-S1AB: разделы листа и мини-шапка. */
+body.sara-ux.sara-ux.sara-ux .sheet-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  margin: 10px 0;
+  padding: 4px;
+  border: 1px solid var(--sara-border, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+  background: var(--sara-card);
+}
+
+body.sara-ux.sara-ux.sara-ux .sheet-seg__btn {
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--sara-muted);
+  font: inherit;
+  font-size: 13px;
+}
+
+body.sara-ux.sara-ux.sara-ux .sheet-seg__btn.is-on {
+  border-color: var(--sara-accent);
+  background: var(--sara-selected);
+  color: inherit;
+  font-weight: 700;
+}
+
+body.sara-ux.sara-ux.sara-ux .sheet-mini {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  body.sara-ux.sara-ux.sara-ux .sheet-mini {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 2px;
+    border-bottom: 1px solid var(--sara-border, rgba(255, 255, 255, 0.14));
+    background: var(--sara-background);
+    color: var(--sara-muted);
+    font-size: 13px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux .sheet-mini__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: inherit;
+  }
+}
+
+body.sara-ux.sara-ux.sara-ux [data-sara-key="sheet-main"][data-sheet-active="abilities"] [data-sara-key="profile-race"],
+body.sara-ux.sara-ux.sara-ux [data-sara-key="sheet-main"][data-sheet-active="abilities"] [data-sara-key="profile-background"],
+body.sara-ux.sara-ux.sara-ux [data-sara-key="sheet-main"][data-sheet-active="abilities"] [data-sara-key="profile-class-features"],
+body.sara-ux.sara-ux.sara-ux [data-sara-key="sheet-main"][data-sheet-active="abilities"] > h2,
+body.sara-ux.sara-ux.sara-ux [data-sara-key="sheet-main"][data-sheet-active="feats"] [data-sara-key="sheet-abilities"],
+body.sara-ux.sara-ux.sara-ux [data-sara-key="sheet-main"][data-sheet-active="feats"] [data-sara-key="ability-planner"],
+body.sara-ux.sara-ux.sara-ux [data-sara-key="sheet-main"][data-sheet-active="feats"] [data-sara-key="profile-race"],
+body.sara-ux.sara-ux.sara-ux [data-sara-key="sheet-main"][data-sheet-active="feats"] [data-sara-key="profile-background"],
+body.sara-ux.sara-ux.sara-ux [data-sara-key="sheet-main"][data-sheet-active="misc"] [data-sara-key="sheet-abilities"],
+body.sara-ux.sara-ux.sara-ux [data-sara-key="sheet-main"][data-sheet-active="misc"] [data-sara-key="ability-planner"],
+body.sara-ux.sara-ux.sara-ux [data-sara-key="sheet-main"][data-sheet-active="misc"] [data-sara-key="profile-class-features"] {
+  display: none;
+}

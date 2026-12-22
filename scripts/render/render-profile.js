@@ -66,6 +66,30 @@ let currentDisclosureCharacterId = null;
 const profileDisclosureStates = new Map();
 export const saraSkillsUiState = new Map();
 const profileEditingModes = new Map();
+export const SHEET_SEGMENTS = Object.freeze(["abilities", "feats", "misc"]);
+const SHEET_SEGMENT_LABELS = Object.freeze({
+  abilities: "Характеристики",
+  feats: "Умения",
+  misc: "Прочее",
+});
+const sheetSegmentStates = new Map();
+const boundSheetSegmentRoots = new WeakSet();
+
+export function getSheetSegment(characterId) {
+  const value = sheetSegmentStates.get(characterId);
+  return SHEET_SEGMENTS.includes(value) ? value : "abilities";
+}
+
+export function setSheetSegment(characterId, segment) {
+  if (!characterId || !SHEET_SEGMENTS.includes(segment)) return false;
+  sheetSegmentStates.set(characterId, segment);
+  return true;
+}
+
+export function resetSheetSegments(characterId) {
+  if (characterId) sheetSegmentStates.delete(characterId);
+  else sheetSegmentStates.clear();
+}
 const boundProfileDisclosures = new WeakSet();
 const boundSaraSkillsRoots = new WeakSet();
 const saraSkillsRootContext = new WeakMap();
@@ -588,6 +612,7 @@ export function bindSaraV12SkillDisclosure(root, character, derived) {
   if (!root) return;
   const editing = getProfilePresentationEditing(character);
   saraSkillsRootContext.set(root, { character, derived, editing });
+  bindSheetSegments(root);
 
   if (!boundSaraSkillsRoots.has(root) && typeof root.addEventListener === "function") {
     boundSaraSkillsRoots.add(root);
@@ -614,6 +639,41 @@ export function bindSaraV12SkillDisclosure(root, character, derived) {
     });
   }
 
+}
+
+function renderSheetSegments(active) {
+  return `<div class="sheet-seg" role="tablist" aria-label="Разделы листа" data-sara-key="sheet-seg">${SHEET_SEGMENTS.map((id) =>
+    `<button type="button" role="tab" class="sheet-seg__btn${id === active ? " is-on" : ""}" data-sheet-seg="${id}" aria-selected="${id === active ? "true" : "false"}">${SHEET_SEGMENT_LABELS[id]}</button>`).join("")}</div>`;
+}
+
+function renderSheetMiniBar(profile, derived) {
+  const armorClass = derived?.armorClass ?? "—";
+  const initiative = derived?.formattedInitiative ?? "—";
+  return `<div class="sheet-mini" data-sara-key="sheet-mini"><b class="sheet-mini__name">${escapeHtml(profile?.name ?? "")}</b><span>Ур. ${escapeHtml(profile?.level ?? "—")}</span><span>КД ${escapeHtml(armorClass)}</span><span>Иниц. ${escapeHtml(initiative)}</span></div>`;
+}
+
+function applySheetSegment(root, segment) {
+  root.querySelector?.('[data-sara-key="sheet-main"]')?.setAttribute?.("data-sheet-active", segment);
+  const buttons = root.querySelectorAll?.("[data-sheet-seg]") ?? [];
+  for (const button of buttons) {
+    const on = button.dataset?.sheetSeg === segment;
+    button.classList?.toggle?.("is-on", on);
+    button.setAttribute?.("aria-selected", on ? "true" : "false");
+  }
+}
+
+function bindSheetSegments(root) {
+  if (!root || boundSheetSegmentRoots.has(root) || typeof root.addEventListener !== "function") return;
+  boundSheetSegmentRoots.add(root);
+  root.addEventListener("click", (event) => {
+    const button = event.target?.closest?.("[data-sheet-seg]");
+    if (!button || !root.contains(button)) return;
+    const context = saraSkillsRootContext.get(root);
+    const characterId = context?.character?.profile?.id;
+    const segment = button.dataset?.sheetSeg;
+    if (!setSheetSegment(characterId, segment)) return;
+    applySheetSegment(root, segment);
+  });
 }
 
 function renderSkillsSection(character, derived) {
@@ -1402,6 +1462,9 @@ export function renderProfile(root, character, derived, options = {}) {
       minScore: getClassModule(characterId) === "monk" ? 1 : 8,
     })
     : "";
+  const sheetActiveSegment = getSheetSegment(characterId);
+  const sheetMiniBar = renderSheetMiniBar(profile, derived);
+  const sheetSegmentsMarkup = renderSheetSegments(sheetActiveSegment);
   const sheetHeadMarkup = `<div class="head sara-tab-heading" data-sara-key="sheet-heading">
       <div class="sara-profile-heading-text">
         <h2>Лист</h2>
@@ -1409,8 +1472,8 @@ export function renderProfile(root, character, derived, options = {}) {
       </div>
       ${sheetLevelControl}${editButtonMarkup}
     </div>
-    <div class="main${isSara ? "" : " aurelia-profile-shell"}" data-sara-key="sheet-main">
-      ${sheetBanner}${abilityPlannerMarkup}`;
+    <div class="main${isSara ? "" : " aurelia-profile-shell"}" data-sara-key="sheet-main" data-sheet-active="${sheetActiveSegment}">
+      ${sheetMiniBar}${sheetSegmentsMarkup}${sheetBanner}${abilityPlannerMarkup}`;
 
   const markup = `
     ${!showSummary ? sheetHeadMarkup : isSara ? `${part === "summary" ? "" : `<div class="head sara-tab-heading" data-sara-key="profile-heading">
