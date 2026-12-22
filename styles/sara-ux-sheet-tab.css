@@ -758,3 +758,22 @@ body.sara-ux.sara-ux.sara-ux [data-sara-key="sheet-main"][data-sheet-active="mis
 body.sara-ux.sara-ux.sara-ux [data-sara-key="sheet-main"][data-sheet-active="misc"] [data-sara-key="profile-class-features"] {
   display: none;
 }
+
+/* PR34-T: тексты пустых состояний вкладки Лист */
+body.sara-ux.sara-ux.sara-ux .sheet-ability-grid:not(:has(.sheet-ability-card:not([hidden])))::before {
+  content: "Нет совпадений. Попробуйте другое название.";
+  grid-column: 1 / -1;
+  padding: 16px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-card);
+  color: var(--sx-muted);
+}
+
+body.sara-ux.sara-ux.sara-ux .sheet-ability-card:not(:has(.sheet-ability-skills))::after {
+  content: "Нет связанных навыков";
+  display: block;
+  margin-top: 8px;
+  color: var(--sx-muted);
+  font-size: 13px;
+}

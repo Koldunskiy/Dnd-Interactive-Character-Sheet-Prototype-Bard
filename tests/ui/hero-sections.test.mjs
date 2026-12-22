@@ -136,7 +136,7 @@ test("pins render with a picker whose buttons carry the feature ids and default 
   const notPinned = ENTRIES[4];
   assert.match(html, new RegExp(`data-hero-pin="${notPinned.id}"[^>]*aria-pressed="false"`));
   assert.match(html, /data-hero-default-pins="f\d+,f\d+,f\d+"/);
-  assert.match(html, /Выбрать визитные умения/);
+  assert.match(html, /Настроить умения/);
 });
 
 test("empty data gives honest empty states", () => {

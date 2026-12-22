@@ -432,12 +432,12 @@ export function renderSpells(root, character, derived) {
             Сл спасброска: ${escapeHtml(derived?.spellSaveDc ?? "—")},
             атака заклинанием: ${escapeHtml(formatSigned(derived?.spellAttackBonus ?? 0))}
           </p>
-          ${derived?.preparedLimit != null ? `<p class="section-subtitle" data-spells-prepared>Подготовлено ${escapeHtml(derived.preparedCount ?? "—")} из ${escapeHtml(derived.preparedLimit)}; свободно ${escapeHtml(derived.preparedFreeCount ?? "—")}.</p>` : ""}
+          ${derived?.preparedLimit != null ? `<p class="section-subtitle" data-spells-prepared>Подготовлено ${escapeHtml(derived.preparedCount ?? "—")} из ${escapeHtml(derived.preparedLimit)}, свободно ${escapeHtml(derived.preparedFreeCount ?? "—")}.</p>` : ""}
           <p class="section-subtitle">
             Проверка магии: ${escapeHtml(formatSigned(derived?.abilityChecks?.[castingAbility] ?? 0))}
           </p>
-          <p class="section-subtitle">Обзор: ${escapeHtml(counts.cantrips)} заговоров · ${escapeHtml(counts.nonracialLevelledSpells)} уровневых · ${escapeHtml(counts.racialSpells)} расовых</p>
-          <p class="section-subtitle">Выбор: ${escapeHtml(counts.classCantrips)}/${escapeHtml(limits.classCantrips)} классовых заговоров · ${escapeHtml(counts.knownSpells)}/${escapeHtml(limits.knownSpells)} известных заклинаний</p>
+          <p class="section-subtitle">${escapeHtml(counts.cantrips)} заговоров · ${escapeHtml(counts.nonracialLevelledSpells)} уровневых · ${escapeHtml(counts.racialSpells)} расовых</p>
+          <p class="section-subtitle">${escapeHtml(counts.classCantrips)}/${escapeHtml(limits.classCantrips)} классовых заговоров · ${escapeHtml(counts.knownSpells)}/${escapeHtml(limits.knownSpells)} известных заклинаний</p>
         </div>
       </div>
       ${missingIds.length ? `<p class="spell-diagnostic" role="status">Неизвестные заклинания не применяются: ${escapeHtml(missingIds.join(", "))}</p>` : ""}
