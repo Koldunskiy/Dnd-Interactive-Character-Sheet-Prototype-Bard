@@ -149,8 +149,7 @@ export function renderSaraHud(model, {
       <div class="sara-hud__track"${valid ? ` role="meter" aria-label="${label}" ${meterAttributes}` : ` aria-label="${label}: нет корректных данных"`} style="--sara-resource-fill:${percent}%">
         <span class="sara-hud__fill"></span>
         ${segments}
-      </div>
-      ${extra.pipAction && segments && layout === "scene" ? `<p class="sara-hud__hint">Нажмите на деление, чтобы указать остаток</p>` : ""}
+      </div>${extra.pipAction && segments && layout === "scene" ? `<p class="sara-hud__hint">Нажмите на деление, чтобы указать остаток</p>` : ""}
       ${valid ? "" : `<span class="sara-hud__invalid">Нет корректных данных</span>`}${extra.control ? `
       <div class="sara-quick-actions" role="group" aria-label="${escapeHtml(label)}">
         <button type="button" class="qbtn dmg" ${extra.control.resourceAttribute}="${escapeHtml(extra.id)}" ${extra.control.deltaAttribute}="-1" aria-label="Уменьшить: ${escapeHtml(label)}">${icon("minus")}</button>
