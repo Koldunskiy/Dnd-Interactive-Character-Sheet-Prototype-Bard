@@ -2,6 +2,7 @@ import { getState as getAppState } from "./state.js";
 import { getAvatarMedia as getCurrentAvatarMedia, getMediaKind as getAvatarMediaKind } from "./portrait-avatar.js";
 import { openPortraitEditor as openEditor } from "./portrait-editor.js";
 import { readPortraitViewRaw } from "./portrait-view.js";
+import { icon } from "./render/icons.js";
 
 export function getState() {
   return getAppState();
@@ -121,15 +122,20 @@ function buildCaption(caption) {
   return box;
 }
 
-function buildEditButton(kind, onClick) {
-  const label = kind === "placeholder" ? "Добавить портрет" : "Изменить портрет";
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "hero-portrait__tool hero-portrait__tool--edit";
-  button.textContent = label;
-  button.setAttribute("aria-label", label);
-  button.addEventListener("click", onClick);
-  return button;
+function buildPortraitBadge() {
+  const badge = document.createElement("span");
+  badge.className = "hero-portrait__badge";
+  badge.setAttribute("aria-hidden", "true");
+  badge.innerHTML = icon("cam", { size: "sm" });
+  return badge;
+}
+
+function buildPlaceholderHint() {
+  const hint = document.createElement("span");
+  hint.className = "hero-portrait__hint";
+  hint.setAttribute("aria-hidden", "true");
+  hint.textContent = "Добавить портрет";
+  return hint;
 }
 
 function buildPauseButton(video) {
@@ -175,10 +181,12 @@ export function renderHeroPortrait(state) {
 
   const openEditorForState = () => openPortraitEditor(characterId, initialOf(state));
 
+  const frameLabel = kind === "placeholder" ? "Добавить портрет" : "Изменить портрет";
   const frame = document.createElement("button");
   frame.type = "button";
   frame.className = "hero-portrait__frame";
-  frame.setAttribute("aria-label", "Портрет: изменить");
+  frame.setAttribute("aria-label", frameLabel);
+  frame.setAttribute("title", frameLabel);
   frame.addEventListener("click", openEditorForState);
 
   const built = buildMedia(media);
@@ -196,10 +204,12 @@ export function renderHeroPortrait(state) {
     frame.append(placeholder);
   }
 
+  if (!built) frame.append(buildPlaceholderHint());
+  frame.append(buildPortraitBadge());
+
   const children = [frame];
   const captionBox = buildCaption(caption);
   if (captionBox) children.push(captionBox);
-  children.push(buildEditButton(kind, openEditorForState));
   if (kind === "video" && built) children.push(buildPauseButton(built));
   root.replaceChildren(...children);
 }

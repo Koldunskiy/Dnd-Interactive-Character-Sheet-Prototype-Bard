@@ -89,7 +89,7 @@ body.sara-ux.sara-ux.sara-ux .sheet-ability-skills {
   display: block;
   position: relative;
   width: min(100%, 320px);
-  margin: 0 auto 34px;
+  margin: 0 auto 16px;
 }
 
 body.sara-ux.sara-ux.sara-ux .hero-portrait__frame {
@@ -179,12 +179,6 @@ body.sara-ux.sara-ux.sara-ux .hero-portrait__tool {
   cursor: pointer;
 }
 
-body.sara-ux.sara-ux.sara-ux .hero-portrait__tool--edit {
-  left: 50%;
-  bottom: -22px;
-  transform: translateX(-50%);
-}
-
 body.sara-ux.sara-ux.sara-ux .hero-portrait__tool--pause {
   top: 8px;
   right: 8px;
@@ -258,8 +252,23 @@ body.sara-ux.sara-ux.sara-ux .hero-sec__head::-webkit-details-marker {
 }
 
 body.sara-ux.sara-ux.sara-ux .hero-sec__ic {
-  font-size: 22px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--sx-accent, inherit);
   line-height: 1;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec__ic svg.i {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 body.sara-ux.sara-ux.sara-ux .hero-sec__tt {
@@ -554,5 +563,61 @@ body.sara-ux.sara-ux.sara-ux .hero-passives b {
     grid-column: 2;
     grid-row: 1 / span 3;
     margin-top: 0;
+  }
+}
+
+/* UX-HERO-V6-H3: рамка портрета единственный элемент управления; значок камеры и подсказка. */
+body.sara-ux.sara-ux.sara-ux .hero-portrait__frame:focus-visible {
+  outline: 3px solid var(--sx-accent, currentColor);
+  outline-offset: 3px;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-portrait__badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--sx-accent, var(--line));
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.6);
+  color: rgba(255, 255, 255, 0.96);
+  pointer-events: none;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-portrait__badge svg.i {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-portrait__hint {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 56px);
+  z-index: 1;
+  padding: 6px 14px;
+  border: 1px dashed var(--sx-line, var(--line));
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 13px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  body.sara-ux.sara-ux.sara-ux .hero-portrait__frame:hover .hero-portrait__badge {
+    background: var(--sx-accent, rgba(0, 0, 0, 0.8));
+    color: var(--sx-on-accent, rgba(255, 255, 255, 0.96));
   }
 }
