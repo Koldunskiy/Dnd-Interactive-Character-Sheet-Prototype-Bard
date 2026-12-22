@@ -640,3 +640,47 @@ body.sara-ux.sara-ux.sara-ux .sheet-level-control .level-inline-btn:disabled {
   opacity: 0.4;
   cursor: default;
 }
+
+/* UX-EDIT-02-E3E4: распределение характеристик в режиме правки. */
+body.sara-ux.sara-ux.sara-ux .ability-planner__budget {
+  margin: 4px 0;
+  font-weight: 600;
+}
+
+body.sara-ux.sara-ux.sara-ux .ability-planner__budget--over {
+  color: #c0392b;
+}
+
+body.sara-ux.sara-ux.sara-ux .ability-planner__hint {
+  margin: 0 0 8px;
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+body.sara-ux.sara-ux.sara-ux .ability-planner__rows {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+body.sara-ux.sara-ux.sara-ux .ability-planner__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px 56px 36px 36px;
+  align-items: center;
+  gap: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux .ability-planner__value {
+  text-align: center;
+}
+
+body.sara-ux.sara-ux.sara-ux .ability-planner__cost {
+  font-size: 12px;
+  opacity: 0.75;
+  text-align: right;
+}
+
+body.sara-ux.sara-ux.sara-ux .ability-planner .ability-adjust-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
