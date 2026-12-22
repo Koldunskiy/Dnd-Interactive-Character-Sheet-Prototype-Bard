@@ -372,3 +372,21 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-task-dock[data-sara-task-dock] 
     min-height: 44px;
   }
 }
+
+/* PR34-L: вклад модификаторов в окне проверки характеристики (Мастер на все руки) */
+body.sara-ux.sara-ux.sara-ux.sx-v11 .roll-modifiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--sx-accent);
+  border-radius: 8px;
+  background: var(--sx-card2);
+  color: var(--sx-text);
+  font-size: 13px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11 .roll-modifiers b {
+  color: var(--sx-accent2);
+}

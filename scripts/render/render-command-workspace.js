@@ -204,11 +204,17 @@ function renderCommandForm(session, state) {
       : draft.id && SKILL_ID_META[draft.id] ? "Навык" : "Проверка";
     const rollName = rollBreakdown.ok ? rollBreakdown.label : selectedLabel;
     const rollModifier = rollBreakdown.ok ? signedModifier(rollBreakdown.totalModifier) : "";
+    const abilitySources = rollBreakdown.ok &&
+      rollBreakdown.sources.some((source) => source.id === "jack-of-all-trades")
+      ? rollBreakdown.sources.map((source) =>
+        `<span>${escapeHtml(source.label)} <b>${signedModifier(source.value)}</b></span>`).join("")
+      : "";
     return `<p class="workspace-roll-selected-label">
       <strong>${escapeHtml(rollName)}</strong> · ${escapeHtml(rollTypeLabel)}${rollModifier ? ` · ${escapeHtml(rollModifier)}` : ""}
     </p>
     <input type="hidden" data-workspace-field name="kind" value="${kind}">
     <input type="hidden" data-workspace-field name="id" value="${escapeHtml(draft.id ?? "")}">
+    ${abilitySources ? `<div class="roll-modifiers">${abilitySources}</div>` : ""}
     ${selectedD20
       ? `${kind === "saving-throw"
           ? `<p class="workspace-hint" role="note">Преимущество у вас на спасброски против заклинаний («Сопротивление магии») и против состояния «Отравлен»: бросьте два к20 и введите больший.</p>`
