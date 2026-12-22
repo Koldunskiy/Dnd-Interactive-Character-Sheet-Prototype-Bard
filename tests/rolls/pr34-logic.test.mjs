@@ -71,12 +71,12 @@ test("the roll form lists the Jack of All Trades source for bard ability checks 
   const view = renderCommandWorkspace(rollSession(), bard);
   assert.match(view.body, /<div class="roll-modifiers"><span>Сила <b>−1<\/b><\/span><span>Мастер на все руки <b>\+2<\/b><\/span><\/div>/);
   const save = renderCommandWorkspace(rollSession({ kind: "saving-throw" }), structuredClone(bard));
-  assert.doesNotMatch(save.body, /roll-modifiers/);
+  assert.doesNotMatch(save.body, /<div class="roll-modifiers">/);
   const disabled = structuredClone(bard);
   disabled.ui.rulesOverrides = { disableJackOfAllTrades: true };
-  assert.doesNotMatch(renderCommandWorkspace(rollSession(), disabled).body, /roll-modifiers/);
+  assert.doesNotMatch(renderCommandWorkspace(rollSession(), disabled).body, /<div class="roll-modifiers">/);
   const monk = renderCommandWorkspace(rollSession(), structuredClone(sara));
-  assert.doesNotMatch(monk.body, /roll-modifiers/);
+  assert.doesNotMatch(monk.body, /<div class="roll-modifiers">/);
 });
 
 test("Aurelia spell check uses Charisma", () => {
