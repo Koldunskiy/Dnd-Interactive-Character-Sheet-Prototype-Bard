@@ -1,3 +1,5 @@
+import { icon } from "./render/icons.js";
+
 const PINS_KEY = "character-sheet:hero-pins:v1";
 const ASI_LEVELS = Object.freeze([4, 8, 12, 16, 19]);
 const SPELLCASTING = /Использование заклинаний/;
@@ -132,11 +134,11 @@ export function buildPathModel(level, entries) {
   };
 }
 
-function section(key, icon, title, preview, bodyMarkup, openKeys) {
+function section(key, iconMarkup, title, preview, bodyMarkup, openKeys) {
   const open = openKeys.has(key);
   return `<details class="hero-sec" data-hero-section="${key}" data-sara-key="hero-sec-${key}"${open ? " open" : ""}>
     <summary class="hero-sec__head">
-      <span class="hero-sec__ic" aria-hidden="true">${icon}</span>
+      <span class="hero-sec__ic" aria-hidden="true">${iconMarkup}</span>
       <span class="hero-sec__tt"><b>${escapeHeroHtml(title)}</b><small class="hero-sec__pre">${escapeHeroHtml(preview)}</small><small class="hero-sec__hint">нажмите, чтобы свернуть</small></span>
       <span class="hero-sec__chev" aria-hidden="true"></span>
     </summary>
@@ -219,9 +221,9 @@ export function renderHeroSections(model) {
   const lorePreview = loreCount ? `${loreCount} ${plural(loreCount, "раздел", "раздела", "разделов")}` : "пока пусто";
   const pinsPreview = `${model.pins.length} закреплено`;
   return `<div class="hero-sections" data-sara-key="hero-sections">${[
-    section("pin", "⭐", "Визитные умения", pinsPreview, pinMarkup(model), openKeys),
-    section("path", "🧭", "Путь героя", `Уровень ${model.path.level} из 20`, pathMarkup(model), openKeys),
-    section("about", "🪪", "О герое", model.aboutPreview, aboutMarkup(model), openKeys),
-    section("lore", "📖", "История («Лор»)", lorePreview, loreMarkup(model), openKeys),
+    section("pin", icon("wrench"), "Визитные умения", pinsPreview, pinMarkup(model), openKeys),
+    section("path", icon("flag"), "Путь героя", `Уровень ${model.path.level} из 20`, pathMarkup(model), openKeys),
+    section("about", icon("user"), "О герое", model.aboutPreview, aboutMarkup(model), openKeys),
+    section("lore", icon("scroll"), "История («Лор»)", lorePreview, loreMarkup(model), openKeys),
   ].join("")}</div>`;
 }

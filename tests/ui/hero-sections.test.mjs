@@ -4,6 +4,7 @@ import {
   buildPathModel, defaultPinIds, featureSlug, getHeroOpenKeys, readStoredPins, renderHeroSections,
   resetHeroOpenState, resolvePins, setHeroSectionOpen, shortenText, togglePin, writeStoredPins,
 } from "../../scripts/hero-sections.js";
+import { icon } from "../../scripts/render/icons.js";
 
 const KEY = "character-sheet:hero-pins:v1";
 function makeStorage(initial = {}) {
@@ -148,4 +149,12 @@ test("empty data gives honest empty states", () => {
   assert.match(html, /пока пусто/);
   assert.match(html, /В «Лоре» этого героя пока нет текста/);
   assert.match(html, /Пока пусто/);
+});
+
+test("section headers use the app line icons, not emoji", () => {
+  const html = renderHeroSections(model());
+  const icons = [...html.matchAll(/<span class="hero-sec__ic" aria-hidden="true">(<svg class="i i--md"[\s\S]*?<\/svg>)<\/span>/g)].map((match) => match[1]);
+  assert.equal(icons.length, 4);
+  assert.deepEqual(icons, [icon("wrench"), icon("flag"), icon("user"), icon("scroll")]);
+  assert.doesNotMatch(html, /[\u2B50\u{1F9ED}\u{1FAAA}\u{1F4D6}]/u);
 });

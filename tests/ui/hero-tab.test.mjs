@@ -172,6 +172,6 @@ test("hero portrait renders gif and image as img, video as muted looping video, 
     const placeholder = root.children[0].children[0];
     assert.equal(root.dataset.mediaKind, "placeholder");
     assert.equal(placeholder.textContent, "С");
-    assert.equal(root.children[0].attributes["aria-label"], "Портрет: изменить");
+    assert.equal(root.children[0].attributes["aria-label"], "Добавить портрет");
   });
 });

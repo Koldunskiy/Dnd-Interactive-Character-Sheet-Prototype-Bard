@@ -181,3 +181,8 @@ test("app wiring: hero actions are bound and a pin change re-renders the profile
   assert.match(appSource, /bindHeroActions\(\);/);
   assert.match(appSource, /addEventListener\?\.\("sara:hero-pins-changed", \(\) => \{[\s\S]*?renderProfilePanels\(state, getDerivedStats\(state\)\);[\s\S]*?bindUi\(document\);/);
 });
+
+test("hero section icons css: line icon size and stroke, no emoji font size", () => {
+  assert.match(css, /\.hero-sec__ic svg\.i \{[^}]*width: 22px;[^}]*stroke: currentColor;/);
+  assert.doesNotMatch(css, /\.hero-sec__ic \{[^}]*font-size: 22px;/);
+});
