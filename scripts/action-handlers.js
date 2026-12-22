@@ -1,5 +1,5 @@
 import { getDerivedStats } from "./derived-stats.js";
-import { getClassModule } from "./characters.js";
+import { getCharacterDescriptor, getClassModule } from "./characters.js";
 import { concentrationLabelRu } from "./presentation/ru.js";
 import { requestConfirmation as requestConfirmSheet } from "./ui/confirm-sheet.js";
 import {
@@ -421,21 +421,69 @@ function handleEffectRemove(draft, target) {
   effects.push(...retained);
 }
 
+function captureHpContext(draft) {
+  const derived = getDerivedStats(draft);
+  return {
+    max: getMaxHp(derived),
+    conMod: Number(derived.abilityModifiers?.constitution ?? 0),
+  };
+}
+
+function shiftFixedMaxHp(draft, amount) {
+  if (!amount || getClassModule(draft.profile?.id) === "monk") return;
+  const hp = ensureCombatState(draft).hp;
+  const hasValue = (value) => value != null && value !== "";
+  const field = hasValue(hp.maxOverride) ? "maxOverride" : hasValue(hp.max) ? "max" : null;
+  if (!field) return;
+  hp[field] = Math.max(1, Number(hp[field]) + amount);
+}
+
+function settleHpAfterAbilityChange(draft, before) {
+  const level = Math.max(1, Number(draft.profile?.level ?? 1));
+  const conModAfter = Number(getDerivedStats(draft).abilityModifiers?.constitution ?? 0);
+  shiftFixedMaxHp(draft, (conModAfter - before.conMod) * level);
+  const maxAfter = getMaxHp(getDerivedStats(draft));
+  const combat = ensureCombatState(draft);
+  if (maxAfter > before.max) {
+    combat.hp.current = Number(combat.hp.current || 0) + (maxAfter - before.max);
+  }
+  combat.hp.current = clamp(Number(combat.hp.current || 0), 0, maxAfter);
+}
+
 function handleAbilityAdjust(draft, target) {
   if (!draft.ui?.abilitiesEditable) return;
   const abilityId = target.dataset.abilityId;
   const delta = Number(target.dataset.delta || 0);
 
-  if (getClassModule(draft.profile?.id) === "monk" && abilityId !== "constitution") return;
   if (!abilityId || typeof draft.abilities?.[abilityId] !== "number") {
     return;
   }
 
+  const before = captureHpContext(draft);
   draft.abilities[abilityId] = clamp(
     (draft.abilities[abilityId] || 0) + delta,
     getClassModule(draft.profile?.id) === "monk" ? 1 : 8,
     30
   );
+  settleHpAfterAbilityChange(draft, before);
+}
+
+function handleAbilitiesReset(draft) {
+  if (!draft.ui?.abilitiesEditable) return false;
+  const defaults = getCharacterDescriptor(draft.profile?.id)?.defaults?.abilities;
+  if (!defaults || typeof defaults !== "object" || !draft.abilities || typeof draft.abilities !== "object") {
+    return false;
+  }
+  const keys = Object.keys(defaults).filter((key) =>
+    typeof defaults[key] === "number" && typeof draft.abilities[key] === "number");
+  if (!keys.some((key) => draft.abilities[key] !== defaults[key])) return false;
+  if (!requestConfirmation("Вернуть все характеристики к исходным значениям героя? Текущие значения будут заменены.")) {
+    return false;
+  }
+  const before = captureHpContext(draft);
+  for (const key of keys) draft.abilities[key] = defaults[key];
+  settleHpAfterAbilityChange(draft, before);
+  return true;
 }
 
 function handleSkillToggle(draft, target) {
@@ -1102,6 +1150,7 @@ export function createActionHandlers({ resetState }) {
     "effect-remove": handleEffectRemove,
     "print-sheet": handlePrintSheet,
     "ability-adjust": handleAbilityAdjust,
+    "abilities-reset": handleAbilitiesReset,
     "skill-toggle": handleSkillToggle,
     "saving-throw-toggle": handleSavingThrowToggle,
     "hp-apply-damage": handleHpApplyDamage,

@@ -20,6 +20,7 @@ import {
   resolvePins,
   shortenText,
 } from "../hero-sections.js";
+import { renderAbilityPlanner } from "./ability-planner.js";
 
 const ABILITY_META = {
   strength: { key: "str", short: "STR", label: "Сила" },
@@ -1394,6 +1395,13 @@ export function renderProfile(root, character, derived, options = {}) {
       <button type="button" class="level-inline-btn" data-action="level-adjust" data-delta="1" aria-label="Повысить уровень" title="Повысить уровень"${sheetLevelNow >= 20 ? " disabled" : ""}>${icon("plus", { size: "sm" })}</button>
     </div>`
     : "";
+  const abilityPlannerMarkup = editing && character.ui?.abilitiesEditable
+    ? renderAbilityPlanner({
+      abilities: character.abilities,
+      level: profile.level,
+      minScore: getClassModule(characterId) === "monk" ? 1 : 8,
+    })
+    : "";
   const sheetHeadMarkup = `<div class="head sara-tab-heading" data-sara-key="sheet-heading">
       <div class="sara-profile-heading-text">
         <h2>Лист</h2>
@@ -1402,7 +1410,7 @@ export function renderProfile(root, character, derived, options = {}) {
       ${sheetLevelControl}${editButtonMarkup}
     </div>
     <div class="main${isSara ? "" : " aurelia-profile-shell"}" data-sara-key="sheet-main">
-      ${sheetBanner}`;
+      ${sheetBanner}${abilityPlannerMarkup}`;
 
   const markup = `
     ${!showSummary ? sheetHeadMarkup : isSara ? `${part === "summary" ? "" : `<div class="head sara-tab-heading" data-sara-key="profile-heading">

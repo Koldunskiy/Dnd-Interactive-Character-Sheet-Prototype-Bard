@@ -86,13 +86,13 @@ test("level controls: two buttons for the bard while editing, none for the artif
   assert.match(bard, /data-delta="-1"/);
   assert.match(bard, /data-delta="1"/);
   assert.match(bard, /Уровень 12/);
-  assert.doesNotMatch(bard, /data-delta="-1"[^>]*disabled/);
-  assert.doesNotMatch(bard, /data-delta="1"[^>]*disabled/);
+  assert.doesNotMatch(bard, /data-action="level-adjust" data-delta="-1"[^>]*disabled/);
+  assert.doesNotMatch(bard, /data-action="level-adjust" data-delta="1"[^>]*disabled/);
 
   assert.doesNotMatch(renderSheet(withEditFlag(edvin, true)), /data-action="level-adjust"/);
 
-  assert.match(renderSheet(withEditFlag(aurelia, true, 1)), /data-delta="-1"[^>]*disabled/);
-  assert.match(renderSheet(withEditFlag(aurelia, true, 20)), /data-delta="1"[^>]*disabled/);
+  assert.match(renderSheet(withEditFlag(aurelia, true, 1)), /data-action="level-adjust" data-delta="-1"[^>]*disabled/);
+  assert.match(renderSheet(withEditFlag(aurelia, true, 20)), /data-action="level-adjust" data-delta="1"[^>]*disabled/);
 });
 
 test("sheet level control css", () => {

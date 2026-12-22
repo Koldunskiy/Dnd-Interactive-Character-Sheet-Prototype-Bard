@@ -105,7 +105,9 @@ test("editing keeps the save toggles, the skill toggles and the constitution bas
   const editing = renderPart(sara, "sheet", { editing: true });
   assert.equal((editing.match(/data-action="saving-throw-toggle"/g) ?? []).length, 6);
   assert.equal((editing.match(/data-action="skill-toggle"/g) ?? []).length, 36);
-  assert.equal((editing.match(/data-action="ability-adjust"/g) ?? []).length, 2);
+  const withoutPlanner = editing.replace(/<section class="panel-section ability-planner"[\s\S]*?<\/section>/, "");
+  assert.equal((withoutPlanner.match(/data-action="ability-adjust"/g) ?? []).length, 2);
+  assert.equal((editing.match(/data-action="ability-adjust"/g) ?? []).length, 14);
   assert.match(editing, /profile-edit-banner/);
 });
 
