@@ -118,6 +118,19 @@
     width: min(100%, 960px);
     max-width: 960px;
   }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page .rest-menu__summary {
+    width: auto;
+    gap: 9px;
+    padding: 0 16px;
+    border-radius: 22px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page .rest-menu__summary::after {
+    content: "Отдых";
+    font-size: 14px;
+    font-weight: 500;
+  }
 }
 
 /* 2. Планшет 700-1099 px при высоте больше 500 px */
@@ -402,10 +415,7 @@
     background: var(--sx-card2);
     cursor: pointer;
   }
-}
 
-/* PR34-T: наведение мыши на разделы вкладки Герой, ссылки и сегменты листа */
-@media (hover: hover) and (pointer: fine) {
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-sec__head:hover,
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-pinrow > summary:hover,
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sheet-seg__btn:not(.is-on):hover {

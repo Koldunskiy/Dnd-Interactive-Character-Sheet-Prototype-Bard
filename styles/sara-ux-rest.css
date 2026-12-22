@@ -67,19 +67,3 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page .rest-menu__content .btn {
   width: 100%;
   min-height: 44px;
 }
-
-/* PR34-T: на широких экранах кнопка отдыха подписана словом */
-@media (min-width: 760px) {
-  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page .rest-menu__summary {
-    width: auto;
-    gap: 9px;
-    padding: 0 16px;
-    border-radius: 22px;
-  }
-
-  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page .rest-menu__summary::after {
-    content: "Отдых";
-    font-size: 14px;
-    font-weight: 500;
-  }
-}

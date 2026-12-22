@@ -53,18 +53,21 @@ test("spell counts read without the Overview and Choice prefixes", () => {
 });
 
 test("styles: the rest button is labelled on wide screens and stays a 44 px circle below", () => {
-  const css = read("styles/sara-ux-rest.css");
-  assert.match(css, new RegExp(`${PREFIX.replaceAll(".", "\\.")} \\.page \\.rest-menu__summary \\{[^}]*width: 44px;`));
-  const media = css.match(/@media \(min-width: 760px\) \{([\s\S]*?)\n\}/);
-  assert.ok(media, "missing 760px block");
-  assert.match(media[1], /\.rest-menu__summary \{[^}]*width: auto;[^}]*padding: 0 16px;[^}]*border-radius: 22px;/);
-  assert.match(media[1], /\.rest-menu__summary::after \{[^}]*content: "Отдых";/);
+  const rest = read("styles/sara-ux-rest.css");
+  assert.match(rest, /\.page \.rest-menu__summary \{[^}]*width: 44px;[^}]*border-radius: 50%;/);
+  assert.doesNotMatch(rest, /@media/);
+  const css = read("styles/sara-ux-responsive.css");
+  const wide = css.match(/@media \(min-width: 700px\) and \(min-height: 501px\) \{([\s\S]*?)\n\}/);
+  assert.ok(wide, "missing wide block");
+  assert.ok(wide[1].includes(`${PREFIX} .page .rest-menu__summary {`));
+  assert.match(wide[1], /\.rest-menu__summary \{[^}]*width: auto;[^}]*padding: 0 16px;[^}]*border-radius: 22px;/);
+  assert.match(wide[1], /\.rest-menu__summary::after \{[^}]*content: "Отдых";/);
 });
 
 test("styles: mouse hover for hero sections, links and sheet segments", () => {
   const css = read("styles/sara-ux-responsive.css");
-  const media = css.match(/@media \(hover: hover\) and \(pointer: fine\) \{([\s\S]*?)\n\}/);
-  assert.ok(media, "missing hover block");
+  const media = css.match(/@media \(min-width: 700px\) and \(pointer: fine\) and \(hover: hover\) \{([\s\S]*?)\n\}/);
+  assert.ok(media, "missing fine-pointer block");
   for (const selector of [".hero-sec__head:hover", ".hero-pinrow > summary:hover", ".sheet-seg__btn:not(.is-on):hover"]) {
     assert.ok(media[1].includes(`${PREFIX} ${selector}`), selector);
   }
