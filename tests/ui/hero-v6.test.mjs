@@ -139,19 +139,58 @@ test("the caption shows name, class line, origin line and level, and does not ca
   });
 });
 
-test("the edit button says Изменить портрет with media and Добавить портрет without", () => {
+test("the portrait has no separate edit button: the frame itself is the control", () => {
   assert.ok(heroModule, "scripts/hero-portrait.js must exist");
   withDom({}, (root) => {
-    const find = () => root.children.find((node) => String(node.className).includes("hero-portrait__tool--edit"));
+    const hasEditTool = () => root.children.some((node) => String(node.className).includes("hero-portrait__tool--edit"));
     setAvatarMedia({ type: "image", src: "blob:img-3" });
     heroModule.renderHeroPortrait(SARA);
-    assert.equal(find().textContent, "Изменить портрет");
-    assert.equal(find().attributes["aria-label"], "Изменить портрет");
+    assert.equal(hasEditTool(), false);
+    const frame = root.children[0];
+    assert.equal(frame.tagName, "BUTTON");
+    assert.equal(frame.className, "hero-portrait__frame");
+    assert.equal(frame.attributes["aria-label"], "Изменить портрет");
+    assert.equal(frame.attributes.title, "Изменить портрет");
+    assert.equal(typeof frame.listeners.click, "function");
     setAvatarMedia(null);
     heroModule.renderHeroPortrait(SARA);
-    assert.equal(find().textContent, "Добавить портрет");
-    assert.equal(root.children[0].attributes["aria-label"], "Портрет: изменить");
+    assert.equal(hasEditTool(), false);
+    assert.equal(root.children[0].attributes["aria-label"], "Добавить портрет");
+    assert.equal(root.children[0].attributes.title, "Добавить портрет");
   });
+});
+
+test("the frame shows a camera badge, and an empty frame also shows the Добавить портрет hint", () => {
+  assert.ok(heroModule, "scripts/hero-portrait.js must exist");
+  withDom({}, (root) => {
+    const parts = (frame) => ({
+      badge: frame.children.find((node) => node.className === "hero-portrait__badge"),
+      hint: frame.children.find((node) => node.className === "hero-portrait__hint"),
+    });
+    setAvatarMedia({ type: "image", src: "blob:img-5" });
+    heroModule.renderHeroPortrait(SARA);
+    let { badge, hint } = parts(root.children[0]);
+    assert.ok(badge, "badge must exist with media");
+    assert.equal(badge.attributes["aria-hidden"], "true");
+    assert.match(badge.innerHTML, /<svg class="i i--sm"/);
+    assert.equal(hint, undefined, "no hint when a portrait exists");
+    assert.equal(root.children[0].children[0].tagName, "IMG");
+    setAvatarMedia(null);
+    heroModule.renderHeroPortrait(SARA);
+    ({ badge, hint } = parts(root.children[0]));
+    assert.ok(badge, "badge must exist without media");
+    assert.equal(hint.textContent, "Добавить портрет");
+    assert.equal(hint.attributes["aria-hidden"], "true");
+  });
+});
+
+test("hero portrait css: no edit-button rule, 16 px gap, camera badge and visible focus", () => {
+  assert.doesNotMatch(css, /hero-portrait__tool--edit/);
+  assert.match(css, /\.page\[data-shell="sheet"\] #heroPortrait \{[^}]*margin: 0 auto 16px;/);
+  assert.match(css, /\.hero-portrait__badge \{[^}]*pointer-events: none;/);
+  assert.match(css, /\.hero-portrait__badge svg\.i \{[^}]*stroke: currentColor;/);
+  assert.match(css, /\.hero-portrait__hint \{[^}]*pointer-events: none;/);
+  assert.match(css, /\.hero-portrait__frame:focus-visible \{[^}]*outline:/);
 });
 
 test("only a video gets a pause button and it toggles playback", () => {
