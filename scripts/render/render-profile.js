@@ -10,6 +10,16 @@ import { setPanelMarkup } from "./sara-dom.js";
 import { SKILL_GROUPS } from "./shared/sara-skills.js";
 import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
 import { getCharacterDescriptor, getClassModule, hasCapability, usesSheetShell } from "../characters.js";
+import { parseLoreSectionTitle, resolveLoreBiography } from "./render-lore.js";
+import {
+  buildPathModel,
+  defaultPinIds,
+  featureSlug,
+  getHeroOpenKeys,
+  renderHeroSections,
+  resolvePins,
+  shortenText,
+} from "../hero-sections.js";
 
 const ABILITY_META = {
   strength: { key: "str", short: "STR", label: "Сила" },
@@ -1074,6 +1084,166 @@ function renderClassFeatures(features, character, derived) {
   `;
 }
 
+function plainValue(value) {
+  if (typeof value === "string") return value.trim();
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (Array.isArray(value)) return value.map(plainValue).filter(Boolean).join(", ");
+  if (value && typeof value === "object") {
+    if (typeof value.name === "string") return value.name.trim();
+    return Object.values(value).map(plainValue).filter(Boolean).join(" · ");
+  }
+  return "";
+}
+
+export function collectProfileFeatureEntries(character, derived) {
+  const characterId = character.profile?.id;
+  const level = Number(character.profile?.level ?? 1);
+  const projectedFeatures = Array.isArray(character.classFeatures) ? [...character.classFeatures] : [];
+  if (level >= 6 && !projectedFeatures.some((feature) =>
+    ["Контрчары", "Countercharm"].includes(feature.name),
+  )) {
+    projectedFeatures.push({
+      id: "countercharm-reference",
+      level: 6,
+      category: "Класс",
+      name: "Контрчары",
+      text: "",
+    });
+  }
+  let classEntries;
+  if (getClassModule(characterId) === "monk") {
+    const referenceFeatures = getCharacterDescriptor(characterId)?.defaults?.profileReference?.features;
+    const available = (Array.isArray(referenceFeatures) ? referenceFeatures : SARA_PROFILE_FEATS)
+      .filter((feature) => Number(feature.level) <= level);
+    classEntries = (available.length
+      ? available
+      : projectedFeatures.filter((feature) => Number(feature.level ?? 1) <= level))
+      .map((feature) => ({ name: feature.name, level: Number(feature.level), text: feature.text }));
+  } else {
+    classEntries = projectedFeatures
+      .filter((feature) => Number(feature.level ?? 1) <= level)
+      .map((feature) => ({
+        name: feature.name,
+        level: Number(feature.level ?? 1),
+        text: getFeatureReference(feature, character, derived)?.headline ?? feature.text,
+      }));
+  }
+  const entries = [];
+  const seen = new Set();
+  const add = (source, name, text, entryLevel, tag) => {
+    const cleanName = String(name ?? "").trim();
+    if (!cleanName) return;
+    const id = featureSlug(cleanName);
+    if (seen.has(id)) return;
+    seen.add(id);
+    entries.push({ id, name: cleanName, level: entryLevel, source, tag, text: String(text ?? "").trim() });
+  };
+  for (const feature of classEntries) {
+    const known = Number.isFinite(feature.level);
+    add("class", feature.name, feature.text, known ? feature.level : 0, `ур. ${known ? feature.level : "—"}`);
+  }
+  const traits = Array.isArray(character.raceDetails?.traits) ? character.raceDetails.traits : [];
+  for (const trait of traits) add("race", trait.name, getRaceTraitReference(trait) ?? trait.text, 0, "раса");
+  const backgroundFeature = character.backgroundDetails?.feature;
+  if (backgroundFeature?.name) add("background", backgroundFeature.name, backgroundFeature.text, 0, "предыстория");
+  return entries;
+}
+
+function heroRaceCards(raceDetails) {
+  if (!raceDetails) return [];
+  const darkvision = raceDetails.darkvision;
+  const darkvisionText = typeof darkvision === "string"
+    ? darkvision.trim()
+    : darkvision && typeof darkvision === "object"
+      ? [
+        Number.isFinite(darkvision.rangeFeet) ? `${darkvision.rangeFeet} футов` : "",
+        plainValue(darkvision.description ?? darkvision.notes),
+      ].filter(Boolean).join(" · ")
+      : "";
+  const speed = Number(raceDetails.speedFeet);
+  const speedText = raceDetails.speedFeet != null && raceDetails.speedFeet !== "" && Number.isFinite(speed)
+    ? `${speed} фт` : "";
+  return [
+    ["Размер", raceDetails.size],
+    ["Скорость", speedText],
+    ["Языки", raceDetails.languages],
+    ["Тёмное зрение", darkvisionText],
+    ["Сопротивления", raceDetails.resistances],
+  ]
+    .map(([label, value]) => ({ label, value: shortenText(plainValue(value), 100) }))
+    .filter((card) => card.value && card.value !== "—");
+}
+
+function buildHeroAboutModel(character, passives) {
+  const profile = character.profile ?? {};
+  const lore = character.lore ?? {};
+  const raceDetails = character.raceDetails;
+  const backgroundDetails = character.backgroundDetails;
+  const persona = backgroundDetails?.persona ?? {};
+  const fields = [];
+  const seen = new Set();
+  const push = (label, value) => {
+    const text = plainValue(value);
+    if (!text || seen.has(label)) return;
+    seen.add(label);
+    fields.push({ label, value: text });
+  };
+  push("Кратко", profile.summary);
+  push("Характер", lore.personality);
+  push("Внешний вид", lore.appearance);
+  push("Цель", lore.motivation);
+  push("Привязанность", lore.bond || persona.bond);
+  push("Слабость", lore.flaw || persona.flaw);
+  push("Черта", persona.trait);
+  push("Идеал", persona.ideal);
+  const feature = backgroundDetails?.feature;
+  return {
+    fields,
+    race: raceDetails?.name
+      ? { title: `Раса: ${raceDetails.name}`, cards: heroRaceCards(raceDetails) }
+      : null,
+    background: backgroundDetails?.name && feature?.name
+      ? {
+        title: `Предыстория: ${backgroundDetails.name}`,
+        features: [{ name: feature.name, text: shortenText(feature.text, 240) }],
+      }
+      : null,
+    passives,
+  };
+}
+
+function buildHeroLoreSections(character) {
+  const biography = resolveLoreBiography(character.lore ?? {});
+  if (!biography) return [];
+  return biography.sections
+    .map((section) => ({
+      name: parseLoreSectionTitle(section.title).name || String(section.title ?? "").trim(),
+      text: String(section.text ?? ""),
+    }))
+    .filter((section) => section.name || section.text);
+}
+
+export function buildHeroSectionsModel(character, derived, passives) {
+  const profile = character.profile ?? {};
+  const characterId = profile.id ?? "unknown";
+  const entries = collectProfileFeatureEntries(character, derived);
+  const stripTail = (value) => String(value ?? "").replace(/\s*\(.*\)\s*$/, "").trim();
+  return {
+    characterId,
+    entries,
+    defaultPins: defaultPinIds(entries),
+    pins: resolvePins(characterId, entries),
+    openKeys: getHeroOpenKeys(characterId),
+    path: buildPathModel(profile.level, entries),
+    aboutPreview: [
+      stripTail(character.raceDetails?.name ?? profile.race),
+      stripTail(character.backgroundDetails?.name ?? profile.background),
+    ].filter(Boolean).join(" · "),
+    about: buildHeroAboutModel(character, passives),
+    loreSections: buildHeroLoreSections(character),
+  };
+}
+
 function renderLevelControl(level, editable = true, characterId = null) {
   const safeLevel = Math.max(1, Number(level ?? 1));
   const controls = getClassModule(characterId) === "monk" && !editable
@@ -1198,8 +1368,15 @@ export function renderProfile(root, character, derived, options = {}) {
     </div>` : "";
 
   const editButtonMarkup = `<button type="button" class="btn profile-edit-toggle${editing ? " gold" : ""}" data-action="toggle-profile-edit">${editing ? "Готово" : "Править"}</button>`;
-  const heroStoryMarkup = part === "summary" && (isSara || isShellProfile)
-    ? renderHeroStory(profile.summary)
+  const heroPassives = [
+    ["Восприятие", derived?.passivePerception],
+    ["Проницательность", passiveInsight],
+    ["Расследование", passiveInvestigation],
+  ]
+    .filter(([, value]) => value != null && value !== "—")
+    .map(([label, value]) => ({ label, value: String(value) }));
+  const heroSectionsMarkup = part === "summary" && (isSara || isShellProfile)
+    ? renderHeroSections(buildHeroSectionsModel(character, derived, heroPassives))
     : "";
   const sheetBanner = editing
     ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>${isSara
@@ -1217,23 +1394,23 @@ export function renderProfile(root, character, derived, options = {}) {
       ${sheetBanner}`;
 
   const markup = `
-    ${!showSummary ? sheetHeadMarkup : isSara ? `<div class="head sara-tab-heading" data-sara-key="profile-heading">
+    ${!showSummary ? sheetHeadMarkup : isSara ? `${part === "summary" ? "" : `<div class="head sara-tab-heading" data-sara-key="profile-heading">
       <div class="sara-profile-heading-text">
-        <h2>${part === "summary" ? "Герой" : "Профиль"}</h2>
+        <h2>Профиль</h2>
         <div class="sub">Монах ${escapeHtml(profile.level ?? "—")} · ${escapeHtml(profile.subclass ?? "Открытая ладонь")}</div>
       </div>
       ${part === "all" ? editButtonMarkup : ""}
-    </div>
+    </div>`}
     <div class="main${part === "summary" ? " profile-part-summary" : ""}">
       ${editing ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>Можно менять уровень, исходные значения характеристик, владение спасбросками и навыками; расчёты пересчитываются сразу.</div>` : ""}
-      ${saraStats}
-    ` : isShellProfile ? `<div class="head sara-tab-heading" data-sara-key="profile-heading">
+      ${part === "summary" ? saraStats.replace(/\s*<div class="profile-passives-heading">[\s\S]*$/, "") : saraStats}
+    ` : isShellProfile ? `${part === "summary" ? "" : `<div class="head sara-tab-heading" data-sara-key="profile-heading">
       <div class="sara-profile-heading-text">
-        <h2>${part === "summary" ? "Герой" : "Профиль"}</h2>
+        <h2>Профиль</h2>
         <div class="sub">${escapeHtml(profile.className ?? "Бард")} · ${escapeHtml(profile.subclass ?? "")}</div>
       </div>
       ${part === "all" ? editButtonMarkup : ""}
-    </div>
+    </div>`}
     <div class="main aurelia-profile-shell${part === "summary" ? " profile-part-summary" : ""}">
       ${editing && part === "all" ? `<div class="banner profile-edit-banner"><b>Режим правки</b><br>Изменения характеристик пересчитываются сразу.</div>` : ""}
       <div class="stats five">
@@ -1243,12 +1420,12 @@ export function renderProfile(root, character, derived, options = {}) {
         <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("plus")}</span><small>Мастерство</small><b>${escapeHtml(formatSigned(derived?.proficiencyBonus))}</b></div>
         <div class="hero-stat-card stat"><span class="stat-icon" aria-hidden="true">${icon("d20")}</span><small>Инициатива</small><b>${escapeHtml(derived?.formattedInitiative ?? "—")}</b></div>
       </div>
-      <div class="profile-passives-heading">Пассивные чувства</div>
+      ${part === "summary" ? "" : `<div class="profile-passives-heading">Пассивные чувства</div>
       <div class="stats three" data-sara-key="profile-passives">
         <div class="hero-stat-card stat"><small>Восприятие</small><b>${escapeHtml(derived?.passivePerception ?? "—")}</b></div>
         <div class="hero-stat-card stat"><small>Проницательность</small><b>${escapeHtml(passiveInsight ?? "—")}</b></div>
         <div class="hero-stat-card stat"><small>Расследование</small><b>${escapeHtml(passiveInvestigation ?? "—")}</b></div>
-      </div>
+      </div>`}
     ` : `<section class="panel-section panel-section--hero" data-sara-key="profile-summary">
       <div class="profile-hero">
         <div class="profile-hero-main">
@@ -1287,7 +1464,7 @@ export function renderProfile(root, character, derived, options = {}) {
     ${renderBackgroundDetails(character.backgroundDetails, characterId)}
     ${renderClassFeatures(character.classFeatures, character, derived)}
     `}
-    ${isSara || isShellProfile ? `${heroStoryMarkup}</div>` : ""}
+    ${isSara || isShellProfile ? `${heroSectionsMarkup}</div>` : ""}
   `;
 
   setPanelMarkup(root, markup, characterId);

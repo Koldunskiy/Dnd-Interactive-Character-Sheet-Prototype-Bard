@@ -59,20 +59,20 @@ test("truncateHeroStory keeps short text, cuts at a sentence end, else at a word
   assert.ok(cut.length <= 101);
 });
 
-test("summary part shows the hero heading and the story when the summary is not empty", () => {
+test("summary part renders the hero sections and the lore link instead of the old heading and short story", () => {
   for (const character of [aurelia, sara]) {
     const summary = renderPart(character, "summary");
-    assert.match(summary, /<h2>Герой<\/h2>/, character.profile.id);
-    assert.match(summary, /data-sara-key="hero-story"/, character.profile.id);
+    assert.doesNotMatch(summary, /<h2>Герой<\/h2>/, character.profile.id);
+    assert.doesNotMatch(summary, /hero-story/, character.profile.id);
+    assert.match(summary, /data-hero-section="lore"/, character.profile.id);
     assert.match(summary, /data-action="open-lore-from-hero"/, character.profile.id);
-    assert.match(summary, /<h3 class="hero-story__title">История<\/h3>/, character.profile.id);
   }
 });
 
-test("a character without a summary gets no story block", () => {
+test("a character without a summary still gets the hero sections and no story block", () => {
   assert.equal(String(edvin.profile.summary ?? "").trim(), "");
   const summary = renderPart(edvin, "summary");
-  assert.match(summary, /<h2>Герой<\/h2>/);
+  assert.match(summary, /data-hero-section="about"/);
   assert.doesNotMatch(summary, /hero-story/);
 });
 

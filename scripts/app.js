@@ -32,6 +32,7 @@ import { loadCharacterState } from "./storage.js";
 import { getDerivedStats } from "./derived-stats.js";
 import { renderPortraitMedia, initPortraitControls, resetPortraitForCharacter } from "./media.js";
 import { bindHeroPortrait, renderHeroPortrait } from "./hero-portrait.js";
+import { bindHeroActions } from "./hero-actions.js";
 
 import { renderHeader } from "./render/render-header.js";
 import { getSaraHudModel, updateSaraHudRegion, renderSaraEndBattleButton } from "./render/sara-hud.js";
@@ -933,6 +934,15 @@ function handleTabActivation(tabId) {
 function renderProfilePanels(state, derived) {
   renderProfile(document.getElementById("profilePanel"), state, derived, { part: "summary" });
   renderProfile(document.getElementById("sheetPanel"), state, derived, { part: "sheet" });
+}
+
+if (typeof document !== "undefined") {
+  bindHeroActions();
+  document.addEventListener?.("sara:hero-pins-changed", () => {
+    const state = getState();
+    renderProfilePanels(state, getDerivedStats(state));
+    bindUi(document);
+  });
 }
 
 function renderSaraTab(tabId, state, derived) {
