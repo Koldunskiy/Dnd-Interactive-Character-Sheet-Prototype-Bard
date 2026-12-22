@@ -223,3 +223,336 @@ body.sara-ux.sara-ux.sara-ux .hero-story__text {
 body.sara-ux.sara-ux.sara-ux .lore-back-btn {
   margin: 0 0 12px;
 }
+
+/* UX-HERO-V6-H2: секции «Героя» (раскрывающиеся блоки) и две колонки на ПК. */
+body.sara-ux.sara-ux.sara-ux .hero-sections {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec {
+  border: 1px solid var(--sx-line, var(--line));
+  border-radius: 14px;
+  background: var(--sx-card, var(--surface-2));
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec[open] {
+  border-color: var(--sx-accent, var(--line));
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 12px;
+  list-style: none;
+  cursor: pointer;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec__head::-webkit-details-marker {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec__ic {
+  font-size: 22px;
+  line-height: 1;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec__tt {
+  display: grid;
+  min-width: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec__tt b {
+  font-size: 16px;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec__tt small {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec__hint {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec[open] .hero-sec__pre {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec[open] .hero-sec__hint {
+  display: block;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec__chev::after {
+  content: "▼";
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec[open] > .hero-sec__head .hero-sec__chev::after {
+  content: "▲";
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-sec__body {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--sx-line, var(--line));
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-pinrow {
+  margin-bottom: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--sx-line, var(--line));
+  border-radius: 12px;
+  background: var(--sx-card2, var(--surface-2));
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-pinrow > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-pinrow > summary::-webkit-details-marker {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-pinrow > summary small {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-pinrow > p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-link {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--sx-accent, inherit);
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+  list-style: none;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-picker > summary::-webkit-details-marker {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-picker__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-picker__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--sx-line, var(--line));
+  border-radius: 12px;
+  background: var(--sx-card2, var(--surface-2));
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-picker__item small {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-picker__item.is-on {
+  border-color: var(--sx-accent, var(--line));
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-empty,
+body.sara-ux.sara-ux.sara-ux .hero-note {
+  margin: 8px 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-bar {
+  height: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--sx-card2, var(--surface-2));
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-bar i {
+  display: block;
+  height: 100%;
+  background: var(--sx-accent, var(--line));
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-line {
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-tl {
+  display: grid;
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-lv {
+  padding: 8px 10px;
+  border: 1px solid var(--sx-line, var(--line));
+  border-radius: 12px;
+  background: var(--sx-card2, var(--surface-2));
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-lv--now {
+  border-color: var(--sx-accent, var(--line));
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-lv--future {
+  opacity: 0.6;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-lv h5 {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-lv h5 span {
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border: 1px solid var(--sx-line, var(--line));
+  border-radius: 99px;
+  font-size: 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-tag--asi {
+  border-color: var(--sx-accent, var(--line));
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-tag--no {
+  opacity: 0.6;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-pf,
+body.sara-ux.sara-ux.sara-ux .hero-f {
+  margin-bottom: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-line, var(--line));
+  border-radius: 12px;
+  background: var(--sx-card2, var(--surface-2));
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-pf small,
+body.sara-ux.sara-ux.sara-ux .hero-info small,
+body.sara-ux.sara-ux.sara-ux .hero-passives small {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--sx-accent, inherit);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-f p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-src {
+  margin: 14px 2px 6px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-info > div,
+body.sara-ux.sara-ux.sara-ux .hero-passives > div {
+  padding: 8px 10px;
+  border: 1px solid var(--sx-line, var(--line));
+  border-radius: 10px;
+  background: var(--sx-card2, var(--surface-2));
+  font-size: 13px;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-passives {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+
+body.sara-ux.sara-ux.sara-ux .hero-passives b {
+  font-size: 17px;
+}
+
+@media (min-width: 1100px) and (min-height: 501px) {
+  body.sara-ux.sara-ux.sara-ux .tab-panel.is-active[data-panel="profile"] {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    column-gap: 22px;
+    align-items: start;
+  }
+
+  body.sara-ux.sara-ux.sara-ux .tab-panel.is-active[data-panel="profile"] > #heroPortrait {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  body.sara-ux.sara-ux.sara-ux .tab-panel.is-active[data-panel="profile"] > #profilePanel,
+  body.sara-ux.sara-ux.sara-ux .tab-panel.is-active[data-panel="profile"] #profilePanel .main.profile-part-summary {
+    display: contents;
+  }
+
+  body.sara-ux.sara-ux.sara-ux .tab-panel.is-active[data-panel="profile"] #profilePanel .main > .banner {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  body.sara-ux.sara-ux.sara-ux .tab-panel.is-active[data-panel="profile"] #profilePanel .main > .hero-sections {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin-top: 0;
+  }
+}
