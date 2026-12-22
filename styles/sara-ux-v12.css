@@ -2161,3 +2161,23 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .battle-end-turn-confirm__actions but
     min-width: 44px;
   }
 }
+
+/* PR34-P3: нажимаемые деления вдохновения заметны и крупнее; подсказка на экране Действия */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--scene .sara-hud__resource--ki .sara-hud__track:has(.sara-hud__segments span[role="button"]) {
+  height: 32px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud--task .sara-hud__resource--ki .sara-hud__track:has(.sara-hud__segments span[role="button"]) {
+  height: 24px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__segments span[role="button"] {
+  cursor: pointer;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__hint {
+  margin: 0;
+  color: var(--sx-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
