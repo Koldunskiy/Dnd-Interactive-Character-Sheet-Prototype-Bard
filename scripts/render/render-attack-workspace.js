@@ -144,7 +144,9 @@ function renderDamageForm(session, state) {
       : "Атака")}</h3>
     <p class="workspace-hint">Урон удара</p>
     ${session.pendingSeekingIntent ? "<p>1 ци списывается только при записи замены вместе с уроном, не при открытии этой формы.</p>" : ""}
-    <p class="workspace-damage-origin">Попадание: ${recordedAttackFormula(attack)}</p>
+    <p class="workspace-damage-origin">${session.pendingAttackIntent
+      ? "Атака сохранится вместе с уроном."
+      : `Попадание: ${recordedAttackFormula(attack)}`}</p>
     <section class="workspace-entry-options" aria-label="Кости урона">
       <span>${escapeHtml(snapshot.damageDice)} ${formatSigned(snapshot.damageModifier)}${attack.critical ? " · критическое попадание: две отдельные кости" : ""}</span>
     </section>

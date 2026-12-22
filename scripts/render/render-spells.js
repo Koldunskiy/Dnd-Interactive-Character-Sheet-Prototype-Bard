@@ -383,6 +383,8 @@ export function renderSpells(root, character, derived) {
 
   const { cantrips, knownSpells, racialSpells, counts, limits, missingIds } = spellCollections;
 
+  const castingAbility = derived?.spellStats?.spellcastingAbility ?? "charisma";
+
   const sharedSpellStats = {
     spellSaveDc: derived?.spellStats?.spellSaveDc ?? derived?.spellSaveDc ?? null,
     spellcastingModifier: derived?.spellStats?.spellcastingModifier ?? null,
@@ -432,7 +434,7 @@ export function renderSpells(root, character, derived) {
           </p>
           ${derived?.preparedLimit != null ? `<p class="section-subtitle" data-spells-prepared>Подготовлено ${escapeHtml(derived.preparedCount ?? "—")} из ${escapeHtml(derived.preparedLimit)}; свободно ${escapeHtml(derived.preparedFreeCount ?? "—")}.</p>` : ""}
           <p class="section-subtitle">
-            Проверка магии: ${escapeHtml(formatSigned(derived?.abilityChecks?.charisma ?? 0))}
+            Проверка магии: ${escapeHtml(formatSigned(derived?.abilityChecks?.[castingAbility] ?? 0))}
           </p>
           <p class="section-subtitle">Обзор: ${escapeHtml(counts.cantrips)} заговоров · ${escapeHtml(counts.nonracialLevelledSpells)} уровневых · ${escapeHtml(counts.racialSpells)} расовых</p>
           <p class="section-subtitle">Выбор: ${escapeHtml(counts.classCantrips)}/${escapeHtml(limits.classCantrips)} классовых заговоров · ${escapeHtml(counts.knownSpells)}/${escapeHtml(limits.knownSpells)} известных заклинаний</p>

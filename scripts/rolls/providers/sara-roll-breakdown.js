@@ -12,13 +12,20 @@ export function getSaraRollBreakdown(character, kind, id) {
   }
   const derived = getDerivedStats(character);
   if (kind === "ability-check" && ABILITY_KEYS.includes(id)) {
-    const value = Number(derived.abilityModifiers?.[id]);
+    const base = Number(derived.abilityModifiers?.[id]);
+    const check = Number(derived.abilityChecks?.[id]);
+    const jackOfAllTrades = derived.hasJackOfAllTrades && Number.isFinite(check) && check !== base
+      ? check - base : 0;
+    const sources = [{ id: "ability-modifier", label: ABILITY_LABELS_RU[id], value: base }];
+    if (jackOfAllTrades) {
+      sources.push({ id: "jack-of-all-trades", label: "Мастер на все руки", value: jackOfAllTrades });
+    }
     return {
       ok: true,
       ability: id,
       label: `Проверка: ${ABILITY_LABELS_RU[id]}`,
-      totalModifier: value,
-      sources: [{ id: "ability-modifier", label: ABILITY_LABELS_RU[id], value }],
+      totalModifier: base + jackOfAllTrades,
+      sources,
     };
   }
   if (kind === "ability-check" && SKILL_ID_META[id]) {
