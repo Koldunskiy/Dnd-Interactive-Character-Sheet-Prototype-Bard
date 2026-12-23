@@ -2181,3 +2181,87 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .sara-hud__hint {
   font-size: 12px;
   line-height: 1.3;
 }
+
+/* PR34-C1: переходы по кругам магии, сворачиваемые фильтры библиотеки, значки инфузий */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .panel-section[id^="magic-"] {
+  scroll-margin-top: calc(var(--sx-v12-head) + 12px);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .magic-circles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .magic-circles a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card, var(--sx-card2));
+  color: var(--sx-text);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .library-filter summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card2);
+  color: var(--sx-text);
+  list-style: none;
+  cursor: pointer;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .library-filter summary::-webkit-details-marker {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .library-filter summary::after {
+  content: "▾";
+  color: var(--sx-accent2, var(--sx-accent));
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .library-filter[open] summary {
+  border-color: var(--sx-accent);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .library-filter[open] summary::after {
+  transform: rotate(180deg);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .library-count {
+  margin: 12px 0 8px;
+  color: var(--sx-muted);
+  font-size: 14px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusion {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .artificer-infusion > :not(.infusion-emblem) {
+  grid-column: 2;
+  min-width: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .infusion-emblem {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  width: 40px;
+  height: 40px;
+  color: var(--sx-accent);
+}

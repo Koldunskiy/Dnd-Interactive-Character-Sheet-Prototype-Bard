@@ -344,7 +344,7 @@ function renderSpellSection(title, spells, emptyText, options = {}) {
   const spellStats = cardOptions.spellStats ?? null;
 
   return `
-    <section class="panel-section panel-section--spells">
+    <section class="panel-section panel-section--spells"${options.anchor !== undefined ? ` id="magic-${escapeHtml(options.anchor)}"` : ""}>
       <div class="section-heading-row">
         <div>
           <h2 class="section-title">${escapeHtml(title)}</h2>
@@ -414,6 +414,7 @@ export function renderSpells(root, character, derived) {
     const levelSpells = knownSpells.filter((spell) => Number(spell.level) === slotLevel);
     const slot = slots.find((entry) => Number(entry.level) === slotLevel);
     return renderSpellSection(`${slotLevel} круг`, levelSpells, "Выбранных заклинаний этого круга нет.", {
+      anchor: slotLevel,
       resourceHtml: slot
         ? `<div class="resource-stack">${renderSpellSlotPips(slot)}</div>`
         : `<p class="empty-copy spell-slot-unavailable" role="status">Ячейки этого круга сейчас недоступны</p>`,
@@ -443,7 +444,14 @@ export function renderSpells(root, character, derived) {
       ${missingIds.length ? `<p class="spell-diagnostic" role="status">Неизвестные заклинания не применяются: ${escapeHtml(missingIds.join(", "))}</p>` : ""}
     </section>
 
+    <nav class="magic-circles" aria-label="Перейти к кругу заклинаний">
+      <a href="#magic-cantrips">Заговоры</a>
+      ${slotLevels.map((level) => `<a href="#magic-${escapeHtml(level)}" aria-label="${escapeHtml(level)} круг">${escapeHtml(level)}</a>`).join("")}
+      ${racialSpells.length ? `<a href="#magic-racial">Расовые</a>` : ""}
+    </nav>
+
     ${renderSpellSection("Заговоры", cantrips, "Заговоры не выбраны.", {
+      anchor: "cantrips",
       subtitle: `${counts.cantrips} всего · ${counts.classCantrips}/${limits.classCantrips} классовых`,
       cardOptions: cardsOptions,
     })}
@@ -453,6 +461,7 @@ export function renderSpells(root, character, derived) {
     ${
       racialSpells.length
         ? renderSpellSection("Расовая магия", racialSpells, "Расовых заклинаний нет.", {
+            anchor: "racial",
             cardOptions: cardsOptions,
           })
         : ""
