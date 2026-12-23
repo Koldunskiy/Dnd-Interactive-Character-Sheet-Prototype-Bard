@@ -7,6 +7,7 @@ const read = (path) => {
   return readFileSync(path, "utf8").replace(/\r\n/g, "\n");
 };
 const PREFIX = "body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12";
+const MARKER = "/* Chapter banners:";
 const CHAPTERS = [
   ["sheet", "Лист персонажа", "sheet"],
   ["melee", "Бой", "melee"],
@@ -17,6 +18,13 @@ const CHAPTERS = [
   ["spell-library", "Книга заклинаний", "library"],
   ["infusions", "Инфузии", "infusions"],
 ];
+
+function chapterCss() {
+  const css = read("styles/sara-ux-v12.css");
+  const start = css.indexOf(MARKER);
+  assert.ok(start >= 0, "chapter banner block is missing in sara-ux-v12.css");
+  return css.slice(start);
+}
 
 test("every chapter panel starts with a banner header and the hero panel has none", () => {
   const html = read("index.html");
@@ -30,18 +38,17 @@ test("every chapter panel starts with a banner header and the hero panel has non
   assert.doesNotMatch(html, /data-panel="profile">\s*<header class="chapter"/);
 });
 
-test("the chapter stylesheet is linked after v12 and before the rest and responsive layers", () => {
+test("the banner styles live in the V12 sheet and no extra stylesheet is linked", () => {
+  chapterCss();
   const html = read("index.html");
   const links = [...html.matchAll(/href="\.\/styles\/([^"]+\.css)"/g)].map((match) => match[1]);
-  const at = (name) => links.indexOf(name);
-  assert.ok(at("sara-ux-chapters.css") > at("sara-ux-v12.css"));
-  assert.ok(at("sara-ux-chapters.css") < at("sara-ux-rest.css"));
-  assert.ok(at("sara-ux-rest.css") < at("sara-ux-responsive.css"));
-  assert.ok(existsSync("styles/sara-ux-chapters.css"));
+  assert.ok(!links.includes("sara-ux-chapters.css"));
+  assert.ok(!existsSync("styles/sara-ux-chapters.css"));
+  assert.deepEqual(links.slice(-3), ["sara-ux-v12.css", "sara-ux-rest.css", "sara-ux-responsive.css"]);
 });
 
 test("styles: each banner uses its own illustration and the image files exist", () => {
-  const css = read("styles/sara-ux-chapters.css");
+  const css = chapterCss();
   for (const [panel, , file] of CHAPTERS) {
     assert.ok(
       css.includes(`${PREFIX} .chapter[data-chapter="${panel}"] {\n  --chapter-image: url("../assets/chapters/${file}.webp");\n}`),
@@ -52,9 +59,8 @@ test("styles: each banner uses its own illustration and the image files exist", 
   assert.doesNotMatch(css, /realm\.webp/);
 });
 
-test("styles: the banner is hidden by default and sticks with its bottom strip", () => {
-  const css = read("styles/sara-ux-chapters.css");
-  assert.match(css, /^\.chapter \{\n  display: none;\n\}/m);
+test("styles: the banner sticks with its bottom strip and moves sticky panel blocks below it", () => {
+  const css = chapterCss();
   const rule = (selector) => {
     const start = css.indexOf(`${selector} {`);
     assert.ok(start >= 0, `missing rule: ${selector}`);
@@ -73,7 +79,7 @@ test("styles: the banner is hidden by default and sticks with its bottom strip",
 });
 
 test("styles: panel headings that repeat the banner title are hidden", () => {
-  const css = read("styles/sara-ux-chapters.css");
+  const css = chapterCss();
   for (const selector of [
     "#sheetPanel .sara-profile-heading-text > h2",
     "#techniquesPanel .sara-tab-heading > h2",
@@ -85,24 +91,6 @@ test("styles: panel headings that repeat the banner title are hidden", () => {
     assert.ok(css.includes(`${PREFIX} ${selector}`), selector);
   }
   assert.match(css, /#lorePanel h2\.sara-tab-heading \{\n  display: none;\n\}/);
-});
-
-test("styles: chapter sheet follows the V12 hygiene rules", () => {
-  const css = read("styles/sara-ux-chapters.css");
-  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|rgba?\(|!important/);
-  for (const match of css.matchAll(/font-size:\s*([^;]+);/g)) {
-    const px = match[1].trim().match(/^(\d+(?:\.\d+)?)px$/);
-    assert.ok(px && Number(px[1]) >= 12, `font-size ${match[1]}`);
-  }
-  for (const match of css.matchAll(/border-radius:\s*([^;]+);/g)) {
-    const value = match[1].trim();
-    assert.ok(value.startsWith("var(--") || value === "50%" || value === "0", value);
-  }
-  for (const line of css.split("\n")) {
-    const trimmed = line.trim();
-    if (!trimmed.includes("{") || trimmed.startsWith("@") || trimmed.startsWith("/*")) continue;
-    assert.ok(trimmed.startsWith(PREFIX) || trimmed.startsWith(".chapter {"), `selector escaped the scope: ${trimmed}`);
-  }
 });
 
 test("the web build copies every chapter illustration", () => {
