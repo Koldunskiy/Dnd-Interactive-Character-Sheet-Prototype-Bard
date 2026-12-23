@@ -1297,6 +1297,13 @@ export function buildHeroSectionsModel(character, derived, passives) {
   return {
     characterId,
     entries,
+    abilities: getAbilityCardsData(character, derived).map((card) => ({
+      id: card.id,
+      label: card.label,
+      score: card.effectiveScore ?? "—",
+      modifier: formatSigned(card.mod),
+      check: formatSigned(card.checkValue),
+    })),
     defaultPins: defaultPinIds(entries),
     pins: resolvePins(characterId, entries),
     openKeys: getHeroOpenKeys(characterId),

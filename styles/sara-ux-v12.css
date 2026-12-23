@@ -2373,3 +2373,76 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #inventoryPanel .inventory-item-toggl
     height: 40px;
   }
 }
+
+/* PR34-P5: характеристики вымпелами на вкладке "Герой" (без нажатий) */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-abilities {
+  padding: 14px 14px 16px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card2);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-abilities h2 {
+  margin: 0 0 12px;
+  color: var(--sx-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-abilities__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-ability {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 0 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: 4px 4px 28% 28% / 4px 4px 15% 15%;
+  background: var(--sx-card, var(--sx-card2));
+  color: var(--sx-text);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-ability__label {
+  color: var(--sx-accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-ability__score {
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-ability__mod {
+  min-width: 32px;
+  padding: 1px 6px;
+  border: 1px solid var(--sx-line);
+  border-radius: 999px;
+  font-size: 12px;
+  text-align: center;
+}
+
+@media (min-width: 760px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-abilities__grid {
+    gap: 12px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-ability__label {
+    font-size: 13px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-ability__score {
+    font-size: 32px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-ability__mod {
+    font-size: 14px;
+  }
+}
