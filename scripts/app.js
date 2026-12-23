@@ -28,6 +28,7 @@ import {
   usesSheetShell,
 } from "./characters.js";
 import { ensureCharacterLoaded, listCharacterChoices } from "./character-registry.js";
+import { renderCharacterChoice } from "./render/character-choice.js";
 import { loadCharacterState } from "./storage.js";
 import { getDerivedStats } from "./derived-stats.js";
 import { renderPortraitMedia, initPortraitControls, resetPortraitForCharacter } from "./media.js";
@@ -1257,16 +1258,10 @@ function showPicker(message = "", isError = false) {
   status.classList.toggle("character-picker__error", isError);
   choices.replaceChildren();
   listCharacterChoices().forEach((choice) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "character-picker__button";
-    const name = document.createElement("strong");
-    name.textContent = choice.title;
-    const subtitle = document.createElement("span");
-    subtitle.textContent = choice.subtitle;
-    button.append(name, subtitle);
-    button.addEventListener("click", () => selectCharacter(choice.id));
-    choices.append(button);
+    choices.append(renderCharacterChoice(choice, {
+      onOpen: () => selectCharacter(choice.id),
+      onPortraitSaved: resetPortraitForCharacter,
+    }));
   });
 }
 
