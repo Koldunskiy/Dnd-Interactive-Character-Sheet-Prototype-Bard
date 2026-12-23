@@ -17,6 +17,7 @@ import {
   getCharacterSpellLibrary,
 } from "../selectors/spellcasting.js";
 import { usesSheetShell } from "../characters.js";
+import { renderSpellIcon } from "./render-spells.js";
 
 
 function sortSpells(spells) {
@@ -195,6 +196,7 @@ function renderSpellCard(spell, character, expandedSpellIds, spellStats) {
 
   return `
     <article class="spell-card spell-card--library ${isExpanded ? "spell-card--expanded" : "spell-card--collapsed"} ${state.isSelected ? "spell-card--selected" : ""} ${state.isGranted ? "spell-card--granted" : ""}">
+      ${renderSpellIcon(spell)}
       ${renderSpellCardHeader({
         name: spell.name,
         originalName: spell.originalName,

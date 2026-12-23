@@ -21,6 +21,22 @@ import { renderSpellSlotPips } from "./shared/resource-pips.js";
 import { getSpellPersonalHint } from "../rules/reference.js";
 import { spellTitle } from "../presentation/ru.js";
 
+// Sprite coordinates are shared between the spellbook and prepared spells.
+const schoolArt = new Map([
+  ["Вызов", [0, 2]], ["Очарование", [3, 2]], ["Иллюзия", [2, 2]],
+  ["Воплощение", [0, 3]], ["Преобразование", [1, 3]], ["Ограждение", [3, 3]],
+  ["Некромантия", [1, 2]], ["Прорицание", [3, 1]],
+]);
+
+export function renderSpellIcon(spell) {
+  let art = schoolArt.get(spell.school) ?? [2, 2];
+  if (/vicious-mockery|disguise-self/.test(spell.id)) art = [1, 2];
+  if (/lightning|thunder|shocking|bolt|message/.test(spell.id)) art = [2, 3];
+  if (/heal|restoration|cure-wounds/.test(spell.id)) art = [1, 3];
+  if (/fire-|flame/.test(spell.id)) art = [0, 3];
+  return `<span class="relic-icon" style="--relic-x:${art[0]};--relic-y:${art[1]}" aria-hidden="true"></span>`;
+}
+
 const slotChoiceByCharacter = new Map();
 
 function getSlotChoices(characterId = "aurelia") {
@@ -280,6 +296,7 @@ function renderSpellCard(spell, spellStats, options = {}) {
 
   return `
     <article class="spell-card ${options.isGranted ? "spell-card--granted" : ""} ${isExpanded ? "spell-card--expanded" : "spell-card--collapsed"}">
+      ${renderSpellIcon(spell)}
       ${renderSpellCardHeader({
         name: spell.name,
         originalName: spell.originalName,
