@@ -134,6 +134,23 @@ export function buildPathModel(level, entries) {
   };
 }
 
+function abilitiesMarkup(abilities) {
+  if (!abilities?.length) return "";
+  const items = abilities.map(({ id, label, score, modifier, check }) => {
+    const short = id === "wisdom" ? "МДР" : String(label).slice(0, 3).toLocaleUpperCase("ru-RU");
+    const description = escapeHeroHtml(`${label} ${score}, модификатор ${modifier}, проверка ${check}`);
+    return `<div class="hero-ability" role="group" data-ability-id="${escapeHeroHtml(id)}" aria-label="${description}" title="${description}">
+      <span class="hero-ability__label" aria-hidden="true">${escapeHeroHtml(short)}</span>
+      <strong class="hero-ability__score" aria-hidden="true">${escapeHeroHtml(score)}</strong>
+      <span class="hero-ability__mod" aria-hidden="true">${escapeHeroHtml(modifier)}</span>
+    </div>`;
+  });
+  return `<section class="hero-abilities" data-sara-key="hero-abilities">
+    <h2>Характеристики</h2>
+    <div class="hero-abilities__grid">${items.join("")}</div>
+  </section>`;
+}
+
 function section(key, iconMarkup, title, preview, bodyMarkup, openKeys) {
   const open = openKeys.has(key);
   return `<details class="hero-sec" data-hero-section="${key}" data-sara-key="hero-sec-${key}"${open ? " open" : ""}>
@@ -221,6 +238,7 @@ export function renderHeroSections(model) {
   const lorePreview = loreCount ? `${loreCount} ${plural(loreCount, "раздел", "раздела", "разделов")}` : "пока пусто";
   const pinsPreview = `${model.pins.length} закреплено`;
   return `<div class="hero-sections" data-sara-key="hero-sections">${[
+    abilitiesMarkup(model.abilities),
     section("pin", icon("wrench"), "Ключевые умения", pinsPreview, pinMarkup(model), openKeys),
     section("path", icon("flag"), "Путь героя", `Уровень ${model.path.level} из 20`, pathMarkup(model), openKeys),
     section("about", icon("user"), "О герое", model.aboutPreview, aboutMarkup(model), openKeys),
