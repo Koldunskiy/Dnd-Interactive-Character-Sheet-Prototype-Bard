@@ -71,7 +71,7 @@ test("index.html has the sheet tab button and the sheetPanel container", () => {
   assert.equal(order[0], "profile");
   assert.equal(order[1], "sheet");
   assert.match(nav, /data-tab="sheet"[\s\S]*?aria-label="Лист"[\s\S]*?<span class="tab-btn__label">Лист<\/span>/);
-  assert.match(html, /<article class="tab-panel card section" data-panel="sheet">\s*<div id="sheetPanel"><\/div>\s*<\/article>/);
+  assert.match(html, /<article class="tab-panel card section" data-panel="sheet">\s*<header class="chapter" data-chapter="sheet"><h2>Лист персонажа<\/h2><\/header>\s*<div id="sheetPanel"><\/div>\s*<\/article>/);
   const panels = [...html.matchAll(/data-panel="([^"]+)"/g)].map((match) => match[1]);
   assert.equal(panels.indexOf("sheet"), panels.indexOf("profile") + 1);
 });
