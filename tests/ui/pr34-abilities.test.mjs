@@ -76,7 +76,10 @@ test("styles: pennant grid, shape and wide-screen sizes", () => {
   };
   assert.match(rule(".hero-abilities__grid"), /grid-template-columns: repeat\(6, minmax\(0, 1fr\)\);/);
   assert.match(rule(".hero-ability"), /min-width: 0;/);
-  assert.match(rule(".hero-ability"), /border-radius: 4px 4px 28% 28% \/ 4px 4px 15% 15%;/);
-  assert.match(rule(".hero-ability__mod"), /border-radius: 999px;/);
-  assert.ok(css.includes(`@media (min-width: 760px) {\n  ${PREFIX} .hero-abilities__grid {`));
+  assert.match(rule(".hero-ability"), /border-radius: var\(--sx-radius-md\) var\(--sx-radius-md\) 50% 50%;/);
+  assert.match(rule(".hero-ability__label"), /font-size: 12px;/);
+  assert.match(rule(".hero-ability__mod"), /border-radius: 50%;/);
+  assert.match(rule(".hero-ability__mod"), /width: 28px;/);
+  const normalized = css.replace(/\r\n/g, "\n");
+  assert.ok(normalized.includes(`@media (min-width: 760px) {\n  ${PREFIX} .hero-abilities__grid {`));
 });
