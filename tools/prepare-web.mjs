@@ -38,7 +38,8 @@ const runtimeDataFiles = [
 
 const portraitFiles = [
   "assets/portrait.mp4",
-  "assets/portrait.png"
+  "assets/portrait.png",
+  "assets/relics.webp"
 ];
 
 const fontFiles = [

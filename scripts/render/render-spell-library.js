@@ -17,6 +17,7 @@ import {
   getCharacterSpellLibrary,
 } from "../selectors/spellcasting.js";
 import { usesSheetShell } from "../characters.js";
+import { renderSpellIcon } from "./render-spells.js";
 
 
 function sortSpells(spells) {
@@ -195,6 +196,7 @@ function renderSpellCard(spell, character, expandedSpellIds, spellStats) {
 
   return `
     <article class="spell-card spell-card--library ${isExpanded ? "spell-card--expanded" : "spell-card--collapsed"} ${state.isSelected ? "spell-card--selected" : ""} ${state.isGranted ? "spell-card--granted" : ""}">
+      ${renderSpellIcon(spell)}
       ${renderSpellCardHeader({
         name: spell.name,
         originalName: spell.originalName,
@@ -341,6 +343,8 @@ function renderSpellLibraryFilters(
         />
       </label>
 
+      <details class="library-filter">
+        <summary>${selectedLevel === "all" ? "Все круги" : Number(selectedLevel) === 0 ? "Заговоры" : `${escapeHtml(selectedLevel)} круг`}</summary>
       <div class="spell-library-filters" aria-label="Уровень заклинания">
         ${levels.map((level) => {
           const active = String(selectedLevel) === String(level);
@@ -363,7 +367,10 @@ function renderSpellLibraryFilters(
           `;
         }).join("")}
       </div>
+      </details>
 
+      <details class="library-filter">
+        <summary>${schoolFilter === "all" ? "Все школы" : escapeHtml(schoolFilter)}</summary>
       <div class="spell-library-filters" aria-label="Школа магии">
         ${schools.map((school) => {
           const active = schoolFilter === school;
@@ -382,6 +389,7 @@ function renderSpellLibraryFilters(
           `;
         }).join("")}
       </div>
+      </details>
 
       <div class="spell-library-selection-filters">
         <button
@@ -567,7 +575,7 @@ export function renderSpellLibrary(root, character, derived = null) {
         },
       )}
 
-
+      <p class="library-count" role="status">Найдено ${filteredSpells.length} из ${allSpells.length}</p>
       <div class="spell-grid spell-grid--library">
         ${
           filteredSpells.length
@@ -577,7 +585,7 @@ export function renderSpellLibrary(root, character, derived = null) {
             : `<p class="empty-copy">${
                   selectionFilter === "selected"
                     ? "Нет выбранных заклинаний для текущего фильтра."
-                    : "Нет заклинаний для выбранного уровня."
+                    : "По этим условиям ничего не найдено. Измените запрос или фильтры."
                 }</p>`
         }
       </div>
