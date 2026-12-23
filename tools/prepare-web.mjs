@@ -39,7 +39,15 @@ const runtimeDataFiles = [
 const portraitFiles = [
   "assets/portrait.mp4",
   "assets/portrait.png",
-  "assets/relics.webp"
+  "assets/relics.webp",
+  "assets/chapters/infusions.webp",
+  "assets/chapters/inventory.webp",
+  "assets/chapters/library.webp",
+  "assets/chapters/lore.webp",
+  "assets/chapters/melee.webp",
+  "assets/chapters/sheet.webp",
+  "assets/chapters/spells.webp",
+  "assets/chapters/techniques.webp"
 ];
 
 const fontFiles = [
