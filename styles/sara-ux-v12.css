@@ -2568,3 +2568,17 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #inventoryPanel .sara-tab-heading {
     font-size: 22px;
   }
 }
+
+/* Spell icons: the codex layer (higher specificity) removes background images inside spell cards and
+   flattens the card header with display: contents. The two rules below outrank it on purpose. */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12.sx-v12.sx-v12.sx-v12.sx-v12.sx-v12 :is(#spellsPanel, #spellLibraryPanel) .spell-card > .relic-icon {
+  background-image: url("../assets/relics.webp");
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12.sx-v12.sx-v12.sx-v12.sx-v12.sx-v12 :is(#spellsPanel, #spellLibraryPanel) .spell-card > .spell-card-header {
+  display: block;
+  flex: 1 1 100%;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding-left: 68px;
+}
