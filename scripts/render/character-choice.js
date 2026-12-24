@@ -67,18 +67,22 @@ function savedLevelOf(characterId) {
   }
 }
 
-const CORNER = '<svg class="choice-frame__corner" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M30 2H10L2 10v20"/></svg>';
+const CORNER = `<svg viewBox="0 0 44 44" fill="none" stroke="currentColor"><path d="M1 43V1h42M1 28l7-7v-7l6-6h7l7-7M1 19 19 1M9 1 1 9"/><path d="m16 13 3 3-3 3-3-3z" fill="currentColor"/></svg>`;
 
-const EMBLEMS = {
-  aurelia: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="10"/><path d="M11 11l10 10M21 11L11 21"/><circle cx="16" cy="16" r="3"/></svg>',
-  "sara-velaris": '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5l3.2 6.5 7.2 1.1-5.2 5 1.2 7.1-6.4-3.4-6.4 3.4 1.2-7.1-5.2-5 7.2-1.1L16 5z"/></svg>',
-  "edvin-kholt": '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 23V9l8-4 8 4v14l-8 4-8-4z"/><path d="M12 20V12l4-2 4 2v8l-4 2-4-2z"/></svg>',
-};
-
-const EMBLEM_FALLBACK = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l10 5v8c0 6-4 9-10 11-6-2-10-5-10-11V9l10-5z"/><path d="M16 9v14M11 16h10"/></svg>';
+const EMBLEMS = new Map([
+  ["aurelia", `<path d="M11 31h14M13 28h10M9 10h18m-14 0v13m5-13v15m5-15v13"/>
+    <path d="M18 27C8 27 3 19 6 13 9 7 7 5 5 4c6-1 8 6 4 12-2 4 2 9 9 9s11-5 9-9c-4-6-2-13 4-12-2 1-4 3-1 9 3 6-2 14-12 14Z"/>
+    <path fill="currentColor" d="m18 2 2 3-2 3-2-3z"/>`],
+  ["sara-velaris", `<path d="M18 27Q6 16 18 2q12 14 0 25zM13 13Q9 9 5 8q0 15 13 19 13-4 13-19-4 1-8 5"/>
+    <path d="M18 27Q6 30 1 16l5 2m12 9q12 3 17-11l-5 2M8 31q7 1 10-4 3 5 10 4M18 17v9"/>`],
+  ["edvin-kholt", `<path d="m15 6 1-4h4l1 4 3 1 4-2 3 3-2 4 1 3 4 1v4l-4 1-1 3 2 4-3 3-4-2-3 1-1 4h-4l-1-4-3-1-4 2-3-3 2-4-1-3-4-1v-4l4-1 1-3-2-4 3-3 4 2Z"/>
+    <circle cx="18" cy="18" r="8"/><path d="m18 13 3 5-3 5-3-5Z"/>`],
+]);
+const EMBLEM_FALLBACK = `<path d="M18 2q1 15 16 16-15 1-16 16Q17 19 2 18 17 17 18 2Z"/>`;
 
 export function choiceEmblem(characterId) {
-  return EMBLEMS[String(characterId)] ?? EMBLEM_FALLBACK;
+  const body = EMBLEMS.get(String(characterId)) ?? EMBLEM_FALLBACK;
+  return `<svg viewBox="0 0 36 36" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none">${body}</svg>`;
 }
 
 function buildMediaNode(media, view, still) {
