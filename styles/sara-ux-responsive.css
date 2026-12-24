@@ -131,6 +131,8 @@
     font-size: 14px;
     font-weight: 500;
   }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page .topbar .rest-menu .rest-menu__summary { width: auto; border-radius: 22px; }
 }
 
 /* 2. Планшет 700-1099 px при высоте больше 500 px */
