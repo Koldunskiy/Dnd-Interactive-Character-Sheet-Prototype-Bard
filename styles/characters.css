@@ -169,7 +169,7 @@
   font-size: 0.875rem;
 }
 
-/* PR34-PICKER-V: framed hero cards use the sheet theme and a compact two-column phone layout */
+/* PR34-PICKER-V: framed hero cards. Design from PR 34; markup and portrait logic stay as in main. */
 .character-picker__card .character-picker__button {
   position: relative;
   isolation: isolate;
@@ -178,7 +178,7 @@
   background:
     linear-gradient(135deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent 38%),
     var(--surface);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--ink) 12%, transparent);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .character-picker__card .character-picker__button .choice-frame {
@@ -234,7 +234,7 @@
   border-radius: 50%;
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   color: var(--accent);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 18%, transparent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 18%, transparent);
   backdrop-filter: blur(6px);
 }
 
