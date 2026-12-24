@@ -171,3 +171,50 @@ test("PR34-W2 picker styles: the card list is one column on phones and the 38/62
   assert.equal(split.length, 1);
   assert.equal(split[0].prelude, ".character-picker__card .character-picker__button");
 });
+test("PR34-W2 picker corners: each corner is a separate positioned variant", async () => {
+  const { renderCharacterChoice } = await import(MODULE);
+  const restore = install();
+  try {
+    const card = renderCharacterChoice(
+      { id: "aurelia", title: "Аурелия", subtitle: "Бард" },
+      { level: 5, reducedMotion: false, loadPortrait: async () => null },
+    );
+    const [open] = byClass(card, "character-picker__button");
+    const [frame] = byClass(open, "choice-frame");
+    const corners = byClass(frame, "choice-frame__corner");
+    assert.equal(corners.length, 4);
+    for (const position of ["tl", "tr", "bl", "br"]) {
+      assert.equal(corners.filter((node) => String(node.className).split(" ").includes(choice-frame__corner--)).length, 1);
+    }
+  } finally {
+    restore();
+  }
+});
+
+test("PR34-W2 phone columns: portrait occupies the left column and text stays in the right column", () => {
+  const css = read("styles/characters.css");
+  const start = css.indexOf("/* PR34-PICKER-V:");
+  assert.ok(start >= 0, "picker block is missing");
+  const block = css.slice(start);
+  const media = parseRuleBlocks(strip(block)).find(({ prelude }) => prelude === "@media (max-width: 699px)");
+  assert.ok(media, "phone block is missing");
+  const rules = parseRuleBlocks(media.body);
+  const art = rules.find(({ prelude }) => prelude === ".character-picker__card .character-picker__button .choice-art");
+  const action = rules.find(({ prelude }) => prelude === ".character-picker__card .character-picker__button .choice-open");
+  assert.ok(art, "phone portrait column rule is missing");
+  assert.match(art.body, /grid-column:\s*1;/);
+  assert.ok(action, "phone text column rule is missing");
+  assert.match(action.body, /grid-column:\s*2;/);
+});
+
+test("PR34-W2 corner ribbon: the open action has a clipped ribbon finish", () => {
+  const css = read("styles/characters.css");
+  const start = css.indexOf("/* PR34-PICKER-V:");
+  assert.ok(start >= 0, "picker block is missing");
+  const block = css.slice(start);
+  const rules = parseRuleBlocks(strip(block));
+  const action = rules.find(({ prelude }) => prelude === ".choice-open");
+  assert.ok(action, "open action rule is missing");
+  assert.match(action.body, /clip-path:\s*polygon\([^;]+\);/);
+  assert.match(action.body, /border-radius:\s*0;/);
+});
