@@ -67,18 +67,18 @@ function savedLevelOf(characterId) {
   }
 }
 
-/* B1: Короткие гербовые эмблемы персонажей для оформления карточек. */
-function choiceEmblemMarkup(characterId) {
-  if (characterId === "aurelia") {
-    return '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="10"/><path d="M11 11l10 10M21 11L11 21"/><circle cx="16" cy="16" r="3"/></svg>';
-  }
-  if (characterId === "sara-velaris") {
-    return '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5l3.2 6.5 7.2 1.1-5.2 5 1.2 7.1-6.4-3.4-6.4 3.4 1.2-7.1-5.2-5 7.2-1.1L16 5z"/></svg>';
-  }
-  if (characterId === "edvin-kholt") {
-    return '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 23V9l8-4 8 4v14l-8 4-8-4z"/><path d="M12 20V12l4-2 4 2v8l-4 2-4-2z"/></svg>';
-  }
-  return '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l10 5v8c0 6-4 9-10 11-6-2-10-5-10-11V9l10-5z"/><path d="M16 9v14M11 16h10"/></svg>';
+const CORNER = '<svg class="choice-frame__corner" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M30 2H10L2 10v20"/></svg>';
+
+const EMBLEMS = {
+  aurelia: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="10"/><path d="M11 11l10 10M21 11L11 21"/><circle cx="16" cy="16" r="3"/></svg>',
+  "sara-velaris": '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5l3.2 6.5 7.2 1.1-5.2 5 1.2 7.1-6.4-3.4-6.4 3.4 1.2-7.1-5.2-5 7.2-1.1L16 5z"/></svg>',
+  "edvin-kholt": '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 23V9l8-4 8 4v14l-8 4-8-4z"/><path d="M12 20V12l4-2 4 2v8l-4 2-4-2z"/></svg>',
+};
+
+const EMBLEM_FALLBACK = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l10 5v8c0 6-4 9-10 11-6-2-10-5-10-11V9l10-5z"/><path d="M16 9v14M11 16h10"/></svg>';
+
+export function choiceEmblem(characterId) {
+  return EMBLEMS[String(characterId)] ?? EMBLEM_FALLBACK;
 }
 
 function buildMediaNode(media, view, still) {
@@ -150,24 +150,17 @@ export function renderCharacterChoice(choice, options = {}) {
   subtitle.className = "choice-subtitle";
   subtitle.textContent = choice.subtitle;
 
-  /* B2: Четыре угловые рамки остаются декоративной частью кнопки открытия. */
   const frame = document.createElement("span");
   frame.className = "choice-frame";
   frame.setAttribute("aria-hidden", "true");
-  frame.innerHTML = [
-    '<svg class="choice-frame__corner choice-frame__corner--tl" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M30 2H10L2 10v20"/></svg>',
-    '<svg class="choice-frame__corner choice-frame__corner--tr" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 2h20l8 8v20"/></svg>',
-    '<svg class="choice-frame__corner choice-frame__corner--bl" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M30 30H10l-8-8V2"/></svg>',
-    '<svg class="choice-frame__corner choice-frame__corner--br" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 30h20l8-8V2"/></svg>',
-  ].join("");
+  frame.innerHTML = CORNER.repeat(4);
 
-  /* B3: Герб карточки добавляется в массив декоративной разметки кнопки. */
   const emblem = document.createElement("span");
   emblem.className = "choice-emblem";
   emblem.setAttribute("aria-hidden", "true");
-  emblem.innerHTML = choiceEmblemMarkup(id);
+  emblem.innerHTML = choiceEmblem(id);
 
-  const parts = [frame, emblem, art, name, subtitle];
+  const parts = [frame, art, emblem, name, subtitle];
   if (Number.isFinite(Number(level)) && Number(level) > 0) {
     const badge = document.createElement("span");
     badge.className = "choice-level";
