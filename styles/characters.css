@@ -286,12 +286,17 @@
   transform: rotate(45deg);
 }
 
+.character-picker .character-picker__choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 @media (max-width: 699px) {
-  .character-picker__choices {
-    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  .character-picker .character-picker__choices {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .character-picker__card .character-picker__button {
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
     min-height: 196px;
   }
 
