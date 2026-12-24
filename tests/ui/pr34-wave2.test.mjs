@@ -136,3 +136,38 @@ test("PR34-W2 lore empty state: themed icon, hidden on phones", () => {
   assert.match(block, /@media \(max-width: 699px\) \{[\s\S]*#lorePanel \.lore-notes-empty::before \{\s*display: none;/);
   assert.doesNotMatch(block, /!important|realm\.webp|%23[0-9a-fA-F]{3,6}/);
 });
+
+test("PR34-W2 picker: the art comes before the emblem and both follow the frame", async () => {
+  const { renderCharacterChoice } = await import(MODULE);
+  const restore = install();
+  try {
+    const card = renderCharacterChoice(
+      { id: "aurelia", title: "Аурелия", subtitle: "Бард" },
+      { level: 5, reducedMotion: false, loadPortrait: async () => null },
+    );
+    const [open] = byClass(card, "character-picker__button");
+    assert.deepEqual(open.children.slice(0, 3).map((node) => node.className), ["choice-frame", "choice-art", "choice-emblem"]);
+    assert.equal(open.children.at(-1).className, "choice-open");
+  } finally {
+    restore();
+  }
+});
+
+test("PR34-W2 picker styles: the card list is one column on phones and the 38/62 split lives inside the card", () => {
+  const css = read("styles/characters.css");
+  const start = css.indexOf("/* PR34-PICKER-V:");
+  assert.ok(start >= 0, "picker block is missing");
+  const blocks = parseRuleBlocks(strip(css.slice(start)));
+  const desktop = blocks.find(({ prelude }) => prelude === ".character-picker .character-picker__choices");
+  assert.ok(desktop, "desktop list rule is missing");
+  assert.match(desktop.body, /grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);/);
+  const media = blocks.find(({ prelude }) => prelude === "@media (max-width: 699px)");
+  assert.ok(media, "phone block is missing");
+  const rules = parseRuleBlocks(media.body);
+  const list = rules.find(({ prelude }) => prelude === ".character-picker .character-picker__choices");
+  assert.ok(list, "phone list rule is missing");
+  assert.match(list.body, /grid-template-columns:\s*minmax\(0, 1fr\);/);
+  const split = rules.filter(({ body }) => /grid-template-columns:\s*minmax\(0, 38%\) minmax\(0, 1fr\)/.test(body));
+  assert.equal(split.length, 1);
+  assert.equal(split[0].prelude, ".character-picker__card .character-picker__button");
+});
