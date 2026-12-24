@@ -171,7 +171,7 @@ test("PR34-W2 picker styles: the card list is one column on phones and the 38/62
   assert.equal(split.length, 1);
   assert.equal(split[0].prelude, ".character-picker__card .character-picker__button");
 });
-test("PR34-W2 picker corners: each corner is a separate positioned variant", async () => {
+test("PR34-W2 picker: the four frame corners are one shape placed and mirrored by CSS", async () => {
   const { renderCharacterChoice } = await import(MODULE);
   const restore = install();
   try {
@@ -179,42 +179,49 @@ test("PR34-W2 picker corners: each corner is a separate positioned variant", asy
       { id: "aurelia", title: "Аурелия", subtitle: "Бард" },
       { level: 5, reducedMotion: false, loadPortrait: async () => null },
     );
-    const [open] = byClass(card, "character-picker__button");
-    const [frame] = byClass(open, "choice-frame");
-    const corners = byClass(frame, "choice-frame__corner");
+    const [frame] = byClass(card, "choice-frame");
+    const corners = frame.innerHTML.match(/<svg[^>]*>.*?<\/svg>/g) ?? [];
     assert.equal(corners.length, 4);
-    for (const position of ["tl", "tr", "bl", "br"]) {
-      assert.equal(corners.filter((node) => String(node.className).split(" ").includes(choice-frame__corner--)).length, 1);
-    }
+    assert.equal(new Set(corners).size, 1);
+    assert.doesNotMatch(frame.innerHTML, /choice-frame__corner/);
   } finally {
     restore();
   }
+  const css = read("styles/characters.css");
+  const block = css.slice(css.indexOf("/* PR34-PICKER-V:"));
+  assert.match(block, /\.choice-frame svg:nth-child\(1\) \{ top: -1px; left: -1px; \}/);
+  assert.match(block, /\.choice-frame svg:nth-child\(2\) \{ top: -1px; right: -1px; transform: scaleX\(-1\); \}/);
+  assert.match(block, /\.choice-frame svg:nth-child\(3\) \{ right: -1px; bottom: -1px; transform: scale\(-1\); \}/);
+  assert.match(block, /\.choice-frame svg:nth-child\(4\) \{ bottom: -1px; left: -1px; transform: scaleY\(-1\); \}/);
 });
 
-test("PR34-W2 phone columns: portrait occupies the left column and text stays in the right column", () => {
+test("PR34-W2 picker styles: on phones the portrait spans the first column and the text sits in the second", () => {
   const css = read("styles/characters.css");
   const start = css.indexOf("/* PR34-PICKER-V:");
   assert.ok(start >= 0, "picker block is missing");
-  const block = css.slice(start);
-  const media = parseRuleBlocks(strip(block)).find(({ prelude }) => prelude === "@media (max-width: 699px)");
+  const media = parseRuleBlocks(strip(css.slice(start))).find(({ prelude }) => prelude === "@media (max-width: 699px)");
   assert.ok(media, "phone block is missing");
   const rules = parseRuleBlocks(media.body);
   const art = rules.find(({ prelude }) => prelude === ".character-picker__card .character-picker__button .choice-art");
-  const action = rules.find(({ prelude }) => prelude === ".character-picker__card .character-picker__button .choice-open");
-  assert.ok(art, "phone portrait column rule is missing");
+  assert.ok(art, "phone art rule is missing");
   assert.match(art.body, /grid-column:\s*1;/);
-  assert.ok(action, "phone text column rule is missing");
-  assert.match(action.body, /grid-column:\s*2;/);
+  assert.match(art.body, /grid-row:\s*1 \/ span 4;/);
+  const rest = rules.find(({ prelude }) => prelude.includes("> :not(.choice-art)"));
+  assert.ok(rest, "phone text column rule is missing");
+  assert.match(rest.body, /grid-column:\s*2;/);
 });
 
-test("PR34-W2 corner ribbon: the open action has a clipped ribbon finish", () => {
+test("PR34-W2 picker styles: the level ribbon and the photo button sit in opposite top corners", () => {
   const css = read("styles/characters.css");
   const start = css.indexOf("/* PR34-PICKER-V:");
   assert.ok(start >= 0, "picker block is missing");
-  const block = css.slice(start);
-  const rules = parseRuleBlocks(strip(block));
-  const action = rules.find(({ prelude }) => prelude === ".choice-open");
-  assert.ok(action, "open action rule is missing");
-  assert.match(action.body, /clip-path:\s*polygon\([^;]+\);/);
-  assert.match(action.body, /border-radius:\s*0;/);
+  const blocks = parseRuleBlocks(strip(css.slice(start)));
+  const level = blocks.find(({ prelude }) => prelude === ".character-picker__card .character-picker__button .choice-level");
+  assert.ok(level, "level rule is missing");
+  assert.match(level.body, /left:\s*16px;/);
+  assert.doesNotMatch(level.body, /right:/);
+  const upload = blocks.find(({ prelude }) => prelude === ".character-picker__card .choice-upload");
+  assert.ok(upload, "upload rule is missing");
+  assert.match(upload.body, /right:\s*14px;/);
+  assert.doesNotMatch(upload.body, /left:/);
 });
