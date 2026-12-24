@@ -2582,3 +2582,33 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12.sx-v12.sx-v12.sx-v12.sx-v12.sx-v12 :i
   min-height: 52px;
   padding-left: 68px;
 }
+
+/* PR34-LORE-E: illustrated empty state for lore notes */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #lorePanel .lore-notes-empty {
+  display: grid;
+  place-items: center;
+  min-height: 160px;
+  margin: 12px 0;
+  padding: 24px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card2);
+  text-align: center;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #lorePanel .lore-notes-empty::before {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 0 0 12px;
+  background: var(--sx-accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4h12v15a2 2 0 0 1-2 2H8a4 4 0 0 0-4-4V6a2 2 0 0 1 2-2zm0 0v13a4 4 0 0 1 4 4M10 8h6M10 12h6' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 4h12v15a2 2 0 0 1-2 2H8a4 4 0 0 0-4-4V6a2 2 0 0 1 2-2zm0 0v13a4 4 0 0 1 4 4M10 8h6M10 12h6' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+@media (max-width: 699px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #lorePanel .lore-notes-empty::before {
+    display: none;
+  }
+}
