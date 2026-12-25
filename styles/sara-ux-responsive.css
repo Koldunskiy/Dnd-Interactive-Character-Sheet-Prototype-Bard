@@ -133,12 +133,89 @@
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page .topbar .rest-menu .rest-menu__summary { width: auto; border-radius: 22px; }
+
+  /* PR34-MAST-BEGIN */
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar > nav.tabs {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    position: static;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    margin: 8px 0 0;
+    padding: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    scrollbar-width: none;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar > nav.tabs .tab-btn {
+    flex: 1 1 0;
+    flex-direction: row;
+    gap: 8px;
+    width: auto;
+    min-width: 0;
+    max-width: 190px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0 12px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--sx-muted);
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar > nav.tabs .tab-btn.is-active {
+    border-top: 0;
+    border-bottom-color: var(--sx-accent);
+    background: color-mix(in srgb, var(--sx-sel) 70%, transparent);
+    color: var(--sx-accent2);
+    box-shadow: none;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar > nav.tabs .tab-btn__icon,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar > nav.tabs .tab-btn__icon svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+    font-size: 19px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar > nav.tabs .tab-btn__label {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .mast-title {
+    min-height: 78px;
+  }
+  /* PR34-MAST-END */
 }
 
 /* 2. Планшет 700-1099 px при высоте больше 500 px */
 @media (min-width: 700px) and (max-width: 1099px) and (min-height: 501px) {
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__icon,
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__icon svg {
+    display: none;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar > nav.tabs .tab-btn__icon,
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar > nav.tabs .tab-btn__icon svg {
     display: none;
   }
 
@@ -279,6 +356,10 @@
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .sara-head__tags {
+    display: none;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .mast-title {
     display: none;
   }
 
