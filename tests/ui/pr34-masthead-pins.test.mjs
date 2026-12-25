@@ -64,3 +64,32 @@ test("PR34-MAST: sara-head binds the masthead next to the compact header", () =>
   assert.match(head, /import \{ bindMasthead \} from "\.\.\/ui\/masthead\.js";/);
   assert.match(head, /bindCompactHeader\(\);\s*bindMasthead\(topbar\);\s*syncHeadHeight\(topbar\);/);
 });
+
+test("PR34-MAST-2: the title joins the tag row on wide screens and the compact header becomes one row from 1100 px", () => {
+  const css = strip(read("styles/sara-ux-responsive.css"));
+  const media = (prelude) => parseRuleBlocks(css).find((block) => block.prelude === prelude);
+  const wide = parseRuleBlocks(media("@media (min-width: 700px) and (min-height: 501px)").body);
+  const tags = wide.find(({ prelude }) => prelude === `${PFX} .topbar .sara-head__tags`);
+  assert.ok(tags, "tags rule is missing");
+  assert.match(tags.body, /grid-column:\s*1 \/ 3;/);
+  const title = wide.find(({ prelude }) => prelude === `${PFX} .topbar .mast-title`);
+  assert.ok(title, "title rule is missing");
+  for (const pattern of [/grid-column:\s*3 \/ -1;/, /grid-row:\s*2;/, /width:\s*0;/, /min-width:\s*100%;/, /text-overflow:\s*ellipsis;/]) assert.match(title.body, pattern);
+  const desktop = parseRuleBlocks(media("@media (min-width: 1100px) and (min-height: 501px)").body);
+  const columns = desktop.find(({ prelude }) => prelude === `${PFX} .topbar[data-compact]`);
+  assert.ok(columns, "compact grid rule is missing");
+  assert.match(columns.body, /grid-template-columns:\s*auto auto minmax\(0, 1fr\) auto auto;/);
+  const compactNav = desktop.find(({ prelude }) => prelude === `${PFX} .topbar[data-compact] > nav.tabs`);
+  assert.ok(compactNav, "compact nav rule is missing");
+  assert.match(compactNav.body, /grid-column:\s*3;/);
+  assert.match(compactNav.body, /grid-row:\s*1;/);
+});
+
+test("PR34-MAST-2: on phones the title strip is 28px", () => {
+  const css = read("styles/sara-ux-v12.css");
+  const block = strip(css.slice(css.indexOf("/* PR34-MAST:")));
+  const rule = parseRuleBlocks(block).find(({ prelude }) => prelude === `${PFX} .topbar .mast-title`);
+  assert.ok(rule, "title rule is missing");
+  assert.match(rule.body, /min-height:\s*28px;/);
+  assert.match(rule.body, /padding-top:\s*4px;/);
+});
