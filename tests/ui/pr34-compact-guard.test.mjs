@@ -48,3 +48,10 @@ test("PR34-COMPACT: a long page compacts once and stays compact even after the s
   assert.equal(edge.flips, 1);
   assert.equal(edge.compact, true);
 });
+
+test("PR34-COMPACT: the loop guard only blocks entering the compact state", () => {
+  assert.match(head, /import \{ canCompactHeader \} from "\.\.\/ui\/masthead\.js";/);
+  assert.match(head, /const next = nextCompactState\(compact, y\);/);
+  assert.match(head, /if \(next && !compact && !canCompactHeader\(document\.documentElement\.scrollHeight - window\.innerHeight\)\) return;/);
+  assert.match(head, /compact = next;\s*topbar\.toggleAttribute\("data-compact", compact\);/);
+});
