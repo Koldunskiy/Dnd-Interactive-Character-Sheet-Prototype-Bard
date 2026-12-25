@@ -1,10 +1,10 @@
-import http from "node:http";
-import fs from "node:fs";
-import path from "node:path";
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const port = 4173;
+const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const allowedDirs = new Set(["scripts", "styles", "data", "assets"]);
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -12,37 +12,47 @@ const types = {
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".gif": "image/gif",
-  ".mp4": "video/mp4",
-  ".webm": "video/webm",
+  ".webp": "image/webp",
   ".svg": "image/svg+xml",
-  ".woff": "font/woff",
+  ".mp4": "video/mp4",
   ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".txt": "text/plain; charset=utf-8"
 };
 
-const server = http.createServer((request, response) => {
-  const url = new URL(request.url || "/", "http://127.0.0.1");
-  const requested = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);
-  const file = path.resolve(root, "." + requested);
-  if (!file.startsWith(root + path.sep)) {
-    response.writeHead(403).end("Forbidden");
-    return;
-  }
-  fs.readFile(file, (error, data) => {
-    if (error) {
-      response.writeHead(error.code === "ENOENT" ? 404 : 500).end(error.code === "ENOENT" ? "Not found" : "Server error");
+function isAllowed(rel) {
+  if (rel === "index.html") return true;
+  if (/^bardfav[\w-]*\.png$/.test(rel)) return true;
+  return allowedDirs.has(rel.split("/")[0]);
+}
+
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url ?? "/", "http://127.0.0.1");
+    let rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+    if (rel === "") rel = "index.html";
+    const file = resolve(root, rel);
+    if (!file.startsWith(root + sep) || !isAllowed(rel)) {
+      res.writeHead(404);
+      res.end("not found");
       return;
     }
-    response.writeHead(200, {
-      "Content-Type": types[path.extname(file).toLowerCase()] || "application/octet-stream",
-      "Cache-Control": "no-store",
+    const info = await stat(file);
+    if (!info.isFile()) {
+      res.writeHead(404);
+      res.end("not found");
+      return;
+    }
+    const body = await readFile(file);
+    res.writeHead(200, {
+      "content-type": types[extname(file)] ?? "application/octet-stream",
+      "cache-control": "no-store"
     });
-    response.end(data);
-  });
+    res.end(body);
+  } catch {
+    res.writeHead(404);
+    res.end("not found");
+  }
 });
 
-server.listen(port, "127.0.0.1", () => {
-  console.log(`Static server listening on http://127.0.0.1:${port}`);
-});
+server.listen(4173, "127.0.0.1");

@@ -1,34 +1,52 @@
-import fs from "node:fs";
-import path from "node:path";
-import os from "node:os";
+import { expect } from "@playwright/test";
 
-export async function openCharacterSheet(page) {
-  await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  const picker = page.locator("#characterPicker");
-  if (await picker.isVisible()) {
-    await page.getByRole("button", { name: "Открыть лист" }).first().click();
-  }
-  await page.locator("#heroName").waitFor({ state: "visible" });
-  await page.waitForTimeout(200);
+export const HEROES = ["aurelia", "sara-velaris", "edvin-kholt"];
+export const VIEWPORTS = [
+  { name: "390", width: 390, height: 844 },
+  { name: "768", width: 768, height: 1024 },
+  { name: "1440", width: 1440, height: 900 }
+];
+
+const LOCAL = /^(http:\/\/127\.0\.0\.1:4173\/|data:|blob:)/;
+
+export function createSink() {
+  return { external: [], pageErrors: [], consoleErrors: [], warnings: [], badResponses: [], fonts: [] };
 }
 
-export async function recordOrCompareBaseline(name, value) {
-  const sha = process.env.E2E_BASE_SHA;
-  const directory = path.resolve(os.tmpdir(), "character-sheet-perf-a-baseline");
-  fs.mkdirSync(directory, { recursive: true });
-  const file = path.join(directory, `${name}.json`);
+export async function attachSink(page, sink) {
+  await page.route("**/*", (route) => {
+    const url = route.request().url();
+    if (LOCAL.test(url)) return route.continue();
+    sink.external.push(url);
+    return route.abort();
+  });
+  page.on("pageerror", (error) => sink.pageErrors.push(String(error)));
+  page.on("console", (message) => {
+    if (message.type() === "error") sink.consoleErrors.push(message.text());
+    if (message.type() === "warning") sink.warnings.push(message.text());
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 400) sink.badResponses.push(`${response.status()} ${response.url()}`);
+  });
+  page.on("requestfinished", (request) => {
+    if (/\.(woff2?|ttf)$/.test(request.url())) sink.fonts.push(request.url().split("/").pop());
+  });
+}
 
-  if (process.env.E2E_RECORD_BASELINE === "1") {
-    if (!sha) throw new Error("E2E_BASE_SHA is required when recording a baseline");
-    fs.writeFileSync(file, JSON.stringify({ sha, name, value }, null, 2));
-    return;
-  }
+export async function openHero(page, heroId, sink) {
+  await attachSink(page, sink);
+  await page.goto("/index.html");
+  const pick = page.locator(`.character-picker__button[data-hero="${heroId}"]`);
+  await expect(pick).toBeVisible();
+  await pick.click();
+  const bar = page.locator("header.topbar");
+  await expect(bar).toBeVisible();
+  return bar;
+}
 
-  if (!fs.existsSync(file)) throw new Error(`Baseline missing: ${file}. Run the baseline command first.`);
-  const baseline = JSON.parse(fs.readFileSync(file, "utf8"));
-  if (sha && baseline.sha !== sha) throw new Error(`Baseline SHA mismatch: ${baseline.sha} !== ${sha}`);
-  if (JSON.stringify(baseline.value) !== JSON.stringify(value)) {
-    throw new Error(`Baseline mismatch for ${name}: expected ${JSON.stringify(baseline.value)}, received ${JSON.stringify(value)}`);
-  }
+export function expectCleanSink(sink) {
+  expect(sink.pageErrors, "page errors").toEqual([]);
+  expect(sink.consoleErrors, "console errors").toEqual([]);
+  expect(sink.external, "external requests").toEqual([]);
+  expect(sink.badResponses, "responses with status >= 400").toEqual([]);
 }

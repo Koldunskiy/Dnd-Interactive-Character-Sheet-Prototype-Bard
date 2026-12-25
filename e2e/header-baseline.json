@@ -1,0 +1,15 @@
+{
+  "baseSha": "e97a06fadb7868c18b29ab7f4850c229520e0cb7",
+  "note": "Max expanded header height (px) over all visible tabs, recorded on unchanged main",
+  "values": {
+    "aurelia|390": 194,
+    "aurelia|768": 190,
+    "aurelia|1440": 190,
+    "sara-velaris|390": 194,
+    "sara-velaris|768": 190,
+    "sara-velaris|1440": 190,
+    "edvin-kholt|390": 194,
+    "edvin-kholt|768": 218,
+    "edvin-kholt|1440": 190
+  }
+}
