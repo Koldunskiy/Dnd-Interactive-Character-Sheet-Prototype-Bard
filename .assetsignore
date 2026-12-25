@@ -1,5 +1,5 @@
 # Cloudflare static assets (wrangler.jsonc: assets.directory "."): not served to visitors.
-# The app itself needs only index.html, bardfav.png, scripts/, styles/, data/ and assets/.
+# The app itself needs only index.html, bardfav-32.png, bardfav-192.png, scripts/, styles/, data/ and assets/.
 /tests/
 /tools/
 /docs/

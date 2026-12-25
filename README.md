@@ -4,7 +4,7 @@
 
 ## Структура
 
-- `index.html` - точка входа, `bardfav.png` - значок сайта.
+- `index.html` - точка входа, `bardfav-32.png` и `bardfav-192.png` - значки сайта (`bardfav.png` - исходник).
 - `scripts/` - рабочая логика и модули приложения (`scripts/rules/` - правила, `scripts/render/` - рендер, `scripts/workspace/` - рабочая область действий).
 - `styles/` - CSS-слои интерфейса; порядок подключения задаёт `index.html` и описывает `docs/architecture.md`.
 - `data/` - данные персонажей и заклинаний.

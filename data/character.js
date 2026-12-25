@@ -16,7 +16,7 @@ export const character = {
     media: {
       type: "video",
       src: "./assets/portrait.mp4",
-      poster: "./assets/portrait.png",
+      poster: "./assets/portrait.webp",
       alt: "Анимированный портрет Аурелии"
     }
   },

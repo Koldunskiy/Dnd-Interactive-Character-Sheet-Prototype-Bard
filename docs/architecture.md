@@ -66,8 +66,10 @@
 - `tools/print-sheets/` создаётся генераторами из `tools/data-build/` при запуске; PDF не коммитятся (`tools/**/*.pdf` в `.gitignore`).
 - `integrations/telegram/` содержит Telegram-интеграцию и её README.
 - Публикация web-копии выполняется без изменения рабочей структуры приложения в `scripts/`, `styles/`, `data/` и `index.html`.
-- `.assetsignore` в корне исключает из раздачи Cloudflare (`wrangler.jsonc`, `assets.directory: "."`) всё, что не нужно приложению в рантайме: `tests/`, `tools/`, `docs/`, `design/`, `android/`, `integrations/`, `.github/` и служебные файлы корня. Приложению нужны только `index.html`, `bardfav.png`, `scripts/`, `styles/`, `data/` и `assets/`.
+- `.assetsignore` в корне исключает из раздачи Cloudflare (`wrangler.jsonc`, `assets.directory: "."`) всё, что не нужно приложению в рантайме: `tests/`, `tools/`, `docs/`, `design/`, `android/`, `integrations/`, `.github/` и служебные файлы корня. Приложению нужны только `index.html`, `bardfav-32.png`, `bardfav-192.png`, `scripts/`, `styles/`, `data/` и `assets/`.
 - `docs/archive/` хранит завершённые рабочие пакеты (`docs/archive/ux-v11/`), `design/archive/` хранит старые эталоны оформления. Действующий эталон `design/sara-unified-template-v11.html` остаётся в `design/`: его читает `tests/ui/sara-v11-foundation.test.mjs`.
+- Веб-шрифты - подмножества woff2 (`tools/subset-fonts.ps1`, проверка покрытия `tools/check_font_coverage.py`); TTF в `assets/fonts/` остаются для Python-генераторов печатных листов.
+- `e2e/` содержит проверки Playwright (`npm run test:e2e`); они не входят в общий gate.
 
 ## Известные структурные проблемы
 

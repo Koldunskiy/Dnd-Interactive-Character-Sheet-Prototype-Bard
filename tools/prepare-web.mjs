@@ -38,7 +38,7 @@ const runtimeDataFiles = [
 
 const portraitFiles = [
   "assets/portrait.mp4",
-  "assets/portrait.png",
+  "assets/portrait.webp",
   "assets/relics.webp",
   "assets/chapters/infusions.webp",
   "assets/chapters/inventory.webp",
@@ -124,7 +124,7 @@ const cssFiles = await collectFiles("styles", ".css");
 const scriptFiles = await collectFiles("scripts", ".js");
 
 const groups = [
-  { label: "HTML and branding", files: ["index.html", "bardfav.png"] },
+  { label: "HTML and branding", files: ["index.html", "bardfav-32.png", "bardfav-192.png"] },
   { label: "CSS", files: cssFiles },
   { label: "JavaScript modules", files: scriptFiles },
   { label: "Runtime data", files: runtimeDataFiles },
