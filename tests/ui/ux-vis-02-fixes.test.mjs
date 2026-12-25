@@ -39,17 +39,18 @@ function ruleFor(css, selector) {
   return merged;
 }
 
-test("UX-VIS-02: header dropdowns are not clipped and the header is not sticky", () => {
+test("UX-VIS-02: the header is sticky and its dropdowns are not clipped", () => {
   const topbar = ruleFor(codex, `${PFX6} .topbar.card`);
-  assert.equal(topbar.get("position"), "relative");
-  assert.equal(topbar.get("top"), "auto");
+  assert.equal(topbar.get("position"), "sticky");
+  assert.equal(topbar.get("top"), "0");
+  assert.equal(topbar.get("z-index"), "60");
   assert.equal(topbar.has("overflow"), false);
   assert.equal(topbar.has("isolation"), false);
   assert.doesNotMatch(codex, /\.topbar[^{}]*\{[^}]*overflow\s*:\s*hidden/);
 });
 
-test("UX-VIS-02: sticky blocks count from the screen top because the header scrolls away", () => {
-  assert.equal(ruleFor(codex, PFX6).get("--sx-head-h"), "0px");
+test("UX-VIS-02: sticky blocks count from the live header height, not from zero", () => {
+  assert.doesNotMatch(codex, /--sx-head-h/);
 });
 
 test("UX-VIS-02: profile abilities block is a normal grid item on desktop", () => {

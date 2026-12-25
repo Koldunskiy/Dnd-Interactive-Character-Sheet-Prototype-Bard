@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { parseRuleBlocks } from "../helpers/css-blocks.mjs";
+import { MAST_WIDE_QUERY } from "../../scripts/ui/masthead.js";
+
+const PFX = "body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12";
+const PFX6 = "body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12";
+const read = (path) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+test("PR34-MAST: the wide query of the script equals the wide block of the responsive sheet", () => {
+  const blocks = parseRuleBlocks(strip(read("styles/sara-ux-responsive.css")));
+  assert.ok(blocks.some(({ prelude }) => prelude === `@media ${MAST_WIDE_QUERY}`));
+});
+
+test("PR34-MAST: the codex sheet makes the header sticky and generic cards no longer wipe its art", () => {
+  const codex = read("styles/sara-ux-codex.css");
+  assert.ok(codex.includes(`${PFX6} .card:not(.topbar),`));
+  const rule = parseRuleBlocks(strip(codex)).find(({ prelude }) => prelude === `${PFX6} .topbar.card`);
+  assert.ok(rule, "codex header rule is missing");
+  assert.match(rule.body, /position:\s*sticky;/);
+  assert.match(rule.body, /top:\s*0;/);
+  assert.match(rule.body, /z-index:\s*60;/);
+  assert.doesNotMatch(rule.body, /background-image/);
+});
+
+test("PR34-MAST: masthead block in the V12 sheet", () => {
+  const css = read("styles/sara-ux-v12.css");
+  const start = css.indexOf("/* PR34-MAST:");
+  assert.ok(start >= 0, "masthead block is missing");
+  const block = css.slice(start);
+  assert.ok(block.includes(`${PFX} .topbar.card {`));
+  assert.match(block, /var\(--mast-art, radial-gradient/);
+  for (const [panel, file] of [
+    ["sheet", "sheet"], ["melee", "melee"], ["techniques", "techniques"], ["spells", "spells"],
+    ["inventory", "inventory"], ["lore", "lore"], ["spell-library", "library"], ["infusions", "infusions"],
+  ]) {
+    assert.ok(block.includes(`${PFX} .topbar[data-chapter="${panel}"] { --mast-art: url("../assets/chapters/${file}.webp"); }`), panel);
+  }
+  assert.match(block, /\.tab-panel > \.chapter \{\s*display: none;\s*\}/);
+  assert.match(block, /\.tab-panel\.tab-panel:not\(\[data-panel="profile"\]\) \{\s*--sx-head-h: inherit;\s*\}/);
+  assert.doesNotMatch(block, /realm\.webp/);
+});
+
+test("PR34-MAST: tabs in the header are styled only on wide screens and the title hides on landscape phones", () => {
+  const css = strip(read("styles/sara-ux-responsive.css"));
+  const media = (prelude) => parseRuleBlocks(css).find((block) => block.prelude === prelude);
+  const wide = parseRuleBlocks(media("@media (min-width: 700px) and (min-height: 501px)").body);
+  const nav = wide.find(({ prelude }) => prelude === `${PFX} .topbar > nav.tabs`);
+  assert.ok(nav, "header nav rule is missing");
+  assert.match(nav.body, /grid-row:\s*3;/);
+  assert.match(nav.body, /position:\s*static;/);
+  assert.ok(wide.some(({ prelude }) => prelude === `${PFX} .topbar > nav.tabs .tab-btn.is-active`));
+  const tablet = parseRuleBlocks(media("@media (min-width: 700px) and (max-width: 1099px) and (min-height: 501px)").body);
+  assert.ok(tablet.some(({ prelude, body }) => prelude.includes(`${PFX} .topbar > nav.tabs .tab-btn__icon`) && /display:\s*none;/.test(body)));
+  const land = parseRuleBlocks(media("@media (orientation: landscape) and (max-height: 500px)").body);
+  assert.ok(land.some(({ prelude, body }) => prelude === `${PFX} .topbar .mast-title` && /display:\s*none;/.test(body)));
+});
+
+test("PR34-MAST: sara-head binds the masthead next to the compact header", () => {
+  const head = read("scripts/render/sara-head.js");
+  assert.match(head, /import \{ bindMasthead \} from "\.\.\/ui\/masthead\.js";/);
+  assert.match(head, /bindCompactHeader\(\);\s*bindMasthead\(topbar\);\s*syncHeadHeight\(topbar\);/);
+});
