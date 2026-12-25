@@ -6,6 +6,7 @@ import { applyPortraitView, readPortraitViewRaw } from "../portrait-view.js";
 import { usesSheetShell } from "../characters.js";
 import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
 import { bindMasthead } from "../ui/masthead.js";
+import { canCompactHeader } from "../ui/masthead.js";
 
 let compactBound = false;
 
@@ -52,7 +53,9 @@ function bindCompactHeader() {
       return;
     }
     const y = window.scrollY ?? 0;
-    compact = nextCompactState(compact, y);
+    const next = nextCompactState(compact, y);
+    if (next && !compact && !canCompactHeader(document.documentElement.scrollHeight - window.innerHeight)) return;
+    compact = next;
     topbar.toggleAttribute("data-compact", compact);
   };
   window.addEventListener("scroll", update, { passive: true });
