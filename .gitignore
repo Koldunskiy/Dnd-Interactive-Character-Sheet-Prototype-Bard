@@ -15,6 +15,7 @@ patch.txt
 .agent
 test-results/
 playwright-report/
+perf-results/
 
 docs/ux-sara
 
