@@ -204,18 +204,20 @@
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .sara-head__tags {
     grid-column: 1 / 3;
-    grid-row: 2;
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .mast-title {
     grid-column: 3 / -1;
     grid-row: 2;
+    align-self: center;
+    display: block;
     width: 0;
     min-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    min-height: 0;
+    padding-top: 0;
     white-space: nowrap;
-    min-height: 78px;
+    text-align: right;
+    text-overflow: ellipsis;
   }
   /* PR34-MAST-END */
 }
