@@ -61,3 +61,10 @@ export function bindMasthead(topbar, doc = globalThis.document, win = globalThis
   }
   return true;
 }
+
+export const COMPACT_MIN_SCROLL_RANGE = 260;
+
+export function canCompactHeader(scrollRange) {
+  const range = Number(scrollRange);
+  return Number.isFinite(range) && range >= COMPACT_MIN_SCROLL_RANGE;
+}
