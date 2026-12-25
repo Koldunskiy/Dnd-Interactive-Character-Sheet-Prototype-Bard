@@ -13,6 +13,8 @@ android/**/build/
 android/.idea/
 patch.txt
 .agent
+test-results/
+playwright-report/
 
 docs/ux-sara
 

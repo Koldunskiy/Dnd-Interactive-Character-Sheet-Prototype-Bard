@@ -13,3 +13,5 @@
 /package-lock.json
 /capacitor.config.json
 /wrangler.jsonc
+/e2e/
+/playwright.config.mjs

@@ -15,6 +15,7 @@
 - `design/` - действующий эталон оформления, `design/archive/` - старые эталоны.
 - `android/` - проект Capacitor для Android, `integrations/` - Telegram-интеграция.
 - `.assetsignore` и `wrangler.jsonc` - публикация на Cloudflare: что раздаётся, а что нет.
+- `e2e/` - Playwright smoke-тесты шапки и навигации; запуск: `npm run test:e2e`.
 
 ## Запуск проверки
 
