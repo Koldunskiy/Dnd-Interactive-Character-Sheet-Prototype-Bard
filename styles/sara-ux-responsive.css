@@ -253,6 +253,41 @@
     --sx-resp-gutter: 24px;
   }
 
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-compact] {
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 58px;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-compact] > nav.tabs {
+    grid-column: 3;
+    grid-row: 1;
+    flex-direction: row;
+    width: 100%;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-compact] .rest-menu {
+    grid-column: 4;
+    grid-row: 1;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-compact] .service-menu {
+    grid-column: 5;
+    grid-row: 1;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar.topbar.topbar[data-compact] #heroName {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 28px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.0;
+    min-width: 0;
+    width: 100%;
+  }
+
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs {
     flex-wrap: nowrap;
   }
