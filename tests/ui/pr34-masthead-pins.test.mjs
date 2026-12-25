@@ -93,3 +93,24 @@ test("PR34-MAST-2: on phones the title strip is 28px", () => {
   assert.match(rule.body, /min-height:\s*28px;/);
   assert.match(rule.body, /padding-top:\s*4px;/);
 });
+
+test("PR34-MAST-2: the title row has no fixed height and the compact one-row header sizes its tabs and name", () => {
+  const css = strip(read("styles/sara-ux-responsive.css"));
+  const media = (prelude) => parseRuleBlocks(css).find((block) => block.prelude === prelude);
+  const wide = parseRuleBlocks(media("@media (min-width: 700px) and (min-height: 501px)").body);
+  const title = wide.find(({ prelude }) => prelude === `${PFX} .topbar .mast-title`);
+  assert.ok(title, "title rule is missing");
+  assert.doesNotMatch(title.body, /min-height:\s*78px/);
+  assert.match(title.body, /display:\s*block;/);
+  assert.match(title.body, /text-align:\s*right;/);
+  const desktop = parseRuleBlocks(media("@media (min-width: 1100px) and (min-height: 501px)").body);
+  const name = desktop.find(({ prelude }) => prelude === `${PFX} .topbar.topbar.topbar[data-compact] #heroName`);
+  assert.ok(name, "compact name rule is missing");
+  assert.match(name.body, /display:\s*block;/);
+  assert.match(name.body, /max-width:\s*320px;/);
+  const tab = desktop.find(({ prelude }) => prelude === `${PFX} .topbar[data-compact] > nav.tabs .tab-btn`);
+  assert.ok(tab, "compact tab rule is missing");
+  assert.match(tab.body, /height:\s*44px;/);
+  const nav = desktop.find(({ prelude }) => prelude === `${PFX} .topbar[data-compact] > nav.tabs`);
+  assert.match(nav.body, /margin:\s*0;/);
+});
