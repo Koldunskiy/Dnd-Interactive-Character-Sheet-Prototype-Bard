@@ -2634,10 +2634,10 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="infusions"] { -
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .mast-title {
   grid-column: 1 / -1;
   display: flex;
-  align-items: flex-end;
-  min-height: 56px;
+  align-items: center;
+  min-height: 28px;
   margin: 0;
-  padding-top: 12px;
+  padding-top: 4px;
   overflow: hidden;
   transition: min-height var(--sx-t2) var(--sx-ease), padding-top var(--sx-t2) var(--sx-ease), opacity var(--sx-t2) var(--sx-ease);
 }
