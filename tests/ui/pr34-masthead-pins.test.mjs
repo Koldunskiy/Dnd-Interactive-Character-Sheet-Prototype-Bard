@@ -51,6 +51,7 @@ test("PR34-MAST: tabs in the header are styled only on wide screens and the titl
   assert.ok(nav, "header nav rule is missing");
   assert.match(nav.body, /grid-row:\s*3;/);
   assert.match(nav.body, /position:\s*static;/);
+  assert.match(nav.body, /flex-direction:\s*row;/);
   assert.ok(wide.some(({ prelude }) => prelude === `${PFX} .topbar > nav.tabs .tab-btn.is-active`));
   const tablet = parseRuleBlocks(media("@media (min-width: 700px) and (max-width: 1099px) and (min-height: 501px)").body);
   assert.ok(tablet.some(({ prelude, body }) => prelude.includes(`${PFX} .topbar > nav.tabs .tab-btn__icon`) && /display:\s*none;/.test(body)));
