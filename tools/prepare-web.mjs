@@ -51,13 +51,13 @@ const portraitFiles = [
 ];
 
 const fontFiles = [
-  "assets/fonts/CormorantGaramond-500.ttf",
-  "assets/fonts/CormorantGaramond-600.ttf",
-  "assets/fonts/CormorantGaramond-700.ttf",
-  "assets/fonts/Inter-400.ttf",
-  "assets/fonts/Inter-500.ttf",
-  "assets/fonts/Inter-600.ttf",
-  "assets/fonts/Inter-700.ttf",
+  "assets/fonts/CormorantGaramond-500.woff2",
+  "assets/fonts/CormorantGaramond-600.woff2",
+  "assets/fonts/CormorantGaramond-700.woff2",
+  "assets/fonts/Inter-400.woff2",
+  "assets/fonts/Inter-500.woff2",
+  "assets/fonts/Inter-600.woff2",
+  "assets/fonts/Inter-700.woff2",
   "assets/fonts/OFL-Cormorant-Garamond.txt",
   "assets/fonts/OFL-Inter.txt"
 ];
