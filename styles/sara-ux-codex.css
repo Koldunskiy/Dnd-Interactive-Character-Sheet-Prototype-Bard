@@ -46,11 +46,11 @@ body:has(.page[data-shell="sheet"]:not([data-sara-theme])) .sara-task-dock {
 }
 
 body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar.card {
-  position: relative;
-  top: auto;
+  position: sticky;
+  top: 0;
+  z-index: 60;
   border-radius: 10px;
   border-color: color-mix(in srgb, var(--sx-accent) 38%, var(--sx-line));
-  background-image: none;
   box-shadow: none;
 }
 body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #heroName {
@@ -282,7 +282,7 @@ body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12,
 body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 * {
   text-shadow: none;
 }
-body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .card,
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .card:not(.topbar),
 body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .info-card,
 body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .feature-card,
 body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .resource-card,
@@ -304,11 +304,6 @@ body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel 
 
 body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tab-btn__label {
   letter-spacing: .06em;
-}
-
-/* ---------- шапка не липкая: уезжает вместе с контентом, липкие блоки считают от верха экрана ---------- */
-body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 {
-  --sx-head-h: 0px;
 }
 
 /* ---------- кнопка «наверх» ---------- */

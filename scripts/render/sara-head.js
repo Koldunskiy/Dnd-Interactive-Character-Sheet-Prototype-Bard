@@ -5,6 +5,7 @@ import { openPortraitEditor } from "../portrait-editor.js";
 import { applyPortraitView, readPortraitViewRaw } from "../portrait-view.js";
 import { usesSheetShell } from "../characters.js";
 import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
+import { bindMasthead } from "../ui/masthead.js";
 
 let compactBound = false;
 
@@ -96,5 +97,6 @@ export function renderSaraHead(state) {
   applyAvatarMedia(topbar);
   applyPortraitView(avatar, readPortraitViewRaw(characterId));
   bindCompactHeader();
+  bindMasthead(topbar);
   syncHeadHeight(topbar);
 }

@@ -2612,3 +2612,44 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #lorePanel .lore-notes-empty::before 
     display: none;
   }
 }
+
+/* PR34-MAST: единая шапка. Один шаблон для всех героев: фон и название раздела, липкая, сжимается при прокрутке. Вкладки на ПК и планшете (от 700 px) переезжают в шапку скриптом scripts/ui/masthead.js. */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar.card {
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--bg-deep) 94%, transparent) 0%, color-mix(in srgb, var(--bg-deep) 80%, transparent) 34%, color-mix(in srgb, var(--bg-deep) 26%, transparent) 78%, transparent 100%),
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-deep) 50%, transparent), transparent 40%, color-mix(in srgb, var(--bg-deep) 68%, transparent) 100%),
+    var(--mast-art, radial-gradient(ellipse at 78% 40%, color-mix(in srgb, var(--sx-accent) 22%, transparent), transparent 55%));
+  background-repeat: no-repeat;
+  background-size: auto, auto, cover;
+  background-position: center, center, center right;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="sheet"] { --mast-art: url("../assets/chapters/sheet.webp"); }
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="melee"] { --mast-art: url("../assets/chapters/melee.webp"); }
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="techniques"] { --mast-art: url("../assets/chapters/techniques.webp"); }
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="spells"] { --mast-art: url("../assets/chapters/spells.webp"); }
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="inventory"] { --mast-art: url("../assets/chapters/inventory.webp"); }
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="lore"] { --mast-art: url("../assets/chapters/lore.webp"); }
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="spell-library"] { --mast-art: url("../assets/chapters/library.webp"); }
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="infusions"] { --mast-art: url("../assets/chapters/infusions.webp"); }
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .mast-title {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  min-height: 56px;
+  margin: 0;
+  padding-top: 12px;
+  overflow: hidden;
+  transition: min-height var(--sx-t2) var(--sx-ease), padding-top var(--sx-t2) var(--sx-ease), opacity var(--sx-t2) var(--sx-ease);
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-compact] .mast-title {
+  min-height: 0;
+  max-height: 0;
+  padding-top: 0;
+  opacity: 0;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tab-panel > .chapter {
+  display: none;
+}
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tab-panel.tab-panel:not([data-panel="profile"]) {
+  --sx-head-h: inherit;
+}
