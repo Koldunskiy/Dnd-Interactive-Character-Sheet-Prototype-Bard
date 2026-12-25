@@ -84,7 +84,7 @@ test("UX-VIS-03: background pattern layers are fixed, behind content, inert and 
   assert.equal(shared.get("background-color"), "var(--accent)");
   assert.equal(shared.get("mask-image"), "var(--gm-lattice)");
   assert.equal(rule(`${PFX7}::after`).get("mask-image"), "var(--gm-arcane)");
-  for (const name of ["--gm-lattice", "--gm-arcane", "--gm-towers", "--gm-diamond"]) assert.match(css, new RegExp(`${name}:\\s*url\\("data:image/svg\\+xml,`));
+  for (const name of ["--gm-lattice", "--gm-arcane", "--gm-diamond"]) assert.match(css, new RegExp(`${name}:\\s*url\\("data:image/svg\\+xml,`));
   for (const selector of [PFX7, `${PFX7} .page`, `${PFX7} .tab-panel`]) assert.equal(rule(selector).get("background"), "transparent");
 });
 
@@ -105,13 +105,10 @@ test("UX-VIS-03: layers are told apart by frame, recess and shadow with the 12/8
   assert.equal(rule(`${PFX7} .tag`).get("border-radius"), "4px");
 });
 
-test("UX-VIS-03: header towers stay inside the topbar stacking context without clipping dropdowns", () => {
+test("UX-VIS-03: the header has no towers silhouette and does not clip dropdowns", () => {
   const topbar = rule(`${PFX7} .topbar.card`);
-  for (const forbidden of ["overflow", "isolation", "position", "top", "z-index", "transform", "filter"]) assert.equal(topbar.has(forbidden), false, forbidden);
-  assert.equal(topbar.get("padding-bottom"), "46px");
-  const towers = rule(`${PFX7} .topbar.card::after`);
-  assert.equal(towers.get("z-index"), "-1");
-  assert.equal(towers.get("pointer-events"), "none");
-  assert.equal(towers.get("mask-image"), "var(--gm-towers)");
+  for (const forbidden of ["overflow", "isolation", "position", "top", "z-index", "transform", "filter", "padding-bottom"]) assert.equal(topbar.has(forbidden), false, forbidden);
+  assert.doesNotMatch(css, /gm-towers/);
+  assert.doesNotMatch(css, /\.topbar\.card::after/);
   assert.doesNotMatch(css, /\.topbar[^{}]*\{[^}]*overflow\s*:\s*hidden/);
 });
