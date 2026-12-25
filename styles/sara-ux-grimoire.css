@@ -7,7 +7,6 @@
   --gm-diamond: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%277%27%20height=%277%27%20viewBox=%270%200%207%207%27%3E%3Cpath%20d=%27M3.5%200L7%203.5L3.5%207L0%203.5Z%27%20fill=%27%23d6ae60%27%20fill-opacity=%27.6%27/%3E%3C/svg%3E");
   --gm-lattice: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2772%27%20height=%2772%27%20viewBox=%270%200%2072%2072%27%3E%3Cg%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271%27%3E%3Cpath%20d=%27M36%200L72%2036L36%2072L0%2036Z%27/%3E%3Cpath%20d=%27M36%2014L58%2036L36%2058L14%2036Z%27/%3E%3C/g%3E%3Cpath%20d=%27M36%2027L38%2034L45%2036L38%2038L36%2045L34%2038L27%2036L34%2034Z%27%20fill=%27black%27/%3E%3Ccircle%20cx=%270%27%20cy=%270%27%20r=%272%27/%3E%3Ccircle%20cx=%2772%27%20cy=%270%27%20r=%272%27/%3E%3Ccircle%20cx=%270%27%20cy=%2772%27%20r=%272%27/%3E%3Ccircle%20cx=%2772%27%20cy=%2772%27%20r=%272%27/%3E%3C/svg%3E");
   --gm-arcane: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20600%20600%27%3E%3Cg%20fill=%27none%27%20stroke=%27black%27%20stroke-width=%271.6%27%3E%3Ccircle%20cx=%27300%27%20cy=%27300%27%20r=%27290%27/%3E%3Ccircle%20cx=%27300%27%20cy=%27300%27%20r=%27232%27/%3E%3Ccircle%20cx=%27300%27%20cy=%27300%27%20r=%27200%27/%3E%3Ccircle%20cx=%27300%27%20cy=%27300%27%20r=%27120%27/%3E%3Cpath%20d=%27M300.0%20100.0L473.2%20400.0L126.8%20400.0Z%27/%3E%3Cpath%20d=%27M300.0%20500.0L126.8%20200.0L473.2%20200.0Z%27/%3E%3Cpath%20d=%27M536.0%20300.0L562.0%20300.0%27/%3E%3Cpath%20d=%27M576.0%20294.0L582.0%20300.0L576.0%20306.0L570.0%20300.0Z%27%20fill=%27black%27/%3E%3Cpath%20d=%27M504.4%20418.0L526.9%20431.0%27/%3E%3Cpath%20d=%27M539.0%20432.0L545.0%20438.0L539.0%20444.0L533.0%20438.0Z%27%20fill=%27black%27/%3E%3Cpath%20d=%27M418.0%20504.4L431.0%20526.9%27/%3E%3Cpath%20d=%27M438.0%20533.0L444.0%20539.0L438.0%20545.0L432.0%20539.0Z%27%20fill=%27black%27/%3E%3Cpath%20d=%27M300.0%20536.0L300.0%20562.0%27/%3E%3Cpath%20d=%27M300.0%20570.0L306.0%20576.0L300.0%20582.0L294.0%20576.0Z%27%20fill=%27black%27/%3E%3Cpath%20d=%27M182.0%20504.4L169.0%20526.9%27/%3E%3Cpath%20d=%27M162.0%20533.0L168.0%20539.0L162.0%20545.0L156.0%20539.0Z%27%20fill=%27black%27/%3E%3Cpath%20d=%27M95.6%20418.0L73.1%20431.0%27/%3E%3Cpath%20d=%27M61.0%20432.0L67.0%20438.0L61.0%20444.0L55.0%20438.0Z%27%20fill=%27black%27/%3E%3Cpath%20d=%27M64.0%20300.0L38.0%20300.0%27/%3E%3Cpath%20d=%27M24.0%20294.0L30.0%20300.0L24.0%20306.0L18.0%20300.0Z%27%20fill=%27black%27/%3E%3Cpath%20d=%27M95.6%20182.0L73.1%20169.0%27/%3E%3Cpath%20d=%27M61.0%20156.0L67.0%20162.0L61.0%20168.0L55.0%20162.0Z%27%20fill=%27black%27/%3E%3Cpath%20d=%27M182.0%2095.6L169.0%2073.1%27/%3E%3Cpath%20d=%27M162.0%2055.0L168.0%2061.0L162.0%2067.0L156.0%2061.0Z%27%20fill=%27black%27/%3E%3Cpath%20d=%27M300.0%2064.0L300.0%2038.0%27/%3E%3Cpath%20d=%27M300.0%2018.0L306.0%2024.0L300.0%2030.0L294.0%2024.0Z%27%20fill=%27black%27/%3E%3Cpath%20d=%27M418.0%2095.6L431.0%2073.1%27/%3E%3Cpath%20d=%27M438.0%2055.0L444.0%2061.0L438.0%2067.0L432.0%2061.0Z%27%20fill=%27black%27/%3E%3Cpath%20d=%27M504.4%20182.0L526.9%20169.0%27/%3E%3Cpath%20d=%27M539.0%20156.0L545.0%20162.0L539.0%20168.0L533.0%20162.0Z%27%20fill=%27black%27/%3E%3C/g%3E%3C/svg%3E");
-  --gm-towers: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27320%27%20height=%2748%27%20viewBox=%270%200%20320%2048%27%3E%3Cpath%20fill=%27black%27%20d=%27M0%2048V36H14V30L18%2022L22%2030V36H34V26H38V22H42V26H46V36H60V18L66%206L72%2018V36H88V30H96V24H100V30H108V36H124V28L130%2014L136%2028V36H150V40H170V32H174V28H178V32H182V40H200V22L206%2010L212%2022V36H226V30L232%2020L238%2030V36H252V32H264V26H268V32H280V36H296V24L302%2012L308%2024V36H320V48Z%27/%3E%3C/svg%3E");
 }
 :root[data-theme="teal-slate"] { --gm-diamond: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%277%27%20height=%277%27%20viewBox=%270%200%207%207%27%3E%3Cpath%20d=%27M3.5%200L7%203.5L3.5%207L0%203.5Z%27%20fill=%27%238da998%27%20fill-opacity=%27.6%27/%3E%3C/svg%3E"); }
 :root[data-theme="steel-brass"] { --gm-diamond: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%277%27%20height=%277%27%20viewBox=%270%200%207%207%27%3E%3Cpath%20d=%27M3.5%200L7%203.5L3.5%207L0%203.5Z%27%20fill=%27%23c9a45c%27%20fill-opacity=%27.6%27/%3E%3C/svg%3E"); }
@@ -138,35 +137,13 @@ body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .main
   background: color-mix(in srgb, var(--sx-accent) 34%, transparent);
 }
 
-/* ---------- шапка: силуэт башен по нижнему краю и тень; шапка не липкая и стоит в своём stacking context (z-index 60) ---------- */
+/* ---------- шапка: тень и нижняя граница ---------- */
 body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar.card {
   background-color: color-mix(in srgb, var(--sx-bg) 80%, black);
   border-bottom: 1px solid color-mix(in srgb, var(--sx-accent) 40%, transparent);
   box-shadow: 0 1px 0 black, 0 8px 16px rgba(0, 0, 0, .4);
-  padding-bottom: 46px;
-}
-body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar.card::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 48px;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
-  background-color: var(--sx-accent);
-  opacity: .2;
-  -webkit-mask-image: var(--gm-towers);
-  mask-image: var(--gm-towers);
-  -webkit-mask-repeat: repeat-x;
-  mask-repeat: repeat-x;
-  -webkit-mask-position: left bottom;
-  mask-position: left bottom;
-  -webkit-mask-size: 320px 48px;
-  mask-size: 320px 48px;
 }
 
-body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 nav.tabs {
+body.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs {
   box-shadow: 0 -1px 0 color-mix(in srgb, var(--sx-accent) 20%, transparent), 0 -8px 16px rgba(0, 0, 0, .4);
 }
