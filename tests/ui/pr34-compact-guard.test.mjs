@@ -1,33 +1,50 @@
-import test from "node:test";
+﻿import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  COMPACT_MIN_SCROLL_RANGE,
-  canCompactHeader,
-} from "../../scripts/ui/masthead.js";
+import { readFileSync } from "node:fs";
+import { COMPACT_MIN_SCROLL_RANGE, canCompactHeader } from "../../scripts/ui/masthead.js";
 
-test("PERF-FIX1: compact header exports the 260px scroll-range threshold", () => {
+const head = readFileSync("scripts/render/sara-head.js", "utf8").replace(/\r\n/g, "\n");
+
+function simulate({ docHeight, viewport, shrink, positions }) {
+  let compact = false;
+  let height = docHeight;
+  let flips = 0;
+  let y = 0;
+  for (const wanted of positions) {
+    y = Math.min(wanted, Math.max(0, height - viewport));
+    const next = y >= 121 ? true : y <= 15 ? false : compact;
+    if (next && !compact && !canCompactHeader(height - viewport)) continue;
+    if (next !== compact) {
+      height += next ? -shrink : shrink;
+      y = Math.min(y, Math.max(0, height - viewport));
+      compact = next;
+      flips += 1;
+    }
+  }
+  return { flips, compact, y };
+}
+
+test("PR34-COMPACT: the header may compact only when the page keeps a scroll range after the shrink", () => {
   assert.equal(COMPACT_MIN_SCROLL_RANGE, 260);
   assert.equal(canCompactHeader(259), false);
   assert.equal(canCompactHeader(260), true);
-  assert.equal(canCompactHeader(261), true);
-});
-
-test("PERF-FIX1: compact guard rejects short scroll ranges and invalid values", () => {
-  const positions = [10, 60, 100, 128, 130, 140];
-  const positionsShort = [10, 60, 100, 130, 200];
-  const positionsLower = [50, 80, 120, 130];
-  for (const position of [...positions, ...positionsShort, ...positionsLower]) {
-    assert.equal(canCompactHeader(position), false);
-  }
+  assert.equal(canCompactHeader(28), false);
+  assert.equal(canCompactHeader(-10), false);
   assert.equal(canCompactHeader(Number.NaN), false);
-  assert.equal(canCompactHeader(Infinity), false);
-  assert.equal(canCompactHeader("not-a-number"), false);
+  assert.equal(canCompactHeader(undefined), false);
 });
 
-test("PERF-FIX1: compact guard accepts finite ranges at and above the threshold", () => {
-  assert.equal(canCompactHeader("260"), true);
-  assert.equal(canCompactHeader(260), true);
-  assert.equal(canCompactHeader(1000), true);
-  assert.equal(canCompactHeader(-1), false);
-  assert.equal(canCompactHeader(null), false);
+test("PR34-COMPACT: a short page never flips the header (the Actions tab loop)", () => {
+  const result = simulate({ docHeight: 870, viewport: 700, shrink: 211, positions: [10, 60, 130, 140, 130, 100, 130, 128, 60, 130] });
+  assert.equal(result.flips, 0);
+  assert.equal(result.compact, false);
+});
+
+test("PR34-COMPACT: a long page compacts once and stays compact even after the scroll position is clamped", () => {
+  const long = simulate({ docHeight: 1268, viewport: 842, shrink: 211, positions: [10, 130, 100, 60, 130, 200] });
+  assert.equal(long.flips, 1);
+  assert.equal(long.compact, true);
+  const edge = simulate({ docHeight: 700 + 260, viewport: 700, shrink: 211, positions: [130, 120, 80, 50] });
+  assert.equal(edge.flips, 1);
+  assert.equal(edge.compact, true);
 });
