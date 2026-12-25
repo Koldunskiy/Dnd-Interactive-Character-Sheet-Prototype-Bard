@@ -20,6 +20,7 @@ test("UX-REPO-04: unused portrait media are gone and the used portrait files sta
   assert.equal(exists("assets/portrait.gif"), false);
   assert.equal(exists("assets/old portrait.mp4"), false);
   assert.equal(exists("assets/portrait.mp4"), true);
+  assert.equal(exists("assets/portrait.png"), true);
   assert.equal(exists("assets/portrait.webp"), true);
   const character = read("data/character.js");
   assert.ok(character.includes("./assets/portrait.mp4"));
@@ -59,7 +60,7 @@ test("UX-REPO-04: .assetsignore hides non-runtime paths and never hides what the
   const expected = ["/tests/", "/tools/", "/docs/", "/design/", "/android/", "/integrations/", "/.github/", "/AGENTS.md", "/README.md", "/package.json", "/package-lock.json", "/capacitor.config.json", "/wrangler.jsonc", "/e2e/", "/playwright.config.mjs"];
   assert.deepEqual([...rules].sort(), [...expected].sort());
   const hidden = (file) => rules.some((rule) => (rule.endsWith("/") ? file.startsWith(rule.slice(1)) : file === rule.slice(1)));
-  for (const runtime of ["index.html", "bardfav.png", "scripts/app.js", "styles/tokens.css", "styles/sara-ux-grimoire.css", "data/character.js", "assets/portrait.mp4", "assets/portrait.webp", "assets/favicon-32x32.png", "assets/apple-touch-icon.png", "assets/icon-192.png", "assets/icon-512.png"]) {
+  for (const runtime of ["index.html", "bardfav.png", "scripts/app.js", "styles/tokens.css", "styles/sara-ux-grimoire.css", "data/character.js", "assets/portrait.mp4", "assets/portrait.png", "assets/portrait.webp", "bardfav-32.png", "bardfav-192.png", "assets/fonts/Inter-400.ttf", "assets/fonts/Inter-400.woff2"]) {
     assert.equal(hidden(runtime), false, runtime);
   }
   for (const tooling of ["tests/ui/ux-vis-03-grimoire.test.mjs", "tools/prepare-web.mjs", "docs/architecture.md", "design/sara-unified-template-v11.html", "AGENTS.md"]) {

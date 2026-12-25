@@ -2,58 +2,72 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-const exists = (file) => fs.existsSync(file);
 const read = (file) => fs.readFileSync(file, "utf8");
+const FACES = [
+  "CormorantGaramond-500",
+  "CormorantGaramond-600",
+  "CormorantGaramond-700",
+  "Inter-400",
+  "Inter-500",
+  "Inter-600",
+  "Inter-700"
+];
 
-test("PERF-ASSETS-01: runtime fonts use pinned subset WOFF2 files", () => {
-  const fonts = [
-    "CormorantGaramond-500.woff2",
-    "CormorantGaramond-600.woff2",
-    "CormorantGaramond-700.woff2",
-    "Inter-400.woff2",
-    "Inter-500.woff2",
-    "Inter-600.woff2",
-    "Inter-700.woff2"
-  ];
-
-  for (const font of fonts) assert.equal(exists(`assets/fonts/${font}`), true, font);
-
+test("PERF-A: fonts.css serves subset woff2 only and every face file is valid and small", () => {
   const css = read("styles/fonts.css");
-  assert.doesNotMatch(css, /\.ttf\b/, "TTF files must not remain runtime font sources");
-  for (const font of fonts) assert.ok(css.includes(font), `fonts.css references ${font}`);
-  assert.equal((css.match(/format\("woff2"\)/g) ?? []).length, fonts.length);
-
-  const prepare = read("tools/prepare-web.mjs");
-  assert.doesNotMatch(prepare, /(?:CormorantGaramond|Inter)-\d+\.ttf/, "prepare-web.mjs must not copy runtime TTF files");
-  for (const font of fonts) assert.ok(prepare.includes(`assets/fonts/${font}`), `prepare-web.mjs references ${font}`);
+  assert.doesNotMatch(css, /\.ttf/);
+  assert.equal((css.match(/@font-face/g) ?? []).length, 7);
+  for (const face of FACES) {
+    assert.match(css, new RegExp(`url\\("\\.\\./assets/fonts/${face}\\.woff2"\\) format\\("woff2"\\)`), face);
+    const bytes = fs.readFileSync(`assets/fonts/${face}.woff2`);
+    assert.equal(bytes.subarray(0, 4).toString("latin1"), "wOF2", face);
+    assert.ok(bytes.length > 5000 && bytes.length <= 120000, `${face}.woff2 is ${bytes.length} bytes`);
+  }
 });
 
-test("PERF-ASSETS-02: portrait poster uses WebP and MP4 remains referenced", () => {
-  assert.equal(exists("assets/portrait.mp4"), true);
-  assert.equal(exists("assets/portrait.webp"), true);
-  assert.equal(exists("assets/portrait.png"), false);
-
-  const character = read("data/character.js");
-  assert.ok(character.includes('src: "./assets/portrait.mp4"'));
-  assert.ok(character.includes('poster: "./assets/portrait.webp"'));
-  assert.doesNotMatch(character, /portrait\.png/, "character poster must not reference PNG");
-
-  const prepare = read("tools/prepare-web.mjs");
-  assert.ok(prepare.includes("assets/portrait.mp4"));
-  assert.ok(prepare.includes("assets/portrait.webp"));
-  assert.doesNotMatch(prepare, /assets\/portrait\.png/, "prepare-web.mjs must not copy the PNG poster");
+test("PERF-A: source TTF files stay for the Python print generators", () => {
+  for (const face of FACES) {
+    assert.equal(fs.existsSync(`assets/fonts/${face}.ttf`), true, face);
+  }
 });
 
-test("PERF-ASSETS-03: web icons are declared and present", () => {
-  const icons = [
-    "assets/favicon-32x32.png",
-    "assets/apple-touch-icon.png",
-    "assets/icon-192.png",
-    "assets/icon-512.png"
-  ];
+test("PERF-A: the web build copies woff2 faces and licenses, not TTF", () => {
+  const prepare = read("tools/prepare-web.mjs");
+  for (const face of FACES) {
+    assert.ok(prepare.includes(`"assets/fonts/${face}.woff2"`), face);
+    assert.equal(prepare.includes(`"assets/fonts/${face}.ttf"`), false, face);
+  }
+  assert.ok(prepare.includes('"assets/fonts/OFL-Cormorant-Garamond.txt"'));
+  assert.ok(prepare.includes('"assets/fonts/OFL-Inter.txt"'));
+});
 
-  for (const icon of icons) assert.equal(exists(icon), true, icon);
-
+test("PERF-A: site icons are sized PNG files linked from index.html and the web build", () => {
   const html = read("index.html");
-  for (const icon of icons) assert.ok(html.includes(`./${icon}`), `index.html references ${icon}`);
+  assert.ok(html.includes('rel="icon" type="image/png" sizes="32x32" href="./bardfav-32.png"'));
+  assert.ok(html.includes('rel="apple-touch-icon" href="./bardfav-192.png"'));
+  const signature = "89504e470d0a1a0a";
+  for (const [file, limit] of [["bardfav-32.png", 8000], ["bardfav-192.png", 80000]]) {
+    const bytes = fs.readFileSync(file);
+    assert.equal(bytes.subarray(0, 8).toString("hex"), signature, file);
+    assert.ok(bytes.length > 100 && bytes.length <= limit, `${file} is ${bytes.length} bytes`);
+  }
+  assert.equal(fs.existsSync("bardfav.png"), true);
+  const prepare = read("tools/prepare-web.mjs");
+  assert.ok(prepare.includes('"bardfav-32.png"'));
+  assert.ok(prepare.includes('"bardfav-192.png"'));
+  assert.equal(prepare.includes('"bardfav.png"'), false);
+});
+
+test("PERF-A: the Aurelia poster is a WebP file and the original PNG stays untouched", () => {
+  const character = read("data/character.js");
+  assert.ok(character.includes('poster: "./assets/portrait.webp"'));
+  assert.ok(character.includes('src: "./assets/portrait.mp4"'));
+  const bytes = fs.readFileSync("assets/portrait.webp");
+  assert.equal(bytes.subarray(0, 4).toString("latin1"), "RIFF");
+  assert.equal(bytes.subarray(8, 12).toString("latin1"), "WEBP");
+  assert.ok(bytes.length > 1000 && bytes.length <= 500000, `portrait.webp is ${bytes.length} bytes`);
+  assert.equal(fs.existsSync("assets/portrait.png"), true);
+  const prepare = read("tools/prepare-web.mjs");
+  assert.ok(prepare.includes('"assets/portrait.webp"'));
+  assert.equal(prepare.includes('"assets/portrait.png"'), false);
 });
