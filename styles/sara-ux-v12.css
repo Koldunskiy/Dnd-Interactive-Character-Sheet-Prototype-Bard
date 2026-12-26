@@ -2693,3 +2693,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .topbar.topbar.topbar .servic
   border-color: var(--sx-accent);
   color: var(--sx-accent);
 }
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .topbar.topbar.topbar > nav.tabs .tab-btn__label {
+  letter-spacing: .02em;
+}
