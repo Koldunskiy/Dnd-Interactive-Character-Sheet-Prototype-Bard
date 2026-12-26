@@ -381,10 +381,6 @@
     min-height: 44px;
     padding: 0 4px;
   }
-  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-compact] > nav.tabs .tab-btn__icon,
-  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-compact] > nav.tabs .tab-btn__icon svg {
-    display: none;
-  }
   /* PR34-MAST-B-END */
 }
 
