@@ -2673,3 +2673,23 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .mast-title {
   color: var(--text-strong);
   text-shadow: 0 1px 3px color-mix(in srgb, black 80%, transparent);
 }
+
+/* UI-HDR-02a: header menus and utility buttons */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .topbar.topbar.topbar .service-menu[open] .service-menu__content {
+  z-index: 70;
+  background: var(--sx-card);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .topbar.topbar.topbar .rest-menu__summary,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .topbar.topbar.topbar .service-menu__summary {
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: color-mix(in srgb, var(--sx-bg) 80%, transparent);
+  color: var(--sx-text);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .topbar.topbar.topbar .rest-menu[open] .rest-menu__summary,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .topbar.topbar.topbar .service-menu[open] .service-menu__summary {
+  border-color: var(--sx-accent);
+  color: var(--sx-accent);
+}
