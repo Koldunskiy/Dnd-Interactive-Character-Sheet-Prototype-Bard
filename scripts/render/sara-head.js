@@ -9,11 +9,14 @@ import { bindMasthead } from "../ui/masthead.js";
 import { canCompactHeader } from "../ui/masthead.js";
 
 let compactBound = false;
+let headSettling = false;
+let headSettleTimer = 0;
+const HEAD_SETTLE_MS = 400;
 
 export function nextCompactState(current, y) {
   const scrollY = Number(y);
   if (!Number.isFinite(scrollY)) return Boolean(current);
-  if (scrollY >= 121) return true;
+  if (scrollY >= 140) return true;
   if (scrollY <= 15) return false;
   return Boolean(current);
 }
@@ -40,6 +43,14 @@ function syncHeadHeight(topbar) {
   document.documentElement.style.setProperty("--sx-head-h", `${topbar.offsetHeight}px`);
 }
 
+function syncHeadFootprint(topbar) {
+  if (headSettling || topbar.hasAttribute("data-compact")) return;
+  const height = topbar.offsetHeight;
+  if (!(height > 0)) return;
+  const margin = Number.parseFloat(window.getComputedStyle(topbar).marginBottom) || 0;
+  document.documentElement.style.setProperty("--sx-head-full", `${Math.ceil(height + margin)}px`);
+}
+
 function bindCompactHeader() {
   if (compactBound || typeof window === "undefined") return;
   compactBound = true;
@@ -47,7 +58,8 @@ function bindCompactHeader() {
   const update = () => {
     const topbar = document.querySelector(".topbar");
     if (!topbar) return;
-    if (window.getComputedStyle(topbar).position !== "sticky") {
+    const position = window.getComputedStyle(topbar).position;
+    if (position !== "sticky" && position !== "fixed") {
       compact = false;
       topbar.removeAttribute("data-compact");
       return;
@@ -55,13 +67,23 @@ function bindCompactHeader() {
     const y = window.scrollY ?? 0;
     const next = nextCompactState(compact, y);
     if (next && !compact && !canCompactHeader(document.documentElement.scrollHeight - window.innerHeight)) return;
+    if (next === compact) return;
     compact = next;
     topbar.toggleAttribute("data-compact", compact);
+    headSettling = true;
+    window.clearTimeout(headSettleTimer);
+    headSettleTimer = window.setTimeout(() => {
+      headSettling = false;
+      syncHeadFootprint(topbar);
+    }, HEAD_SETTLE_MS);
   };
   window.addEventListener("scroll", update, { passive: true });
   const topbar = document.querySelector(".topbar");
   if (topbar && typeof ResizeObserver === "function") {
-    new ResizeObserver(() => syncHeadHeight(topbar)).observe(topbar);
+    new ResizeObserver(() => {
+      syncHeadHeight(topbar);
+      syncHeadFootprint(topbar);
+    }).observe(topbar);
   }
   update();
 }
@@ -102,4 +124,5 @@ export function renderSaraHead(state) {
   bindCompactHeader();
   bindMasthead(topbar);
   syncHeadHeight(topbar);
+  syncHeadFootprint(topbar);
 }

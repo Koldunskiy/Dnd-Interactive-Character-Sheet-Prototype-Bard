@@ -15,8 +15,8 @@ import {
 import { setSaraUxV12 } from "../../scripts/render/shared/sara-ux-flag.js";
 
 test("D-06a source guard: compact header thresholds", () => {
-  assert.equal(nextCompactState(false, 120), false);
-  assert.equal(nextCompactState(false, 121), true);
+  assert.equal(nextCompactState(false, 139), false);
+  assert.equal(nextCompactState(false, 140), true);
   assert.equal(nextCompactState(true, 16), true);
   assert.equal(nextCompactState(true, 15), false);
   assert.equal(nextCompactState(true, "scroll"), true);

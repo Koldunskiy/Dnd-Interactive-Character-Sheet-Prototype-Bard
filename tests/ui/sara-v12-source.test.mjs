@@ -76,6 +76,7 @@ test("V12 source guard: scope, fonts, radii, colors and variables", () => {
     "--sara-segment-count",
     "--choice-columns",
     "--sx-head-h",
+    "--sx-head-full",
     "--tab-count",
   ]);
   for (const variable of new Set(used)) {

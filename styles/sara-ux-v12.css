@@ -2653,3 +2653,15 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tab-panel > .chapter {
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tab-panel.tab-panel:not([data-panel="profile"]) {
   --sx-head-h: inherit;
 }
+
+/* UI-HDR-01: masthead keeps a constant footprint in the page flow */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .topbar.topbar.topbar.card {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .app-layout {
+  margin-top: var(--sx-head-full, 198px);
+}

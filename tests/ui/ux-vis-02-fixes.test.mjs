@@ -65,7 +65,8 @@ test("UX-VIS-02: profile abilities block is a normal grid item on desktop", () =
 });
 
 test("UX-VIS-02: compact header only applies while the header is sticky", () => {
-  assert.match(head, /window\.getComputedStyle\(topbar\)\.position !== "sticky"/);
+  assert.match(head, /const position = window\.getComputedStyle\(topbar\)\.position;/);
+  assert.match(head, /position !== "sticky" && position !== "fixed"/);
   assert.match(head, /topbar\.removeAttribute\("data-compact"\)/);
 });
 
