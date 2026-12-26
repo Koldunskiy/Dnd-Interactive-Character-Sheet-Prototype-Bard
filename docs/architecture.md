@@ -71,6 +71,7 @@
 - `docs/archive/` хранит завершённые рабочие пакеты (`docs/archive/ux-v11/`), `design/archive/` хранит старые эталоны оформления. Действующий эталон `design/sara-unified-template-v11.html` остаётся в `design/`: его читает `tests/ui/sara-v11-foundation.test.mjs`.
 - Веб-шрифты - подмножества woff2 (`tools/subset-fonts.ps1`, проверка покрытия `tools/check_font_coverage.py`); TTF в `assets/fonts/` остаются для Python-генераторов печатных листов.
 - `e2e/` содержит проверки Playwright (`npm run test:e2e`); они не входят в общий gate.
+- В `index.html` блок `modulepreload` генерируется командой `npm run gen:preload` из статического графа импортов `scripts/app.js`; после добавления или переименования модуля запустите её, иначе `tests/repo/modulepreload.test.mjs` упадёт.
 
 ## Известные структурные проблемы
 

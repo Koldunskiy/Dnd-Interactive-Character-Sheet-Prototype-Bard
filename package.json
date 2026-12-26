@@ -8,7 +8,8 @@
   },
   "scripts": {
     "prepare:web": "node tools/prepare-web.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "gen:preload": "node tools/gen-modulepreload.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.0.0",
