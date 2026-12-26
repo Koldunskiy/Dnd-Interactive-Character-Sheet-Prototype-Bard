@@ -107,7 +107,7 @@ test("PR34-MAST-2: the title row has no fixed height and the compact one-row hea
   const name = desktop.find(({ prelude }) => prelude === `${PFX} .topbar.topbar.topbar[data-compact] #heroName`);
   assert.ok(name, "compact name rule is missing");
   assert.match(name.body, /display:\s*block;/);
-  assert.match(name.body, /max-width:\s*320px;/);
+  assert.match(name.body, /max-width:\s*220px;/);
   const tab = desktop.find(({ prelude }) => prelude === `${PFX} .topbar[data-compact] > nav.tabs .tab-btn`);
   assert.ok(tab, "compact tab rule is missing");
   assert.match(tab.body, /height:\s*44px;/);
