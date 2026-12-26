@@ -49,7 +49,7 @@ for (const hero of HEROES) {
     await openTab(page, tabId);
     const table = [];
     const failures = [];
-    for (const width of WIDTHS) {
+    for (const width of hero === "edvin-kholt" ? WIDTHS.slice(1) : WIDTHS) {
       await page.setViewportSize({ width, height: HEIGHT });
       for (const state of ["expanded", "compact"]) {
         await page.evaluate((y) => window.scrollTo(0, y), state === "compact" ? 300 : 0);

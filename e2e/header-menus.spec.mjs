@@ -124,13 +124,11 @@ for (const hero of HEROES) {
             const match = item.color.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);
             if (!match) throw new Error(`unsupported icon color: ${item.color}`);
             const text = luminance(Number(match[1]), Number(match[2]), Number(match[3]));
-            const x = Math.max(0, Math.floor(item.x + 10));
-            const y = Math.max(0, Math.floor(item.y + 10));
-            const w = Math.max(1, Math.min(Math.floor(item.w - 20), image.width - x));
-            const h = Math.max(1, Math.min(Math.floor(item.h - 20), image.height - y));
-            const data = context.getImageData(x, y, w, h).data;
             const values = [];
-            for (let index = 0; index < data.length; index += 4) values.push(luminance(data[index], data[index + 1], data[index + 2]));
+            for (const [px, py] of [[6, 6], [item.w - 12, 6], [6, item.h - 12], [item.w - 12, item.h - 12]]) {
+              const data = context.getImageData(Math.floor(item.x + px), Math.floor(item.y + py), 6, 6).data;
+              for (let index = 0; index < data.length; index += 4) values.push(luminance(data[index], data[index + 1], data[index + 2]));
+            }
             values.sort((left, right) => left - right);
             const background = text > 0.5 ? values[Math.floor(values.length * 0.95)] : values[Math.floor(values.length * 0.05)];
             const high = Math.max(text, background);
