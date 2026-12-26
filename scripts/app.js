@@ -122,6 +122,8 @@ import {
 
 const actionHandlers = createActionHandlers({ resetState });
 let spellLibraryDirty = true;
+const LEGACY_PANEL_IDS = ["profile", "sheet", "infusions", "melee", "techniques", "spells", "inventory", "lore"];
+const legacyDirtyPanels = new Set();
 const failedLoreNoteIds = new Set();
 let activeTabsController = null;
 let switchingCharacter = false;
@@ -925,6 +927,10 @@ function handleTabActivation(tabId) {
     renderSaraTab(tabId, state, getDerivedStats(state));
     return;
   }
+  if (isSheetVisible && legacyDirtyPanels.has(tabId)) {
+    renderLegacyPanel(tabId, state, getDerivedStats(state));
+    bindUi(document);
+  }
   if (tabId !== "spell-library" || !spellLibraryDirty) {
     return;
   }
@@ -971,6 +977,37 @@ function renderSaraTab(tabId, state, derived) {
   bindUi(document);
 }
 
+function renderLegacyPanel(tabId, state, derived) {
+  if (tabId === "profile") {
+    const profilePanel = document.getElementById("profilePanel");
+    renderProfile(profilePanel, state, derived, { part: "summary" });
+    const armorBreakdown = renderArmorClassBreakdown(state, derived);
+    if (profilePanel && armorBreakdown) {
+      profilePanel.insertAdjacentHTML("beforeend", armorBreakdown);
+    }
+  } else if (tabId === "sheet") {
+    renderProfile(document.getElementById("sheetPanel"), state, derived, { part: "sheet" });
+  } else if (tabId === "infusions") {
+    const infusionsPanel = document.getElementById("infusionsPanel");
+    if (infusionsPanel) {
+      const infusionMarkup = renderInfusionsPanel(state);
+      if (infusionsPanel.innerHTML !== infusionMarkup) infusionsPanel.innerHTML = infusionMarkup;
+    }
+  } else if (tabId === "melee") {
+    renderMeleePanel(state, derived);
+    bindBattleConsole(document.getElementById("meleePanel") ?? document);
+  } else if (tabId === "techniques") {
+    renderTechniquesPanel(state);
+  } else if (tabId === "spells") {
+    renderSpells(document.getElementById("spellsPanel"), state, derived);
+  } else if (tabId === "inventory") {
+    renderInventoryPanel(state);
+  } else if (tabId === "lore") {
+    renderLorePanel(state);
+  }
+  legacyDirtyPanels.delete(tabId);
+}
+
 function renderApp() {
   spellLibraryDirty = true;
   const state = getState();
@@ -1010,22 +1047,14 @@ function renderApp() {
   const sceneControls = document.querySelector("[data-sara-task-scene-controls]");
   if (sceneControls) sceneControls.replaceChildren();
 
-  renderProfilePanels(state, derived);
-  const armorBreakdown = renderArmorClassBreakdown(state, derived);
-  if (profilePanel && armorBreakdown) {
-    profilePanel.insertAdjacentHTML("beforeend", armorBreakdown);
+  const activeTab = page?.dataset.activeTab;
+  if (activeTab === "spell-library" || LEGACY_PANEL_IDS.includes(activeTab)) {
+    LEGACY_PANEL_IDS.forEach((tabId) => legacyDirtyPanels.add(tabId));
+    if (activeTab !== "spell-library") renderLegacyPanel(activeTab, state, derived);
+  } else {
+    LEGACY_PANEL_IDS.forEach((tabId) => renderLegacyPanel(tabId, state, derived));
   }
-  const infusionsPanel = document.getElementById("infusionsPanel");
-  if (infusionsPanel) {
-    const infusionMarkup = renderInfusionsPanel(state);
-    if (infusionsPanel.innerHTML !== infusionMarkup) infusionsPanel.innerHTML = infusionMarkup;
-  }
-  renderMeleePanel(state, derived);
-  renderTechniquesPanel(state);
-  renderSpells(spellsPanel, state, derived);
   renderSpellLibraryIfNeeded(state, derived);
-  renderInventoryPanel(state);
-  renderLorePanel(state);
 
   bindUi(document);
   bindBattleConsole(document.getElementById("meleePanel") ?? document);
