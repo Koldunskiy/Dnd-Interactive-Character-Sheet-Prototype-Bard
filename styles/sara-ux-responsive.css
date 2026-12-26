@@ -143,7 +143,7 @@
     flex-direction: row;
     flex-wrap: nowrap;
     justify-content: flex-start;
-    gap: 2px;
+    gap: 4px;
     width: 100%;
     min-width: 0;
     max-width: none;
@@ -171,20 +171,18 @@
     height: 48px;
     min-height: 48px;
     padding: 0 12px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    border-radius: 0;
-    background: transparent;
+    border: 1px solid var(--sx-line);
+    border-radius: var(--sx-radius-md);
+    background: color-mix(in srgb, var(--sx-bg) 80%, transparent);
     box-shadow: none;
-    color: var(--sx-muted);
+    color: var(--sx-text);
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar > nav.tabs .tab-btn.is-active {
-    border-top: 0;
-    border-bottom-color: var(--sx-accent);
-    background: color-mix(in srgb, var(--sx-sel) 70%, transparent);
+    border-color: var(--sx-accent);
+    background: color-mix(in srgb, var(--sx-bg) 92%, transparent);
     color: var(--sx-accent2);
-    box-shadow: none;
+    box-shadow: inset 0 -3px 0 var(--sx-accent);
   }
 
   body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar > nav.tabs .tab-btn__icon,

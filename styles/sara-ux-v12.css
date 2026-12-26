@@ -2665,3 +2665,11 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .topbar.topbar.topbar.card {
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .app-layout {
   margin-top: var(--sx-head-full, 198px);
 }
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .mast-title {
+  padding-right: 12px;
+  border-radius: var(--sx-radius-md);
+  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--sx-bg) 78%, transparent) 55%);
+  color: var(--text-strong);
+  text-shadow: 0 1px 3px color-mix(in srgb, black 80%, transparent);
+}
