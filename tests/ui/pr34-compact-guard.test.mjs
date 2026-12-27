@@ -1,30 +1,26 @@
-﻿import test from "node:test";
+import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { COMPACT_MIN_SCROLL_RANGE, canCompactHeader } from "../../scripts/ui/masthead.js";
+import { compactThreshold, nextCompactState } from "../../scripts/render/sara-head.js";
 
 const head = readFileSync("scripts/render/sara-head.js", "utf8").replace(/\r\n/g, "\n");
 
-function simulate({ docHeight, viewport, shrink, positions }) {
+function simulate({ range, positions }) {
   let compact = false;
-  let height = docHeight;
   let flips = 0;
-  let y = 0;
   for (const wanted of positions) {
-    y = Math.min(wanted, Math.max(0, height - viewport));
-    const next = y >= 121 ? true : y <= 15 ? false : compact;
-    if (next && !compact && !canCompactHeader(height - viewport)) continue;
+    const y = Math.min(wanted, Math.max(0, range));
+    const next = nextCompactState(compact, y, compactThreshold(range));
     if (next !== compact) {
-      height += next ? -shrink : shrink;
-      y = Math.min(y, Math.max(0, height - viewport));
       compact = next;
       flips += 1;
     }
   }
-  return { flips, compact, y };
+  return { flips, compact };
 }
 
-test("PR34-COMPACT: the header may compact only when the page keeps a scroll range after the shrink", () => {
+test("PR34-COMPACT: the legacy range helper keeps its contract", () => {
   assert.equal(COMPACT_MIN_SCROLL_RANGE, 260);
   assert.equal(canCompactHeader(259), false);
   assert.equal(canCompactHeader(260), true);
@@ -34,24 +30,49 @@ test("PR34-COMPACT: the header may compact only when the page keeps a scroll ran
   assert.equal(canCompactHeader(undefined), false);
 });
 
-test("PR34-COMPACT: a short page never flips the header (the Actions tab loop)", () => {
-  const result = simulate({ docHeight: 870, viewport: 700, shrink: 211, positions: [10, 60, 130, 140, 130, 100, 130, 128, 60, 130] });
-  assert.equal(result.flips, 0);
-  assert.equal(result.compact, false);
+test("HDR-03: the compact threshold follows the scroll range", () => {
+  assert.equal(compactThreshold(undefined), Number.POSITIVE_INFINITY);
+  assert.equal(compactThreshold(Number.NaN), Number.POSITIVE_INFINITY);
+  assert.equal(compactThreshold(47), Number.POSITIVE_INFINITY);
+  assert.equal(compactThreshold(48), 24);
+  assert.equal(compactThreshold(100), 50);
+  assert.equal(compactThreshold(280), 140);
+  assert.equal(compactThreshold(1000), 140);
 });
 
-test("PR34-COMPACT: a long page compacts once and stays compact even after the scroll position is clamped", () => {
-  const long = simulate({ docHeight: 1268, viewport: 842, shrink: 211, positions: [10, 130, 100, 60, 130, 200] });
-  assert.equal(long.flips, 1);
-  assert.equal(long.compact, true);
-  const edge = simulate({ docHeight: 700 + 260, viewport: 700, shrink: 211, positions: [130, 120, 80, 50] });
-  assert.equal(edge.flips, 1);
-  assert.equal(edge.compact, true);
+test("HDR-03: nextCompactState honours the threshold and keeps 140 by default", () => {
+  assert.equal(nextCompactState(false, 49, 50), false);
+  assert.equal(nextCompactState(false, 50, 50), true);
+  assert.equal(nextCompactState(true, 16, 50), true);
+  assert.equal(nextCompactState(true, 15, 50), false);
+  assert.equal(nextCompactState(false, 139), false);
+  assert.equal(nextCompactState(false, 140), true);
+  assert.equal(nextCompactState(false, 500, Number.POSITIVE_INFINITY), false);
 });
 
-test("PR34-COMPACT: the loop guard only blocks entering the compact state", () => {
-  assert.match(head, /import \{ canCompactHeader \} from "\.\.\/ui\/masthead\.js";/);
-  assert.match(head, /const next = nextCompactState\(compact, y\);/);
-  assert.match(head, /if \(next && !compact && !canCompactHeader\(document\.documentElement\.scrollHeight - window\.innerHeight\)\) return;/);
+test("HDR-03: a short page compacts past half of its range and never loops", () => {
+  const quiet = simulate({ range: 100, positions: [10, 30, 49, 40, 20, 30, 49] });
+  assert.equal(quiet.flips, 0);
+  assert.equal(quiet.compact, false);
+  const short = simulate({ range: 100, positions: [10, 60, 100, 80, 60, 40, 20] });
+  assert.equal(short.flips, 1);
+  assert.equal(short.compact, true);
+  const back = simulate({ range: 100, positions: [10, 60, 100, 20, 10, 60] });
+  assert.equal(back.flips, 3);
+  const tiny = simulate({ range: 30, positions: [0, 10, 30, 15, 0] });
+  assert.equal(tiny.flips, 0);
+});
+
+test("HDR-03: a long page compacts once and expands once", () => {
+  const long = simulate({ range: 600, positions: [10, 130, 141, 139, 100, 16, 15] });
+  assert.equal(long.flips, 2);
+  assert.equal(long.compact, false);
+});
+
+test("HDR-03: the head script uses the threshold and no longer depends on the legacy range guard", () => {
+  assert.match(head, /export function compactThreshold\(range\) \{/);
+  assert.match(head, /const next = nextCompactState\(compact, y, compactThreshold\(document\.documentElement\.scrollHeight - window\.innerHeight\)\);/);
+  assert.match(head, /if \(next === compact\) return;/);
   assert.match(head, /compact = next;\s*topbar\.toggleAttribute\("data-compact", compact\);/);
+  assert.doesNotMatch(head, /canCompactHeader/);
 });
