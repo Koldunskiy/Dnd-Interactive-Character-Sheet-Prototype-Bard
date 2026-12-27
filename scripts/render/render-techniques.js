@@ -716,8 +716,10 @@ function bindTechniquePanel(panel, kind) {
             return;
           }
           pendingDrafts.delete(key);
-          if (!applied.persistence.ok && status) {
-            status.textContent = "Выбор применён в памяти, но не сохранён. Повторите сохранение.";
+          rerenderTechniquePanel(kind, getState());
+          if (!applied.persistence.ok) {
+            const freshStatus = panel.querySelector("[data-technique-editor-status]");
+            if (freshStatus) freshStatus.textContent = "Выбор применён в памяти, но не сохранён. Повторите сохранение.";
           }
         });
         return;
