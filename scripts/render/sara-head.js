@@ -78,6 +78,7 @@ function bindCompactHeader() {
     window.clearTimeout(headSettleTimer);
     headSettleTimer = window.setTimeout(() => {
       headSettling = false;
+      syncHeadHeight(topbar);
       syncHeadFootprint(topbar);
     }, HEAD_SETTLE_MS);
   };
@@ -85,6 +86,7 @@ function bindCompactHeader() {
   const topbar = document.querySelector(".topbar");
   if (topbar && typeof ResizeObserver === "function") {
     new ResizeObserver(() => {
+      if (headSettling) return;
       syncHeadHeight(topbar);
       syncHeadFootprint(topbar);
     }).observe(topbar);
