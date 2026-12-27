@@ -283,6 +283,20 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__label {
   line-height: 1.1;
 }
 
+/* HDR-05-BEGIN: phone bottom tabs, labels fit the button width */
+@media (max-width: 699px) and (orientation: portrait) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .app-layout > .content > nav.tabs .tab-btn {
+    min-width: 0;
+    padding-inline: 0;
+  }
+
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .app-layout > .content > nav.tabs .tab-btn .tab-btn__label {
+    font-size: 10.5px;
+    letter-spacing: .02em;
+  }
+}
+/* HDR-05-END */
+
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__icon,
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__icon svg {
   display: block;

@@ -21,6 +21,9 @@ const bridgePath = path.join(root, "styles/sara-ux-bridge.css");
 test("V12 source guard: scope, fonts, radii, colors and variables", () => {
   const css = fs.readFileSync(v12Path, "utf8");
   const allowedPrefix = "body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12";
+  const phoneTabLabel = `${allowedPrefix} .app-layout > .content > nav.tabs .tab-btn .tab-btn__label`;
+  const phoneTabMedia = "@media (max-width: 699px) and (orientation: portrait)";
+  const phoneTabSizes = new Set(["10px", "10.5px"]);
 
   assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|rgba?\(/);
   assert.doesNotMatch(css, /(?:^|[;{])\s*font\s*:/m);
@@ -35,9 +38,14 @@ test("V12 source guard: scope, fonts, radii, colors and variables", () => {
         .map((selector) => selector.trim())
         .every((selector) =>
           selector.endsWith(".stats.five .hero-stat-card.stat small"));
+      const cleanPrelude = block.prelude.replace(/\/\*[\s\S]*?\*\//g, "").trim();
+      const isPhoneTabBlock = cleanPrelude === phoneTabLabel || cleanPrelude === phoneTabMedia;
       if (isFiveLabelBlock) {
         assert.equal(value, "11px",
           "Only stats.five tile labels may use the 11px exception");
+      } else if (isPhoneTabBlock) {
+        assert.ok(phoneTabSizes.has(value),
+          `Only the phone bottom tab labels may use ${[...phoneTabSizes].join(" or ")}: ${value}`);
       } else {
         assert.ok(size >= 12, `V12 font-size must be at least 12px: ${value}`);
       }
