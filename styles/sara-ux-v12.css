@@ -2631,6 +2631,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="inventory"] { -
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="lore"] { --mast-art: url("../assets/chapters/lore.webp"); }
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="spell-library"] { --mast-art: url("../assets/chapters/library.webp"); }
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="infusions"] { --mast-art: url("../assets/chapters/infusions.webp"); }
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="profile"] { --mast-art: url("../assets/chapters/profile.webp"); }
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .mast-title {
   grid-column: 1 / -1;
   display: flex;
