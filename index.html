@@ -248,6 +248,17 @@
 
           <button
             class="tab-btn"
+            data-tab="technique-book"
+            type="button"
+            aria-label="Книга техник"
+            data-tooltip="Книга техник"
+          >
+            <span class="tab-btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg></span>
+            <span class="tab-btn__label">Книга</span>
+          </button>
+
+          <button
+            class="tab-btn"
             data-tab="infusions"
             type="button"
             aria-label="Инфузии"
@@ -299,6 +310,11 @@
           <article class="tab-panel card section" data-panel="spell-library">
             <header class="chapter" data-chapter="spell-library"><h2>Книга заклинаний</h2></header>
             <div id="spellLibraryPanel"></div>
+          </article>
+
+          <article class="tab-panel card section" data-panel="technique-book">
+            <header class="chapter" data-chapter="technique-book"><h2>Книга техник</h2></header>
+            <div id="techniqueBookPanel"></div>
           </article>
 
           <article class="tab-panel card section" data-panel="infusions">

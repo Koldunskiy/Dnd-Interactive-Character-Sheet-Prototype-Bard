@@ -2464,6 +2464,271 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .hero-ability__mod {
   }
 }
 
+/* TECH-BOOK: technique cards in the spell-card layout (tabs "Техники" and "Книга техник") */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #techniqueBookPanel {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-groups {
+  display: grid;
+  gap: 0;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-group {
+  min-width: 0;
+  scroll-margin-top: calc(var(--chapter-strip) + 56px);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-group__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-group__head span {
+  color: var(--sx-muted);
+  font-size: 12.5px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-jump {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 10px;
+  padding-bottom: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-jump::-webkit-scrollbar {
+  display: none;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-jump a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-pill);
+  background: var(--sx-card);
+  color: var(--sx-muted);
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-jump a b {
+  color: var(--sx-accent);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-count {
+  margin: 6px 0;
+  color: var(--sx-muted);
+  font-size: 12.5px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 64px;
+  margin: 0;
+  padding: 12px 12px 12px 64px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-lg);
+  background: var(--sx-card);
+  box-shadow: inset 3px 0 0 var(--sx-primary2, var(--sx-accent));
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card.is-selected {
+  border-color: color-mix(in srgb, var(--sx-accent) 35%, var(--sx-line));
+  box-shadow: inset 3px 0 0 var(--sx-accent);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__icon {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--sx-accent) 35%, var(--sx-line));
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card2);
+  color: var(--sx-accent);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card .tx-card__title {
+  order: 1;
+  flex: 1 1 100%;
+  margin: 0 0 2px;
+  color: var(--text-strong, var(--sx-text));
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__badges {
+  order: 2;
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-badge {
+  padding: 3px 8px;
+  border: 1px solid var(--sx-line);
+  border-radius: var(--sx-radius-md);
+  background: var(--sx-card);
+  color: var(--sx-muted);
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-badge--act {
+  border-color: color-mix(in srgb, var(--sx-accent) 45%, var(--sx-line));
+  color: var(--sx-accent2);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-badge--save {
+  border-color: color-mix(in srgb, var(--sx-ki) 45%, var(--sx-line));
+  color: var(--sx-ki);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-badge--new {
+  border-color: color-mix(in srgb, var(--sx-ok) 50%, var(--sx-line));
+  color: var(--sx-ok);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-badge--lock {
+  border-color: var(--sx-danger-line);
+  color: var(--sx-danger-text);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__meta,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__summary {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--sx-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__meta {
+  order: 3;
+  margin-top: 4px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__meta strong {
+  color: var(--sx-text);
+  font-weight: 600;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__summary {
+  order: 4;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__foot {
+  order: 6;
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 4px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--sx-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__foot > button:not(.tx-card__toggle) {
+  flex: 0 1 auto;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--sx-accent);
+  border-radius: var(--sx-radius-md);
+  background: color-mix(in srgb, var(--sx-accent) 14%, transparent);
+  color: var(--text-strong, var(--sx-text));
+  font-weight: 700;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__foot > button.danger {
+  border-color: var(--sx-danger-line);
+  background: var(--sx-danger-bg);
+  color: var(--sx-danger-text);
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__foot > button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__toggle {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--sx-muted);
+  font-size: 13px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__more {
+  order: 7;
+  flex: 1 1 100%;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sx-line);
+  color: var(--sx-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__text,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__source {
+  margin: 0 0 6px;
+}
+
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-card__source {
+  color: var(--sx-muted);
+  font-size: 12px;
+}
+
+@media (min-width: 1100px) and (min-height: 501px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .tx-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+
 /* Chapter banners: an illustrated heading at the top of each sheet tab.
    The banner is sticky with a negative offset: it scrolls up until only the bottom strip
    (where the title sits) stays at the top, so nothing changes height while scrolling. */
@@ -2535,6 +2800,10 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .chapter[data-chapter="spell-library"
   --chapter-image: url("../assets/chapters/library.webp");
 }
 
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .chapter[data-chapter="technique-book"] {
+  --chapter-image: url("../assets/chapters/technique-book.webp");
+}
+
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .chapter[data-chapter="infusions"] {
   --chapter-image: url("../assets/chapters/infusions.webp");
 }
@@ -2544,6 +2813,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #sheetPanel .sara-profile-heading-tex
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #techniquesPanel .sara-tab-heading > h2,
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellsPanel .sara-tab-heading > h2,
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #spellLibraryPanel .sara-tab-heading > h2,
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #techniqueBookPanel .sara-tab-heading > h2,
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #inventoryPanel .sara-tab-heading > h2,
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 #lorePanel h2.sara-tab-heading {
   display: none;
@@ -2644,6 +2914,7 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="spells"] { --ma
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="inventory"] { --mast-art: url("../assets/chapters/inventory.webp"); }
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="lore"] { --mast-art: url("../assets/chapters/lore.webp"); }
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="spell-library"] { --mast-art: url("../assets/chapters/library.webp"); }
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="technique-book"] { --mast-art: url("../assets/chapters/technique-book.webp"); }
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="infusions"] { --mast-art: url("../assets/chapters/infusions.webp"); }
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-chapter="profile"] { --mast-art: url("../assets/chapters/profile.webp"); }
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar .mast-title {

@@ -26,7 +26,7 @@ test("Sara v11 tabs preserve hooks and use icon markup", async () => {
   const techniques = await readFile(resolve(root, "scripts/render/render-techniques.js"), "utf8");
   assert.match(techniques, /data-technique-card/);
   assert.match(techniques, /data-technique-toggle=/);
-  assert.match(techniques, /data-technique-tab=/);
+  assert.match(techniques, /data-technique-activation=/);
 
   for (const markup of [inventory, lore.markup]) {
     assert.doesNotMatch(markup, /undefined|null\b/);

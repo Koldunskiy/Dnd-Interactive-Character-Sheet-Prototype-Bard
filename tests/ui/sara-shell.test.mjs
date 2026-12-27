@@ -6,7 +6,7 @@ import { CHARACTER_DESCRIPTORS } from "../../scripts/characters.js";
 test("Sara shell keeps stable five-tab roots and a shared task dock", async () => {
   const html = await readFile(new URL("../../index.html", import.meta.url), "utf8");
   const saraTabs = CHARACTER_DESCRIPTORS["sara-velaris"].tabs;
-  assert.deepEqual(saraTabs, ["profile", "sheet", "melee", "techniques", "inventory", "lore"]);
+  assert.deepEqual(saraTabs, ["profile", "sheet", "melee", "techniques", "inventory", "lore", "technique-book"]);
   assert.deepEqual(CHARACTER_DESCRIPTORS.aurelia.tabs, [
     "profile", "sheet", "melee", "spells", "inventory", "lore", "spell-library",
   ]);

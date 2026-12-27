@@ -115,8 +115,10 @@ export function matchesTechniqueFilters(card, view) {
     (view.levelFilter === "le13" ? level <= 13 : level >= 18);
   const matchesTargetSave = view.mode !== "mine" ||
     view.targetSave === "all" || card.targetSave === view.targetSave;
+  const matchesActivation = !view.activation || view.activation === "all" ||
+    card.activationGroup === view.activation;
   return matchesQuery && matchesSource && matchesType && matchesSelection &&
-    matchesAvailability && matchesLevel && matchesTargetSave;
+    matchesAvailability && matchesLevel && matchesTargetSave && matchesActivation;
 }
 
 function escapeHtml(value) {
@@ -129,9 +131,10 @@ function getSessionKey(context) {
   return `${context.characterId}:${context.sessionGeneration}`;
 }
 
-function getTechniqueView(character, key) {
-  if (!techniqueViews.has(key)) {
-    techniqueViews.set(key, {
+function getTechniqueView(character, key, kind = "mine") {
+  const viewKey = `${key}|${kind}`;
+  if (!techniqueViews.has(viewKey)) {
+    techniqueViews.set(viewKey, {
       searchQuery: character.ui?.techniques?.searchQuery ?? "",
       source: character.ui?.techniques?.source ?? "all",
       type: character.ui?.techniques?.type ?? "all",
@@ -140,15 +143,18 @@ function getTechniqueView(character, key) {
       mode: "mine",
       levelFilter: "all",
       targetSave: "all",
+      activation: "all",
       expandedIds: new Set()
     });
   }
-  return techniqueViews.get(key);
+  return techniqueViews.get(viewKey);
 }
 
 function filterTechniqueCards(panel, view) {
   let visibleCount = 0;
+  let totalCount = 0;
   panel.querySelectorAll("[data-technique-card]").forEach((card) => {
+    totalCount += 1;
     const visible = matchesTechniqueFilters({
       text: card.textContent,
       source: card.dataset.source,
@@ -157,6 +163,7 @@ function filterTechniqueCards(panel, view) {
       available: card.dataset.available,
       level: card.dataset.level,
       targetSave: card.dataset.targetSave,
+      activationGroup: card.dataset.activationGroup,
     }, view);
     card.hidden = !visible;
     if (visible) visibleCount += 1;
@@ -167,6 +174,8 @@ function filterTechniqueCards(panel, view) {
   });
   const empty = panel.querySelector("[data-technique-empty]");
   if (empty) empty.hidden = visibleCount > 0;
+  const count = panel.querySelector("[data-technique-count]");
+  if (count) count.textContent = `Найдено ${visibleCount} из ${totalCount}`;
 }
 
 function selectedIds(character) {
@@ -176,147 +185,132 @@ function selectedIds(character) {
   ]);
 }
 
-function techniqueParts(entry, character, draft, derived) {
+const ACTIVATION_ICONS = {
+  hit: "fist",
+  reaction: "react",
+  "bonus-action": "wind",
+  action: "swords",
+  passive: "moon",
+  "after-roll": "d20",
+  "on-miss": "react",
+  "replace-attack": "swords",
+};
+
+function activationGroupId(activation) {
+  const group = MINE_GROUPS.find((candidate) => candidate.activations.includes(activation));
+  return group ? group.id : "other";
+}
+
+function techniqueIconName(entry) {
+  if (entry.category === "choice") return "plus";
+  return ACTIVATION_ICONS[entry.activation] ?? "ki";
+}
+
+function techniqueParts(entry, character, derived) {
   const availability = getTechniqueAvailability(character, entry);
   const isSelected = selectedIds(character).has(entry.id);
   const isEffective = isTechniqueEffectivelySelected(character, entry.id);
-  const ordinaryChecked = draft?.ordinaryTechniqueIds.includes(entry.id) ?? isSelected;
-  const disabled = !availability.available && !isSelected;
   const targetSaveId = getTechniqueTargetSave(entry.id);
   const saveChip = targetSaveId
-    ? `<span class="technique-card__badge technique-card__badge--save">Спасбросок цели: ${TARGET_SAVE_LABELS[targetSaveId]} · СЛ ${derived.monk.techniqueSaveDc}</span>`
+    ? `<span class="tx-badge tx-badge--save">Спасбросок цели: ${TARGET_SAVE_LABELS[targetSaveId]} · СЛ ${derived.monk.techniqueSaveDc}</span>`
     : "";
-  const editControl = draft
-    ? `<button type="button" class="${ordinaryChecked ? "danger" : "gold"}" data-technique-draft="${escapeHtml(entry.id)}" data-desired="${ordinaryChecked ? "remove" : "select"}" aria-pressed="${ordinaryChecked ? "true" : "false"}" ${disabled ? "disabled" : ""}>${ordinaryChecked ? "Убрать из набора" : "Выбрать"}</button>`
-    : `<span class="technique-card__status">${isSelected ? isEffective ? "Выбрана · действует" : `Сохранена, но недоступна: ${escapeHtml(availability.reason ?? "проверьте требования")}` : availability.available ? "Доступна" : escapeHtml(availability.reason)}</span>`;
   const isStrikeFollowUp = Boolean(entry.eligibleStrike);
   const isRollAmendment = ["ll-monk:mantle-of-courtesy", "ll-monk:indomitable-spirit"].includes(entry.id);
   const isUnroutedRollContinuation = entry.activation === "on-miss" && entry.id === "ll-monk:seeking-strike";
   const useControl = !isStrikeFollowUp && !BATTLE_WORKSPACE_TECHNIQUES.has(entry.id) &&
     !isRollAmendment && !isUnroutedRollContinuation && isEffective && availability.available &&
-    (entry.category !== "passive" || entry.id === "ll-monk:heavenly-step") && !draft
+    (entry.category !== "passive" || entry.id === "ll-monk:heavenly-step")
     ? `<button type="button" class="primary" data-technique-use="${escapeHtml(entry.id)}"
         data-workspace-invoker="technique-use:${escapeHtml(entry.id)}">Применить</button>`
     : "";
   const battleHint = entry.activation === "reaction" ? "В бою: в разделе «По мне атакуют»"
     : entry.activation === "bonus-action" ? "В бою: в разделе «Бонусное действие»"
       : "В бою: в разделе «Другое действие»";
-  const workspaceHint = isStrikeFollowUp
-    ? `<p class="technique-card__status">В бою: после попадания, на панели удара</p>`
+  const hintText = isStrikeFollowUp
+    ? "В бою: после попадания, на панели удара"
     : isRollAmendment
-      ? `<p class="technique-card__status">Доступна только как продолжение подходящего физического броска.</p>`
-    : isUnroutedRollContinuation
-      ? `<p class="technique-card__status">Требует записи подходящего промаха; отдельный запуск недоступен, так как продолжение промаха не подключено.</p>`
-    : BATTLE_WORKSPACE_TECHNIQUES.has(entry.id)
-      ? `<p class="technique-card__status">${battleHint}</p>` : "";
+      ? "Доступна только как продолжение подходящего физического броска."
+      : isUnroutedRollContinuation
+        ? "Требует записи подходящего промаха; отдельный запуск недоступен, так как продолжение промаха не подключено."
+        : BATTLE_WORKSPACE_TECHNIQUES.has(entry.id) ? battleHint : "";
+  const statusText = isSelected
+    ? isEffective
+      ? "Выбрана · действует"
+      : `Сохранена, но недоступна: ${availability.reason ?? "проверьте требования"}`
+    : availability.available ? "Доступна" : String(availability.reason ?? "");
   const newChip = entry.minimumMonkLevel === 13 && Number(character.profile?.level) === 13
-    ? `<span class="technique-card__badge technique-card__badge--new">новая · 13 ур.</span>` : "";
-  return { availability, isSelected, isEffective, editControl, useControl, workspaceHint, saveChip, newChip };
+    ? `<span class="tx-badge tx-badge--new">новая · 13 ур.</span>` : "";
+  return { availability, isSelected, isEffective, useControl, hintText, statusText, saveChip, newChip };
 }
 
-function renderTechniqueCard(entry, character, draft, derived) {
-  const parts = techniqueParts(entry, character, draft, derived);
-  const targetSaveId = getTechniqueTargetSave(entry.id);
-  const source = sourceLabel(entry.sourceId);
-  const techniqueIcon = entry.category === "passive"
-    ? "moon"
-    : entry.category === "choice"
-      ? "plus"
-      : "fist";
+export function renderTechniqueCard(entry, character, derived, options) {
+  const { context, draft = null, expanded = false, signatureIds = new Set(), canPick = false } = options;
+  const isBook = context === "book";
+  const parts = techniqueParts(entry, character, derived);
+  const level = Number(character.profile?.level ?? 1);
+  const meetsLevel = Number(entry.minimumMonkLevel) <= level;
+  const draftIds = draft?.ordinaryTechniqueIds ?? [];
+  const isSignature = signatureIds.has(entry.id);
+  const selectedNow = isBook && draft
+    ? draftIds.includes(entry.id) || isSignature
+    : parts.isSelected;
+  const detailsId = `technique-details-${context}-${escapeHtml(entry.id)}`;
+  const badges = [
+    parts.newChip,
+    `<span class="tx-badge tx-badge--act">Активация: ${escapeHtml(activationLabel(entry.activation))}</span>`,
+    `<span class="tx-badge">Стоимость: ${escapeHtml(paymentLabel(entry.payment))}</span>`,
+    isBook ? `<span class="tx-badge">Уровень ${entry.minimumMonkLevel}</span>` : "",
+    parts.saveChip,
+    isSignature ? `<span class="tx-badge">Подклассовая</span>` : "",
+    isBook && !meetsLevel ? `<span class="tx-badge tx-badge--lock">С ${entry.minimumMonkLevel} уровня</span>` : "",
+  ].join("");
+  let action = "";
+  if (!isBook) {
+    action = parts.useControl ||
+      (parts.hintText ? `<span class="tx-card__hint">${escapeHtml(parts.hintText)}</span>` : "");
+  } else if (!draft) {
+    action = `<span class="tx-card__hint">${escapeHtml(parts.statusText)}</span>`;
+  } else if (isSignature) {
+    action = `<span class="tx-card__hint">Подклассовая техника меняется отдельно</span>`;
+  } else {
+    const checked = draftIds.includes(entry.id);
+    const disabled = !checked && (!parts.availability.available || !meetsLevel || !canPick);
+    action = `<button type="button" class="${checked ? "danger" : "gold"}" data-technique-draft="${escapeHtml(entry.id)}" data-desired="${checked ? "remove" : "select"}" aria-pressed="${checked ? "true" : "false"}" ${disabled ? "disabled" : ""}>${checked ? "Убрать из набора" : "Выбрать"}</button>`;
+  }
   return `
-    <article class="technique-card ${parts.isSelected ? "technique-card--selected" : ""}${parts.isSelected ? " tcard mine" : ""}"
-      data-technique-card data-available="${parts.availability.available}" data-effective="${parts.isEffective}"
-      data-source="${entry.sourceId === "laserllama-core" ? "core" : "expanded"}"
-      data-target-save="${targetSaveId ?? "none"}" data-level="${entry.minimumMonkLevel}"
-      data-type="${escapeHtml(entry.category)}" data-selected="${parts.isSelected}">
-      <header class="technique-card__heading">
-        ${icon(techniqueIcon, { size: "md", className: "technique-card__icon" })}
-        <h3>${escapeHtml(techniqueTitle(entry))}</h3>
-      </header>
-      <div class="technique-card__meta">
-        ${parts.newChip}${parts.saveChip}
-        <span class="technique-card__badge">Источник: ${escapeHtml(source)}</span>
-        <span class="technique-card__badge">Уровень ${entry.minimumMonkLevel}</span>
-        <span class="technique-card__badge">Активация: ${escapeHtml(activationLabel(entry.activation))}</span>
-        <span class="technique-card__badge">Стоимость: ${escapeHtml(paymentLabel(entry.payment))}</span>
+    <article class="tx-card${selectedNow ? " is-selected" : ""}" data-technique-card
+      data-technique-id="${escapeHtml(entry.id)}" data-available="${parts.availability.available}"
+      data-effective="${parts.isEffective}" data-source="${entry.sourceId === "laserllama-core" ? "core" : "expanded"}"
+      data-target-save="${getTechniqueTargetSave(entry.id) ?? "none"}" data-level="${entry.minimumMonkLevel}"
+      data-type="${escapeHtml(entry.category)}" data-activation-group="${activationGroupId(entry.activation)}"
+      data-selected="${selectedNow}">
+      <span class="tx-card__icon" aria-hidden="true">${icon(techniqueIconName(entry), { size: "md" })}</span>
+      <h3 class="tx-card__title">${escapeHtml(techniqueTitle(entry))}</h3>
+      <div class="tx-card__badges">${badges}</div>
+      ${entry.trigger ? `<p class="tx-card__meta"><strong>Когда:</strong> ${escapeHtml(entry.trigger)}</p>` : ""}
+      <p class="tx-card__summary">${escapeHtml(firstSentence(entry.description))}</p>
+      <div class="tx-card__foot">
+        ${action}
+        <button type="button" class="tx-card__toggle" data-technique-toggle="${escapeHtml(entry.id)}"
+          aria-expanded="${expanded ? "true" : "false"}" aria-controls="${detailsId}">${expanded ? "Свернуть" : "Подробнее"}</button>
       </div>
-      <p class="technique-card__description">${escapeHtml(entry.trigger)}</p>
-      <details><summary>Подробнее</summary>
-        <p class="technique-card__description">${escapeHtml(entry.description)}</p>
-        <p><strong>Оригинал и источник:</strong> ${escapeHtml(entry.nameEn)} · ${escapeHtml(entry.sourceRevision)}</p>
-      </details>
-      <div class="technique-card__state">${parts.editControl}</div>
-      ${parts.useControl}
-      ${parts.workspaceHint}
-    </article>
-  `;
+      <div id="${detailsId}" class="tx-card__more" ${expanded ? "" : "hidden"}>
+        <p class="tx-card__text">${escapeHtml(entry.description)}</p>
+        ${isBook ? `<p class="tx-card__source">Оригинал и источник: ${escapeHtml(entry.nameEn)} · ${escapeHtml(sourceLabel(entry.sourceId))} · ${escapeHtml(entry.sourceRevision)}</p>` : ""}
+      </div>
+    </article>`;
 }
 
-function renderSaraTechniqueHud({ derived, view, modes, levelUpPending }) {
+function renderSaraTechniqueHud({ derived, title }) {
   const ki = derived.ki ?? {};
   return `<div class="hud sara-technique-hud">
-    <header class="sara-tab-heading"><h2>Техники</h2>
+    <header class="sara-tab-heading"><h2>${escapeHtml(title)}</h2>
       <div class="res">
         <span class="chip gold">Ци <b>${escapeHtml(ki.current ?? "—")}</b>/${escapeHtml(ki.maximum ?? "—")}</span>
         <span class="chip">ХП <b>${escapeHtml(derived.currentHitPoints ?? "—")}</b>/${escapeHtml(derived.maxHitPoints ?? "—")}</span>
         <span class="chip save technique-dc-chip">СЛ техник ${derived.monk.techniqueSaveDc} <small>${derived.monk.techniqueSaveDc > derived.racialSaveDc ? "с Поясом" : "без Пояса"}</small></span>
       </div>
     </header>
-    <nav class="modes sara-subtabs" aria-label="Разделы техник">
-      ${modes.map(([id, label]) => `<button type="button" class="${view.mode === id ? "sel" : ""}"
-        data-technique-tab="${id}" aria-selected="${view.mode === id}">${label}${id === "prepare" && levelUpPending ? ` ${icon("dots", { size: "sm", className: "dot" })}` : ""}</button>`).join("")}
-    </nav>
-  </div>`;
-}
-
-function renderMineTechniqueRow(entry, character, derived, expanded) {
-  const parts = techniqueParts(entry, character, null, derived);
-  const detailsId = `technique-details-${escapeHtml(entry.id)}`;
-  return `
-    <article class="technique-card technique-card--row technique-card--selected tcard mine" data-technique-card
-      data-technique-id="${escapeHtml(entry.id)}" data-available="${parts.availability.available}"
-      data-effective="${parts.isEffective}" data-source="${entry.sourceId === "laserllama-core" ? "core" : "expanded"}"
-      data-target-save="${getTechniqueTargetSave(entry.id) ?? "none"}" data-level="${entry.minimumMonkLevel}"
-      data-type="${escapeHtml(entry.category)}" data-selected="true">
-      <button type="button" class="technique-row__toggle r" data-technique-toggle="${escapeHtml(entry.id)}"
-        aria-expanded="${expanded ? "true" : "false"}" aria-controls="${detailsId}">
-        <span class="tt">
-          <span class="technique-row__title">${escapeHtml(techniqueTitle(entry))}</span>
-          <span class="technique-card__badge">Активация: ${escapeHtml(activationLabel(entry.activation))}</span>
-        </span>
-        <span class="sub technique-card__meta">
-          <span class="technique-card__badge">Стоимость: ${escapeHtml(paymentLabel(entry.payment))}</span>
-          ${parts.saveChip}
-        </span>
-        <span class="sum technique-row__essence">${escapeHtml(firstSentence(entry.description))}</span>
-      </button>
-      <div id="${detailsId}" class="technique-row__details det" ${expanded ? "" : "hidden"}>
-        <p class="technique-card__description">${escapeHtml(entry.description)}</p>
-        ${entry.trigger ? `<p class="technique-card__description">Когда: ${escapeHtml(entry.trigger)}</p>` : ""}
-        ${parts.workspaceHint}
-        ${parts.useControl}
-      </div>
-    </article>`;
-}
-
-function renderSaraPrepareList({ entries, character, draft, derived, ordinaryIds, limit, query }) {
-  const byId = new Map(entries.map((entry) => [entry.id, entry]));
-  const signatureIds = Object.values(character.monk?.signatureTechniqueSlots ?? {}).filter(Boolean);
-  const current = draft ? draft.ordinaryTechniqueIds : ordinaryIds;
-  const card = (id, cardDraft) => byId.has(id)
-    ? renderTechniqueCard(byId.get(id), character, cardDraft, derived) : "";
-  const level = Number(character.profile?.level ?? 1);
-  const canPick = Boolean(draft) && current.length < limit;
-  const pool = canPick
-    ? entries.filter((entry) => Number(entry.minimumMonkLevel) <= level &&
-      !current.includes(entry.id) && !signatureIds.includes(entry.id))
-    : [];
-  return `<div class="technique-list" data-technique-list>
-    <h2>Выбрано</h2>${current.map((id) => card(id, draft)).join("")}
-    <h2>Подклассовые (меняются отдельно)</h2>${signatureIds.map((id) => card(id, null)).join("")}
-    ${canPick ? `<h2>Доступны для выбора</h2>
-      <input type="search" data-technique-view="searchQuery" value="${escapeHtml(query)}" placeholder="Поиск" aria-label="Поиск техник">
-      ${pool.map((entry) => card(entry.id, draft)).join("")}` : ""}
   </div>`;
 }
 
@@ -365,6 +359,30 @@ function renderTechniqueChoices(character, draft) {
   }).join("");
 }
 
+function buildTechniqueScreen(character, kind) {
+  const derived = getDerivedStats(character);
+  const context = getSessionContext();
+  const sessionKey = getSessionKey(context);
+  const draftState = pendingDrafts.get(sessionKey);
+  const draft = draftState?.draft ?? null;
+  const draftIsStale = Boolean(draftState && draftState.baseRevision !== context.stateRevision);
+  const view = getTechniqueView(character, sessionKey, kind);
+  const level = Number(character.profile?.level ?? 1);
+  const ordinaryLimit = Number(derived.monk.ordinaryTechniqueLimit);
+  const ordinaryIds = character.monk?.ordinaryTechniqueIds ?? [];
+  const signatureCount = Object.values(character.monk?.signatureTechniqueSlots ?? {})
+    .filter(Boolean).length;
+  return {
+    derived, context, sessionKey, draftState, draft, draftIsStale, view,
+    level, ordinaryLimit, ordinaryIds, signatureCount
+  };
+}
+
+function rerenderTechniquePanel(kind, state) {
+  if (kind === "book") renderTechniqueBookPanel(state);
+  else renderTechniquesPanel(state);
+}
+
 export function renderTechniquesPanel(character) {
   const panel = document.getElementById("techniquesPanel");
   if (!panel) return;
@@ -372,23 +390,76 @@ export function renderTechniquesPanel(character) {
     panel.replaceChildren();
     return;
   }
-  const derived = getDerivedStats(character);
-  const context = getSessionContext();
-  const sessionKey = getSessionKey(context);
-  const draftState = pendingDrafts.get(sessionKey);
-  const draft = draftState?.draft ?? null;
-  const draftIsStale = Boolean(draftState && draftState.baseRevision !== context.stateRevision);
-  const view = getTechniqueView(character, sessionKey);
+  const screen = buildTechniqueScreen(character, "mine");
+  const { derived, view, ordinaryLimit, ordinaryIds, signatureCount } = screen;
+  view.mode = "mine";
+  const entries = MONK_TECHNIQUES;
+  const thirdEye = character.monk?.techniqueRuntime?.["ll-monk:awaken-the-third-eye"] ?? {};
+  const selectedForMine = selectedIds(character);
+  const mineSaveIds = TARGET_SAVE_ORDER.filter((id) =>
+    [...selectedForMine].some((selectedId) => getTechniqueTargetSave(selectedId) === id));
+  const mineGroups = groupMineTechniques(entries, selectedForMine);
+  const groupsMarkup = mineGroups.length
+    ? `<nav class="tx-jump" aria-label="Перейти к разделу">${mineGroups.map((group) =>
+        `<a href="#tx-group-${group.id}">${group.label} <b>${group.entries.length}</b></a>`).join("")}</nav>
+      <div class="tx-groups" data-technique-list>${mineGroups.map((group) => `<section class="tx-group" id="tx-group-${group.id}" data-technique-group="${group.id}">
+          <header class="tx-group__head"><h2>${group.label}</h2><span>${group.entries.length}</span></header>
+          <div class="tx-grid">${group.entries.map((entry) => renderTechniqueCard(entry, character, derived, {
+            context: "mine",
+            expanded: view.expandedIds.has(entry.id),
+          })).join("")}</div>
+        </section>`).join("")}</div>`
+    : `<p class="sara-empty-state">Выбранных техник пока нет.</p>`;
+  const markup = `
+    ${renderSaraTechniqueHud({ derived, title: "Техники" })}
+    <div class="main sara-technique-main">
+    <p class="note sara-technique-summary">Обычные ${ordinaryIds.length}/${ordinaryLimit} · подклассовые ${signatureCount}</p>
+    <section class="sara-technique-mine" data-technique-mine-controls>
+      <h2>Против врага: у кого слабый спасбросок?</h2>
+      <div class="technique-controls chips">
+        <button type="button" class="sara-chip${view.targetSave === "all" ? " sel" : ""}" data-technique-target-save="all" aria-pressed="${view.targetSave === "all"}">Все</button>
+        ${mineSaveIds.map((id) => `<button type="button" class="sara-chip${view.targetSave === id ? " sel" : ""}" data-technique-target-save="${id}" aria-pressed="${view.targetSave === id}">${TARGET_SAVE_LABELS[id]}</button>`).join("")}
+      </div>
+    </section>
+    ${thirdEye.awakenThirdEyePending ? `<section class="sara-status" role="status">
+      <p>Требуется вручную подтвердить завершение минутной медитации. 8 ци уже потрачены; прерывание не возмещает их.</p>
+      <button type="button" data-awaken-complete>Подтвердить завершение медитации</button>
+    </section>` : ""}
+    ${thirdEye.awakenThirdEyeActive ? `<section class="sara-status" role="status">
+      <p>${escapeHtml(featureTitle("Foresight"))} действует до 8 часов. Текущий максимум ци уменьшен на 8; эффекты отмечаются вручную.</p>
+      <button type="button" data-awaken-end>Завершить эффект вручную</button>
+    </section>` : ""}
+    ${groupsMarkup}
+    <p class="sara-empty-state" data-technique-empty hidden>Нет записей по текущему представлению. Проверьте подготовленные техники или фильтры.</p>
+    <p class="technique-card__status" data-technique-editor-status role="status"></p>
+    <p class="technique-card__status">Сияние божества: доступные заговоры — ${CLERIC_CANTRIPS.map((spell) => escapeHtml(spellTitle(spell.name))).join(", ")}.</p>
+    </div>
+  `;
+  setPanelMarkup(panel, markup, "sara-velaris");
+  panel.dataset.techniqueMode = "mine";
+  filterTechniqueCards(panel, view);
+  bindTechniquePanel(panel, "mine");
+}
+
+export function renderTechniqueBookPanel(character) {
+  const panel = document.getElementById("techniqueBookPanel");
+  if (!panel) return;
+  if (character.profile?.id !== "sara-velaris") {
+    panel.replaceChildren();
+    return;
+  }
+  const screen = buildTechniqueScreen(character, "book");
+  const {
+    derived, context, draftState, draft, draftIsStale, view,
+    level, ordinaryLimit, ordinaryIds, signatureCount
+  } = screen;
+  view.mode = "catalog";
   const query = view.searchQuery;
-  const sourceFilter = view.source;
-  const typeFilter = view.type;
   const entries = MONK_TECHNIQUES;
   const entitlements = (character.monk?.replacementEntitlements ?? [])
     .filter((event) => eligibleEntitlement(event, character));
   const entitlementId = view.entitlementEventId;
   const entitlement = entitlements.find((event) => event.id === entitlementId) ?? entitlements[0] ?? null;
-  const level = Number(character.profile?.level ?? 1);
-  const ordinaryLimit = Number(derived.monk.ordinaryTechniqueLimit);
   const processedLevel = Number(character.monk?.processedLevel ?? level);
   const levelUpPending = level > processedLevel;
   const levelUpEntitlement = entitlements.find((event) => event.type === "level-up") ?? null;
@@ -397,61 +468,28 @@ export function renderTechniquesPanel(character) {
   if (levelUpPending && levelUpEntitlement && !view.entitlementEventId) {
     view.entitlementEventId = levelUpEntitlement.id;
   }
-  const thirdEye = character.monk?.techniqueRuntime?.["ll-monk:awaken-the-third-eye"] ?? {};
-  const ordinaryIds = character.monk?.ordinaryTechniqueIds ?? [];
-  const techniqueModes = [
-    ["mine", "Шпаргалка"],
-    ["catalog", "Справочник"],
-    ["prepare", "Подготовка"],
-  ];
-  const signatureCount = Object.values(character.monk?.signatureTechniqueSlots ?? {})
-    .filter(Boolean).length;
-  const selectedForMine = selectedIds(character);
-  const mineSaveIds = TARGET_SAVE_ORDER.filter((id) =>
-    [...selectedForMine].some((selectedId) => getTechniqueTargetSave(selectedId) === id));
-  const mineGroups = groupMineTechniques(entries, selectedForMine);
   const draftReasons = draft && !draftIsStale ? validateTechniqueDraft(character, draft, context) : [];
   const baseIds = new Set(draft?.baseOrdinaryTechniqueIds ?? []);
   const addedCount = draft ? draft.ordinaryTechniqueIds.filter((id) => !baseIds.has(id)).length : 0;
   const removedCount = draft ? [...baseIds].filter((id) => !draft.ordinaryTechniqueIds.includes(id)).length : 0;
   const editLabel = levelUpPending && levelUpEntitlement ? `Оформить ${level} уровень`
     : entitlement ? "Редактировать выбор" : "Нет права на замену";
-  const listMarkup = view.mode === "mine"
-    ? `<div class="technique-groups" data-technique-list>${mineGroups.length
-        ? mineGroups.map((group) => `<section class="technique-group" data-technique-group="${group.id}">
-            <h2>${group.label}</h2>
-            ${group.entries.map((entry) => renderMineTechniqueRow(entry, character, derived, view.expandedIds.has(entry.id))).join("")}
-          </section>`).join("")
-        : `<p class="sara-empty-state">Выбранных техник пока нет.</p>`}</div>`
-    : view.mode === "catalog"
-      ? `<div class="technique-list" data-technique-list>${entries.map((entry) => renderTechniqueCard(entry, character, draft, derived)).join("")}</div>`
-      : renderSaraPrepareList({ entries, character, draft, derived, ordinaryIds, limit: ordinaryLimit, query });
+  const signatureIds = new Set(Object.values(
+    (draft ? draft.signatureTechniqueSlots : character.monk?.signatureTechniqueSlots) ?? {}
+  ).filter(Boolean));
+  const canPick = Boolean(draft) && draft.ordinaryTechniqueIds.length < ordinaryLimit;
+  const cardsMarkup = entries.map((entry) => renderTechniqueCard(entry, character, derived, {
+    context: "book",
+    draft,
+    expanded: view.expandedIds.has(entry.id),
+    signatureIds,
+    canPick,
+  })).join("");
   const markup = `
-    ${renderSaraTechniqueHud({ derived, view, modes: techniqueModes, levelUpPending })}
+    ${renderSaraTechniqueHud({ derived, title: "Книга техник" })}
     <div class="main sara-technique-main">
     <p class="note sara-technique-summary">Обычные ${ordinaryIds.length}/${ordinaryLimit} · подклассовые ${signatureCount}</p>
-    <section class="sara-technique-mine" data-technique-mine-controls ${view.mode === "mine" ? "" : "hidden"}>
-      <h2>Против врага: у кого слабый спасбросок?</h2>
-      <div class="technique-controls chips">
-        <button type="button" class="sara-chip${view.targetSave === "all" ? " sel" : ""}" data-technique-target-save="all" aria-pressed="${view.targetSave === "all"}">Все</button>
-        ${mineSaveIds.map((id) => `<button type="button" class="sara-chip${view.targetSave === id ? " sel" : ""}" data-technique-target-save="${id}" aria-pressed="${view.targetSave === id}">${TARGET_SAVE_LABELS[id]}</button>`).join("")}
-      </div>
-    </section>
-    <section class="sara-technique-catalog" data-technique-catalog-controls ${view.mode === "catalog" ? "" : "hidden"}>
-      <input type="search" data-technique-view="searchQuery" value="${escapeHtml(query)}" placeholder="Поиск по названию или описанию" aria-label="Поиск техник">
-      <div class="technique-controls chips">
-        ${[["all", "Все"], ["selected", "Выбраны"], ["available", "Доступны сейчас"]].map(([id, label]) =>
-          `<button type="button" class="sara-chip${view.filter === id ? " sel" : ""}" data-technique-filter="${id}" aria-pressed="${view.filter === id}">${label}</button>`).join("")}
-        ${[["all", `Все ${entries.length}`], ["le13", `До 13 ур. (${entries.filter((e) => Number(e.minimumMonkLevel) <= 13).length})`], ["ge18", `С 18 ур. (${entries.filter((e) => Number(e.minimumMonkLevel) >= 18).length})`]].map(([id, label]) =>
-          `<button type="button" class="sara-chip${view.levelFilter === id ? " sel" : ""}" data-technique-level="${id}" aria-pressed="${view.levelFilter === id}">${label}</button>`).join("")}
-      </div>
-      <details class="fold technique-card__status"><summary>О каталоге</summary>
-        <p>Зафиксированная версия: ${escapeHtml(MONK_RULESET_PROVENANCE.rulesetId)}; авторская пометка последнего найденного анонса — ${escapeHtml(MONK_RULESET_PROVENANCE.latestAuthorAnnouncement)}, версия страницы отдельно не подтверждена.</p>
-        <p><a href="${MONK_RULESET_PROVENANCE.sources.core}" target="_blank" rel="noopener noreferrer">Основной каталог</a> · <a href="${MONK_RULESET_PROVENANCE.sources.expanded}" target="_blank" rel="noopener noreferrer">Дополнение</a>.</p>
-        <p>Каталог ${MONK_TECHNIQUES.length} техник. Записи старших уровней доступны для чтения, но не применения.</p>
-      </details>
-    </section>
-    <section class="sara-technique-preparation" data-technique-preparation-controls ${view.mode === "prepare" ? "" : "hidden"}>
+    <section class="sara-technique-preparation" data-technique-preparation-controls>
     <div class="row">
       <div class="cntbox"><span>Обычные техники</span><b>${draft ? draft.ordinaryTechniqueIds.length : ordinaryIds.length} / ${ordinaryLimit}</b></div>
       ${entitlements.length && !draft ? `<label class="field-label">Основание<select class="input" data-technique-view="entitlementEventId">
@@ -471,20 +509,29 @@ export function renderTechniquesPanel(character) {
     ${draft ? `<div class="technique-controls technique-signatures">${renderSignatureSelects(character, draft)}</div>` : ""}
     ${draft ? `<div class="technique-controls">${renderTechniqueChoices(character, draft)}</div>` : ""}
     </section>
-    ${thirdEye.awakenThirdEyePending ? `<section class="sara-status" role="status">
-      <p>Требуется вручную подтвердить завершение минутной медитации. 8 ци уже потрачены; прерывание не возмещает их.</p>
-      <button type="button" data-awaken-complete>Подтвердить завершение медитации</button>
-    </section>` : ""}
-    ${thirdEye.awakenThirdEyeActive ? `<section class="sara-status" role="status">
-      <p>${escapeHtml(featureTitle("Foresight"))} действует до 8 часов. Текущий максимум ци уменьшен на 8; эффекты отмечаются вручную.</p>
-      <button type="button" data-awaken-end>Завершить эффект вручную</button>
-    </section>` : ""}
-    ${listMarkup}
+    <section class="sara-technique-catalog" data-technique-catalog-controls>
+      <input type="search" data-technique-view="searchQuery" value="${escapeHtml(query)}" placeholder="Поиск по названию или описанию" aria-label="Поиск техник">
+      <div class="technique-controls chips">
+        ${[["all", "Все"], ["selected", "Выбраны"], ["available", "Доступны сейчас"]].map(([id, label]) =>
+          `<button type="button" class="sara-chip${view.filter === id ? " sel" : ""}" data-technique-filter="${id}" aria-pressed="${view.filter === id}">${label}</button>`).join("")}
+        ${[["all", `Все ${entries.length}`], ["le13", `До 13 ур. (${entries.filter((e) => Number(e.minimumMonkLevel) <= 13).length})`], ["ge18", `С 18 ур. (${entries.filter((e) => Number(e.minimumMonkLevel) >= 18).length})`]].map(([id, label]) =>
+          `<button type="button" class="sara-chip${view.levelFilter === id ? " sel" : ""}" data-technique-level="${id}" aria-pressed="${view.levelFilter === id}">${label}</button>`).join("")}
+      </div>
+      <div class="technique-controls chips" data-technique-activation-controls>
+        ${[["all", "Любая активация"], ...MINE_GROUPS.map((group) => [group.id, group.label])].map(([id, label]) =>
+          `<button type="button" class="sara-chip${view.activation === id ? " sel" : ""}" data-technique-activation="${id}" aria-pressed="${view.activation === id}">${label}</button>`).join("")}
+      </div>
+      <details class="fold technique-card__status"><summary>О каталоге</summary>
+        <p>Зафиксированная версия: ${escapeHtml(MONK_RULESET_PROVENANCE.rulesetId)}; авторская пометка последнего найденного анонса — ${escapeHtml(MONK_RULESET_PROVENANCE.latestAuthorAnnouncement)}, версия страницы отдельно не подтверждена.</p>
+        <p><a href="${MONK_RULESET_PROVENANCE.sources.core}" target="_blank" rel="noopener noreferrer">Основной каталог</a> · <a href="${MONK_RULESET_PROVENANCE.sources.expanded}" target="_blank" rel="noopener noreferrer">Дополнение</a>.</p>
+        <p>Каталог ${MONK_TECHNIQUES.length} техник. Записи старших уровней доступны для чтения, но не применения.</p>
+      </details>
+    </section>
+    <p class="tx-count" data-technique-count role="status"></p>
+    <div class="tx-grid tx-grid--book" data-technique-list>${cardsMarkup}</div>
     <p class="sara-empty-state" data-technique-empty hidden>Нет записей по текущему представлению. Проверьте подготовленные техники или фильтры.</p>
     <p class="technique-card__status" data-technique-editor-status role="status"></p>
-    ${view.mode === "mine"
-      ? `<p class="technique-card__status">Сияние божества: доступные заговоры — ${CLERIC_CANTRIPS.map((spell) => escapeHtml(spellTitle(spell.name))).join(", ")}.</p>`
-      : `<details class="sara-details"><summary>Дополнительные стили и заговоры</summary>
+    <details class="sara-details"><summary>Дополнительные стили и заговоры</summary>
       <section class="panel-section"><h3>Воинский адепт — стили</h3>
         <div class="technique-list">${WARRIOR_ADEPT_STYLES.map((style) => {
           const presentation = fightingStylePresentation(style);
@@ -492,39 +539,45 @@ export function renderTechniquesPanel(character) {
         }).join("")}</div>
       </section>
       <p class="technique-card__status">Сияние божества: доступные заговоры — ${CLERIC_CANTRIPS.map((spell) => escapeHtml(spellTitle(spell.name))).join(", ")}.</p>
-    </details>`}
+    </details>
     </div>
   `;
   setPanelMarkup(panel, markup, "sara-velaris");
-  panel.dataset.techniqueMode = view.mode;
+  panel.dataset.techniqueMode = "catalog";
   filterTechniqueCards(panel, view);
   if (draftIsStale) {
     panel.querySelectorAll("[data-technique-draft], [data-signature-slot], [data-technique-choice], [data-technique-commit]")
       .forEach((control) => { control.disabled = true; });
   }
+  bindTechniquePanel(panel, "book");
+}
+
+function bindTechniquePanel(panel, kind) {
   if (!panel.dataset.viewBound) {
     panel.addEventListener("input", (event) => {
       const field = event.target.closest("[data-technique-view='searchQuery']");
       if (!field || event.isComposing || event.target.isComposing) return;
       const currentContext = getSessionContext();
-      const currentView = getTechniqueView(getState(), getSessionKey(currentContext));
+      const currentView = getTechniqueView(getState(), getSessionKey(currentContext), kind);
       currentView.searchQuery = field.value;
+      currentView.mode = kind === "book" ? "catalog" : "mine";
       filterTechniqueCards(panel, currentView);
     });
     panel.addEventListener("compositionend", (event) => {
       const field = event.target.closest("[data-technique-view='searchQuery']");
       if (!field) return;
-      const currentView = getTechniqueView(getState(), getSessionKey(getSessionContext()));
+      const currentView = getTechniqueView(getState(), getSessionKey(getSessionContext()), kind);
       currentView.searchQuery = field.value;
+      currentView.mode = kind === "book" ? "catalog" : "mine";
       filterTechniqueCards(panel, currentView);
     });
     panel.addEventListener("change", (event) => {
       const field = event.target.closest("select[data-technique-view]");
       if (!field) return;
       const currentContext = getSessionContext();
-      const currentView = getTechniqueView(getState(), getSessionKey(currentContext));
+      const currentView = getTechniqueView(getState(), getSessionKey(currentContext), kind);
       currentView[field.dataset.techniqueView] = field.value;
-      renderTechniquesPanel(getState());
+      rerenderTechniquePanel(kind, getState());
     });
     panel.dataset.viewBound = "true";
   }
@@ -544,56 +597,56 @@ export function renderTechniquesPanel(character) {
         return;
       }
       if (target.matches("[data-technique-toggle]")) {
-        const view = getTechniqueView(currentState, key);
+        const view = getTechniqueView(currentState, key, kind);
         const id = target.dataset.techniqueToggle;
         if (view.expandedIds.has(id)) view.expandedIds.delete(id);
         else view.expandedIds.add(id);
-        renderTechniquesPanel(currentState);
+        rerenderTechniquePanel(kind, currentState);
         return;
       }
       if (target.matches("[data-technique-target-save]")) {
-        getTechniqueView(currentState, key).targetSave = target.dataset.techniqueTargetSave;
-        renderTechniquesPanel(currentState);
+        getTechniqueView(currentState, key, kind).targetSave = target.dataset.techniqueTargetSave;
+        rerenderTechniquePanel(kind, currentState);
         return;
       }
       if (target.matches("[data-technique-filter]")) {
-        getTechniqueView(currentState, key).filter = target.dataset.techniqueFilter;
-        renderTechniquesPanel(currentState);
+        getTechniqueView(currentState, key, kind).filter = target.dataset.techniqueFilter;
+        rerenderTechniquePanel(kind, currentState);
         return;
       }
       if (target.matches("[data-technique-level]")) {
-        getTechniqueView(currentState, key).levelFilter = target.dataset.techniqueLevel;
-        renderTechniquesPanel(currentState);
+        getTechniqueView(currentState, key, kind).levelFilter = target.dataset.techniqueLevel;
+        rerenderTechniquePanel(kind, currentState);
         return;
       }
       if (target.matches("[data-technique-draft]")) {
         if (applyDraftToggle(pendingDrafts.get(key), target.dataset.techniqueDraft,
           target.dataset.desired, currentContext.stateRevision)) {
-          renderTechniquesPanel(currentState);
+          rerenderTechniquePanel(kind, currentState);
         }
         return;
       }
-      if (target.matches("[data-technique-tab]")) {
-        getTechniqueView(currentState, key).mode = target.dataset.techniqueTab;
-        renderTechniquesPanel(currentState);
+      if (target.matches("[data-technique-activation]")) {
+        getTechniqueView(currentState, key, kind).activation = target.dataset.techniqueActivation;
+        rerenderTechniquePanel(kind, currentState);
         return;
       }
       if (target.matches("[data-technique-edit]")) {
         const available = (currentState.monk?.replacementEntitlements ?? [])
           .filter((item) => eligibleEntitlement(item, currentState));
-        const currentView = getTechniqueView(currentState, key);
+        const currentView = getTechniqueView(currentState, key, kind);
         const currentEntitlement = available.find((item) => item.id === currentView.entitlementEventId) ?? available[0];
         if (!currentEntitlement) return;
         pendingDrafts.set(key, {
           baseRevision: currentContext.stateRevision,
           draft: createTechniqueDraft(currentState, currentContext, currentEntitlement)
         });
-        renderTechniquesPanel(currentState);
+        rerenderTechniquePanel(kind, currentState);
         return;
       }
       if (target.matches("[data-technique-cancel]")) {
         pendingDrafts.delete(key);
-        renderTechniquesPanel(currentState);
+        rerenderTechniquePanel(kind, currentState);
         return;
       }
       if (target.matches("[data-technique-rebuild]")) {
@@ -610,7 +663,7 @@ export function renderTechniquesPanel(character) {
           baseRevision: currentContext.stateRevision,
           draft: createTechniqueDraft(currentState, currentContext, entitlement)
         });
-        renderTechniquesPanel(currentState);
+        rerenderTechniquePanel(kind, currentState);
         return;
       }
       if (target.matches("[data-awaken-complete]")) {

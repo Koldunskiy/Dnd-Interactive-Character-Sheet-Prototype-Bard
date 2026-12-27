@@ -116,6 +116,29 @@ function renderTechniquesSnapshot(character) {
   }
 }
 
+function renderTechniqueBookSnapshot(character) {
+  const previousDocument = globalThis.document;
+  const panel = {
+    innerHTML: "",
+    dataset: {},
+    addEventListener() {},
+    querySelector() { return null; },
+    querySelectorAll() { return []; },
+    replaceChildren() {},
+  };
+  globalThis.document = {
+    getElementById(id) { return id === "techniqueBookPanel" ? panel : null; },
+    querySelector() { return null; },
+  };
+  try {
+    tech.renderTechniqueBookPanel(structuredClone(character));
+    return panel.innerHTML;
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
+}
+
 test("character profile snapshots: Sara sheet", () => {
   checkSnapshot(sara, "sara", {
     "Ссаэйрра «Сара» Веларис": "Character One",
@@ -194,17 +217,23 @@ test("Sara shell tab snapshots", () => {
     renderTechniquesSnapshot(character),
     renameMap,
   );
-  const techniqueEditing = structuredClone(character);
-  techniqueEditing.profile.level = 13;
-  techniqueEditing.monk.processedLevel = 12;
-  techniqueEditing.monk.replacementEntitlements = [];
-  techniqueEditing.ui = {
-    ...(techniqueEditing.ui ?? {}),
-    techniques: { ...(techniqueEditing.ui?.techniques ?? {}), mode: "prepare" },
-  };
   checkHtmlSnapshot(
-    "sara/techniques.editing.html",
-    renderTechniquesSnapshot(techniqueEditing),
+    "sara/technique-book.normal.html",
+    renderTechniqueBookSnapshot(character),
+    renameMap,
+  );
+  const techniqueEntitled = structuredClone(character);
+  techniqueEntitled.profile.level = 13;
+  techniqueEntitled.monk.processedLevel = 12;
+  techniqueEntitled.monk.replacementEntitlements = [{
+    id: "level:13:event",
+    type: "level-up",
+    level: 13,
+    consumed: false,
+  }];
+  checkHtmlSnapshot(
+    "sara/technique-book.entitled.html",
+    renderTechniqueBookSnapshot(techniqueEntitled),
     renameMap,
   );
   checkHtmlSnapshot(

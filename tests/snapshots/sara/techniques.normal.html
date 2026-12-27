@@ -7,306 +7,245 @@
         <span class="chip save technique-dc-chip">СЛ техник 19 <small>с Поясом</small></span>
       </div>
     </header>
-    <nav class="modes sara-subtabs" aria-label="Разделы техник">
-      <button type="button" class="sel"
-        data-technique-tab="mine" aria-selected="true">Шпаргалка</button><button type="button" class=""
-        data-technique-tab="catalog" aria-selected="false">Справочник</button><button type="button" class=""
-        data-technique-tab="prepare" aria-selected="false">Подготовка <svg class="i i--sm dot" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
-    </nav>
   </div>
     <div class="main sara-technique-main">
     <p class="note sara-technique-summary">Обычные 7/8 · подклассовые 3</p>
-    <section class="sara-technique-mine" data-technique-mine-controls >
+    <section class="sara-technique-mine" data-technique-mine-controls>
       <h2>Против врага: у кого слабый спасбросок?</h2>
       <div class="technique-controls chips">
         <button type="button" class="sara-chip sel" data-technique-target-save="all" aria-pressed="true">Все</button>
         <button type="button" class="sara-chip" data-technique-target-save="constitution" aria-pressed="false">Телосложение</button><button type="button" class="sara-chip" data-technique-target-save="wisdom" aria-pressed="false">Мудрость</button><button type="button" class="sara-chip" data-technique-target-save="strength" aria-pressed="false">Сила</button>
       </div>
     </section>
-    <section class="sara-technique-catalog" data-technique-catalog-controls hidden>
-      <input type="search" data-technique-view="searchQuery" value="" placeholder="Поиск по названию или описанию" aria-label="Поиск техник">
-      <div class="technique-controls chips">
-        <button type="button" class="sara-chip sel" data-technique-filter="all" aria-pressed="true">Все</button><button type="button" class="sara-chip" data-technique-filter="selected" aria-pressed="false">Выбраны</button><button type="button" class="sara-chip" data-technique-filter="available" aria-pressed="false">Доступны сейчас</button>
-        <button type="button" class="sara-chip sel" data-technique-level="all" aria-pressed="true">Все 45</button><button type="button" class="sara-chip" data-technique-level="le13" aria-pressed="false">До 13 ур. (41)</button><button type="button" class="sara-chip" data-technique-level="ge18" aria-pressed="false">С 18 ур. (4)</button>
-      </div>
-      <details class="fold technique-card__status"><summary>О каталоге</summary>
-        <p>Зафиксированная версия: laserllama-alternate-monk-open-hand-snapshot-2026-10-29; авторская пометка последнего найденного анонса — v3.1.1, версия страницы отдельно не подтверждена.</p>
-        <p><a href="https://www.gmbinder.com/share/-MhGHvc1sNLoUrISINrV" target="_blank" rel="noopener noreferrer">Основной каталог</a> · <a href="https://www.gmbinder.com/share/-MyVERQKKbawlJLVjpyo" target="_blank" rel="noopener noreferrer">Дополнение</a>.</p>
-        <p>Каталог 45 техник. Записи старших уровней доступны для чтения, но не применения.</p>
-      </details>
-    </section>
-    <section class="sara-technique-preparation" data-technique-preparation-controls hidden>
-    <div class="row">
-      <div class="cntbox"><span>Обычные техники</span><b>7 / 8</b></div>
-      
-      <button type="button" class="" data-technique-edit disabled>Нет права на замену</button>
-    </div>
-    <div class="tbanner sara-status" role="status"><b>Повышение до 13 уровня не оформлено.</b> Правило: новых обычных слотов 1, дополнительных замен не больше 1, подклассовые слоты не меняются. Новые техники 13 уровня: Доспех аскета, Мистическая целостность, Язык солнца и луны, Изгоняющий удар, Призыв прошлой жизни, Отсекающий удар.</div>
-    <p class="technique-card__status" role="status">Запись права на оформление 13 уровня отсутствует. Приложение не создаёт её автоматически.</p>
     
     
-    
-    
-    
-    </section>
-    
-    
-    <div class="technique-groups" data-technique-list><section class="technique-group" data-technique-group="hit">
-            <h2>После попадания</h2>
-            
-    <article class="technique-card technique-card--row technique-card--selected tcard mine" data-technique-card
+    <nav class="tx-jump" aria-label="Перейти к разделу"><a href="#tx-group-hit">После попадания <b>4</b></a><a href="#tx-group-reaction">Реакции <b>2</b></a><a href="#tx-group-bonus">Бонусное действие <b>1</b></a><a href="#tx-group-action">Действие <b>1</b></a><a href="#tx-group-other">Броски и пассивные <b>2</b></a></nav>
+      <div class="tx-groups" data-technique-list><section class="tx-group" id="tx-group-hit" data-technique-group="hit">
+          <header class="tx-group__head"><h2>После попадания</h2><span>4</span></header>
+          <div class="tx-grid">
+    <article class="tx-card is-selected" data-technique-card
       data-technique-id="ll-monk:crippling-strike" data-available="true"
       data-effective="true" data-source="core"
       data-target-save="constitution" data-level="2"
-      data-type="active" data-selected="true">
-      <button type="button" class="technique-row__toggle r" data-technique-toggle="ll-monk:crippling-strike"
-        aria-expanded="false" aria-controls="technique-details-ll-monk:crippling-strike">
-        <span class="tt">
-          <span class="technique-row__title">Калечащий удар</span>
-          <span class="technique-card__badge">Активация: После попадания</span>
-        </span>
-        <span class="sub technique-card__meta">
-          <span class="technique-card__badge">Стоимость: 1 ци</span>
-          <span class="technique-card__badge technique-card__badge--save">Спасбросок цели: Телосложение · СЛ 19</span>
-        </span>
-        <span class="sum technique-row__essence">После попадания цель совершает спасбросок Телосложения; при провале выберите ослепление, глухоту или невозмож…</span>
-      </button>
-      <div id="technique-details-ll-monk:crippling-strike" class="technique-row__details det" hidden>
-        <p class="technique-card__description">После попадания цель совершает спасбросок Телосложения; при провале выберите ослепление, глухоту или невозможность говорить до начала вашего следующего хода. Ограничение речи не запрещает все заклинания.</p>
-        <p class="technique-card__description">Когда: Попадание рукопашной атакой Martial Arts</p>
-        <p class="technique-card__status">В бою: после попадания, на панели удара</p>
+      data-type="active" data-activation-group="hit"
+      data-selected="true">
+      <span class="tx-card__icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 11V7a1.5 1.5 0 0 1 3 0v3m0-2a1.5 1.5 0 0 1 3 0v2m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2-3a1.6 1.6 0 0 1 2.6-1.8L7 14"/></svg></span>
+      <h3 class="tx-card__title">Калечащий удар</h3>
+      <div class="tx-card__badges"><span class="tx-badge tx-badge--act">Активация: После попадания</span><span class="tx-badge">Стоимость: 1 ци</span><span class="tx-badge tx-badge--save">Спасбросок цели: Телосложение · СЛ 19</span></div>
+      <p class="tx-card__meta"><strong>Когда:</strong> Попадание рукопашной атакой Martial Arts</p>
+      <p class="tx-card__summary">После попадания цель совершает спасбросок Телосложения; при провале выберите ослепление, глухоту или невозмож…</p>
+      <div class="tx-card__foot">
+        <span class="tx-card__hint">В бою: после попадания, на панели удара</span>
+        <button type="button" class="tx-card__toggle" data-technique-toggle="ll-monk:crippling-strike"
+          aria-expanded="false" aria-controls="technique-details-mine-ll-monk:crippling-strike">Подробнее</button>
+      </div>
+      <div id="technique-details-mine-ll-monk:crippling-strike" class="tx-card__more" hidden>
+        <p class="tx-card__text">После попадания цель совершает спасбросок Телосложения; при провале выберите ослепление, глухоту или невозможность говорить до начала вашего следующего хода. Ограничение речи не запрещает все заклинания.</p>
         
       </div>
     </article>
-    <article class="technique-card technique-card--row technique-card--selected tcard mine" data-technique-card
+    <article class="tx-card is-selected" data-technique-card
       data-technique-id="ll-monk:empowered-strike" data-available="true"
       data-effective="true" data-source="core"
       data-target-save="strength" data-level="2"
-      data-type="active" data-selected="true">
-      <button type="button" class="technique-row__toggle r" data-technique-toggle="ll-monk:empowered-strike"
-        aria-expanded="false" aria-controls="technique-details-ll-monk:empowered-strike">
-        <span class="tt">
-          <span class="technique-row__title">Мощный удар</span>
-          <span class="technique-card__badge">Активация: После попадания</span>
-        </span>
-        <span class="sub technique-card__meta">
-          <span class="technique-card__badge">Стоимость: 1 ци</span>
-          <span class="technique-card__badge technique-card__badge--save">Спасбросок цели: Сила · СЛ 19</span>
-        </span>
-        <span class="sum technique-row__essence">Цель совершает спасбросок Силы; при провале отталкивается по прямой от монаха на 5 × модификатор Мудрости фут…</span>
-      </button>
-      <div id="technique-details-ll-monk:empowered-strike" class="technique-row__details det" hidden>
-        <p class="technique-card__description">Цель совершает спасбросок Силы; при провале отталкивается по прямой от монаха на 5 × модификатор Мудрости футов и падает ничком. Цель как минимум на один размер больше совершает спасбросок с преимуществом.</p>
-        <p class="technique-card__description">Когда: Попадание рукопашной атакой Martial Arts</p>
-        <p class="technique-card__status">В бою: после попадания, на панели удара</p>
+      data-type="active" data-activation-group="hit"
+      data-selected="true">
+      <span class="tx-card__icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 11V7a1.5 1.5 0 0 1 3 0v3m0-2a1.5 1.5 0 0 1 3 0v2m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2-3a1.6 1.6 0 0 1 2.6-1.8L7 14"/></svg></span>
+      <h3 class="tx-card__title">Мощный удар</h3>
+      <div class="tx-card__badges"><span class="tx-badge tx-badge--act">Активация: После попадания</span><span class="tx-badge">Стоимость: 1 ци</span><span class="tx-badge tx-badge--save">Спасбросок цели: Сила · СЛ 19</span></div>
+      <p class="tx-card__meta"><strong>Когда:</strong> Попадание рукопашной атакой Martial Arts</p>
+      <p class="tx-card__summary">Цель совершает спасбросок Силы; при провале отталкивается по прямой от монаха на 5 × модификатор Мудрости фут…</p>
+      <div class="tx-card__foot">
+        <span class="tx-card__hint">В бою: после попадания, на панели удара</span>
+        <button type="button" class="tx-card__toggle" data-technique-toggle="ll-monk:empowered-strike"
+          aria-expanded="false" aria-controls="technique-details-mine-ll-monk:empowered-strike">Подробнее</button>
+      </div>
+      <div id="technique-details-mine-ll-monk:empowered-strike" class="tx-card__more" hidden>
+        <p class="tx-card__text">Цель совершает спасбросок Силы; при провале отталкивается по прямой от монаха на 5 × модификатор Мудрости футов и падает ничком. Цель как минимум на один размер больше совершает спасбросок с преимуществом.</p>
         
       </div>
     </article>
-    <article class="technique-card technique-card--row technique-card--selected tcard mine" data-technique-card
+    <article class="tx-card is-selected" data-technique-card
       data-technique-id="ll-monk:slowing-strike" data-available="true"
       data-effective="true" data-source="core"
       data-target-save="wisdom" data-level="5"
-      data-type="active" data-selected="true">
-      <button type="button" class="technique-row__toggle r" data-technique-toggle="ll-monk:slowing-strike"
-        aria-expanded="false" aria-controls="technique-details-ll-monk:slowing-strike">
-        <span class="tt">
-          <span class="technique-row__title">Замедляющий удар</span>
-          <span class="technique-card__badge">Активация: После попадания</span>
-        </span>
-        <span class="sub technique-card__meta">
-          <span class="technique-card__badge">Стоимость: 1 ци</span>
-          <span class="technique-card__badge technique-card__badge--save">Спасбросок цели: Мудрость · СЛ 19</span>
-        </span>
-        <span class="sum technique-row__essence">Цель совершает спасбросок Мудрости; при провале на неё действует Slow 2014 до начала вашего следующего хода б…</span>
-      </button>
-      <div id="technique-details-ll-monk:slowing-strike" class="technique-row__details det" hidden>
-        <p class="technique-card__description">Цель совершает спасбросок Мудрости; при провале на неё действует Slow 2014 до начала вашего следующего хода без концентрации: половина скорости, −2 КД и спасброскам Ловкости, нет реакций, ограничение действия/бонусного действия, не более одной атаки за ход; заклинание с временем 1 действие задерживается при d20 ниже 11. Прочие условия отслеживаются вручную.</p>
-        <p class="technique-card__description">Когда: Попадание рукопашной атакой Martial Arts</p>
-        <p class="technique-card__status">В бою: после попадания, на панели удара</p>
+      data-type="active" data-activation-group="hit"
+      data-selected="true">
+      <span class="tx-card__icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 11V7a1.5 1.5 0 0 1 3 0v3m0-2a1.5 1.5 0 0 1 3 0v2m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2-3a1.6 1.6 0 0 1 2.6-1.8L7 14"/></svg></span>
+      <h3 class="tx-card__title">Замедляющий удар</h3>
+      <div class="tx-card__badges"><span class="tx-badge tx-badge--act">Активация: После попадания</span><span class="tx-badge">Стоимость: 1 ци</span><span class="tx-badge tx-badge--save">Спасбросок цели: Мудрость · СЛ 19</span></div>
+      <p class="tx-card__meta"><strong>Когда:</strong> Попадание рукопашной атакой Martial Arts</p>
+      <p class="tx-card__summary">Цель совершает спасбросок Мудрости; при провале на неё действует Slow 2014 до начала вашего следующего хода б…</p>
+      <div class="tx-card__foot">
+        <span class="tx-card__hint">В бою: после попадания, на панели удара</span>
+        <button type="button" class="tx-card__toggle" data-technique-toggle="ll-monk:slowing-strike"
+          aria-expanded="false" aria-controls="technique-details-mine-ll-monk:slowing-strike">Подробнее</button>
+      </div>
+      <div id="technique-details-mine-ll-monk:slowing-strike" class="tx-card__more" hidden>
+        <p class="tx-card__text">Цель совершает спасбросок Мудрости; при провале на неё действует Slow 2014 до начала вашего следующего хода без концентрации: половина скорости, −2 КД и спасброскам Ловкости, нет реакций, ограничение действия/бонусного действия, не более одной атаки за ход; заклинание с временем 1 действие задерживается при d20 ниже 11. Прочие условия отслеживаются вручную.</p>
         
       </div>
     </article>
-    <article class="technique-card technique-card--row technique-card--selected tcard mine" data-technique-card
+    <article class="tx-card is-selected" data-technique-card
       data-technique-id="ll-monk:stunning-strike" data-available="true"
       data-effective="true" data-source="core"
       data-target-save="constitution" data-level="5"
-      data-type="active" data-selected="true">
-      <button type="button" class="technique-row__toggle r" data-technique-toggle="ll-monk:stunning-strike"
-        aria-expanded="false" aria-controls="technique-details-ll-monk:stunning-strike">
-        <span class="tt">
-          <span class="technique-row__title">Ошеломляющий удар</span>
-          <span class="technique-card__badge">Активация: После попадания</span>
-        </span>
-        <span class="sub technique-card__meta">
-          <span class="technique-card__badge">Стоимость: 1 ци</span>
-          <span class="technique-card__badge technique-card__badge--save">Спасбросок цели: Телосложение · СЛ 19</span>
-        </span>
-        <span class="sum technique-row__essence">Цель совершает спасбросок Телосложения; при провале становится Stunned до начала вашего следующего хода.</span>
-      </button>
-      <div id="technique-details-ll-monk:stunning-strike" class="technique-row__details det" hidden>
-        <p class="technique-card__description">Цель совершает спасбросок Телосложения; при провале становится Stunned до начала вашего следующего хода.</p>
-        <p class="technique-card__description">Когда: Попадание рукопашной атакой Martial Arts</p>
-        <p class="technique-card__status">В бою: после попадания, на панели удара</p>
+      data-type="active" data-activation-group="hit"
+      data-selected="true">
+      <span class="tx-card__icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 11V7a1.5 1.5 0 0 1 3 0v3m0-2a1.5 1.5 0 0 1 3 0v2m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2-3a1.6 1.6 0 0 1 2.6-1.8L7 14"/></svg></span>
+      <h3 class="tx-card__title">Ошеломляющий удар</h3>
+      <div class="tx-card__badges"><span class="tx-badge tx-badge--act">Активация: После попадания</span><span class="tx-badge">Стоимость: 1 ци</span><span class="tx-badge tx-badge--save">Спасбросок цели: Телосложение · СЛ 19</span></div>
+      <p class="tx-card__meta"><strong>Когда:</strong> Попадание рукопашной атакой Martial Arts</p>
+      <p class="tx-card__summary">Цель совершает спасбросок Телосложения; при провале становится Stunned до начала вашего следующего хода.</p>
+      <div class="tx-card__foot">
+        <span class="tx-card__hint">В бою: после попадания, на панели удара</span>
+        <button type="button" class="tx-card__toggle" data-technique-toggle="ll-monk:stunning-strike"
+          aria-expanded="false" aria-controls="technique-details-mine-ll-monk:stunning-strike">Подробнее</button>
+      </div>
+      <div id="technique-details-mine-ll-monk:stunning-strike" class="tx-card__more" hidden>
+        <p class="tx-card__text">Цель совершает спасбросок Телосложения; при провале становится Stunned до начала вашего следующего хода.</p>
         
       </div>
-    </article>
-          </section><section class="technique-group" data-technique-group="reaction">
-            <h2>Реакции</h2>
-            
-    <article class="technique-card technique-card--row technique-card--selected tcard mine" data-technique-card
+    </article></div>
+        </section><section class="tx-group" id="tx-group-reaction" data-technique-group="reaction">
+          <header class="tx-group__head"><h2>Реакции</h2><span>2</span></header>
+          <div class="tx-grid">
+    <article class="tx-card is-selected" data-technique-card
       data-technique-id="ll-monk:deflect-strike" data-available="true"
       data-effective="true" data-source="core"
       data-target-save="none" data-level="2"
-      data-type="active" data-selected="true">
-      <button type="button" class="technique-row__toggle r" data-technique-toggle="ll-monk:deflect-strike"
-        aria-expanded="false" aria-controls="technique-details-ll-monk:deflect-strike">
-        <span class="tt">
-          <span class="technique-row__title">Отражение удара</span>
-          <span class="technique-card__badge">Активация: Реакция</span>
-        </span>
-        <span class="sub technique-card__meta">
-          <span class="technique-card__badge">Стоимость: 1 ци</span>
-          
-        </span>
-        <span class="sum technique-row__essence">Реакцией уменьшите урон на уровень монаха + результат кости Martial Arts + модификатор Ловкости.</span>
-      </button>
-      <div id="technique-details-ll-monk:deflect-strike" class="technique-row__details det" hidden>
-        <p class="technique-card__description">Реакцией уменьшите урон на уровень монаха + результат кости Martial Arts + модификатор Ловкости. С 11-го уровня можно применить к любой рукопашной атаке, включая заклинание. Если урон уменьшен до 0, можно тем же действием реакции совершить безоружный удар.</p>
-        <p class="technique-card__description">Когда: Получен урон от попадания оружием ближнего боя</p>
-        <p class="technique-card__status">В бою: в разделе «По мне атакуют»</p>
+      data-type="active" data-activation-group="reaction"
+      data-selected="true">
+      <span class="tx-card__icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span>
+      <h3 class="tx-card__title">Отражение удара</h3>
+      <div class="tx-card__badges"><span class="tx-badge tx-badge--act">Активация: Реакция</span><span class="tx-badge">Стоимость: 1 ци</span></div>
+      <p class="tx-card__meta"><strong>Когда:</strong> Получен урон от попадания оружием ближнего боя</p>
+      <p class="tx-card__summary">Реакцией уменьшите урон на уровень монаха + результат кости Martial Arts + модификатор Ловкости.</p>
+      <div class="tx-card__foot">
+        <span class="tx-card__hint">В бою: в разделе «По мне атакуют»</span>
+        <button type="button" class="tx-card__toggle" data-technique-toggle="ll-monk:deflect-strike"
+          aria-expanded="false" aria-controls="technique-details-mine-ll-monk:deflect-strike">Подробнее</button>
+      </div>
+      <div id="technique-details-mine-ll-monk:deflect-strike" class="tx-card__more" hidden>
+        <p class="tx-card__text">Реакцией уменьшите урон на уровень монаха + результат кости Martial Arts + модификатор Ловкости. С 11-го уровня можно применить к любой рукопашной атаке, включая заклинание. Если урон уменьшен до 0, можно тем же действием реакции совершить безоружный удар.</p>
         
       </div>
     </article>
-    <article class="technique-card technique-card--row technique-card--selected tcard mine" data-technique-card
+    <article class="tx-card is-selected" data-technique-card
       data-technique-id="ll-monk:deflect-missile" data-available="true"
       data-effective="true" data-source="core"
       data-target-save="none" data-level="5"
-      data-type="active" data-selected="true">
-      <button type="button" class="technique-row__toggle r" data-technique-toggle="ll-monk:deflect-missile"
-        aria-expanded="false" aria-controls="technique-details-ll-monk:deflect-missile">
-        <span class="tt">
-          <span class="technique-row__title">Отражение снарядов</span>
-          <span class="technique-card__badge">Активация: Реакция</span>
-        </span>
-        <span class="sub technique-card__meta">
-          <span class="technique-card__badge">Стоимость: Без затрат ци / 1 ци</span>
-          
-        </span>
-        <span class="sum technique-row__essence">Реакцией уменьшите урон на уровень монаха + кость Martial Arts + модификатор Ловкости.</span>
-      </button>
-      <div id="technique-details-ll-monk:deflect-missile" class="technique-row__details det" hidden>
-        <p class="technique-card__description">Реакцией уменьшите урон на уровень монаха + кость Martial Arts + модификатор Ловкости. С 11-го уровня режим для иной дальнобойной атаки стоит 1 Ki. Поймать снаряд можно при снижении урона до 0 и свободной руке, если это физический снаряд. Возврат пойманного снаряда стоит 1 Ki в рамках той же реакции, дальность 20/60, атака считается Martial и требует владения. Лучи автоматически не ловятся; не поддержанная комбинация со spell-deflect блокируется явно.</p>
-        <p class="technique-card__description">Когда: Попадание видимой дальнобойной атакой оружием</p>
-        <p class="technique-card__status">В бою: в разделе «По мне атакуют»</p>
+      data-type="active" data-activation-group="reaction"
+      data-selected="true">
+      <span class="tx-card__icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg></span>
+      <h3 class="tx-card__title">Отражение снарядов</h3>
+      <div class="tx-card__badges"><span class="tx-badge tx-badge--act">Активация: Реакция</span><span class="tx-badge">Стоимость: Без затрат ци / 1 ци</span></div>
+      <p class="tx-card__meta"><strong>Когда:</strong> Попадание видимой дальнобойной атакой оружием</p>
+      <p class="tx-card__summary">Реакцией уменьшите урон на уровень монаха + кость Martial Arts + модификатор Ловкости.</p>
+      <div class="tx-card__foot">
+        <span class="tx-card__hint">В бою: в разделе «По мне атакуют»</span>
+        <button type="button" class="tx-card__toggle" data-technique-toggle="ll-monk:deflect-missile"
+          aria-expanded="false" aria-controls="technique-details-mine-ll-monk:deflect-missile">Подробнее</button>
+      </div>
+      <div id="technique-details-mine-ll-monk:deflect-missile" class="tx-card__more" hidden>
+        <p class="tx-card__text">Реакцией уменьшите урон на уровень монаха + кость Martial Arts + модификатор Ловкости. С 11-го уровня режим для иной дальнобойной атаки стоит 1 Ki. Поймать снаряд можно при снижении урона до 0 и свободной руке, если это физический снаряд. Возврат пойманного снаряда стоит 1 Ki в рамках той же реакции, дальность 20/60, атака считается Martial и требует владения. Лучи автоматически не ловятся; не поддержанная комбинация со spell-deflect блокируется явно.</p>
         
       </div>
-    </article>
-          </section><section class="technique-group" data-technique-group="bonus">
-            <h2>Бонусное действие</h2>
-            
-    <article class="technique-card technique-card--row technique-card--selected tcard mine" data-technique-card
+    </article></div>
+        </section><section class="tx-group" id="tx-group-bonus" data-technique-group="bonus">
+          <header class="tx-group__head"><h2>Бонусное действие</h2><span>1</span></header>
+          <div class="tx-grid">
+    <article class="tx-card is-selected" data-technique-card
       data-technique-id="ll-monk:step-of-the-wind" data-available="true"
       data-effective="true" data-source="core"
       data-target-save="none" data-level="2"
-      data-type="active" data-selected="true">
-      <button type="button" class="technique-row__toggle r" data-technique-toggle="ll-monk:step-of-the-wind"
-        aria-expanded="false" aria-controls="technique-details-ll-monk:step-of-the-wind">
-        <span class="tt">
-          <span class="technique-row__title">Шаг ветра</span>
-          <span class="technique-card__badge">Активация: Бонусное действие</span>
-        </span>
-        <span class="sub technique-card__meta">
-          <span class="technique-card__badge">Стоимость: Без затрат ци</span>
-          
-        </span>
-        <span class="sum technique-row__essence">Бонусным действием совершите Рывок или Отход; длина прыжка удваивается до конца текущего хода.</span>
-      </button>
-      <div id="technique-details-ll-monk:step-of-the-wind" class="technique-row__details det" hidden>
-        <p class="technique-card__description">Бонусным действием совершите Рывок или Отход; длина прыжка удваивается до конца текущего хода.</p>
-        <p class="technique-card__description">Когда: Явное применение</p>
-        <p class="technique-card__status">В бою: в разделе «Бонусное действие»</p>
+      data-type="active" data-activation-group="bonus"
+      data-selected="true">
+      <span class="tx-card__icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg></span>
+      <h3 class="tx-card__title">Шаг ветра</h3>
+      <div class="tx-card__badges"><span class="tx-badge tx-badge--act">Активация: Бонусное действие</span><span class="tx-badge">Стоимость: Без затрат ци</span></div>
+      <p class="tx-card__meta"><strong>Когда:</strong> Явное применение</p>
+      <p class="tx-card__summary">Бонусным действием совершите Рывок или Отход; длина прыжка удваивается до конца текущего хода.</p>
+      <div class="tx-card__foot">
+        <span class="tx-card__hint">В бою: в разделе «Бонусное действие»</span>
+        <button type="button" class="tx-card__toggle" data-technique-toggle="ll-monk:step-of-the-wind"
+          aria-expanded="false" aria-controls="technique-details-mine-ll-monk:step-of-the-wind">Подробнее</button>
+      </div>
+      <div id="technique-details-mine-ll-monk:step-of-the-wind" class="tx-card__more" hidden>
+        <p class="tx-card__text">Бонусным действием совершите Рывок или Отход; длина прыжка удваивается до конца текущего хода.</p>
         
       </div>
-    </article>
-          </section><section class="technique-group" data-technique-group="action">
-            <h2>Действие</h2>
-            
-    <article class="technique-card technique-card--row technique-card--selected tcard mine" data-technique-card
+    </article></div>
+        </section><section class="tx-group" id="tx-group-action" data-technique-group="action">
+          <header class="tx-group__head"><h2>Действие</h2><span>1</span></header>
+          <div class="tx-grid">
+    <article class="tx-card is-selected" data-technique-card
       data-technique-id="ll-monk:mystic-regeneration" data-available="true"
       data-effective="true" data-source="core"
       data-target-save="none" data-level="2"
-      data-type="active" data-selected="true">
-      <button type="button" class="technique-row__toggle r" data-technique-toggle="ll-monk:mystic-regeneration"
-        aria-expanded="false" aria-controls="technique-details-ll-monk:mystic-regeneration">
-        <span class="tt">
-          <span class="technique-row__title">Мистическая регенерация</span>
-          <span class="technique-card__badge">Активация: Действие</span>
-        </span>
-        <span class="sub technique-card__meta">
-          <span class="technique-card__badge">Стоимость: 2 ци</span>
-          
-        </span>
-        <span class="sum technique-row__essence">Потратьте действие и 2 Ki, бросьте кость Martial Arts физически и восстановите число хитов, равное результату…</span>
-      </button>
-      <div id="technique-details-ll-monk:mystic-regeneration" class="technique-row__details det" hidden>
-        <p class="technique-card__description">Потратьте действие и 2 Ki, бросьте кость Martial Arts физически и восстановите число хитов, равное результату + модификатор Мудрости, не выше максимума. Приложение не бросает кость автоматически.</p>
-        <p class="technique-card__description">Когда: Явное применение; физический бросок кости Martial Arts</p>
-        <p class="technique-card__status">В бою: в разделе «Другое действие»</p>
+      data-type="active" data-activation-group="action"
+      data-selected="true">
+      <span class="tx-card__icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g transform="scale(.046875)" fill="currentColor" stroke="none"><path d="M19.75 14.438c59.538 112.29 142.51 202.35 232.28 292.718l3.626 3.75.063-.062c21.827 21.93 44.04 43.923 66.405 66.25-18.856 14.813-38.974 28.2-59.938 40.312l28.532 28.53 68.717-68.717c42.337 27.636 76.286 63.646 104.094 105.81l28.064-28.06c-42.47-27.493-79.74-60.206-106.03-103.876l68.936-68.938-28.53-28.53c-11.115 21.853-24.413 42.015-39.47 60.593-43.852-43.8-86.462-85.842-130.125-125.47-.224-.203-.432-.422-.656-.625C183.624 122.75 108.515 63.91 19.75 14.437zm471.875 0c-83.038 46.28-154.122 100.78-221.97 161.156l22.814 21.562 56.81-56.812 13.22 13.187-56.438 56.44 24.594 23.186c61.802-66.92 117.6-136.92 160.97-218.72zm-329.53 125.906l200.56 200.53c-4.36 4.443-8.84 8.793-13.405 13.032L148.875 153.53l13.22-13.186zm-76.69 113.28l-28.5 28.532 68.907 68.906c-26.29 43.673-63.53 76.414-106 103.907l28.063 28.06c27.807-42.164 61.758-78.174 104.094-105.81l68.718 68.717 28.53-28.53c-20.962-12.113-41.08-25.5-59.937-40.313 17.865-17.83 35.61-35.433 53.157-52.97l-24.843-25.655-55.47 55.467c-4.565-4.238-9.014-8.62-13.374-13.062l55.844-55.844-24.53-25.374c-18.28 17.856-36.602 36.06-55.158 54.594-15.068-18.587-28.38-38.758-39.5-60.625z"/></g></svg></span>
+      <h3 class="tx-card__title">Мистическая регенерация</h3>
+      <div class="tx-card__badges"><span class="tx-badge tx-badge--act">Активация: Действие</span><span class="tx-badge">Стоимость: 2 ци</span></div>
+      <p class="tx-card__meta"><strong>Когда:</strong> Явное применение; физический бросок кости Martial Arts</p>
+      <p class="tx-card__summary">Потратьте действие и 2 Ki, бросьте кость Martial Arts физически и восстановите число хитов, равное результату…</p>
+      <div class="tx-card__foot">
+        <span class="tx-card__hint">В бою: в разделе «Другое действие»</span>
+        <button type="button" class="tx-card__toggle" data-technique-toggle="ll-monk:mystic-regeneration"
+          aria-expanded="false" aria-controls="technique-details-mine-ll-monk:mystic-regeneration">Подробнее</button>
+      </div>
+      <div id="technique-details-mine-ll-monk:mystic-regeneration" class="tx-card__more" hidden>
+        <p class="tx-card__text">Потратьте действие и 2 Ki, бросьте кость Martial Arts физически и восстановите число хитов, равное результату + модификатор Мудрости, не выше максимума. Приложение не бросает кость автоматически.</p>
         
       </div>
-    </article>
-          </section><section class="technique-group" data-technique-group="other">
-            <h2>Броски и пассивные</h2>
-            
-    <article class="technique-card technique-card--row technique-card--selected tcard mine" data-technique-card
+    </article></div>
+        </section><section class="tx-group" id="tx-group-other" data-technique-group="other">
+          <header class="tx-group__head"><h2>Броски и пассивные</h2><span>2</span></header>
+          <div class="tx-grid">
+    <article class="tx-card is-selected" data-technique-card
       data-technique-id="ll-monk:indomitable-spirit" data-available="true"
       data-effective="true" data-source="core"
       data-target-save="none" data-level="9"
-      data-type="active" data-selected="true">
-      <button type="button" class="technique-row__toggle r" data-technique-toggle="ll-monk:indomitable-spirit"
-        aria-expanded="false" aria-controls="technique-details-ll-monk:indomitable-spirit">
-        <span class="tt">
-          <span class="technique-row__title">Несокрушимый дух</span>
-          <span class="technique-card__badge">Активация: После броска</span>
-        </span>
-        <span class="sub technique-card__meta">
-          <span class="technique-card__badge">Стоимость: 1 ци</span>
-          
-        </span>
-        <span class="sum technique-row__essence">Потратьте 1 Ki и добавьте модификатор Мудрости к проверке Атлетики.</span>
-      </button>
-      <div id="technique-details-ll-monk:indomitable-spirit" class="technique-row__details det" hidden>
-        <p class="technique-card__description">Потратьте 1 Ki и добавьте модификатор Мудрости к проверке Атлетики. Не является Strike.</p>
-        <p class="technique-card__description">Когда: После проверки Атлетики до определения успеха</p>
-        <p class="technique-card__status">Доступна только как продолжение подходящего физического броска.</p>
+      data-type="active" data-activation-group="other"
+      data-selected="true">
+      <span class="tx-card__icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></svg></span>
+      <h3 class="tx-card__title">Несокрушимый дух</h3>
+      <div class="tx-card__badges"><span class="tx-badge tx-badge--act">Активация: После броска</span><span class="tx-badge">Стоимость: 1 ци</span></div>
+      <p class="tx-card__meta"><strong>Когда:</strong> После проверки Атлетики до определения успеха</p>
+      <p class="tx-card__summary">Потратьте 1 Ki и добавьте модификатор Мудрости к проверке Атлетики.</p>
+      <div class="tx-card__foot">
+        <span class="tx-card__hint">Доступна только как продолжение подходящего физического броска.</span>
+        <button type="button" class="tx-card__toggle" data-technique-toggle="ll-monk:indomitable-spirit"
+          aria-expanded="false" aria-controls="technique-details-mine-ll-monk:indomitable-spirit">Подробнее</button>
+      </div>
+      <div id="technique-details-mine-ll-monk:indomitable-spirit" class="tx-card__more" hidden>
+        <p class="tx-card__text">Потратьте 1 Ki и добавьте модификатор Мудрости к проверке Атлетики. Не является Strike.</p>
         
       </div>
     </article>
-    <article class="technique-card technique-card--row technique-card--selected tcard mine" data-technique-card
+    <article class="tx-card is-selected" data-technique-card
       data-technique-id="ll-monk:mantle-of-courtesy" data-available="true"
       data-effective="true" data-source="core"
       data-target-save="none" data-level="9"
-      data-type="passive" data-selected="true">
-      <button type="button" class="technique-row__toggle r" data-technique-toggle="ll-monk:mantle-of-courtesy"
-        aria-expanded="false" aria-controls="technique-details-ll-monk:mantle-of-courtesy">
-        <span class="tt">
-          <span class="technique-row__title">Мантия учтивости</span>
-          <span class="technique-card__badge">Активация: Пассивная способность</span>
-        </span>
-        <span class="sub technique-card__meta">
-          <span class="technique-card__badge">Стоимость: 1 Ци при применении</span>
-          
-        </span>
-        <span class="sum technique-row__essence">Получите владение Убеждением и можете использовать Мудрость вместо Харизмы.</span>
-      </button>
-      <div id="technique-details-ll-monk:mantle-of-courtesy" class="technique-row__details det" hidden>
-        <p class="technique-card__description">Получите владение Убеждением и можете использовать Мудрость вместо Харизмы. После броска можно потратить 1 Ki и заменить d20 на уровень монаха; итог не становится автоматическим успехом.</p>
-        <p class="technique-card__description">Когда: Проверка Убеждения</p>
-        <p class="technique-card__status">Доступна только как продолжение подходящего физического броска.</p>
+      data-type="passive" data-activation-group="other"
+      data-selected="true">
+      <span class="tx-card__icon" aria-hidden="true"><svg class="i i--md" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span>
+      <h3 class="tx-card__title">Мантия учтивости</h3>
+      <div class="tx-card__badges"><span class="tx-badge tx-badge--act">Активация: Пассивная способность</span><span class="tx-badge">Стоимость: 1 Ци при применении</span></div>
+      <p class="tx-card__meta"><strong>Когда:</strong> Проверка Убеждения</p>
+      <p class="tx-card__summary">Получите владение Убеждением и можете использовать Мудрость вместо Харизмы.</p>
+      <div class="tx-card__foot">
+        <span class="tx-card__hint">Доступна только как продолжение подходящего физического броска.</span>
+        <button type="button" class="tx-card__toggle" data-technique-toggle="ll-monk:mantle-of-courtesy"
+          aria-expanded="false" aria-controls="technique-details-mine-ll-monk:mantle-of-courtesy">Подробнее</button>
+      </div>
+      <div id="technique-details-mine-ll-monk:mantle-of-courtesy" class="tx-card__more" hidden>
+        <p class="tx-card__text">Получите владение Убеждением и можете использовать Мудрость вместо Харизмы. После броска можно потратить 1 Ki и заменить d20 на уровень монаха; итог не становится автоматическим успехом.</p>
         
       </div>
-    </article>
-          </section></div>
+    </article></div>
+        </section></div>
     <p class="sara-empty-state" data-technique-empty hidden>Нет записей по текущему представлению. Проверьте подготовленные техники или фильтры.</p>
     <p class="technique-card__status" data-technique-editor-status role="status"></p>
     <p class="technique-card__status">Сияние божества: доступные заговоры — Указание, Свет, Починка, Сопротивление, Священное пламя, Уход за умирающим, Чудотворство, Погребальный звон, Слово сияния.</p>

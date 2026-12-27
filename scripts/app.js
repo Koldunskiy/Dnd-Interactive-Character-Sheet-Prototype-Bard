@@ -84,6 +84,7 @@ import {
 } from "./render/render-infusions.js";
 import {
   renderTechniquesPanel,
+  renderTechniqueBookPanel,
   clearTechniqueDrafts,
   hasChangedTechniqueDraft
 } from "./render/render-techniques.js";
@@ -969,6 +970,8 @@ function renderSaraTab(tabId, state, derived) {
     });
   } else if (tabId === "techniques") {
     renderTechniquesPanel(state);
+  } else if (tabId === "technique-book") {
+    renderTechniqueBookPanel(state);
   } else if (tabId === "inventory") {
     renderInventoryPanel(state);
   } else if (tabId === "lore") {
@@ -998,6 +1001,8 @@ function renderLegacyPanel(tabId, state, derived) {
     bindBattleConsole(document.getElementById("meleePanel") ?? document);
   } else if (tabId === "techniques") {
     renderTechniquesPanel(state);
+  } else if (tabId === "technique-book") {
+    renderTechniqueBookPanel(state);
   } else if (tabId === "spells") {
     renderSpells(document.getElementById("spellsPanel"), state, derived);
   } else if (tabId === "inventory") {

@@ -30,6 +30,7 @@ const EXPECTED_STATIC = {
   inventory: "Вещи",
   lore: "Лор",
   "spell-library": "Книга",
+  "technique-book": "Книга",
   infusions: "Инфузии",
 };
 
@@ -70,7 +71,7 @@ test("visible labels match index.html and the shell presentation, independent of
   for (const [characterId, descriptor] of Object.entries(CHARACTER_DESCRIPTORS)) {
     counts[characterId] = descriptor.tabs.length;
   }
-  assert.deepEqual(counts, { aurelia: 7, "sara-velaris": 6, "edvin-kholt": 8 });
+  assert.deepEqual(counts, { aurelia: 7, "sara-velaris": 7, "edvin-kholt": 8 });
   assert.ok(visibleLabels("sara-velaris").includes("Действия"));
   assert.ok(visibleLabels("aurelia").includes("Действия"));
   assert.ok(visibleLabels("edvin-kholt").includes("Действия"));
@@ -91,6 +92,8 @@ test("long spell tab titles stay in aria-label only", () => {
   assert.equal(ariaLabels.get("spells"), "Заклинания");
   assert.equal(staticLabels.get("spell-library"), "Книга");
   assert.equal(ariaLabels.get("spell-library"), "Библиотека заклинаний");
+  assert.equal(staticLabels.get("technique-book"), "Книга");
+  assert.equal(ariaLabels.get("technique-book"), "Книга техник");
 });
 
 test("navigation CSS keeps equal columns by tab count and clips instead of scrolling", () => {

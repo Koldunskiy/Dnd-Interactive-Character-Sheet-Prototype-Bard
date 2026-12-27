@@ -47,7 +47,8 @@ const portraitFiles = [
   "assets/chapters/melee.webp",
   "assets/chapters/sheet.webp",
   "assets/chapters/spells.webp",
-  "assets/chapters/techniques.webp"
+  "assets/chapters/techniques.webp",
+  "assets/chapters/technique-book.webp"
 ];
 
 const fontFiles = [

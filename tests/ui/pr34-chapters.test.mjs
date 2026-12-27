@@ -16,6 +16,7 @@ const CHAPTERS = [
   ["inventory", "Вещи", "inventory"],
   ["lore", "История и заметки", "lore"],
   ["spell-library", "Книга заклинаний", "library"],
+  ["technique-book", "Книга техник", "technique-book"],
   ["infusions", "Инфузии", "infusions"],
 ];
 
@@ -85,6 +86,7 @@ test("styles: panel headings that repeat the banner title are hidden", () => {
     "#techniquesPanel .sara-tab-heading > h2",
     "#spellsPanel .sara-tab-heading > h2",
     "#spellLibraryPanel .sara-tab-heading > h2",
+    "#techniqueBookPanel .sara-tab-heading > h2",
     "#inventoryPanel .sara-tab-heading > h2",
     "#lorePanel h2.sara-tab-heading",
   ]) {

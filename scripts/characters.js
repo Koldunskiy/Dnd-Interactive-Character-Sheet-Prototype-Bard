@@ -38,7 +38,7 @@ export const CHARACTER_DESCRIPTORS = Object.freeze({
       spellLibrary: false,
       infusions: false
     }),
-    tabs: Object.freeze(["profile", "sheet", "melee", "techniques", "inventory", "lore"])
+    tabs: Object.freeze(["profile", "sheet", "melee", "techniques", "inventory", "lore", "technique-book"])
   }),
   "edvin-kholt": Object.freeze({
     id: "edvin-kholt",
@@ -71,11 +71,13 @@ export const TAB_CATALOG = Object.freeze([
   "inventory",
   "lore",
   "spell-library",
+  "technique-book",
   "infusions",
 ]);
 
 const TAB_REQUIRED_CAPABILITY = Object.freeze({
   techniques: "techniques",
+  "technique-book": "techniques",
   spells: "spells",
   "spell-library": "spellLibrary",
   infusions: "infusions",

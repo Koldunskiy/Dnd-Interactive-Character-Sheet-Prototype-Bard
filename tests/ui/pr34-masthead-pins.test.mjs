@@ -34,7 +34,7 @@ test("PR34-MAST: masthead block in the V12 sheet", () => {
   assert.match(block, /var\(--mast-art, radial-gradient/);
   for (const [panel, file] of [
     ["sheet", "sheet"], ["melee", "melee"], ["techniques", "techniques"], ["spells", "spells"],
-    ["inventory", "inventory"], ["lore", "lore"], ["spell-library", "library"], ["infusions", "infusions"],
+    ["inventory", "inventory"], ["lore", "lore"], ["spell-library", "library"], ["technique-book", "technique-book"], ["infusions", "infusions"],
   ]) {
     assert.ok(block.includes(`${PFX} .topbar[data-chapter="${panel}"] { --mast-art: url("../assets/chapters/${file}.webp"); }`), panel);
   }

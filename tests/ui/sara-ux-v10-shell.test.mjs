@@ -16,7 +16,7 @@ test("Sara UX v10 shell class, tabs, and stylesheet links", async () => {
 
   assert.deepEqual(
     CHARACTER_DESCRIPTORS["sara-velaris"].tabs,
-    ["profile", "sheet", "melee", "techniques", "inventory", "lore"],
+    ["profile", "sheet", "melee", "techniques", "inventory", "lore", "technique-book"],
   );
   assert.deepEqual(CHARACTER_DESCRIPTORS.aurelia.tabs, [
     "profile", "sheet", "melee", "spells", "inventory", "lore", "spell-library",

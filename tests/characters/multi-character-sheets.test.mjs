@@ -56,7 +56,7 @@ test("registry and Sara defaults use separate identities, ruleset, and resource 
     "profile", "sheet", "melee", "spells", "inventory", "lore", "spell-library"
   ]);
   assert.deepEqual(CHARACTER_DESCRIPTORS["sara-velaris"].tabs, [
-    "profile", "sheet", "melee", "techniques", "inventory", "lore"
+    "profile", "sheet", "melee", "techniques", "inventory", "lore", "technique-book"
   ]);
   assert.equal(CHARACTER_DESCRIPTORS.aurelia.storageKey, "aurelia-character-sheet:v2");
   assert.equal(CHARACTER_DESCRIPTORS["sara-velaris"].storageKey, "character-sheet:sara-velaris:v1");
