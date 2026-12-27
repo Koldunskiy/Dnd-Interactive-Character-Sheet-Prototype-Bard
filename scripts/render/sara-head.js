@@ -6,17 +6,22 @@ import { applyPortraitView, readPortraitViewRaw } from "../portrait-view.js";
 import { usesSheetShell } from "../characters.js";
 import { isSaraUxV12 } from "./shared/sara-ux-flag.js";
 import { bindMasthead } from "../ui/masthead.js";
-import { canCompactHeader } from "../ui/masthead.js";
 
 let compactBound = false;
 let headSettling = false;
 let headSettleTimer = 0;
 const HEAD_SETTLE_MS = 400;
 
-export function nextCompactState(current, y) {
+export function compactThreshold(range) {
+  const value = Number(range);
+  if (!Number.isFinite(value) || value < 48) return Number.POSITIVE_INFINITY;
+  return Math.max(24, Math.min(140, Math.floor(value / 2)));
+}
+
+export function nextCompactState(current, y, onAt = 140) {
   const scrollY = Number(y);
   if (!Number.isFinite(scrollY)) return Boolean(current);
-  if (scrollY >= 140) return true;
+  if (scrollY >= onAt) return true;
   if (scrollY <= 15) return false;
   return Boolean(current);
 }
@@ -65,8 +70,7 @@ function bindCompactHeader() {
       return;
     }
     const y = window.scrollY ?? 0;
-    const next = nextCompactState(compact, y);
-    if (next && !compact && !canCompactHeader(document.documentElement.scrollHeight - window.innerHeight)) return;
+    const next = nextCompactState(compact, y, compactThreshold(document.documentElement.scrollHeight - window.innerHeight));
     if (next === compact) return;
     compact = next;
     topbar.toggleAttribute("data-compact", compact);
