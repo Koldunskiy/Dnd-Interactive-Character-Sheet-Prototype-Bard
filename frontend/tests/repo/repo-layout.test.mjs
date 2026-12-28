@@ -32,26 +32,26 @@ test("UX-REPO-04: unused portrait media are gone and the used portrait files sta
 });
 
 test("UX-REPO-04: design keeps the live reference and archives the old ones", () => {
-  const top = fs.readdirSync("../design", { withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => entry.name);
+  const top = fs.readdirSync("design", { withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => entry.name);
   assert.deepEqual(top, ["sara-unified-template-v11.html"]);
-  assert.deepEqual(fs.readdirSync("../design/archive").sort(), ["aur-mobile-002.html", "sara-unified-template-v10.html"]);
+  assert.deepEqual(fs.readdirSync("design/archive").sort(), ["aur-mobile-002.html", "sara-unified-template-v10.html"]);
   assert.ok(read("tests/ui/sara-v11-foundation.test.mjs").includes("design/sara-unified-template-v11.html"));
 });
 
 test("UX-REPO-04: the Sara UX v10 stylesheet header points at the archived reference", () => {
   const header = read("styles/sara-ux-v10.css").split(/\r?\n/)[0];
   assert.ok(header.includes("design/archive/sara-unified-template-v10.html"));
-  assert.equal(exists("../design/archive/sara-unified-template-v10.html"), true);
+  assert.equal(exists("design/archive/sara-unified-template-v10.html"), true);
 });
 
 test("UX-REPO-04: finished UX-V11 work packages live in docs/archive with valid internal paths", () => {
-  assert.equal(exists("../docs/ux-v11"), false);
-  assert.equal(exists("../docs/archive/ux-v11/README.md"), true);
-  assert.equal(exists("../docs/archive/ux-v11/requests/WP-B.md"), true);
-  for (const file of walk("../docs/archive/ux-v11").filter((name) => name.endsWith(".md"))) {
+  assert.equal(exists("docs/ux-v11"), false);
+  assert.equal(exists("docs/archive/ux-v11/README.md"), true);
+  assert.equal(exists("docs/archive/ux-v11/requests/WP-B.md"), true);
+  for (const file of walk("docs/archive/ux-v11").filter((name) => name.endsWith(".md"))) {
     assert.doesNotMatch(read(file), /docs\/ux-v11\//, file);
   }
-  for (const [file, text] of [["AGENTS.md", rootRead("AGENTS.md")], ["README.md", rootRead("README.md")], ["docs/architecture.md", read("../docs/architecture.md")]]) {
+  for (const [file, text] of [["AGENTS.md", rootRead("AGENTS.md")], ["README.md", rootRead("README.md")], ["docs/architecture.md", read("docs/architecture.md")]]) {
     assert.doesNotMatch(text, /docs\/ux-v11\//, file);
   }
 });
@@ -72,7 +72,7 @@ test("UX-REPO-04: .assetsignore hides non-runtime paths and never hides what the
 });
 
 test("UX-REPO-04: architecture and README describe the real layout", () => {
-  const architecture = read("../docs/architecture.md");
+  const architecture = read("docs/architecture.md");
   const cssCount = fs.readdirSync("styles").filter((name) => name.endsWith(".css")).length;
   assert.ok(architecture.includes(`В каталоге \`styles/\` находится ${cssCount} CSS-файлов.`), "css count");
   const dataLine = architecture.split(/\r?\n/).find((line) => line.startsWith("- `data/` содержит"));
@@ -85,13 +85,9 @@ test("UX-REPO-04: architecture and README describe the real layout", () => {
   assert.ok(rootRead(".gitignore").includes("tools/**/*.pdf"));
   assert.ok(rootRead("AGENTS.md").includes("каталог не отслеживается Git"));
   const readme = rootRead("README.md");
-  for (const dir of ["scripts", "styles", "data", "assets", "tests", "tools", "android", "integrations"]) {
+  for (const dir of ["scripts", "styles", "data", "assets", "tests", "tools", "docs", "design", "android", "integrations"]) {
     assert.ok(readme.includes(`\`${dir}/\``), dir);
     assert.equal(exists(dir), true, dir);
-  }
-  for (const dir of ["docs", "design"]) {
-    assert.ok(readme.includes(`\`${dir}/\``), dir);
-    assert.equal(exists(`../${dir}`), true, dir);
   }
   assert.doesNotMatch(readme, /\d+ CSS-файлов/);
 });
