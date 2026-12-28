@@ -30,7 +30,11 @@ export function createApiClient({
     return `${root}${path}${search ? `?${search}` : ""}`;
   }
 
-  async function send(method, path, { body, query, headers = {}, auth = true, idempotencyKey, signal } = {}) {
+  async function send(
+    method,
+    path,
+    { body, query, headers = {}, auth = true, idempotencyKey, signal } = {}
+  ) {
     const url = buildUrl(path, query);
     const requestId = randomId();
     const finalHeaders = {
@@ -89,7 +93,8 @@ export function createApiClient({
         parseFailed = true;
       }
     }
-    if (!response.ok) throw toApiError(response.status, parseFailed ? null : parsed, headerRequestId);
+    if (!response.ok)
+      throw toApiError(response.status, parseFailed ? null : parsed, headerRequestId);
     if (parseFailed) {
       throw new ApiError({
         status: response.status,
@@ -170,7 +175,8 @@ export function createApiClient({
     delete: (path, options) => request("DELETE", path, options),
     refresh,
 
-    register: (credentials) => request("POST", "/auth/register", { body: credentials, auth: false }),
+    register: (credentials) =>
+      request("POST", "/auth/register", { body: credentials, auth: false }),
 
     async login(credentials) {
       const result = await send("POST", "/auth/login", { body: credentials, auth: false });
