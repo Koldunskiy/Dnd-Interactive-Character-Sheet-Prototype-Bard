@@ -64,14 +64,17 @@ test("TECH-BOOK: card styles live in the V12 sheet and use the spell-card geomet
   assert.match(block(".tx-card__icon"), /width: 40px;/);
   assert.match(block(".tx-card__foot > button:not(.tx-card__toggle)"), /min-height: 44px;/);
   assert.match(block(".tx-card__toggle"), /min-height: 44px;/);
-  assert.match(css, /@media \(min-width: 1100px\) and \(min-height: 501px\) \{\n  [^\n]+ \.tx-grid \{\n    grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(css, /@media \(min-height: 501px\) and \(min-width: 1100px\) \{\n  [^\n]+ \.tx-grid \{\n    grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.doesNotMatch(css, /@media \(min-width: 1100px\) and \(min-height: 501px\) \{\n  [^\n]*\.tx-grid \{/, "the desktop media prelude belongs to the header rules: HDR-02 reads the first block with it");
 });
 
-test("TECH-BOOK: app.js renders the Book tab and clears it for other heroes", () => {
+test("TECH-BOOK: app.js renders the Book tab only through the active-tab renderers", () => {
   const source = read("scripts/app.js");
   assert.match(source, /renderTechniquesPanel,\n  renderTechniqueBookPanel,\n  clearTechniqueDrafts,/);
-  assert.match(source, /\} else if \(tabId === "technique-book"\) \{\n    renderTechniqueBookPanel\(state\);\n/);
-  assert.match(source, /renderTechniquesPanel\(state\);\n  renderTechniqueBookPanel\(state\);\n  renderSpells\(/);
+  assert.match(source, /\} else if \(tabId === "technique-book"\) \{\n    renderTechniqueBookPanel\(state\);\n  \} else if \(tabId === "inventory"\) \{/);
+  assert.match(source, /\} else if \(tabId === "technique-book"\) \{\n    renderTechniqueBookPanel\(state\);\n  \} else if \(tabId === "spells"\) \{/);
+  assert.equal(source.match(/renderTechniqueBookPanel\(state\)/g)?.length, 2, "only the two active-tab branches render the Book");
+  assert.equal(source.match(/renderTechniquesPanel\(state\)/g)?.length, 2, "the Techniques panel is not rendered anywhere else");
 });
 
 test("TECH-BOOK: the Book panel is cleared for a hero without techniques", () => {

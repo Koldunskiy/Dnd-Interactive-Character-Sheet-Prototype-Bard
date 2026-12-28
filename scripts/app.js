@@ -1021,9 +1021,6 @@ function renderApp() {
 
   const profilePanel = document.getElementById("profilePanel");
   const spellsPanel = document.getElementById("spellsPanel");
-  renderTechniquesPanel(state);
-  renderTechniqueBookPanel(state);
-  renderSpells(spellsPanel, state, derived);
   const page = document.querySelector(".page");
   if (page) page.toggleAttribute("data-task-open",
     hasCapability(state.profile?.id, "battleConsole") && isWorkspaceOpen());
