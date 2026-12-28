@@ -10,7 +10,7 @@ async function read(name) {
 }
 
 test("Sara v11 foundation copies the 24 ICN names and exports a strict icon helper", async () => {
-  const template = await read("design/sara-unified-template-v11.html");
+  const template = await read("../design/sara-unified-template-v11.html");
   const match = template.match(/const ICN=(\{[\s\S]*?\});/);
   assert.ok(match, "ICN constant is missing");
   const reference = JSON.parse(match[1]);

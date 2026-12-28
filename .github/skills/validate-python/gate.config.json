@@ -8,8 +8,7 @@
       ],
       "cmd": [
         "node",
-        "--test",
-        "tests/**/*.test.mjs"
+        "frontend/tools/run-tests.mjs"
       ]
     }
   ]

@@ -38,6 +38,7 @@
 
 ## Структура переносов UX
 
+- С волны 1 приложение лежит в `frontend/`: пути `scripts/`, `styles/`, `data/`, `assets/`, `tests/`, `tools/`, `docs/`, `design/`, `e2e/`, `android/`, `integrations/` в этом файле даны относительно `frontend/`. В корне остаются `.github/`, `AGENTS.md`, `README.md`, `wrangler.jsonc` и `.gitignore`. Тесты запускаются с cwd = `frontend/`.
 - Рабочие файлы приложения остаются в `scripts/`, `styles/`, `data/` и `index.html`.
 - Контроллер `scripts/workspace/controller.js` должен оставаться фасадом реэкспортов; состояние хранит `scripts/workspace/session-store.js`.
 - Модули `scripts/workspace/*.js` не должны создавать циклические локальные импорты; импорты идут только к более ранним workspace-слоям.
@@ -46,7 +47,7 @@
 - Печатные листы (PDF) создаются генераторами из `tools/data-build/` в `tools/print-sheets/`; каталог не отслеживается Git (`tools/**/*.pdf` в `.gitignore`).
 - Telegram-интеграция находится в `integrations/telegram/`.
 - Завершённые рабочие пакеты находятся в `docs/archive/`, старые эталоны оформления - в `design/archive/`; действующий эталон `design/sara-unified-template-v11.html` остаётся на месте.
-- Файл `.assetsignore` в корне задаёт, что не публикуется на Cloudflare; при добавлении в корень каталога с рантайм-файлами приложения его нужно проверить.
+- Файл `.assetsignore` лежит в `frontend/` (корень каталога assets из `wrangler.jsonc`) и задаёт, что не публикуется на Cloudflare; при добавлении в `frontend/` каталога с рантайм-файлами приложения его нужно проверить.
 
 ## UX-V11 для Сары
 

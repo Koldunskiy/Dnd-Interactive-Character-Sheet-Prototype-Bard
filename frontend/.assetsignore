@@ -1,4 +1,4 @@
-# Cloudflare static assets (wrangler.jsonc: assets.directory "."): not served to visitors.
+# Cloudflare static assets (wrangler.jsonc at the repository root: assets.directory "./frontend"): not served to visitors.
 # The app itself needs only index.html, bardfav-32.png, bardfav-192.png, scripts/, styles/, data/ and assets/.
 /tests/
 /tools/
@@ -6,12 +6,13 @@
 /design/
 /android/
 /integrations/
-/.github/
-/AGENTS.md
-/README.md
+/e2e/
 /package.json
 /package-lock.json
 /capacitor.config.json
-/wrangler.jsonc
-/e2e/
 /playwright.config.mjs
+/node_modules/
+/www/
+/test-results/
+/playwright-report/
+/perf-results/
