@@ -79,17 +79,17 @@ test("renderPortraitMedia takes the default portrait from the character, not fro
   try {
     renderPortraitMedia(structuredClone(edvin));
     assert.equal(stage.children.length, 1);
-    assert.equal(stage.children.at(0).className, "portrait-placeholder");
-    assert.equal(hasMediaElement(stage), false);
-    assert.deepEqual(collectSources(stage), []);
+    assert.equal(stage.children.at(0).className, "portrait-media portrait-media--video");
+    assert.equal(hasMediaElement(stage), true);
+    assert.ok(collectSources(stage).includes(String(edvin.profile.media.src)));
 
     renderPortraitMedia(structuredClone(aurelia));
     assert.equal(hasMediaElement(stage), true);
     assert.ok(collectSources(stage).includes(String(aurelia.profile.media.src)));
 
     renderPortraitMedia(structuredClone(edvin));
-    assert.equal(stage.children.at(0).className, "portrait-placeholder");
-    assert.deepEqual(collectSources(stage), []);
+    assert.equal(stage.children.at(0).className, "portrait-media portrait-media--video");
+    assert.ok(collectSources(stage).includes(String(edvin.profile.media.src)));
   } finally {
     restore();
   }
@@ -111,8 +111,8 @@ test("an uploaded portrait wins over the default and reset restores the characte
     assert.ok(uploadedEdvin.src.startsWith("blob:"));
     handlers.reset();
     await tick();
-    assert.equal(stage.children.at(0).className, "portrait-placeholder");
-    assert.deepEqual(collectSources(stage), []);
+    assert.equal(stage.children.at(0).className, "portrait-media portrait-media--video");
+    assert.ok(collectSources(stage).includes(String(edvin.profile.media.src)));
 
     openCharacterSession("aurelia", () => ({ status: "missing" }));
     renderPortraitMedia(structuredClone(aurelia));

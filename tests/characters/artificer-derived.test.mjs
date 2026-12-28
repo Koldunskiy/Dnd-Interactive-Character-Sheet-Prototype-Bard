@@ -335,7 +335,7 @@ test("Edvin profile, header and infusions render snapshots", () => {
   assert.match(profile, /Улучшенная защита \(доспех\)<\/span><strong>\+2/);
   assert.match(profile, /Улучшенная защита \(щит\)<\/span><strong>\+2/);
   assert.match(profile, /Кольцо защиты<\/span><strong>\+1/);
-  assert.equal(character.profile.media, null);
+  assert.equal(character.profile.media?.src, "./assets/portrait-edvin.mp4");
   assert.equal(character.profile.name.trim().charAt(0).toLocaleUpperCase("ru-RU"), "Э");
 
   const hud = renderSaraHud(getSheetHudModel(character, derived), { presentation: "header" });

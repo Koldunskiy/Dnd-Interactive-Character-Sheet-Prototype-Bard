@@ -17,7 +17,12 @@ export const sara = {
     rulesetId: "laserllama-alternate-monk-open-hand-snapshot-2026-10-29",
     proficiencyBonusOverride: null,
     summary: "Ссаэйрра, известная среди людей как Сара Веларис, — юань-ти и монах Открытой ладони.",
-    media: null
+    media: {
+      type: "video",
+      src: "./assets/portrait-sara.mp4",
+      poster: "./assets/portrait-sara.webp",
+      alt: "Анимированный портрет Сары Веларис"
+    }
   },
   ui: {
     abilitiesEditable: true,

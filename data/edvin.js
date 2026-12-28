@@ -22,7 +22,12 @@ export const edvin = {
     skin: "Бледная",
     hair: "Чёрные",
     summary: "",
-    media: null,
+    media: {
+      type: "video",
+      src: "./assets/portrait-edvin.mp4",
+      poster: "./assets/portrait-edvin.webp",
+      alt: "Анимированный портрет Эдвина Хольта",
+    },
     player: "Zebrathe",
     source: "Edvin-Kholt-LSS-1.pdf",
     sourceVersion: "2026-12-17",
