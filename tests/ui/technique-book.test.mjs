@@ -208,3 +208,14 @@ test("TECH-BOOK: Sara's seven tabs drop the header icons between 1100 and 1279 p
   assert.ok(block.includes(`${PFX} .page[data-character-id="sara-velaris"] > .topbar[data-compact] > nav.tabs .tab-btn__icon svg {`));
   assert.match(block, /display: none;/);
 });
+
+test("TECH-BOOK: Sara's compact header gives the seven tab labels more room between 1100 and 1279 px", () => {
+  const css = read("styles/sara-ux-v12.css");
+  const start = css.indexOf("@media (min-width: 1100px) and (max-width: 1279px) and (min-height: 501px) {");
+  assert.ok(start >= 0, "compact header media block");
+  const block = css.slice(start, css.indexOf("\n}\n", start));
+  const sara = `${PFX} .page[data-character-id="sara-velaris"] > .topbar[data-compact] > nav.tabs`;
+  assert.ok(block.includes(`  ${sara} {\n    gap: 2px;\n  }`));
+  assert.ok(block.includes(`  ${sara} .tab-btn {\n    padding: 0 2px;\n  }`));
+  assert.ok(block.includes(`  ${PFX} .page[data-character-id="sara-velaris"] > .topbar.topbar.topbar[data-compact] #heroName {\n    max-width: 300px;\n  }`));
+});
