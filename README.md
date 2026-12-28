@@ -18,6 +18,7 @@
 - `android/` - проект Capacitor для Android, `integrations/` - Telegram-интеграция.
 - `.assetsignore` и `wrangler.jsonc` - публикация на Cloudflare: что раздаётся, а что нет.
 - `e2e/` - Playwright smoke-тесты шапки и навигации; запуск: `npm run test:e2e`.
+- `backend/` - серверная часть (FastAPI, волна 1); `docker-compose.yml` - локальная инфраструктура (PostgreSQL, Redis, API); контракты и ADR - в корневом `docs/`.
 
 ## Запуск проверки
 
