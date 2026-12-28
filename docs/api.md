@@ -1,0 +1,69 @@
+# API v0 (контракт)
+
+Статус: черновик на подтверждение владельцем. Префикс `/api/v1`. Формат: JSON, UTF-8. Источник истины после реализации - OpenAPI; этот документ - контракт для параллельной разработки клиента и сервера.
+
+Волны: **W1** - реализуется в волне 1; **W2** - контракт зафиксирован, реализация в волне 2.
+
+## Общее
+
+- Авторизация: `Authorization: Bearer <access_token>` (кроме `/auth/*`, `/health`).
+- Идентификатор запроса: заголовок `X-Request-ID` (если не передан - создаётся сервером) возвращается в ответе и в теле ошибок.
+- Формат ошибки:
+
+```json
+{"error": {"code": "version_conflict", "message": "Версия устарела", "request_id": "abc123", "details": {}}}
+```
+
+Коды: `validation_error` (422), `unauthorized` (401), `forbidden` (403), `not_found` (404), `version_conflict` (409), `idempotency_in_progress` (409), `idempotency_key_reused` (422), `rate_limited` (429), `internal_error` (500).
+
+## Авторизация (W1)
+
+| Метод | Путь | Тело | Ответ |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | `{"username","password"}` (username 3-32, латиница, цифры, `_`; пароль 10-128) | 201 `{"id","username"}` |
+| POST | `/auth/login` | `{"username","password"}` | 200 `{"access_token","expires_in":900,"refresh_token"?}` |
+| POST | `/auth/refresh` | cookie `__Host-refresh` (web) или `{"refresh_token","client":"mobile"}` | 200 как login; ротация refresh-токена |
+| POST | `/auth/logout` | пусто | 204, refresh-семейство отзывается |
+
+Режим выбирается заголовком `X-Client: web|mobile` (по умолчанию web). В режиме web refresh-токен приходит только в cookie, в теле его нет.
+
+## Персонажи (W1)
+
+Объект персонажа:
+
+```json
+{"id": "uuid", "client_key": "sara-velaris", "name": "Сара", "schema_version": 1,
+ "version": 12, "change_seq": 4021, "data": {}, "updated_at": "2026-12-29T10:00:00Z", "deleted_at": null}
+```
+
+| Метод | Путь | Описание |
+| --- | --- | --- |
+| GET | `/characters?limit=50&offset=0` | Список (без `data`), только своих и не удалённых |
+| POST | `/characters` | Создание: `{"id"?, "client_key"?, "name", "data"}`; если `client_key` уже есть у владельца - 200 с существующим (идемпотентный импорт); иначе 201 |
+| GET | `/characters/{id}` | Полный объект |
+| PUT | `/characters/{id}` | `{"base_version", "name"?, "data"}`; при `base_version != version` - 409 `version_conflict` с текущей версией в `details` |
+| DELETE | `/characters/{id}` | Мягкое удаление, 204 |
+| GET | `/characters/{id}/snapshots` | История версий (W2) |
+
+Правила: `data` не может содержать поле `ui` (422). Чужой персонаж - 404 (не раскрывать существование).
+
+## Синхронизация (W1 контракт, реализация W2)
+
+`POST /sync/push` и `GET /sync/pull` описаны в `docs/sync-protocol.md` (разделы 4 и 6). Заголовок `Idempotency-Key` обязателен для push; без него 400 `validation_error`.
+
+## Кампании (W2, контракт)
+
+| Метод | Путь | Описание |
+| --- | --- | --- |
+| GET, POST | `/campaigns` | Список своих кампаний, создание (создатель - `dm`) |
+| GET, POST | `/campaigns/{id}/members` | Участники; добавляет мастер |
+| POST | `/campaigns/{id}/characters` | Привязать своего персонажа к кампании |
+| GET | `/campaigns/{id}/characters` | Листы участников; для мастера - только чтение |
+
+## Фоновые задачи (stretch)
+
+`POST /characters/{id}/export/pdf` -> 202 `{"job_id"}`; `GET /jobs/{id}` -> `{"status": "queued|running|done|failed", "result_url"?}`.
+
+## Эксплуатация (W1)
+
+Служебные эндпойнты лежат в корне, без префикса `/api/v1`. `GET /health` -> 200 `{"status":"ok"}` (проверяет процесс). `GET /health/ready` -> 200 `{"status":"ready","database":"ok","redis":"ok"}` или 503 `{"status":"unavailable",...}` с полем `down` у недоступной зависимости (проверяет БД и Redis). `GET /metrics` -> формат Prometheus (W2).
