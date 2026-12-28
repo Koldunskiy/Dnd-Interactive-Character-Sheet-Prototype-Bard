@@ -58,10 +58,10 @@ test("TECH-BOOK: card styles live in the V12 sheet and use the spell-card geomet
     return css.slice(start).match(/\{([^}]*)\}/)[1];
   };
   assert.match(block(".tx-card"), /position: relative;/);
-  assert.match(block(".tx-card"), /padding: 12px 12px 12px 64px;/);
+  assert.match(block(".tx-card"), /padding: 12px 12px 12px 72px;/);
   assert.match(block(".tx-card"), /border-radius: var\(--sx-radius-lg\);/);
   assert.match(block(".tx-card__icon"), /position: absolute;/);
-  assert.match(block(".tx-card__icon"), /width: 40px;/);
+  assert.match(block(".tx-card__icon"), /width: 48px;/);
   assert.match(block(".tx-card__foot > button:not(.tx-card__toggle)"), /min-height: 44px;/);
   assert.match(block(".tx-card__toggle"), /min-height: 44px;/);
   assert.match(css, /@media \(min-height: 501px\) and \(min-width: 1100px\) \{\n  [^\n]+ \.tx-grid \{\n    grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
@@ -218,4 +218,36 @@ test("TECH-BOOK: Sara's compact header gives the seven tab labels more room betw
   assert.ok(block.includes(`  ${sara} {\n    gap: 2px;\n  }`));
   assert.ok(block.includes(`  ${sara} .tab-btn {\n    padding: 0 2px;\n  }`));
   assert.ok(block.includes(`  ${PFX} .page[data-character-id="sara-velaris"] > .topbar.topbar.topbar[data-compact] #heroName {\n    max-width: 300px;\n  }`));
+});
+
+test("TECH-ICONS: the cards draw their icons from the technique sprite", () => {
+  const css = read("styles/sara-ux-v12.css");
+  const source = read("scripts/render/render-techniques.js");
+  assert.ok(source.includes('<span class="tx-card__icon" data-tx-icon="${techniqueIconName(entry)}" aria-hidden="true"></span>'));
+  assert.doesNotMatch(source, /icon\(techniqueIconName/);
+  assert.doesNotMatch(source, /from "\.\/icons\.js"/);
+  assert.ok(source.includes('const ACTIVATION_ICONS = {\n  hit: "hit",\n  reaction: "reaction",\n  "bonus-action": "bonus",\n  action: "action",\n  passive: "passive",\n  "after-roll": "roll",\n  "on-miss": "miss",\n  "replace-attack": "swap",\n};'));
+  assert.ok(source.includes('if (entry.category === "choice") return "choice";\n  return ACTIVATION_ICONS[entry.activation] ?? "ki";'));
+  const block = (selector) => {
+    const start = css.indexOf(`${PFX} ${selector} {`);
+    assert.ok(start >= 0, `missing rule: ${selector}`);
+    return css.slice(start).match(/\{([^}]*)\}/)[1];
+  };
+  assert.match(block(".tx-card__icon"), /width: 48px;/);
+  assert.match(block(".tx-card__icon"), /height: 48px;/);
+  assert.match(block(".tx-card__icon"), /url\("\.\.\/assets\/technique-icons\.webp"\)/);
+  assert.match(block(".tx-card__icon"), /\/ 400% 300% no-repeat;/);
+  assert.doesNotMatch(css, /\.tx-card__icon svg/);
+  const cells = {
+    hit: [0, 0], reaction: [1, 0], bonus: [2, 0], action: [3, 0], passive: [0, 1],
+    roll: [1, 1], miss: [2, 1], swap: [3, 1], choice: [0, 2], ki: [1, 2],
+  };
+  for (const [name, [x, y]] of Object.entries(cells)) {
+    const rule = block(`.tx-card__icon[data-tx-icon="${name}"]`);
+    assert.ok(rule.includes(`--tx-x: ${x};`) && rule.includes(`--tx-y: ${y};`), name);
+  }
+  assert.match(css, /@media \(max-width: 720px\) \{\n  [^\n]+ \.tx-card \{\n    min-height: 64px;\n    padding-left: 64px;\n  \}\n\n  [^\n]+ \.tx-card__icon \{\n    width: 40px;\n    height: 40px;\n  \}\n\}/);
+  assert.ok(existsSync("assets/technique-icons.webp"));
+  assert.ok(statSync("assets/technique-icons.webp").size <= 110 * 1024);
+  assert.ok(read("tools/prepare-web.mjs").includes('"assets/technique-icons.webp"'));
 });

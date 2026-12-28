@@ -33,7 +33,6 @@ import { isTechniqueEffectivelySelected } from "../selectors/techniques.js";
 import { eligibleEntitlement } from "../functional-mutations.js";
 import { setPanelMarkup } from "./sara-dom.js";
 import { openSaraTechniqueApplication } from "../workspace/controller.js";
-import { icon } from "./icons.js";
 
 const pendingDrafts = new Map();
 const techniqueViews = new Map();
@@ -186,14 +185,14 @@ function selectedIds(character) {
 }
 
 const ACTIVATION_ICONS = {
-  hit: "fist",
-  reaction: "react",
-  "bonus-action": "wind",
-  action: "swords",
-  passive: "moon",
-  "after-roll": "d20",
-  "on-miss": "react",
-  "replace-attack": "swords",
+  hit: "hit",
+  reaction: "reaction",
+  "bonus-action": "bonus",
+  action: "action",
+  passive: "passive",
+  "after-roll": "roll",
+  "on-miss": "miss",
+  "replace-attack": "swap",
 };
 
 function activationGroupId(activation) {
@@ -202,7 +201,7 @@ function activationGroupId(activation) {
 }
 
 function techniqueIconName(entry) {
-  if (entry.category === "choice") return "plus";
+  if (entry.category === "choice") return "choice";
   return ACTIVATION_ICONS[entry.activation] ?? "ki";
 }
 
@@ -284,7 +283,7 @@ export function renderTechniqueCard(entry, character, derived, options) {
       data-target-save="${getTechniqueTargetSave(entry.id) ?? "none"}" data-level="${entry.minimumMonkLevel}"
       data-type="${escapeHtml(entry.category)}" data-activation-group="${activationGroupId(entry.activation)}"
       data-selected="${selectedNow}">
-      <span class="tx-card__icon" aria-hidden="true">${icon(techniqueIconName(entry), { size: "md" })}</span>
+      <span class="tx-card__icon" data-tx-icon="${techniqueIconName(entry)}" aria-hidden="true"></span>
       <h3 class="tx-card__title">${escapeHtml(techniqueTitle(entry))}</h3>
       <div class="tx-card__badges">${badges}</div>
       ${entry.trigger ? `<p class="tx-card__meta"><strong>Когда:</strong> ${escapeHtml(entry.trigger)}</p>` : ""}

@@ -54,5 +54,5 @@ test("Sara v11 tabs CSS is cascade-safe and contains no glyph icons or forbidden
   }
   assert.match(loreSource, /from "\.\/icons\.js"/);
   assert.match(inventorySource, /from "\.\/icons\.js"/);
-  assert.match(techniquesSource, /from "\.\/icons\.js"/);
+  assert.doesNotMatch(techniquesSource, /from "\.\/icons\.js"/);
 });

@@ -40,6 +40,7 @@ const portraitFiles = [
   "assets/portrait.mp4",
   "assets/portrait.webp",
   "assets/relics.webp",
+  "assets/technique-icons.webp",
   "assets/chapters/infusions.webp",
   "assets/chapters/inventory.webp",
   "assets/chapters/library.webp",
