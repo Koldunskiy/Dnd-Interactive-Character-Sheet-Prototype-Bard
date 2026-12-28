@@ -18,7 +18,7 @@ test("every built-in class module has a registered definition", () => {
   for (const descriptor of Object.values(CHARACTER_DESCRIPTORS)) {
     assert.ok(getClassDefinition(descriptor.classModule), descriptor.classModule);
   }
-  assert.deepEqual(listClassDefinitions().map((definition) => definition.id).sort(), ["artificer", "bard", "monk"]);
+  assert.deepEqual(listClassDefinitions().map((definition) => definition.id).sort(), ["artificer", "bard", "generic", "monk"]);
 });
 
 test("class definitions describe resources through one contract", () => {

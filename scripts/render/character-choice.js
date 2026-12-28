@@ -1,4 +1,5 @@
 import { getCharacterDescriptor } from "../characters.js";
+import { getManifestDescriptor } from "../character-registry.js";
 import { loadCharacterState } from "../storage.js";
 import { loadPortrait, savePortrait } from "../portrait-store.js";
 import { readPortraitViewRaw } from "../portrait-view.js";
@@ -46,21 +47,23 @@ function readView(characterId) {
   }
 }
 
-function defaultMediaOf(characterId) {
+function defaultMediaOf(characterId, choice) {
   try {
-    return getCharacterDescriptor(characterId)?.defaults?.profile?.media ?? null;
+    const descriptor = getCharacterDescriptor(characterId);
+    if (descriptor) return descriptor.defaults?.profile?.media ?? null;
+    return choice?.media ?? null;
   } catch {
     return null;
   }
 }
 
-function savedLevelOf(characterId) {
+function savedLevelOf(characterId, choice) {
   try {
-    const descriptor = getCharacterDescriptor(characterId);
+    const descriptor = getCharacterDescriptor(characterId) ?? getManifestDescriptor(characterId);
     if (!descriptor) return null;
     const saved = loadCharacterState(descriptor)?.state?.profile?.level;
     if (Number.isInteger(saved)) return saved;
-    const fallback = Number(descriptor.defaults?.profile?.level);
+    const fallback = Number(descriptor.defaults?.profile?.level ?? choice?.level);
     return Number.isInteger(fallback) ? fallback : null;
   } catch {
     return null;
@@ -70,18 +73,24 @@ function savedLevelOf(characterId) {
 const CORNER = `<svg viewBox="0 0 44 44" fill="none" stroke="currentColor"><path d="M1 43V1h42M1 28l7-7v-7l6-6h7l7-7M1 19 19 1M9 1 1 9"/><path d="m16 13 3 3-3 3-3-3z" fill="currentColor"/></svg>`;
 
 const EMBLEMS = new Map([
-  ["aurelia", `<path d="M11 31h14M13 28h10M9 10h18m-14 0v13m5-13v15m5-15v13"/>
+  ["bard", `<path d="M11 31h14M13 28h10M9 10h18m-14 0v13m5-13v15m5-15v13"/>
     <path d="M18 27C8 27 3 19 6 13 9 7 7 5 5 4c6-1 8 6 4 12-2 4 2 9 9 9s11-5 9-9c-4-6-2-13 4-12-2 1-4 3-1 9 3 6-2 14-12 14Z"/>
     <path fill="currentColor" d="m18 2 2 3-2 3-2-3z"/>`],
-  ["sara-velaris", `<path d="M18 27Q6 16 18 2q12 14 0 25zM13 13Q9 9 5 8q0 15 13 19 13-4 13-19-4 1-8 5"/>
+  ["monk", `<path d="M18 27Q6 16 18 2q12 14 0 25zM13 13Q9 9 5 8q0 15 13 19 13-4 13-19-4 1-8 5"/>
     <path d="M18 27Q6 30 1 16l5 2m12 9q12 3 17-11l-5 2M8 31q7 1 10-4 3 5 10 4M18 17v9"/>`],
-  ["edvin-kholt", `<path d="m15 6 1-4h4l1 4 3 1 4-2 3 3-2 4 1 3 4 1v4l-4 1-1 3 2 4-3 3-4-2-3 1-1 4h-4l-1-4-3-1-4 2-3-3 2-4-1-3-4-1v-4l4-1 1-3-2-4 3-3 4 2Z"/>
+  ["artificer", `<path d="m15 6 1-4h4l1 4 3 1 4-2 3 3-2 4 1 3 4 1v4l-4 1-1 3 2 4-3 3-4-2-3 1-1 4h-4l-1-4-3-1-4 2-3-3 2-4-1-3-4-1v-4l4-1 1-3-2-4 3-3 4 2Z"/>
     <circle cx="18" cy="18" r="8"/><path d="m18 13 3 5-3 5-3-5Z"/>`],
+]);
+const EMBLEM_CLASS_BY_ID = new Map([
+  ["aurelia", "bard"],
+  ["sara-velaris", "monk"],
+  ["edvin-kholt", "artificer"],
 ]);
 const EMBLEM_FALLBACK = `<path d="M18 2q1 15 16 16-15 1-16 16Q17 19 2 18 17 17 18 2Z"/>`;
 
-export function choiceEmblem(characterId) {
-  const body = EMBLEMS.get(String(characterId)) ?? EMBLEM_FALLBACK;
+export function choiceEmblem(characterId, classModule = null) {
+  const key = EMBLEM_CLASS_BY_ID.get(String(characterId)) ?? classModule;
+  const body = EMBLEMS.get(String(key)) ?? EMBLEM_FALLBACK;
   return `<svg viewBox="0 0 36 36" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none">${body}</svg>`;
 }
 
@@ -119,7 +128,7 @@ export function renderCharacterChoice(choice, options = {}) {
   const save = options.savePortrait ?? savePortrait;
   const createUrl = options.createObjectUrl ?? ((blob) => URL.createObjectURL(blob));
   const still = typeof options.reducedMotion === "boolean" ? options.reducedMotion : prefersReducedMotion();
-  const level = options.level !== undefined ? options.level : savedLevelOf(id);
+  const level = options.level !== undefined ? options.level : savedLevelOf(id, choice);
 
   const card = document.createElement("div");
   card.className = "character-picker__card";
@@ -162,7 +171,7 @@ export function renderCharacterChoice(choice, options = {}) {
   const emblem = document.createElement("span");
   emblem.className = "choice-emblem";
   emblem.setAttribute("aria-hidden", "true");
-  emblem.innerHTML = choiceEmblem(id);
+  emblem.innerHTML = choiceEmblem(id, choice.classModule ?? null);
 
   const parts = [frame, art, emblem, name, subtitle];
   if (Number.isFinite(Number(level)) && Number(level) > 0) {
@@ -230,7 +239,7 @@ export function renderCharacterChoice(choice, options = {}) {
 
   card.append(open, upload, input, note);
 
-  const fallbackMedia = defaultMediaOf(id);
+  const fallbackMedia = defaultMediaOf(id, choice);
   paint(fallbackMedia, "default");
   showStored();
   return card;

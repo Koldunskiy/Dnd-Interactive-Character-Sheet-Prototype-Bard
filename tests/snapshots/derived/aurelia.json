@@ -1,0 +1,265 @@
+{
+  "level": 12,
+  "proficiencyBonus": 4,
+  "hasJackOfAllTrades": true,
+  "abilityModifiers": {
+    "strength": -1,
+    "dexterity": 4,
+    "constitution": 4,
+    "intelligence": 0,
+    "wisdom": 0,
+    "charisma": 5
+  },
+  "abilityChecks": {
+    "strength": 1,
+    "dexterity": 6,
+    "constitution": 6,
+    "intelligence": 2,
+    "wisdom": 2,
+    "charisma": 7
+  },
+  "savingThrows": {
+    "strength": -1,
+    "dexterity": 8,
+    "constitution": 4,
+    "intelligence": 0,
+    "wisdom": 0,
+    "charisma": 9
+  },
+  "skills": {
+    "athletics": 1,
+    "Атлетика": 1,
+    "acrobatics": 12,
+    "Акробатика": 12,
+    "sleightOfHand": 8,
+    "Ловкость рук": 8,
+    "stealth": 6,
+    "Скрытность": 6,
+    "arcana": 2,
+    "Магия": 2,
+    "history": 2,
+    "История": 2,
+    "investigation": 2,
+    "Расследование": 2,
+    "nature": 2,
+    "Природа": 2,
+    "religion": 2,
+    "Религия": 2,
+    "animalHandling": 2,
+    "Уход за животными": 2,
+    "insight": 2,
+    "Проницательность": 2,
+    "medicine": 2,
+    "Медицина": 2,
+    "perception": 2,
+    "Восприятие": 2,
+    "survival": 2,
+    "Выживание": 2,
+    "deception": 13,
+    "Обман": 13,
+    "intimidation": 7,
+    "Запугивание": 7,
+    "performance": 13,
+    "Выступление": 13,
+    "persuasion": 13,
+    "Убеждение": 13
+  },
+  "armorClass": 18,
+  "maxHitPoints": 111,
+  "currentHitPoints": 111,
+  "tempHitPoints": 0,
+  "initiative": 6,
+  "formattedInitiative": "+6",
+  "passivePerception": 12,
+  "spellStats": {
+    "spellcastingAbility": "charisma",
+    "spellcastingModifier": 5,
+    "spellSaveDc": 17,
+    "spellAttackBonus": 9,
+    "formattedSpellAttackBonus": "+9"
+  },
+  "spellSaveDc": 17,
+  "spellAttackBonus": 9,
+  "formattedSpellAttackBonus": "+9",
+  "weapons": [
+    {
+      "id": "sun-blade",
+      "name": "Солнечный клинок",
+      "attackStat": "dexterity",
+      "attackBonus": 10,
+      "formattedAttackBonus": "+10",
+      "damageDice": "1d8",
+      "damageBonus": 8,
+      "formattedDamageBonus": "+8",
+      "damageType": "излучение",
+      "properties": [
+        "Фехтовальное",
+        "Одноручное",
+        "Магическое"
+      ],
+      "notes": "Рукоять длинного меча, из которой по воле Аурелии появляется клинок чистого света. Основное оружие дуэлянтки, служит и как фокусировка Коллегии Мечей.",
+      "duelingApplies": true
+    }
+  ],
+  "spellSlots": [
+    {
+      "level": 1,
+      "max": 4,
+      "used": 0,
+      "available": 4
+    },
+    {
+      "level": 2,
+      "max": 3,
+      "used": 0,
+      "available": 3
+    },
+    {
+      "level": 3,
+      "max": 3,
+      "used": 0,
+      "available": 3
+    },
+    {
+      "level": 4,
+      "max": 3,
+      "used": 0,
+      "available": 3
+    },
+    {
+      "level": 5,
+      "max": 2,
+      "used": 0,
+      "available": 2
+    },
+    {
+      "level": 6,
+      "max": 1,
+      "used": 0,
+      "available": 1
+    }
+  ],
+  "bardicInspiration": {
+    "dice": "1d10",
+    "max": 5,
+    "current": 5,
+    "refresh": "Короткий или долгий отдых",
+    "rangeFeet": 60,
+    "rangeMeters": 18,
+    "duration": "10 минут",
+    "notes": "На 12 уровне кость вдохновения — 1d10. Используется для поддержки союзников и для Росчерков клинка."
+  },
+  "bardProgression": {
+    "cantripsKnown": 4,
+    "preparedSpells": 15,
+    "bardicDie": "1d10",
+    "slots": {
+      "1": 4,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 2,
+      "6": 1
+    }
+  },
+  "cantripsKnown": 4,
+  "combatCards": {
+    "weapons": [
+      {
+        "id": "sun-blade",
+        "kind": "weapon",
+        "title": "Солнечный клинок",
+        "attack": "+10",
+        "damage": "1d8 +8",
+        "damageType": "излучение",
+        "tags": [
+          "Фехтовальное",
+          "Одноручное",
+          "Магическое"
+        ],
+        "notes": "Рукоять длинного меча, из которой по воле Аурелии появляется клинок чистого света. Основное оружие дуэлянтки, служит и как фокусировка Коллегии Мечей."
+      }
+    ],
+    "features": [
+      {
+        "id": "flourish-оборонительный-росчерк",
+        "kind": "feature",
+        "title": "Оборонительный росчерк",
+        "cost": "1 использование Бардского вдохновения",
+        "notes": "После попадания добавляет куб вдохновения к урону и повышает КД на выпавшее значение до начала следующего хода.",
+        "tags": [
+          "Росчерк клинка"
+        ]
+      },
+      {
+        "id": "flourish-режущий-росчерк",
+        "kind": "feature",
+        "title": "Режущий росчерк",
+        "cost": "1 использование Бардского вдохновения",
+        "notes": "После попадания добавляет куб вдохновения к урону цели и наносит такой же дополнительный урон другому существу в пределах 5 футов.",
+        "tags": [
+          "Росчерк клинка"
+        ]
+      },
+      {
+        "id": "flourish-мобильный-росчерк",
+        "kind": "feature",
+        "title": "Мобильный росчерк",
+        "cost": "1 использование Бардского вдохновения",
+        "notes": "После попадания добавляет куб вдохновения к урону, отталкивает цель и позволяет сместиться вслед за ней реакцией.",
+        "tags": [
+          "Росчерк клинка"
+        ]
+      }
+    ],
+    "spells": []
+  },
+  "turnTracker": {
+    "turnNumber": 1,
+    "items": [
+      {
+        "key": "actionUsed",
+        "label": "Действие",
+        "used": false,
+        "ready": true,
+        "stateLabel": "Готово"
+      },
+      {
+        "key": "bonusActionUsed",
+        "label": "Бонусное действие",
+        "used": false,
+        "ready": true,
+        "stateLabel": "Готово"
+      },
+      {
+        "key": "reactionUsed",
+        "label": "Реакция",
+        "used": false,
+        "ready": true,
+        "stateLabel": "Готово"
+      }
+    ]
+  },
+  "maxHp": 111,
+  "maxHpLegacy": 111,
+  "currentHp": 111,
+  "speedFeet": 30,
+  "attacksPerAttackAction": 2,
+  "attackProfiles": {
+    "sun-blade": {
+      "attackAbility": 6,
+      "attackBonus": 10,
+      "damageDice": "1d8",
+      "damageModifier": 8,
+      "attackKind": "weapon",
+      "melee": true,
+      "damageType": "излучение",
+      "name": "Солнечный клинок",
+      "properties": [
+        "Фехтовальное",
+        "Одноручное",
+        "Магическое"
+      ]
+    }
+  }
+}

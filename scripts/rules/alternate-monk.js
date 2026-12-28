@@ -1,7 +1,6 @@
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
 
-export const ALTERNATE_MONK_RULESET_ID =
-  "laserllama-alternate-monk-open-hand-snapshot-2026-10-29";
+export { ALTERNATE_MONK_RULESET_ID } from "./ruleset-catalog.js";
 
 const ABILITIES = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"];
 const SKILLS = {

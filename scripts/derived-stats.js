@@ -6,13 +6,17 @@ import {
   TURN_TRACKER_META,
 } from "./rules/core.js";
 import {
-  ALTERNATE_MONK_RULESET_ID,
   getAlternateMonkDerived
 } from "./rules/alternate-monk.js";
 import {
-  ARTIFICER_RULESET_ID,
   getArtificerDerived,
 } from "./rules/artificer.js";
+import {
+  BARD_RULESET_ID,
+  GENERIC_RULESET_ID,
+  ARTIFICER_RULESET_ID,
+  ALTERNATE_MONK_RULESET_ID,
+} from "./rules/ruleset-catalog.js";
 import { withCombatCore } from "./rules/combat-core.js";
 
 function getAbilityModifier(score = 10) {
@@ -452,15 +456,7 @@ function getBardicInspirationState(character, bardProgression, abilityModifiers)
   };
 }
 
-function getDerivedStatsCore(character) {
-  if (character.profile?.rulesetId === ARTIFICER_RULESET_ID) {
-    return getArtificerDerived(character);
-  }
-
-  if (character.profile?.rulesetId === ALTERNATE_MONK_RULESET_ID) {
-    return getAlternateMonkDerived(character);
-  }
-
+function getBaseDerived(character) {
   const level = getLevel(character);
   const proficiencyBonus = getProficiencyBonus(
     level,
@@ -520,6 +516,34 @@ function getDerivedStatsCore(character) {
     maxHpLegacy: maxHitPoints,
     currentHp: currentHitPoints,
   };
+}
+
+function getGenericDerived(character) {
+  const base = getBaseDerived(character);
+  return {
+    ...base,
+    spellSlots: [],
+    bardicInspiration: null,
+    bardProgression: { cantripsKnown: 0, spellsKnown: 0, bardicDie: null, bardicUses: 0, slots: {} },
+    cantripsKnown: 0,
+    spellsKnown: 0,
+  };
+}
+
+const RULESET_DERIVERS = Object.freeze({
+  [BARD_RULESET_ID]: getBaseDerived,
+  [ARTIFICER_RULESET_ID]: getArtificerDerived,
+  [ALTERNATE_MONK_RULESET_ID]: getAlternateMonkDerived,
+  [GENERIC_RULESET_ID]: getGenericDerived,
+});
+
+function getDerivedStatsCore(character) {
+  const rulesetId = character.profile?.rulesetId;
+  if (rulesetId == null || rulesetId === "") return getBaseDerived(character);
+  if (!Object.prototype.hasOwnProperty.call(RULESET_DERIVERS, rulesetId)) {
+    throw new Error(`Unknown ruleset: ${rulesetId}.`);
+  }
+  return RULESET_DERIVERS[rulesetId](character);
 }
 
 export function getDerivedStats(character) {

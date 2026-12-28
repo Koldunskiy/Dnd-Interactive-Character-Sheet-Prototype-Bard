@@ -2,6 +2,7 @@ import { character as aurelia } from "../data/character.js";
 import { sara } from "../data/sara.js";
 import { edvin } from "../data/edvin.js";
 import { getClassDefinition } from "./classes/registry.js";
+import { isKnownRulesetId } from "./rules/ruleset-catalog.js";
 
 export const CHARACTER_DESCRIPTORS = Object.freeze({
   aurelia: Object.freeze({
@@ -104,10 +105,20 @@ export function validateDescriptor(descriptor) {
   if (typeof descriptor.classModule === "string" && !getClassDefinition(descriptor.classModule)) {
     problems.push(`Class module is not registered: ${descriptor.classModule}.`);
   }
+  if (typeof descriptor.rulesetId === "string" && descriptor.rulesetId &&
+      !isKnownRulesetId(descriptor.rulesetId)) {
+    problems.push(`Ruleset is not registered: ${descriptor.rulesetId}.`);
+  }
   if (!descriptor.defaults || typeof descriptor.defaults !== "object") {
     problems.push("Descriptor defaults are missing.");
-  } else if (descriptor.defaults.profile?.id !== descriptor.id) {
-    problems.push("Descriptor defaults profile.id must equal descriptor.id.");
+  } else {
+    if (descriptor.defaults.profile?.id !== descriptor.id) {
+      problems.push("Descriptor defaults profile.id must equal descriptor.id.");
+    }
+    if (descriptor.defaults.profile?.rulesetId != null &&
+        descriptor.defaults.profile.rulesetId !== descriptor.rulesetId) {
+      problems.push("Descriptor defaults profile.rulesetId must equal descriptor.rulesetId.");
+    }
   }
   if (descriptor.ui?.shell !== "sheet" && descriptor.ui?.shell !== "legacy") {
     problems.push("Descriptor ui.shell must be \"sheet\" or \"legacy\".");

@@ -2,11 +2,54 @@ import {
   getCharacterDescriptor,
   listCharacterDescriptors,
   registerCharacterDescriptor,
+  validateDescriptor,
 } from "./characters.js";
 import { CHARACTER_MANIFEST } from "./character-manifest.js";
+import { THEME_IDS } from "./themes.js";
 
 const manifestEntries = new Map();
 const pendingLoads = new Map();
+
+export function validateManifestEntry(entry) {
+  if (!entry || typeof entry !== "object") return ["Manifest entry must be an object."];
+  const problems = [];
+  for (const key of ["id", "title", "subtitle"]) {
+    if (typeof entry[key] !== "string" || !entry[key]) {
+      problems.push(`Manifest entry field is missing: ${key}.`);
+    }
+  }
+  if (typeof entry.load !== "function") problems.push("Manifest entry load() is missing.");
+  if (!entry.descriptor || typeof entry.descriptor !== "object") {
+    problems.push("Manifest entry descriptor is missing.");
+  } else {
+    problems.push(...validateDescriptor({
+      ...entry.descriptor,
+      id: entry.id,
+      defaults: { profile: { id: entry.id } },
+    }));
+    if (!THEME_IDS.includes(entry.descriptor.ui?.theme)) {
+      problems.push(`Unknown theme: ${entry.descriptor.ui?.theme ?? "missing"}.`);
+    }
+  }
+  if (entry.level !== undefined && entry.level !== null &&
+      !(Number.isInteger(entry.level) && entry.level >= 1 && entry.level <= 20)) {
+    problems.push("Manifest entry level must be an integer from 1 to 20.");
+  }
+  if (entry.media !== undefined && entry.media !== null) {
+    const media = entry.media;
+    if (typeof media !== "object" || Array.isArray(media) ||
+        typeof media.src !== "string" || !media.src) {
+      problems.push("Manifest entry media needs a string src.");
+    } else {
+      for (const key of ["poster", "type", "alt"]) {
+        if (media[key] !== undefined && typeof media[key] !== "string") {
+          problems.push(`Manifest entry media ${key} must be a string.`);
+        }
+      }
+    }
+  }
+  return problems;
+}
 
 export function registerManifestEntry(entry) {
   for (const key of ["id", "title", "subtitle"]) {
@@ -20,6 +63,10 @@ export function registerManifestEntry(entry) {
   if (!entry.descriptor || typeof entry.descriptor !== "object") {
     throw new Error(`Manifest entry descriptor is missing: ${entry.id}.`);
   }
+  const problems = validateManifestEntry(entry);
+  if (problems.length) {
+    throw new Error(`Invalid manifest entry ${entry.id}: ${problems.join(" ")}`);
+  }
   if (manifestEntries.has(entry.id) || getCharacterDescriptor(entry.id)) {
     throw new Error(`Character is already registered: ${entry.id}.`);
   }
@@ -31,6 +78,11 @@ export function unregisterManifestEntry(characterId) {
   return manifestEntries.delete(characterId);
 }
 
+export function getManifestDescriptor(characterId) {
+  const entry = manifestEntries.get(characterId);
+  return entry ? { ...entry.descriptor, id: entry.id } : null;
+}
+
 export function listCharacterChoices() {
   const choices = listCharacterDescriptors().map((descriptor) => ({
     id: descriptor.id,
@@ -39,7 +91,14 @@ export function listCharacterChoices() {
   }));
   for (const entry of manifestEntries.values()) {
     if (choices.some((choice) => choice.id === entry.id)) continue;
-    choices.push({ id: entry.id, title: entry.title, subtitle: entry.subtitle });
+    choices.push({
+      id: entry.id,
+      title: entry.title,
+      subtitle: entry.subtitle,
+      level: entry.level ?? null,
+      media: entry.media ?? null,
+      classModule: entry.descriptor.classModule ?? null,
+    });
   }
   return choices;
 }

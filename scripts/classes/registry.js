@@ -1,5 +1,6 @@
 import { artificerClass } from "./artificer.js";
 import { bardClass } from "./bard.js";
+import { genericClass } from "./generic.js";
 import { monkClass } from "./monk.js";
 
 const definitions = new Map();
@@ -39,4 +40,4 @@ export function clampClassState(classId, nextState, getDerived) {
   definition.clampState(nextState, getDerived(nextState));
 }
 
-for (const definition of [bardClass, monkClass, artificerClass]) registerClassDefinition(definition);
+for (const definition of [bardClass, monkClass, artificerClass, genericClass]) registerClassDefinition(definition);

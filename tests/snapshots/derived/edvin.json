@@ -1,0 +1,478 @@
+{
+  "level": 13,
+  "proficiencyBonus": 5,
+  "hasJackOfAllTrades": false,
+  "abilityModifiers": {
+    "strength": -1,
+    "dexterity": 2,
+    "constitution": 3,
+    "intelligence": 5,
+    "wisdom": 0,
+    "charisma": -1
+  },
+  "abilityChecks": {
+    "strength": -1,
+    "dexterity": 2,
+    "constitution": 3,
+    "intelligence": 5,
+    "wisdom": 0,
+    "charisma": -1
+  },
+  "savingThrows": {
+    "strength": 0,
+    "dexterity": 3,
+    "constitution": 9,
+    "intelligence": 11,
+    "wisdom": 1,
+    "charisma": 0
+  },
+  "skills": {
+    "athletics": -1,
+    "Атлетика": -1,
+    "acrobatics": 2,
+    "Акробатика": 2,
+    "sleightOfHand": 7,
+    "Ловкость рук": 7,
+    "stealth": 2,
+    "Скрытность": 2,
+    "arcana": 10,
+    "Магия": 10,
+    "history": 5,
+    "История": 5,
+    "investigation": 5,
+    "Расследование": 5,
+    "nature": 5,
+    "Природа": 5,
+    "religion": 5,
+    "Религия": 5,
+    "animalHandling": 0,
+    "Уход за животными": 0,
+    "insight": 5,
+    "Проницательность": 5,
+    "medicine": 0,
+    "Медицина": 0,
+    "perception": 5,
+    "Восприятие": 5,
+    "survival": 0,
+    "Выживание": 0,
+    "deception": -1,
+    "Обман": -1,
+    "intimidation": -1,
+    "Запугивание": -1,
+    "performance": -1,
+    "Выступление": -1,
+    "persuasion": 4,
+    "Убеждение": 4
+  },
+  "skillDisadvantages": {
+    "stealth": "Помеха из-за тяжёлого доспеха."
+  },
+  "armorClass": 25,
+  "acSources": [
+    {
+      "name": "Латный доспех",
+      "value": 18,
+      "model": "base",
+      "field": "inventory.items[].armor.baseAc"
+    },
+    {
+      "name": "Ловкость (латный доспех)",
+      "value": 0,
+      "model": "dexterity",
+      "field": "inventory.items[].armor.dexCap"
+    },
+    {
+      "name": "Улучшенная защита (доспех)",
+      "value": 2,
+      "model": "magical",
+      "field": "inventory.items[].armor.magicalBonusAc"
+    },
+    {
+      "name": "Щит",
+      "value": 2,
+      "model": "shield",
+      "field": "combat.shieldBonus"
+    },
+    {
+      "name": "Улучшенная защита (щит)",
+      "value": 2,
+      "model": "extra",
+      "field": "combat.armorBonusExtra"
+    },
+    {
+      "name": "Кольцо защиты",
+      "value": 1,
+      "model": "extra",
+      "field": "combat.armorBonusExtra"
+    }
+  ],
+  "maxHitPoints": 133,
+  "currentHitPoints": 133,
+  "tempHitPoints": 0,
+  "initiative": 2,
+  "formattedInitiative": "+2",
+  "initiativeAdvantage": true,
+  "passivePerception": 15,
+  "spellStats": {
+    "spellcastingAbility": "intelligence",
+    "spellcastingModifier": 5,
+    "spellSaveDc": 18,
+    "spellAttackBonus": 10,
+    "formattedSpellAttackBonus": "+10"
+  },
+  "spellSaveDc": 18,
+  "spellAttackBonus": 10,
+  "formattedSpellAttackBonus": "+10",
+  "weapons": [
+    {
+      "id": "thunder-gauntlets",
+      "name": "Громовые перчатки",
+      "attackStat": "intelligence",
+      "attackBonus": 12,
+      "formattedAttackBonus": "+12",
+      "damageDice": "1d8",
+      "damageBonus": 7,
+      "formattedDamageBonus": "+7",
+      "damageType": "звук",
+      "properties": [],
+      "notes": "[РЕШЕНИЕ] Инфузия «Улучшенное оружие» +2; подтвердить предмет и бонус. При попадании цель совершает с помехой броски атаки против существ, кроме Эдвина.",
+      "duelingApplies": false
+    },
+    {
+      "id": "spear",
+      "name": "Копьё",
+      "attackStat": "strength",
+      "attackBonus": 5,
+      "formattedAttackBonus": "+5",
+      "damageDice": "1d6",
+      "damageBonus": -1,
+      "formattedDamageBonus": "-1",
+      "damageType": "колющий",
+      "properties": [
+        "Метательное 20/60 футов",
+        "Универсальное (1d8)"
+      ],
+      "notes": "",
+      "duelingApplies": false
+    },
+    {
+      "id": "dagger",
+      "name": "Кинжал",
+      "attackStat": "dexterity",
+      "attackBonus": 7,
+      "formattedAttackBonus": "+7",
+      "damageDice": "1d4",
+      "damageBonus": 2,
+      "formattedDamageBonus": "+2",
+      "damageType": "колющий",
+      "properties": [
+        "Лёгкое",
+        "Метательное 20/60 футов"
+      ],
+      "notes": "",
+      "duelingApplies": false
+    },
+    {
+      "id": "thunder-gauntlets-uninfused",
+      "name": "Громовые перчатки без инфузии",
+      "attackStat": "intelligence",
+      "attackBonus": 10,
+      "formattedAttackBonus": "+10",
+      "damageDice": "1d8",
+      "damageBonus": 5,
+      "formattedDamageBonus": "+5",
+      "damageType": "звук",
+      "properties": [],
+      "notes": "",
+      "duelingApplies": false
+    },
+    {
+      "id": "light-crossbow",
+      "name": "Лёгкий арбалет",
+      "attackStat": "dexterity",
+      "attackBonus": 7,
+      "formattedAttackBonus": "+7",
+      "damageDice": "1d8",
+      "damageBonus": 2,
+      "formattedDamageBonus": "+2",
+      "damageType": "колющий",
+      "properties": [
+        "Боеприпасы 80/320 футов",
+        "Двуручное"
+      ],
+      "notes": "",
+      "duelingApplies": false
+    }
+  ],
+  "spellSlots": [
+    {
+      "level": 1,
+      "max": 4,
+      "used": 0,
+      "available": 4
+    },
+    {
+      "level": 2,
+      "max": 3,
+      "used": 0,
+      "available": 3
+    },
+    {
+      "level": 3,
+      "max": 3,
+      "used": 0,
+      "available": 3
+    },
+    {
+      "level": 4,
+      "max": 1,
+      "used": 0,
+      "available": 1
+    }
+  ],
+  "bardicInspiration": null,
+  "bardProgression": {
+    "cantripsKnown": 0,
+    "spellsKnown": 0,
+    "bardicDie": null,
+    "bardicUses": 0,
+    "slots": {}
+  },
+  "cantripsKnown": 3,
+  "spellsKnown": 8,
+  "preparedLimit": 11,
+  "preparedCount": 8,
+  "preparedFreeCount": 3,
+  "unsupportedLevel": false,
+  "artificer": {
+    "preparedLimit": 11,
+    "preparedCount": 8,
+    "preparedFreeCount": 3,
+    "slots": [
+      {
+        "level": 1,
+        "max": 4,
+        "used": 0,
+        "available": 4
+      },
+      {
+        "level": 2,
+        "max": 3,
+        "used": 0,
+        "available": 3
+      },
+      {
+        "level": 3,
+        "max": 3,
+        "used": 0,
+        "available": 3
+      },
+      {
+        "level": 4,
+        "max": 1,
+        "used": 0,
+        "available": 1
+      }
+    ],
+    "resources": {
+      "flashOfGenius": {
+        "current": 5,
+        "max": 5,
+        "refresh": "Долгий отдых"
+      },
+      "defensiveField": {
+        "current": 5,
+        "max": 5,
+        "refresh": "Долгий отдых"
+      },
+      "spellStoringItem": {
+        "current": 10,
+        "max": 10,
+        "refresh": "Долгий отдых"
+      }
+    }
+  },
+  "combatCards": {
+    "weapons": [
+      {
+        "id": "thunder-gauntlets",
+        "kind": "weapon",
+        "title": "Громовые перчатки",
+        "attack": "+12",
+        "damage": "1d8 +7",
+        "damageType": "звук",
+        "tags": [],
+        "notes": "[РЕШЕНИЕ] Инфузия «Улучшенное оружие» +2; подтвердить предмет и бонус. При попадании цель совершает с помехой броски атаки против существ, кроме Эдвина."
+      },
+      {
+        "id": "spear",
+        "kind": "weapon",
+        "title": "Копьё",
+        "attack": "+5",
+        "damage": "1d6 -1",
+        "damageType": "колющий",
+        "tags": [
+          "Метательное 20/60 футов",
+          "Универсальное (1d8)"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "dagger",
+        "kind": "weapon",
+        "title": "Кинжал",
+        "attack": "+7",
+        "damage": "1d4 +2",
+        "damageType": "колющий",
+        "tags": [
+          "Лёгкое",
+          "Метательное 20/60 футов"
+        ],
+        "notes": ""
+      },
+      {
+        "id": "thunder-gauntlets-uninfused",
+        "kind": "weapon",
+        "title": "Громовые перчатки без инфузии",
+        "attack": "+10",
+        "damage": "1d8 +5",
+        "damageType": "звук",
+        "tags": [],
+        "notes": ""
+      },
+      {
+        "id": "light-crossbow",
+        "kind": "weapon",
+        "title": "Лёгкий арбалет",
+        "attack": "+7",
+        "damage": "1d8 +2",
+        "damageType": "колющий",
+        "tags": [
+          "Боеприпасы 80/320 футов",
+          "Двуручное"
+        ],
+        "notes": ""
+      }
+    ],
+    "features": [
+      {
+        "id": "guardian-model",
+        "kind": "feature",
+        "title": "Модель Страж",
+        "cost": "",
+        "notes": "Громовые перчатки; защитное поле бонусным действием даёт 13 временных ХП, 5 раз за долгий отдых.",
+        "tags": [
+          "Бронник"
+        ]
+      },
+      {
+        "id": "extra-attack-armorer",
+        "kind": "feature",
+        "title": "Дополнительная атака",
+        "cost": "",
+        "notes": "Две атаки действием «Атака».",
+        "tags": [
+          "Бронник"
+        ]
+      }
+    ],
+    "spells": []
+  },
+  "turnTracker": {
+    "turnNumber": 1,
+    "items": [
+      {
+        "key": "actionUsed",
+        "label": "Действие",
+        "used": false,
+        "ready": true,
+        "stateLabel": "Готово"
+      },
+      {
+        "key": "bonusActionUsed",
+        "label": "Бонусное действие",
+        "used": false,
+        "ready": true,
+        "stateLabel": "Готово"
+      },
+      {
+        "key": "reactionUsed",
+        "label": "Реакция",
+        "used": false,
+        "ready": true,
+        "stateLabel": "Готово"
+      }
+    ]
+  },
+  "maxHp": 133,
+  "maxHpLegacy": 133,
+  "currentHp": 133,
+  "speedFeet": 30,
+  "attacksPerAttackAction": 2,
+  "attackProfiles": {
+    "thunder-gauntlets": {
+      "attackAbility": 7,
+      "attackBonus": 12,
+      "damageDice": "1d8",
+      "damageModifier": 7,
+      "attackKind": "weapon",
+      "melee": true,
+      "damageType": "звук",
+      "name": "Громовые перчатки",
+      "properties": []
+    },
+    "spear": {
+      "attackAbility": 0,
+      "attackBonus": 5,
+      "damageDice": "1d6",
+      "damageModifier": -1,
+      "attackKind": "weapon",
+      "melee": true,
+      "damageType": "колющий",
+      "name": "Копьё",
+      "properties": [
+        "Метательное 20/60 футов",
+        "Универсальное (1d8)"
+      ]
+    },
+    "dagger": {
+      "attackAbility": 2,
+      "attackBonus": 7,
+      "damageDice": "1d4",
+      "damageModifier": 2,
+      "attackKind": "weapon",
+      "melee": true,
+      "damageType": "колющий",
+      "name": "Кинжал",
+      "properties": [
+        "Лёгкое",
+        "Метательное 20/60 футов"
+      ]
+    },
+    "thunder-gauntlets-uninfused": {
+      "attackAbility": 5,
+      "attackBonus": 10,
+      "damageDice": "1d8",
+      "damageModifier": 5,
+      "attackKind": "weapon",
+      "melee": true,
+      "damageType": "звук",
+      "name": "Громовые перчатки без инфузии",
+      "properties": []
+    },
+    "light-crossbow": {
+      "attackAbility": 2,
+      "attackBonus": 7,
+      "damageDice": "1d8",
+      "damageModifier": 2,
+      "attackKind": "weapon",
+      "melee": false,
+      "damageType": "колющий",
+      "name": "Лёгкий арбалет",
+      "properties": [
+        "Боеприпасы 80/320 футов",
+        "Двуручное"
+      ]
+    }
+  }
+}

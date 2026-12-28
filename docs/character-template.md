@@ -31,3 +31,12 @@
 - Все `dataModule` присутствуют в runtime-манифесте.
 - `techniques`, `spells`, `spellLibrary` и `infusions` согласованы с вкладками.
 - Тест оболочки явно задаёт `ui.shell` и флаг оформления.
+
+## Контракт записи манифеста
+
+- Обязательные поля записи: `id`, `title`, `subtitle`, `load`, `descriptor`; имя экспорта данных - `exportName`.
+- Необязательные поля карточки выбора: `level` (целое 1-20) и `media` (`type`, `src`, `poster`, `alt`). Они показываются до загрузки данных и должны совпадать с `profile.level` и `profile.media` в модуле данных.
+- Эмблема карточки берётся из `descriptor.classModule` (`bard`, `monk`, `artificer`), иначе используется общая.
+- `descriptor.rulesetId` должен входить в `scripts/rules/ruleset-catalog.js`; `defaults.profile.rulesetId`, если задан, равен `descriptor.rulesetId`.
+- Неизвестный ruleset даёт ошибку `Unknown ruleset` в `getDerivedStats`. Персонаж без особых правил использует ruleset `generic-2014` и класс `generic`.
+- `descriptor.ui.theme` - одна из `THEME_IDS` (`teal-slate`, `wine-gold`, `steel-brass`); проверяется в `registerManifestEntry`.

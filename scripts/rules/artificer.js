@@ -1,6 +1,6 @@
 import { ABILITY_KEYS, SKILL_ID_META, TURN_TRACKER_META } from "./core.js";
 
-export const ARTIFICER_RULESET_ID = "artificer-armorer-2014";
+export { ARTIFICER_RULESET_ID } from "./ruleset-catalog.js";
 export const ARTIFICER_SPELL_SLOTS = Object.freeze({ 1: 4, 2: 3, 3: 3, 4: 1 });
 
 function abilityModifier(score = 10) {

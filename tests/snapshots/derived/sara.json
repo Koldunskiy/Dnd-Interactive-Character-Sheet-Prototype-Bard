@@ -1,0 +1,232 @@
+{
+  "level": 13,
+  "proficiencyBonus": 5,
+  "hasJackOfAllTrades": false,
+  "abilities": {
+    "strength": 8,
+    "dexterity": 20,
+    "constitution": 19,
+    "intelligence": 8,
+    "wisdom": 18,
+    "charisma": 12
+  },
+  "abilityModifiers": {
+    "strength": -1,
+    "dexterity": 5,
+    "constitution": 4,
+    "intelligence": -1,
+    "wisdom": 4,
+    "charisma": 1
+  },
+  "abilityChecks": {
+    "strength": -1,
+    "dexterity": 5,
+    "constitution": 4,
+    "intelligence": -1,
+    "wisdom": 4,
+    "charisma": 1
+  },
+  "savingThrows": {
+    "strength": 4,
+    "dexterity": 10,
+    "constitution": 9,
+    "intelligence": -1,
+    "wisdom": 4,
+    "charisma": 1
+  },
+  "skills": {
+    "athletics": -1,
+    "Атлетика": -1,
+    "acrobatics": 10,
+    "Акробатика": 10,
+    "sleightOfHand": 5,
+    "Ловкость рук": 5,
+    "stealth": 10,
+    "Скрытность": 10,
+    "arcana": -1,
+    "Магия": -1,
+    "history": -1,
+    "История": -1,
+    "investigation": -1,
+    "Расследование": -1,
+    "nature": -1,
+    "Природа": -1,
+    "religion": -1,
+    "Религия": -1,
+    "animalHandling": 4,
+    "Уход за животными": 4,
+    "insight": 9,
+    "Проницательность": 9,
+    "medicine": 4,
+    "Медицина": 4,
+    "perception": 4,
+    "Восприятие": 4,
+    "survival": 4,
+    "Выживание": 4,
+    "deception": 6,
+    "Обман": 6,
+    "intimidation": 1,
+    "Запугивание": 1,
+    "performance": 1,
+    "Выступление": 1,
+    "persuasion": 9,
+    "Убеждение": 9
+  },
+  "armorClass": 19,
+  "maxHitPoints": 134,
+  "maxHp": 134,
+  "maxHpLegacy": 134,
+  "currentHitPoints": 134,
+  "currentHp": 134,
+  "tempHitPoints": 0,
+  "initiative": 5,
+  "formattedInitiative": "+5",
+  "passivePerception": 14,
+  "passiveInsight": 19,
+  "passiveInvestigation": 9,
+  "martialDie": "d10",
+  "martialDieSides": 10,
+  "ki": {
+    "current": 17,
+    "maximum": 17
+  },
+  "kiMaximum": 17,
+  "baseKiMaximum": 17,
+  "practiced": {
+    "current": 4,
+    "maximum": 4
+  },
+  "practicedMaximum": 4,
+  "techniqueSaveDc": 19,
+  "racialSaveDc": 17,
+  "ordinaryTechniqueLimit": 8,
+  "unarmoredMovementBonus": 20,
+  "effectiveTechniqueIds": [
+    "ll-monk:crippling-strike",
+    "ll-monk:deflect-strike",
+    "ll-monk:step-of-the-wind",
+    "ll-monk:slowing-strike",
+    "ll-monk:deflect-missile",
+    "ll-monk:mantle-of-courtesy",
+    "ll-monk:mystic-regeneration",
+    "ll-monk:empowered-strike",
+    "ll-monk:stunning-strike",
+    "ll-monk:indomitable-spirit"
+  ],
+  "insigniaOfClawsActive": true,
+  "saraAttackProfiles": {
+    "unarmed": {
+      "attackAbility": 5,
+      "attackBonus": 11,
+      "damageDice": "1d10",
+      "damageModifier": 6,
+      "attackKind": "unarmed",
+      "damageType": "bludgeoning",
+      "magical": true
+    },
+    "returnedProjectile": {
+      "attackAbility": 5,
+      "attackBonus": 10,
+      "damageDice": "1d10",
+      "damageModifier": 5,
+      "attackKind": "returned-projectile",
+      "damageType": "bludgeoning",
+      "range": "20/60"
+    }
+  },
+  "unarmedAttackBonus": 11,
+  "unarmedDamage": "1d10 +6 дробящего",
+  "spellStats": {
+    "ability": "wisdom",
+    "spellcastingModifier": 4,
+    "spellSaveDc": 17,
+    "spellAttackBonus": 9,
+    "formattedSpellAttackBonus": "+9"
+  },
+  "spellSaveDc": 17,
+  "spellAttackBonus": 9,
+  "formattedSpellAttackBonus": "+9",
+  "spellSlots": [],
+  "bardProgression": {
+    "cantripsKnown": 0,
+    "spellsKnown": 0,
+    "bardicDie": null,
+    "bardicUses": 0,
+    "slots": {}
+  },
+  "bardicInspiration": null,
+  "cantripsKnown": 0,
+  "spellsKnown": 0,
+  "weapons": [],
+  "tools": {
+    "thieves-tools": 10
+  },
+  "martialArtsAvailable": true,
+  "grappleShoveBonus": 5,
+  "indomitableAthleticsBonus": 4,
+  "combatCards": {
+    "weapons": [],
+    "features": [],
+    "spells": []
+  },
+  "turnTracker": {
+    "turnNumber": 1,
+    "items": [
+      {
+        "key": "actionUsed",
+        "label": "Действие",
+        "used": false,
+        "ready": true,
+        "stateLabel": "Готово"
+      },
+      {
+        "key": "bonusActionUsed",
+        "label": "Бонусное действие",
+        "used": false,
+        "ready": true,
+        "stateLabel": "Готово"
+      },
+      {
+        "key": "reactionUsed",
+        "label": "Реакция",
+        "used": false,
+        "ready": true,
+        "stateLabel": "Готова"
+      }
+    ]
+  },
+  "monk": {
+    "kiMaximum": 17,
+    "practicedMaximum": 4,
+    "techniqueSaveDc": 19,
+    "ordinaryTechniqueLimit": 8,
+    "martialDie": "d10",
+    "martialDieSides": 10,
+    "movementBonus": 20,
+    "speedFeet": 50,
+    "mantleSelected": true,
+    "warriorAdeptStyle": null
+  },
+  "speedFeet": 50,
+  "attacksPerAttackAction": 2,
+  "attackProfiles": {
+    "unarmed": {
+      "attackAbility": 5,
+      "attackBonus": 11,
+      "damageDice": "1d10",
+      "damageModifier": 6,
+      "attackKind": "unarmed",
+      "damageType": "bludgeoning",
+      "magical": true
+    },
+    "returnedProjectile": {
+      "attackAbility": 5,
+      "attackBonus": 10,
+      "damageDice": "1d10",
+      "damageModifier": 5,
+      "attackKind": "returned-projectile",
+      "damageType": "bludgeoning",
+      "range": "20/60"
+    }
+  }
+}
