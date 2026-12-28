@@ -198,3 +198,13 @@ test("TECH-BOOK: a successful replacement re-renders the panel right after the d
   const source = read("scripts/render/render-techniques.js");
   assert.match(source, /pendingDrafts\.delete\(key\);\n\s+rerenderTechniquePanel\(kind, getState\(\)\);/);
 });
+
+test("TECH-BOOK: Sara's seven tabs drop the header icons between 1100 and 1279 px in the compact header", () => {
+  const css = read("styles/sara-ux-v12.css");
+  const start = css.indexOf("@media (min-width: 1100px) and (max-width: 1279px) and (min-height: 501px) {");
+  assert.ok(start >= 0, "compact header media block");
+  const block = css.slice(start, css.indexOf("\n}\n", start));
+  assert.ok(block.includes(`${PFX} .page[data-character-id="sara-velaris"] > .topbar[data-compact] > nav.tabs .tab-btn__icon,`));
+  assert.ok(block.includes(`${PFX} .page[data-character-id="sara-velaris"] > .topbar[data-compact] > nav.tabs .tab-btn__icon svg {`));
+  assert.match(block, /display: none;/);
+});
