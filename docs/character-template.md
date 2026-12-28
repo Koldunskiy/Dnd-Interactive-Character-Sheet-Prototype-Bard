@@ -1,42 +1,60 @@
-# Шаблон добавления персонажа
+# Процесс добавления персонажа
 
-## Обязательные пункты
+Документ ARCH-UNI-01. Описывает стандартный путь для персонажа, у которого уже есть модуль класса и ruleset. Персонажи из бандла - только образцы данных, в приложение их добавляют по этому процессу.
 
-- Выбрать постоянный `id`, `storageKey`, `rulesetId` и отображаемое имя.
-- Добавить экспорт данных в `data/` и зарегистрировать модуль в `tools/prepare-web.mjs`.
-- Добавить или зарегистрировать ruleset в `scripts/rules/` и ветку расчёта в `scripts/derived-stats.js`.
-- Зарегистрировать персонажа в `CHARACTER_DESCRIPTORS`:
-  - `defaults`;
-  - `dataModule`;
-  - `classModule`;
-  - `ui.shell` и `ui.theme`;
-  - `capabilities`;
-  - `tabs`.
-- Добавить вкладки в `index.html` только для объявленных в дескрипторе capabilities.
-- Подключить portrait fallback: свой портрет по имени или буква имени без чужого изображения по умолчанию.
-- Добавить derived-тесты, contract-тест и снимки profile/header и новых вкладок.
-- Проверить, что legacy-снимки уже существующих персонажей не изменились.
+## Что делается данными, что кодом
 
-## Регистрация ленивого персонажа
+- Данными (этот документ): персонаж с классом bard, artificer или generic и ruleset из `scripts/rules/ruleset-catalog.js`.
+- Кодом (отдельная задача): новый класс (модуль в `scripts/classes/`), новый ruleset (расчёт в `scripts/rules/` и запись в `ruleset-catalog.js`, `derived-stats.js`), новая вкладка или возможность, новая тема. Для монахов (в том числе Alternate Monk v3.1.1) нужна волна ARCH-UNI-02: привязки перечислены в `docs/character-id-bindings.md`.
+- Заготовка команды `npm run character:new` поддерживает только класс `generic` и ruleset `generic-2014`. Для bard и artificer берите за образец `data/character.js` и `data/edvin.js`.
 
-- Добавить запись в `scripts/character-manifest.js` с `id`, `title`, `subtitle`, `exportName`, `load` и `descriptor`.
-- Добавить имя файла данных в `runtimeDataFiles` в `tools/prepare-web.mjs`.
-- Для нового модуля класса зарегистрировать реализацию в `scripts/classes/registry.js`; реализовать `resources()` и, если нужны, `clampState` или `validateState`.
-- Для предметов с особыми флагами добавить правила в `scripts/rules/item-rules.js`.
-- Указать `persistence.validator` и `persistence.schemaVersion` в дескрипторе; валидировать дескриптор через `validateDescriptor`.
+## Шаги
 
-## Проверка готовности
+1. Выберите постоянные `id` (латиница, цифры, дефисы), имя файла, тему из `teal-slate`, `wine-gold`, `steel-brass`.
+2. Создайте заготовку: `npm run character:new -- --id <id> --name "<имя>" --class-name "<класс>" --subclass "<подкласс>" --level <1-20> --theme <тема>`. Команда создаёт `data/<файл>.js` и обновляет `scripts/character-manifest.generated.js`.
+3. Заполните данные в `data/<файл>.js` по таблице соответствия ниже. Непроверенные факты помечайте `needsConfirmation: true`.
+4. Положите портреты в `assets/` (видео mp4, постер webp; оригиналы в сборку не попадают) и пропишите `profile.media` (`type`, `src` вида `./assets/...`, `poster`, `alt`).
+5. Обновите строку про `data/` в `docs/architecture.md`: список файлов и число (проверяет `tests/repo/repo-layout.test.mjs`).
+6. Пересоберите манифест: `npm run character:build`. Проверьте: `npm run character:check`.
+7. Запустите тесты: `node --test "tests/**/*.test.mjs"`.
+8. Соберите web-копию (`npm run prepare:web`): файлы `data/*.js` и портреты из манифеста подхватываются сами.
+9. Проверьте вручную: карточка выбора (портрет, уровень, эмблема), лист, сохранение и перезагрузка, телефон.
 
-- Хранилище не содержит правил без регистрации ruleset.
-- Все `dataModule` присутствуют в runtime-манифесте.
-- `techniques`, `spells`, `spellLibrary` и `infusions` согласованы с вкладками.
-- Тест оболочки явно задаёт `ui.shell` и флаг оформления.
+## Таблица соответствия: раздел билда - поле данных
+
+| Раздел исходного билда | Поле данных |
+| --- | --- |
+| Имя, раса, класс, подкласс, уровень, мировоззрение | `profile` |
+| Внешность, возраст, игрок, источник и версия билда | `profile` (`age`, `height`, `eyes`, `player`, `source`, `sourceVersion`) |
+| Характеристики | `abilities` |
+| Спасброски | `savingThrows` |
+| Навыки (18 записей) | `skills` |
+| Раса: скорость, языки, черты | `raceDetails` |
+| Предыстория | `backgroundDetails` |
+| Хиты, кость хитов, КД-добавки, владения | `combat` |
+| Умения класса и расы | `classFeatures` |
+| Оружие, броня, предметы, деньги | `inventory.items`, `inventory.currency` |
+| Инструменты и языки | `proficiencies` |
+| Заклинания | `spellcasting` (только если ruleset и класс считают заклинания; `generic-2014` слоты не считает) |
+| Биография, привязанность, недостаток | `lore` |
+
+## Метки достоверности
+
+Факт, не подтверждённый источником, получает `needsConfirmation: true` в своей записи (предмет, умение, решение). Не придумывайте значения: пустое поле лучше выдуманного.
 
 ## Контракт записи манифеста
 
-- Обязательные поля записи: `id`, `title`, `subtitle`, `load`, `descriptor`; имя экспорта данных - `exportName`.
-- Необязательные поля карточки выбора: `level` (целое 1-20) и `media` (`type`, `src`, `poster`, `alt`). Они показываются до загрузки данных и должны совпадать с `profile.level` и `profile.media` в модуле данных.
-- Эмблема карточки берётся из `descriptor.classModule` (`bard`, `monk`, `artificer`), иначе используется общая.
-- `descriptor.rulesetId` должен входить в `scripts/rules/ruleset-catalog.js`; `defaults.profile.rulesetId`, если задан, равен `descriptor.rulesetId`.
-- Неизвестный ruleset даёт ошибку `Unknown ruleset` в `getDerivedStats`. Персонаж без особых правил использует ruleset `generic-2014` и класс `generic`.
-- `descriptor.ui.theme` - одна из `THEME_IDS` (`teal-slate`, `wine-gold`, `steel-brass`); проверяется в `registerManifestEntry`.
+- Запись генерируется из экспорта `characterMeta = { exportName, descriptor }` модуля данных; вручную не пишется.
+- Поля записи: `id`, `title` (из `profile.name`), `subtitle` (`класс · подкласс`), `level` (из `profile.level`), `media` (из `profile.media`), `exportName`, `load`, `descriptor`.
+- `descriptor`: `storageKey`, `rulesetId`, `dataModule` (равен `data/<файл>.js`), `classModule`, `ui` (`shell`, `theme`), `capabilities`, `tabs`, `persistence` (`validator`, `schemaVersion`).
+- `descriptor.rulesetId` входит в `scripts/rules/ruleset-catalog.js`; `profile.rulesetId`, если задан, равен ему. Неизвестный ruleset даёт ошибку `Unknown ruleset`.
+- `descriptor.ui.theme` - одна из `THEME_IDS`.
+- Эмблема карточки берётся из `classModule` (`bard`, `monk`, `artificer`), иначе общая.
+- Вкладки и возможности согласованы: `techniques`, `spells`, `spellLibrary`, `infusions` включают соответствующие вкладки (проверяет `validateDescriptor`).
+
+## Проверка готовности
+
+- `npm run character:check` без ошибок.
+- Полный набор тестов зелёный, снимки трёх встроенных персонажей не изменились.
+- Строка про `data/` в `docs/architecture.md` актуальна.
+- Файлы портретов существуют, пути в `profile.media` внутри `assets/`.

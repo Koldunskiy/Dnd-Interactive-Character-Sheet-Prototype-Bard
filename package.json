@@ -8,6 +8,9 @@
   },
   "scripts": {
     "prepare:web": "node tools/prepare-web.mjs",
+    "character:new": "node tools/new-character.mjs",
+    "character:build": "node tools/build-manifest.mjs",
+    "character:check": "node tools/validate-characters.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

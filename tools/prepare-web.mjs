@@ -3,18 +3,16 @@ import {
   lstat,
   mkdir,
   readFile,
-  readdir,
   rm
 } from "node:fs/promises";
 import {
   basename,
   dirname,
-  extname,
-  relative,
   resolve,
   sep
 } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { collectFiles, getExtraRuntimeFiles } from "./web-files.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const webDir = resolve(projectRoot, "www");
@@ -68,28 +66,6 @@ const fontFiles = [
   "assets/fonts/OFL-Inter.txt"
 ];
 
-async function collectFiles(directory, extension) {
-  const absoluteDirectory = resolve(projectRoot, directory);
-  const found = [];
-
-  async function visit(currentDirectory) {
-    const entries = await readdir(currentDirectory, { withFileTypes: true });
-
-    for (const entry of entries) {
-      const absolutePath = resolve(currentDirectory, entry.name);
-
-      if (entry.isDirectory()) {
-        await visit(absolutePath);
-      } else if (entry.isFile() && extname(entry.name) === extension) {
-        found.push(relative(projectRoot, absolutePath));
-      }
-    }
-  }
-
-  await visit(absoluteDirectory);
-  return found.sort();
-}
-
 async function requireFiles(files) {
   for (const file of files) {
     let info;
@@ -126,8 +102,8 @@ async function copyGroup(label, files) {
   console.log(`${label}: ${files.length} file(s)`);
 }
 
-const cssFiles = await collectFiles("styles", ".css");
-const scriptFiles = await collectFiles("scripts", ".js");
+const cssFiles = await collectFiles(projectRoot, "styles", ".css");
+const scriptFiles = await collectFiles(projectRoot, "scripts", ".js");
 
 const groups = [
   { label: "HTML and branding", files: ["index.html", "bardfav-32.png", "bardfav-192.png"] },
@@ -137,6 +113,19 @@ const groups = [
   { label: "Portraits", files: portraitFiles },
   { label: "Fonts and licenses", files: fontFiles }
 ];
+
+const { CHARACTER_MANIFEST } = await import(
+  pathToFileURL(resolve(projectRoot, "scripts", "character-manifest.js")).href
+);
+const extraFiles = await getExtraRuntimeFiles({
+  projectRoot,
+  manifest: CHARACTER_MANIFEST,
+  knownFiles: [...runtimeDataFiles, ...portraitFiles]
+});
+groups.push(
+  { label: "Runtime data (directory)", files: extraFiles.data },
+  { label: "Manifest portraits", files: extraFiles.media }
+);
 
 const allFiles = groups.flatMap((group) => group.files);
 await requireFiles(allFiles);
