@@ -212,7 +212,7 @@ test("J-04 shell avatar helper creates head avatar and binds portrait editor", (
   }
 });
 
-test("K-04 Edvin avatar has no default media and Aurelia retains portrait", () => {
+test("K-04 avatar keeps the initial when no media is set; Edvin and Aurelia have default portraits", () => {
   const previousDocument = globalThis.document;
   const initial = { hidden: false };
   const existingMedia = { remove() {} };
@@ -231,7 +231,7 @@ test("K-04 Edvin avatar has no default media and Aurelia retains portrait", () =
     setAvatarMedia(null);
     applyAvatarMedia(root);
     assert.equal(initial.hidden, false);
-    assert.equal(edvin.profile.media, null);
+    assert.equal(edvin.profile.media?.src, "./assets/portrait-edvin.mp4");
     assert.ok(aurelia.profile.media?.src?.includes("portrait"));
   } finally {
     setAvatarMedia(null);
@@ -240,11 +240,11 @@ test("K-04 Edvin avatar has no default media and Aurelia retains portrait", () =
   }
 });
 
-test("H-03 shell avatars preserve initials and Aurelia default portrait", () => {
+test("H-03 shell avatars keep initials without media; Edvin and Aurelia have default portraits", () => {
   const previousV12 = isSaraUxV12();
   setSaraUxV12(true);
   try {
-    assert.equal(edvin.profile.media, null);
+    assert.equal(edvin.profile.media?.src, "./assets/portrait-edvin.mp4");
     assert.equal(aurelia.profile.media?.src?.includes("assets/portrait"), true);
   } finally {
     setSaraUxV12(previousV12);
@@ -454,7 +454,7 @@ test("V12 shell presentation separates portrait, battle tab and monk rules", () 
   assert.doesNotMatch(app, /isSheetShell[^;]*isSaraUxV12|sidebar\.hidden\s*=|sidebar\.hidden\s*\?/);
   assert.match(app, /const isBattleConsole = hasCapability\(characterId, "battleConsole"\)/);
   assert.match(app, /const isMonk = getClassModule\(characterId\) === "monk"/);
-  assert.equal(edvin.profile.media, null);
+  assert.equal(edvin.profile.media?.src, "./assets/portrait-edvin.mp4");
 
   const saraHead = fs.readFileSync("scripts/render/sara-head.js", "utf8");
   assert.match(saraHead, /usesSheetShell\(state\.profile\?\.id, "sheet"\)[\s\S]*isSaraUxV12\(\)/);

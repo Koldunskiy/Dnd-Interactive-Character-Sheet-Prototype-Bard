@@ -39,6 +39,10 @@ const runtimeDataFiles = [
 const portraitFiles = [
   "assets/portrait.mp4",
   "assets/portrait.webp",
+  "assets/portrait-sara.mp4",
+  "assets/portrait-sara.webp",
+  "assets/portrait-edvin.mp4",
+  "assets/portrait-edvin.webp",
   "assets/relics.webp",
   "assets/technique-icons.webp",
   "assets/chapters/infusions.webp",
