@@ -11,6 +11,7 @@ let compactBound = false;
 let headSettling = false;
 let headSettleTimer = 0;
 const HEAD_SETTLE_MS = 400;
+let compactProbeKey = "";
 
 export function compactThreshold(range) {
   const value = Number(range);
@@ -46,6 +47,25 @@ export function ensureSaraHeadAvatar(brand, characterId, name) {
 
 function syncHeadHeight(topbar) {
   document.documentElement.style.setProperty("--sx-head-h", `${topbar.offsetHeight}px`);
+  if (topbar.hasAttribute("data-compact")) {
+    document.documentElement.style.setProperty("--sx-head-compact", `${topbar.offsetHeight}px`);
+  }
+}
+
+function measureCompactHeight(topbar) {
+  const host = topbar.parentElement;
+  if (!host || typeof topbar.cloneNode !== "function") return 0;
+  const probe = topbar.cloneNode(true);
+  probe.setAttribute("data-compact", "");
+  probe.setAttribute("aria-hidden", "true");
+  probe.setAttribute("inert", "");
+  probe.style.visibility = "hidden";
+  probe.style.pointerEvents = "none";
+  probe.querySelectorAll("img, video, canvas, picture, audio").forEach((node) => node.remove());
+  host.append(probe);
+  const height = probe.offsetHeight;
+  probe.remove();
+  return height;
 }
 
 function syncHeadFootprint(topbar) {
@@ -53,7 +73,12 @@ function syncHeadFootprint(topbar) {
   const height = topbar.offsetHeight;
   if (!(height > 0)) return;
   const margin = Number.parseFloat(window.getComputedStyle(topbar).marginBottom) || 0;
-  document.documentElement.style.setProperty("--sx-head-full", `${Math.ceil(height + margin)}px`);
+  const key = `${window.innerWidth}x${height}:${topbar.closest(".page")?.dataset.characterId ?? ""}`;
+  const compactHeight = key === compactProbeKey ? 0 : measureCompactHeight(topbar);
+  if (compactHeight > 0) compactProbeKey = key;
+  const root = document.documentElement;
+  root.style.setProperty("--sx-head-full", `${Math.ceil(height + margin)}px`);
+  if (compactHeight > 0) root.style.setProperty("--sx-head-compact", `${compactHeight}px`);
 }
 
 function bindCompactHeader() {
@@ -67,11 +92,13 @@ function bindCompactHeader() {
     if (position !== "sticky" && position !== "fixed") {
       compact = false;
       topbar.removeAttribute("data-compact");
+      document.body.removeAttribute("data-head-compact");
       return;
     }
     const y = window.scrollY ?? 0;
     const next = nextCompactState(compact, y, compactThreshold(document.documentElement.scrollHeight - window.innerHeight));
     if (next === compact) return;
+    document.body.toggleAttribute("data-head-compact", next);
     compact = next;
     topbar.toggleAttribute("data-compact", compact);
     headSettling = true;
@@ -104,6 +131,9 @@ export function renderSaraHead(state) {
     topbar.querySelectorAll("[data-sara-head]").forEach((node) => node.remove());
     topbar.removeAttribute("data-compact");
     document.documentElement.style.removeProperty("--sx-head-h");
+    document.documentElement.style.removeProperty("--sx-head-compact");
+    document.body.removeAttribute("data-head-compact");
+    compactProbeKey = "";
     return;
   }
   const characterId = state.profile.id;

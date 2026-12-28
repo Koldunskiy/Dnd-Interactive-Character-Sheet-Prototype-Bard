@@ -3066,3 +3066,8 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .topbar.topbar.topbar[data-co
     grid-column: 2 / -1;
   }
 }
+
+/* UI-FIX-HUD-01: sticky blocks take the compact header height as soon as the header compacts. */
+body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12[data-head-compact] :is([data-sara-hud], .hud) {
+  top: var(--sx-head-compact, var(--sx-head-h, 0px));
+}
