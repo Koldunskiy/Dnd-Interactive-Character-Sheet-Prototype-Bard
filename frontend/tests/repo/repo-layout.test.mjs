@@ -58,7 +58,7 @@ test("UX-REPO-04: finished UX-V11 work packages live in docs/archive with valid 
 
 test("UX-REPO-04: .assetsignore hides non-runtime paths and never hides what the app loads", () => {
   const rules = read(".assetsignore").split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith("#"));
-  const expected = ["/tests/", "/tools/", "/docs/", "/design/", "/android/", "/integrations/", "/e2e/", "/package.json", "/package-lock.json", "/capacitor.config.json", "/playwright.config.mjs", "/node_modules/", "/www/", "/test-results/", "/playwright-report/", "/perf-results/"];
+  const expected = ["/tests/", "/tools/", "/docs/", "/design/", "/android/", "/integrations/", "/e2e/", "/package.json", "/package-lock.json", "/capacitor.config.json", "/playwright.config.mjs", "/eslint.config.mjs", "/.prettierrc.json", "/node_modules/", "/www/", "/test-results/", "/playwright-report/", "/perf-results/"];
   assert.deepEqual([...rules].sort(), [...expected].sort());
   const hidden = (file) => rules.some((rule) => (rule.endsWith("/") ? file.startsWith(rule.slice(1)) : file === rule.slice(1)));
   for (const runtime of ["index.html", "bardfav.png", "scripts/app.js", "styles/tokens.css", "styles/sara-ux-grimoire.css", "data/character.js", "assets/portrait.mp4", "assets/portrait.png", "assets/portrait.webp", "bardfav-32.png", "bardfav-192.png", "assets/fonts/Inter-400.ttf", "assets/fonts/Inter-400.woff2"]) {

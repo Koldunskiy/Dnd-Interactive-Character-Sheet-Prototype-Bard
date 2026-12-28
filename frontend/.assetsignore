@@ -11,6 +11,8 @@
 /package-lock.json
 /capacitor.config.json
 /playwright.config.mjs
+/eslint.config.mjs
+/.prettierrc.json
 /node_modules/
 /www/
 /test-results/

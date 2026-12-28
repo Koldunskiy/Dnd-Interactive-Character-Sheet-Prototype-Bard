@@ -11,7 +11,11 @@
     "character:new": "node tools/new-character.mjs",
     "character:build": "node tools/build-manifest.mjs",
     "character:check": "node tools/validate-characters.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "lint": "eslint .",
+    "format": "prettier --write \"scripts/api/**/*.js\" \"scripts/sync/**/*.js\"",
+    "format:check": "prettier --check \"scripts/api/**/*.js\" \"scripts/sync/**/*.js\""
   },
   "dependencies": {
     "@capacitor/android": "8.0.0",
@@ -19,6 +23,10 @@
   },
   "devDependencies": {
     "@capacitor/cli": "8.0.0",
-    "@playwright/test": "1.66.1"
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3"
   }
 }
