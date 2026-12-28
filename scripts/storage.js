@@ -380,6 +380,11 @@ export function buildInitialState(baseState, descriptor = getCharacterDescriptor
 export function mergeCharacterState(baseState, persistedState) {
   const merged = deepMerge(structuredClone(baseState), persistedState);
   if (!isKnownStateShape(merged)) throw new Error("Merged character state has an invalid shape.");
+  // profile.media is a bundled default asset, not user data: custom portraits live in IndexedDB.
+  if (isPlainObject(baseState?.profile) &&
+      Object.prototype.hasOwnProperty.call(baseState.profile, "media")) {
+    merged.profile.media = structuredClone(baseState.profile.media ?? null);
+  }
   if (merged.battleConsole && typeof merged.battleConsole === "object" &&
       !Array.isArray(merged.battleConsole)) {
     delete merged.battleConsole.journal;
