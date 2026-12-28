@@ -112,6 +112,7 @@ async function transact(db, storeNames, mode, work) {
     try {
       tx.abort();
     } catch {
+      // the transaction already finished
     }
     throw error;
   }
