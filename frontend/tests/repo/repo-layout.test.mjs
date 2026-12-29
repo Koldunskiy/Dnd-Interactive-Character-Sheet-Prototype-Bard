@@ -5,6 +5,7 @@ import path from "node:path";
 
 const read = (file) => fs.readFileSync(file, "utf8");
 const exists = (file) => fs.existsSync(file);
+const rootRead = (file) => fs.readFileSync(path.resolve("..", file), "utf8");
 
 function walk(dir) {
   const out = [];
@@ -50,20 +51,20 @@ test("UX-REPO-04: finished UX-V11 work packages live in docs/archive with valid 
   for (const file of walk("docs/archive/ux-v11").filter((name) => name.endsWith(".md"))) {
     assert.doesNotMatch(read(file), /docs\/ux-v11\//, file);
   }
-  for (const file of ["AGENTS.md", "README.md", "docs/architecture.md"]) {
-    assert.doesNotMatch(read(file), /docs\/ux-v11\//, file);
+  for (const [file, text] of [["AGENTS.md", rootRead("AGENTS.md")], ["README.md", rootRead("README.md")], ["docs/architecture.md", read("docs/architecture.md")]]) {
+    assert.doesNotMatch(text, /docs\/ux-v11\//, file);
   }
 });
 
 test("UX-REPO-04: .assetsignore hides non-runtime paths and never hides what the app loads", () => {
   const rules = read(".assetsignore").split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith("#"));
-  const expected = ["/tests/", "/tools/", "/docs/", "/design/", "/android/", "/integrations/", "/.github/", "/AGENTS.md", "/README.md", "/package.json", "/package-lock.json", "/capacitor.config.json", "/wrangler.jsonc", "/e2e/", "/playwright.config.mjs"];
+  const expected = ["/tests/", "/tools/", "/docs/", "/design/", "/android/", "/integrations/", "/e2e/", "/package.json", "/package-lock.json", "/capacitor.config.json", "/playwright.config.mjs", "/eslint.config.mjs", "/.prettierrc.json", "/node_modules/", "/www/", "/test-results/", "/playwright-report/", "/perf-results/"];
   assert.deepEqual([...rules].sort(), [...expected].sort());
   const hidden = (file) => rules.some((rule) => (rule.endsWith("/") ? file.startsWith(rule.slice(1)) : file === rule.slice(1)));
   for (const runtime of ["index.html", "bardfav.png", "scripts/app.js", "styles/tokens.css", "styles/sara-ux-grimoire.css", "data/character.js", "assets/portrait.mp4", "assets/portrait.png", "assets/portrait.webp", "bardfav-32.png", "bardfav-192.png", "assets/fonts/Inter-400.ttf", "assets/fonts/Inter-400.woff2"]) {
     assert.equal(hidden(runtime), false, runtime);
   }
-  for (const tooling of ["tests/ui/ux-vis-03-grimoire.test.mjs", "tools/prepare-web.mjs", "docs/architecture.md", "design/sara-unified-template-v11.html", "AGENTS.md"]) {
+  for (const tooling of ["tests/ui/ux-vis-03-grimoire.test.mjs", "tools/prepare-web.mjs", "docs/architecture.md", "design/sara-unified-template-v11.html"]) {
     assert.equal(hidden(tooling), true, tooling);
   }
   const index = read("index.html");
@@ -81,12 +82,20 @@ test("UX-REPO-04: architecture and README describe the real layout", () => {
   assert.deepEqual(listed, actual);
   assert.ok(dataLine.includes(`содержит ${actual.length} рабочих`), "data count");
   assert.ok(architecture.includes("PDF не коммитятся"));
-  assert.ok(read(".gitignore").includes("tools/**/*.pdf"));
-  assert.ok(read("AGENTS.md").includes("каталог не отслеживается Git"));
-  const readme = read("README.md");
+  assert.ok(rootRead(".gitignore").includes("tools/**/*.pdf"));
+  assert.ok(rootRead("AGENTS.md").includes("каталог не отслеживается Git"));
+  const readme = rootRead("README.md");
   for (const dir of ["scripts", "styles", "data", "assets", "tests", "tools", "docs", "design", "android", "integrations"]) {
     assert.ok(readme.includes(`\`${dir}/\``), dir);
     assert.equal(exists(dir), true, dir);
   }
   assert.doesNotMatch(readme, /\d+ CSS-файлов/);
+});
+
+test("WAVE1-A1: wrangler.jsonc at the repository root serves the frontend directory", () => {
+  const wrangler = rootRead("wrangler.jsonc");
+  assert.match(wrangler, /"directory"\s*:\s*"\.\/frontend"/);
+  assert.equal(exists(".assetsignore"), true);
+  assert.equal(exists("../.assetsignore"), false);
+  assert.equal(exists("../package.json"), false);
 });
