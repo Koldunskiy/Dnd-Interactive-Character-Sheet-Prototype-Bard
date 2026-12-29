@@ -131,7 +131,7 @@ async def rotate_refresh_token(
     record.revoked_at = utcnow()
     new_refresh_token = generate_refresh_token()
     new_hash = hash_refresh_token(new_refresh_token)
-    record.replaced_by_hash = new_hash
+    record.replaced_by = uuid.uuid4()
     replacement = RefreshToken(
         user_id=user.id,
         family_id=record.family_id,

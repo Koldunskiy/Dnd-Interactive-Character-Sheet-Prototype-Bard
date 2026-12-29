@@ -1,10 +1,20 @@
-import re
+import logging
 from typing import Any
 
-from fastapi import Request
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+logger = logging.getLogger("app.errors")
+
+_HTTP_CODES = {
+    401: "unauthorized",
+    403: "forbidden",
+    404: "not_found",
+    405: "method_not_allowed",
+    429: "rate_limited",
+}
 
 
 class AppError(Exception):
@@ -24,12 +34,6 @@ class AppError(Exception):
         self.headers = headers
 
 
-def valid_request_id(value: str | None) -> str:
-    if value and re.fullmatch(r"[A-Za-z0-9._:-]{1,64}", value):
-        return value
-    return ""
-
-
 def error_response(
     request: Request,
     status_code: int,
@@ -38,70 +42,71 @@ def error_response(
     details: dict[str, Any] | None = None,
     headers: dict[str, str] | None = None,
 ) -> JSONResponse:
-    request_id = getattr(request.state, "request_id", "") or ""
-    payload = {
+    body = {
         "error": {
             "code": code,
             "message": message,
-            "request_id": request_id,
+            "request_id": getattr(request.state, "request_id", None),
             "details": details or {},
         }
     }
-    response_headers = dict(headers or {})
-    if request_id:
-        response_headers["X-Request-ID"] = request_id
-    return JSONResponse(status_code=status_code, content=payload, headers=response_headers)
+    return JSONResponse(body, status_code=status_code, headers=headers)
 
 
-async def app_error_handler(request: Request, exc: Exception) -> JSONResponse:
-    error = (
-        exc
-        if isinstance(exc, AppError)
-        else AppError(500, "internal_error", "Internal server error")
-    )
+async def handle_app_error(request: Request, exc: Exception) -> JSONResponse:
+    if not isinstance(exc, AppError):
+        raise exc
     return error_response(
         request,
-        error.status_code,
-        error.code,
-        error.message,
-        error.details,
-        error.headers,
+        exc.status_code,
+        exc.code,
+        exc.message,
+        exc.details,
+        exc.headers,
     )
 
 
-async def validation_handler(request: Request, exc: Exception) -> JSONResponse:
+async def handle_validation_error(request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, RequestValidationError):
-        return error_response(request, 422, "validation_error", "Request validation failed")
-    errors: list[dict[str, Any]] = []
-    for item in exc.errors():
-        location = item.get("loc", ())
-        if location and location[0] == "body":
-            location = location[1:]
-        errors.append(
-            {
-                "location": list(location),
-                "message": item.get("msg", "Invalid value"),
-                "type": item.get("type", "validation"),
-            }
-        )
+        raise exc
+    errors = [
+        {
+            "loc": [str(part) for part in item["loc"]],
+            "msg": item["msg"],
+            "type": item["type"],
+        }
+        for item in exc.errors()
+    ]
     return error_response(
         request,
         422,
         "validation_error",
-        "Request validation failed",
+        "Запрос не прошёл проверку",
         {"errors": errors},
     )
 
 
-async def http_error_handler(request: Request, exc: Exception) -> JSONResponse:
+async def handle_http_exception(request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, StarletteHTTPException):
-        return error_response(request, 500, "internal_error", "Internal server error")
-    if exc.status_code == 404:
-        code, message = "not_found", "Resource not found"
-    elif exc.status_code == 405:
-        code, message = "method_not_allowed", "Method not allowed"
-    elif exc.status_code == 403:
-        code, message = "forbidden", "Forbidden"
-    else:
-        code, message = "http_error", str(exc.detail)
-    return error_response(request, exc.status_code, code, message)
+        raise exc
+    code = _HTTP_CODES.get(exc.status_code, "http_error")
+    message = str(exc.detail) if exc.detail else "Ошибка запроса"
+    return error_response(
+        request,
+        exc.status_code,
+        code,
+        message,
+        headers=dict(exc.headers) if exc.headers is not None else None,
+    )
+
+
+async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+    logger.exception("unhandled error", exc_info=exc)
+    return error_response(request, 500, "internal_error", "Внутренняя ошибка сервера")
+
+
+def install_error_handlers(application: FastAPI) -> None:
+    application.add_exception_handler(AppError, handle_app_error)
+    application.add_exception_handler(RequestValidationError, handle_validation_error)
+    application.add_exception_handler(StarletteHTTPException, handle_http_exception)
+    application.add_exception_handler(Exception, handle_unexpected_error)

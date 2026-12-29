@@ -1,4 +1,3 @@
-from app.models.refresh_token import RefreshToken
-from app.models.user import User
+from app.models import campaign, character, refresh_token, snapshot, user
 
-__all__ = ["RefreshToken", "User"]
+__all__ = ["campaign", "character", "refresh_token", "snapshot", "user"]
