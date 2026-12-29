@@ -186,8 +186,13 @@ export function createApiClient({
 
     async logout() {
       let serverRevoked = true;
+      let body;
+      if (clientKind === "mobile") {
+        const refreshToken = await tokenStore.getRefreshToken();
+        if (refreshToken) body = { refresh_token: refreshToken, client: "mobile" };
+      }
       try {
-        await send("POST", "/auth/logout", {});
+        await send("POST", "/auth/logout", { body });
       } catch {
         serverRevoked = false;
       }
