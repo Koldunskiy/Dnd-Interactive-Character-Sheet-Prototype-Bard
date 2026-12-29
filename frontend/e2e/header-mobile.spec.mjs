@@ -2,7 +2,13 @@ import { test, expect } from "@playwright/test";
 import { createSink, openHero, expectCleanSink } from "./helpers.mjs";
 import { openTab, visibleTabIds } from "./probe.mjs";
 
-const HEROES = ["aurelia", "sara-velaris", "edvin-kholt"];
+test.describe.configure({ mode: "parallel" });
+
+const HEROES = {
+  aurelia: ["profile", "sheet", "melee", "spells", "inventory", "lore", "spell-library"],
+  "sara-velaris": ["profile", "sheet", "melee", "techniques", "inventory", "lore", "technique-book"],
+  "edvin-kholt": ["profile", "sheet", "melee", "spells", "inventory", "lore", "spell-library", "infusions"],
+};
 const VIEWPORTS = [
   { width: 390, height: 844 },
   { width: 412, height: 915 },
@@ -78,23 +84,30 @@ async function simulateAddressBar(page, viewport) {
   return { range, flips, skipped: false };
 }
 
-for (const hero of HEROES) {
+for (const [hero, tabs] of Object.entries(HEROES)) {
+  test(`phone header exposes the expected tabs (${hero})`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const sink = createSink();
+    await openHero(page, hero, sink);
+    expect(await visibleTabIds(page), "visible tab ids").toEqual(tabs);
+    expectCleanSink(sink);
+  });
+
   for (const viewport of VIEWPORTS) {
-    test(`phone layout and a collapsing address bar do not break the header (${hero} ${viewport.width}x${viewport.height})`, async ({ page }) => {
-      test.setTimeout(420000);
-      await page.setViewportSize(viewport);
-      const sink = createSink();
-      await openHero(page, hero, sink);
-      await page.evaluate(() => {
-        window.__flips = 0;
-        new MutationObserver(() => { window.__flips += 1; }).observe(document.querySelector("header.topbar"), { attributes: true, attributeFilter: ["data-compact"] });
-      });
-      const rows = [];
-      const failures = [];
-      for (const tabId of await visibleTabIds(page)) {
+    for (const tabId of tabs) {
+      test(`phone layout and a collapsing address bar do not break the header (${hero} ${viewport.width}x${viewport.height} ${tabId})`, async ({ page }) => {
+        test.setTimeout(120000);
+        await page.setViewportSize(viewport);
+        const sink = createSink();
+        await openHero(page, hero, sink);
+        await page.evaluate(() => {
+          window.__flips = 0;
+          new MutationObserver(() => { window.__flips += 1; }).observe(document.querySelector("header.topbar"), { attributes: true, attributeFilter: ["data-compact"] });
+        });
         await openTab(page, tabId);
         await page.evaluate(() => window.scrollTo(0, 0));
         await page.waitForTimeout(SETTLE_MS);
+        const failures = [];
         const checks = await staticChecks(page);
         if (checks.pageOverflow) failures.push(`${tabId}: the page scrolls horizontally`);
         if (checks.barTop !== 0) failures.push(`${tabId}: header top is ${checks.barTop}`);
@@ -102,11 +115,10 @@ for (const hero of HEROES) {
         if (checks.clipped.length) failures.push(`${tabId}: clipped tab labels ${checks.clipped.join(", ")}`);
         const sim = await simulateAddressBar(page, viewport);
         if (!sim.skipped && sim.flips > 2) failures.push(`${tabId} (range ${sim.range}): header flipped ${sim.flips} times while the address bar collapsed`);
-        rows.push({ hero, viewport: `${viewport.width}x${viewport.height}`, tab: tabId, range: sim.range, flips: sim.skipped ? "n/a" : sim.flips, pageOverflow: checks.pageOverflow, clipped: checks.clipped.join(" | ") || "-" });
-      }
-      console.table(rows);
-      expect(failures, "phone header behaviour").toEqual([]);
-      expectCleanSink(sink);
-    });
+        console.table([{ hero, viewport: `${viewport.width}x${viewport.height}`, tab: tabId, range: sim.range, flips: sim.skipped ? "n/a" : sim.flips, pageOverflow: checks.pageOverflow, clipped: checks.clipped.join(" | ") || "-" }]);
+        expect(failures, "phone header behaviour").toEqual([]);
+        expectCleanSink(sink);
+      });
+    }
   }
 }
