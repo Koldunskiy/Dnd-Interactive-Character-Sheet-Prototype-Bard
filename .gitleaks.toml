@@ -10,4 +10,5 @@ paths = [
   '''docker-compose\.yml''',
   '''\.github/workflows/backend\.yml''',
   '''backend/tests/.*''',
+  '''tests/snapshots/.*''',
 ]
