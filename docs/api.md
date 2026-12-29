@@ -14,7 +14,7 @@
 {"error": {"code": "version_conflict", "message": "Версия устарела", "request_id": "abc123", "details": {}}}
 ```
 
-Коды: `validation_error` (422), `unauthorized` (401), `forbidden` (403), `not_found` (404), `version_conflict` (409), `idempotency_in_progress` (409), `idempotency_key_reused` (422), `rate_limited` (429), `internal_error` (500).
+Коды: `validation_error` (422), `unauthorized` (401), `invalid_credentials` (401), `forbidden` (403), `not_found` (404), `method_not_allowed` (405), `username_taken` (409), `rate_limited` (429), `internal_error` (500).
 
 ## Авторизация (W1)
 
