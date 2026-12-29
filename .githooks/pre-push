@@ -1,0 +1,4 @@
+#!/bin/sh
+# Local gate before push (fast mode). Skip once with: git push --no-verify
+root="$(git rev-parse --show-toplevel)"
+exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/verify.ps1" -Mode Fast
