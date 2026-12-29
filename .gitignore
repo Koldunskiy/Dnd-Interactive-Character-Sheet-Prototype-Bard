@@ -21,3 +21,7 @@ frontend/docs/ux-sara
 
 __pycache__/
 frontend/tools/**/*.pdf
+
+# local agent instructions: kept on disk, not published
+/AGENTS.md
+/.github/skills/

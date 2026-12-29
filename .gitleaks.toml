@@ -1,0 +1,12 @@
+title = "Aurelia gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented development-only placeholders"
+paths = [
+  '''backend/\.env\.example''',
+  '''docker-compose\.yml''',
+  '''backend/tests/.*''',
+]
