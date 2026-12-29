@@ -1,13 +1,18 @@
 import { defineConfig } from "@playwright/test";
 
+const ci = Boolean(process.env.CI);
+
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.spec.mjs",
   timeout: 90000,
   fullyParallel: false,
   workers: 1,
+  forbidOnly: ci,
   retries: 0,
-  reporter: [["list"]],
+  reporter: ci
+    ? [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]]
+    : [["list"]],
   outputDir: "test-results",
   use: {
     baseURL: "http://127.0.0.1:4173",

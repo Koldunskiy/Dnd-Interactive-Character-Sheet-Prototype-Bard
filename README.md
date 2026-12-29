@@ -64,12 +64,13 @@
 npm install
 npm test
 npm run lint
-npx playwright install chromium
-npm run test:e2e
+npm run test:e2e:docker
 node e2e/static-server.mjs
 ```
 
 Последняя команда поднимает локальный сервер на `http://127.0.0.1:4173/index.html`.
+
+Проверка раскладки шапки (e2e) выполняется в Linux-контейнере Playwright, как в CI: нужен Docker. Запуск без контейнера (npm run test:e2e) допустим для отладки, но эталонные значения записаны для контейнера.
 
 Сервер: команды проверок и запуска инфраструктуры - в [backend/README.md](backend/README.md).
 

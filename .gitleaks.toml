@@ -8,5 +8,6 @@ description = "Documented development-only placeholders"
 paths = [
   '''backend/\.env\.example''',
   '''docker-compose\.yml''',
+  '''\.github/workflows/backend\.yml''',
   '''backend/tests/.*''',
 ]
