@@ -297,6 +297,14 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__label {
 }
 /* HDR-05-END */
 
+/* HDR-06-BEGIN: the "Действия" tab label fits (8-tab phone bottom nav, 1100-1279 compact header) */
+@media (max-width: 699px) and (orientation: portrait) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .app-layout > .content > nav.tabs:has(.tab-btn:nth-child(8)) .tab-btn .tab-btn__label {
+    letter-spacing: -.02em;
+  }
+}
+/* HDR-06-END */
+
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__icon,
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .content > nav.tabs .tab-btn__icon svg {
   display: block;
@@ -3071,3 +3079,11 @@ body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .page > .topbar.topbar.topbar[data-co
 body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12[data-head-compact] :is([data-sara-hud], .hud) {
   top: var(--sx-head-compact, var(--sx-head-h, 0px));
 }
+
+/* HDR-06B-BEGIN: the "Действия" tab label fits in the 1100-1279 compact header */
+@media (min-width: 1100px) and (max-width: 1279px) and (min-height: 501px) {
+  body.sara-ux.sara-ux.sara-ux.sx-v11.sx-v12 .topbar[data-compact] > nav.tabs .tab-btn .tab-btn__label {
+    letter-spacing: .02em;
+  }
+}
+/* HDR-06B-END */

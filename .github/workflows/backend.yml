@@ -4,20 +4,44 @@ on:
   push:
     paths:
       - "backend/**"
+      - "docs/sync-test-vectors.json"
       - "docker-compose.yml"
       - ".github/workflows/backend.yml"
   pull_request:
     paths:
       - "backend/**"
+      - "docs/sync-test-vectors.json"
       - "docker-compose.yml"
       - ".github/workflows/backend.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: aurelia
+          POSTGRES_PASSWORD: aurelia
+          POSTGRES_DB: aurelia_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aurelia -d aurelia_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      AURELIA_TEST_PG_URL: postgresql+asyncpg://aurelia:aurelia@localhost:5432/aurelia_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

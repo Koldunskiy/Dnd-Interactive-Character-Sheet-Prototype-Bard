@@ -1,3 +1,19 @@
-from app.models import campaign, character, refresh_token, snapshot, user
+from app.models import (
+    applied_op,
+    campaign,
+    character,
+    idempotency,
+    refresh_token,
+    snapshot,
+    user,
+)
 
-__all__ = ["campaign", "character", "refresh_token", "snapshot", "user"]
+__all__ = [
+    "applied_op",
+    "campaign",
+    "character",
+    "idempotency",
+    "refresh_token",
+    "snapshot",
+    "user",
+]

@@ -47,9 +47,9 @@
 
 Правила: `data` не может содержать поле `ui` (422). Чужой персонаж - 404 (не раскрывать существование).
 
-## Синхронизация (W1 контракт, реализация W2)
+## Синхронизация (реализовано в волне 3)
 
-`POST /sync/push` и `GET /sync/pull` описаны в `docs/sync-protocol.md` (разделы 4 и 6). Заголовок `Idempotency-Key` обязателен для push; без него 400 `validation_error`.
+`POST /sync/push` и `GET /sync/pull` описаны в `docs/sync-protocol.md` (разделы 4-6 и 11). Заголовок `Idempotency-Key` (UUID) обязателен для push; без него или с неверным значением 400 `validation_error`. Тело push до 1 МБ (413 `payload_too_large`), до 100 изменений, до 200 операций в патче. Ответ pull: `{"items": [...], "next_cursor": n, "has_more": bool}`, параметры `cursor` (по умолчанию 0) и `limit` (100-500, по умолчанию 200); удалённые персонажи приходят с `deleted: true` и `data: null`. Коды: `in_progress` (409), `idempotency_key_reuse` (422), `payload_too_large` (413); статусы изменений `applied`, `conflict`, `rejected` (коды `not_found`, `character_deleted`, `invalid_base_version`, `base_version_unknown`, `invalid_patch`, `concurrent_update`).
 
 ## Кампании (W2, контракт)
 

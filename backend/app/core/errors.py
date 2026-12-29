@@ -14,6 +14,7 @@ _HTTP_CODES = {
     404: "not_found",
     405: "method_not_allowed",
     429: "rate_limited",
+    413: "payload_too_large",
 }
 
 

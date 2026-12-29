@@ -1,18 +1,30 @@
-name: frontend
+﻿name: frontend
 
 on:
   push:
     paths:
       - "frontend/**"
+      - "docs/sync-test-vectors.json"
+      - "backend/app/services/sync_rules.py"
       - ".github/workflows/frontend.yml"
   pull_request:
     paths:
       - "frontend/**"
+      - "docs/sync-test-vectors.json"
+      - "backend/app/services/sync_rules.py"
       - ".github/workflows/frontend.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: frontend
@@ -25,11 +37,15 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm run format:check
       - run: npm test
 
-  e2e:
-    needs: checks
+  e2e-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
     defaults:
       run:
         working-directory: frontend
@@ -38,8 +54,103 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+      - name: Pin the sans font
+        run: |
+          fc-list | grep -qi 'Liberation Sans' || (apt-get update -qq && apt-get install -y -qq --no-install-recommends fonts-liberation)
+          cp e2e/fonts.conf /etc/fonts/local.conf
+          fc-cache -f
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npm run test:e2e:smoke
+        env:
+          E2E_CONTAINER: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-smoke-results
+          path: |
+            frontend/test-results
+            frontend/playwright-report
+          retention-days: 7
+
+  e2e-full:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[e2e]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pin the sans font
+        run: |
+          fc-list | grep -qi 'Liberation Sans' || (apt-get update -qq && apt-get install -y -qq --no-install-recommends fonts-liberation)
+          cp e2e/fonts.conf /etc/fonts/local.conf
+          fc-cache -f
+      - run: npm ci
+      - run: npx playwright test --shard=${{ matrix.shard }}/8 --fully-parallel --workers=2
+        env:
+          E2E_CONTAINER: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-full-results-${{ matrix.shard }}
+          path: |
+            frontend/test-results
+            frontend/playwright-report
+          retention-days: 7
+
+  e2e-layout:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[e2e-layout]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { spec: header-edvin-1100, shard: "1/1" }
+          - { spec: header-labels, shard: "1/1" }
+          - { spec: header, shard: "1/2" }
+          - { spec: header, shard: "2/2" }
+          - { spec: panel-equivalence, shard: "1/1" }
+          - { spec: header-mobile, shard: "1/4" }
+          - { spec: header-mobile, shard: "2/4" }
+          - { spec: header-mobile, shard: "3/4" }
+          - { spec: header-mobile, shard: "4/4" }
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pin the sans font
+        run: |
+          fc-list | grep -qi 'Liberation Sans' || (apt-get update -qq && apt-get install -y -qq --no-install-recommends fonts-liberation)
+          cp e2e/fonts.conf /etc/fonts/local.conf
+          fc-cache -f
+      - run: npm ci
+      - run: npx playwright test e2e/${{ matrix.spec }}.spec.mjs --shard=${{ matrix.shard }} --fully-parallel --workers=3
+        env:
+          E2E_CONTAINER: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-layout-results-${{ matrix.spec }}-${{ strategy.job-index }}
+          path: |
+            frontend/test-results
+            frontend/playwright-report
+          retention-days: 7
