@@ -1,4 +1,4 @@
-param([string]$BaseUrl = "http://127.0.0.1:8000")
+﻿param([string]$BaseUrl = "http://127.0.0.1:8000")
 
 $ErrorActionPreference = "Stop"
 $api = "$BaseUrl/api/v1"
@@ -51,10 +51,11 @@ function Invoke-Push {
   param($Headers, $Change, [string]$Key = ([guid]::NewGuid().ToString()))
   $all = @{} + $Headers
   $all["Idempotency-Key"] = $Key
-  $body = @{ device_id = [guid]::NewGuid().ToString(); changes = @($Change) }
+  $body = @{ device_id = $script:DeviceId; changes = @($Change) }
   Invoke-Api -Method POST -Path "/sync/push" -Body $body -Headers $all
 }
 
+$script:DeviceId = [guid]::NewGuid().ToString()
 $ready = Invoke-RestMethod -Uri "$BaseUrl/health/ready"
 Assert-That ($ready.status -eq "ready") "health/ready reports ready"
 
