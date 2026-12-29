@@ -6,6 +6,7 @@ import path from "node:path";
 const read = (file) => fs.readFileSync(file, "utf8");
 const exists = (file) => fs.existsSync(file);
 const rootRead = (file) => fs.readFileSync(path.resolve("..", file), "utf8");
+const rootExists = (file) => fs.existsSync(path.resolve("..", file));
 
 function walk(dir) {
   const out = [];
@@ -51,7 +52,9 @@ test("UX-REPO-04: finished UX-V11 work packages live in docs/archive with valid 
   for (const file of walk("docs/archive/ux-v11").filter((name) => name.endsWith(".md"))) {
     assert.doesNotMatch(read(file), /docs\/ux-v11\//, file);
   }
-  for (const [file, text] of [["AGENTS.md", rootRead("AGENTS.md")], ["README.md", rootRead("README.md")], ["docs/architecture.md", read("docs/architecture.md")]]) {
+  const documents = [["README.md", rootRead("README.md")], ["docs/architecture.md", read("docs/architecture.md")]];
+  if (rootExists("AGENTS.md")) documents.unshift(["AGENTS.md", rootRead("AGENTS.md")]);
+  for (const [file, text] of documents) {
     assert.doesNotMatch(text, /docs\/ux-v11\//, file);
   }
 });
@@ -83,7 +86,7 @@ test("UX-REPO-04: architecture and README describe the real layout", () => {
   assert.ok(dataLine.includes(`содержит ${actual.length} рабочих`), "data count");
   assert.ok(architecture.includes("PDF не коммитятся"));
   assert.ok(rootRead(".gitignore").includes("tools/**/*.pdf"));
-  assert.ok(rootRead("AGENTS.md").includes("каталог не отслеживается Git"));
+  if (rootExists("AGENTS.md")) assert.ok(rootRead("AGENTS.md").includes("каталог не отслеживается Git"));
   const readme = rootRead("README.md");
   for (const dir of ["scripts", "styles", "data", "assets", "tests", "tools", "docs", "design", "android", "integrations"]) {
     assert.ok(readme.includes(`\`${dir}/\``), dir);

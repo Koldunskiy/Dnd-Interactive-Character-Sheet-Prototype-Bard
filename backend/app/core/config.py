@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://aurelia:aurelia@localhost:5432/aurelia"
     redis_url: str = "redis://localhost:6379/0"
     jwt_secret: SecretStr = Field(default=SecretStr(DEV_JWT_SECRET))
+    jwt_algorithm: str = "HS256"
+    access_token_ttl_seconds: int = Field(default=900, ge=60)
+    refresh_token_ttl_days: int = Field(default=30, ge=1)
+    auth_rate_limit_per_minute: int = Field(default=10, ge=1)
     cors_origins: list[str] = Field(default_factory=list)
     log_level: str = "INFO"
 

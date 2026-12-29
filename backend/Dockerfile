@@ -7,8 +7,10 @@ WORKDIR /app
 
 RUN addgroup --system app && adduser --system --ingroup app app
 
-COPY pyproject.toml /app/pyproject.toml
-COPY app /app/app
+COPY pyproject.toml ./pyproject.toml
+COPY app ./app
+COPY alembic.ini ./
+COPY alembic ./alembic
 RUN pip install --no-cache-dir .
 
 USER app

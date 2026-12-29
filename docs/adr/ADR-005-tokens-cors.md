@@ -7,7 +7,7 @@
 - Вход по логину и паролю (без email). Хэш пароля - argon2id.
 - Access-токен: JWT, 15 минут, подпись секретом из окружения. Хранится на клиенте в памяти, передаётся заголовком `Authorization: Bearer`.
 - Refresh-токен: случайные 256 бит, на сервере хранится только SHA-256 хэш. Ротация при каждом обновлении, семейство токенов (`family_id`); повторное использование уже заменённого токена отзывает всё семейство.
-- Web: refresh-токен в cookie `__Host-refresh` (HttpOnly, Secure, SameSite=Strict, Path=/), запрос `POST /auth/refresh` с `credentials: include`. Защита от CSRF: SameSite=Strict, проверка заголовка `Origin` по списку и обязательный заголовок `X-Requested-With: fetch`.
+- Web: refresh-токен в cookie `__Host-refresh` (HttpOnly, Secure, SameSite=Strict, Path=/), запрос `POST /auth/refresh` с `credentials: include`. Защита от CSRF: SameSite=Strict, проверка заголовка `Origin` по списку и обязательный заголовок `X-Client: web`.
 - Android (Capacitor): refresh-токен в защищённом хранилище (Android Keystore через плагин), передаётся в теле запроса `POST /auth/refresh` с признаком `client=mobile`. Cookie в WebView между источниками ненадёжны.
 - Среда разработки на Render: домены фронтенда и API лежат на разных сайтах, cookie SameSite не работают, поэтому web использует тот же мобильный режим (токен в теле), включается флагом конфигурации.
 - CORS: точный список источников (без `*`), `Access-Control-Allow-Credentials: true` только для режима cookie.
