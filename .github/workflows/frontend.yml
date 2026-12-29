@@ -8,11 +8,6 @@ on:
       - "backend/app/services/sync_rules.py"
       - ".github/workflows/frontend.yml"
   pull_request:
-    paths:
-      - "frontend/**"
-      - "docs/sync-test-vectors.json"
-      - "backend/app/services/sync_rules.py"
-      - ".github/workflows/frontend.yml"
   workflow_dispatch:
   schedule:
     - cron: "0 3 * * *"
@@ -23,6 +18,7 @@ concurrency:
 
 jobs:
   checks:
+    name: frontend / checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -41,6 +37,7 @@ jobs:
       - run: npm test
 
   e2e-smoke:
+    name: frontend / e2e-smoke
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:

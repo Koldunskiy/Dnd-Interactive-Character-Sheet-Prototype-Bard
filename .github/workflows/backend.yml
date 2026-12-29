@@ -8,11 +8,6 @@ on:
       - "docker-compose.yml"
       - ".github/workflows/backend.yml"
   pull_request:
-    paths:
-      - "backend/**"
-      - "docs/sync-test-vectors.json"
-      - "docker-compose.yml"
-      - ".github/workflows/backend.yml"
   workflow_dispatch:
 
 concurrency:
@@ -21,6 +16,7 @@ concurrency:
 
 jobs:
   checks:
+    name: backend / checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -53,4 +49,4 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
-      - run: pytest
+      - run: pytest --cov=app/services --cov=app/api --cov-branch --cov-report=term-missing --cov-fail-under=80
