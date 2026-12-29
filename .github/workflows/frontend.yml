@@ -1,4 +1,4 @@
-name: frontend
+﻿name: frontend
 
 on:
   push:
@@ -73,7 +73,7 @@ jobs:
           retention-days: 7
 
   e2e-full:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[e2e]'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -104,6 +104,48 @@ jobs:
         if: failure()
         with:
           name: e2e-full-results-${{ matrix.shard }}
+          path: |
+            frontend/test-results
+            frontend/playwright-report
+          retention-days: 7
+
+  e2e-layout:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[e2e-layout]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        spec:
+          - header-edvin-1100
+          - header-labels
+          - header
+          - panel-equivalence
+          - header-mobile
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Pin the sans font
+        run: |
+          fc-list | grep -qi 'Liberation Sans' || (apt-get update -qq && apt-get install -y -qq --no-install-recommends fonts-liberation)
+          cp e2e/fonts.conf /etc/fonts/local.conf
+          fc-cache -f
+      - run: npm ci
+      - run: npx playwright test e2e/${{ matrix.spec }}.spec.mjs --fully-parallel --workers=3
+        env:
+          E2E_CONTAINER: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-layout-results-${{ matrix.spec }}
           path: |
             frontend/test-results
             frontend/playwright-report
