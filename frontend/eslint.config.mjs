@@ -50,5 +50,13 @@ export default [
   { rules: { "no-unused-vars": "warn" } },
   { rules: { "no-useless-assignment": "warn" } },
   { rules: { "no-useless-escape": "warn" } },
-  { rules: { "preserve-caught-error": "warn" } }
+  { rules: { "preserve-caught-error": "warn" } },
+  {
+    files: ["scripts/api/**/*.js", "scripts/sync/**/*.js"],
+    rules: {
+      "no-undef": "error",
+      "no-unused-vars": "error",
+      "preserve-caught-error": "error"
+    }
+  }
 ];
