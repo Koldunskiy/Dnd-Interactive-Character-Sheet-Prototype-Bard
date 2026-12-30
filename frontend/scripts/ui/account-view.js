@@ -40,3 +40,26 @@ export function switchMessage({ from, to, pending }) {
     "Сами листы персонажей на устройстве не изменятся."
   );
 }
+
+export const UPDATE_AVAILABLE_TEXT = "Есть обновления с другого устройства.";
+
+export function noticeText(kind, name) {
+  if (kind === "duplicate") {
+    return (
+      `Персонаж «${name}» уже есть на сервере. Лист на этом устройстве не отправляется, ` +
+      "чтобы не перезаписать серверный. Выбор появится в следующем обновлении."
+    );
+  }
+  return (
+    `Изменения персонажа «${name}» на сервере и на этом устройстве не удалось объединить ` +
+    "автоматически. Лист на экране не менялся."
+  );
+}
+
+export function syncNotices(syncState, nameOf = (key) => key) {
+  const label = (entry) => nameOf(entry.clientKey ?? entry.characterId);
+  return [
+    ...(syncState?.duplicates ?? []).map((entry) => noticeText("duplicate", label(entry))),
+    ...(syncState?.diverged ?? []).map((entry) => noticeText("diverged", label(entry)))
+  ];
+}

@@ -17,7 +17,7 @@ export function confirmAccountSwitch(info) {
   });
 }
 
-export function mountAccountMenu({ account, doc = globalThis.document }) {
+export function mountAccountMenu({ account, doc = globalThis.document, getNotices = () => [] }) {
   const content = doc?.querySelector?.(".service-menu__content");
   if (!account || !content) return { unmount() {} };
 
@@ -112,6 +112,9 @@ export function mountAccountMenu({ account, doc = globalThis.document }) {
   function paintSignedIn(panel, state) {
     panel.appendChild(el("h2", { id: "account-dialog-title" }, "Аккаунт"));
     panel.appendChild(el("p", { "data-account-user": "" }, `Вы вошли как ${state.username ?? ""}`.trim()));
+    for (const text of getNotices()) {
+      panel.appendChild(el("p", { role: "status", "data-account-sync-notice": "" }, text));
+    }
     const actions = el("div", { className: "confirm-sheet__actions" });
     const closeButton = el("button", { type: "button", className: "btn btn--utility", "data-account-close": "" }, "Закрыть");
     const logoutButton = el("button", { type: "button", className: "btn", "data-account-logout": "" }, "Выйти");
@@ -228,6 +231,9 @@ export function mountAccountMenu({ account, doc = globalThis.document }) {
   renderButton(account.getState());
 
   return {
+    refresh() {
+      if (dialog && !working) paint();
+    },
     unmount() {
       unsubscribe();
       close();

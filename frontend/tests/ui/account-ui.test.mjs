@@ -319,3 +319,28 @@ test("W2b: unmount removes the button and the dialog and unsubscribes", async ()
   assert.equal(context.doc.querySelector("[data-account-dialog]"), null);
   assert.equal(context.account.listenerCount(), 0);
 });
+
+test("W1b: a signed in user sees the sync notices and they follow refresh", async () => {
+  const doc = createDocument();
+  const account = createAccount({ status: "signed-in", username: "daniel" });
+  let notices = ["Первое замечание"];
+  const mounted = mountAccountMenu({ account, doc, getNotices: () => notices });
+  await doc.querySelector("[data-account-open]").fire("click");
+  assert.deepEqual(
+    doc.body.all("[data-account-sync-notice]").map((node) => node.textContent),
+    ["Первое замечание"]
+  );
+  notices = ["Первое замечание", "Второе замечание"];
+  mounted.refresh();
+  assert.equal(doc.body.all("[data-account-sync-notice]").length, 2);
+});
+
+test("W1b: refresh without an open dialog does nothing and the form shows no sync notices", async () => {
+  const doc = createDocument();
+  const account = createAccount();
+  const mounted = mountAccountMenu({ account, doc, getNotices: () => ["Замечание"] });
+  mounted.refresh();
+  assert.equal(doc.querySelector("[data-account-dialog]"), null);
+  await doc.querySelector("[data-account-open]").fire("click");
+  assert.equal(doc.querySelector("[data-account-sync-notice]"), null);
+});

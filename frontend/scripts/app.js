@@ -29,13 +29,16 @@ import {
 } from "./characters.js";
 import { ensureCharacterLoaded, listCharacterChoices } from "./character-registry.js";
 import { renderCharacterChoice } from "./render/character-choice.js";
-import { loadCharacterState } from "./storage.js";
+import { loadCharacterState, mergeCharacterState } from "./storage.js";
 import { getDerivedStats } from "./derived-stats.js";
 import { renderPortraitMedia, initPortraitControls, resetPortraitForCharacter } from "./media.js";
 import { bindHeroPortrait, renderHeroPortrait } from "./hero-portrait.js";
 import { bindHeroActions } from "./hero-actions.js";
 import { startSync } from "./sync/bridge.js";
 import { confirmAccountSwitch, mountAccountMenu } from "./ui/account-ui.js";
+import { applyRemoteIfAny } from "./sync/remote-apply.js";
+import { findRemoteUpdate } from "./sync/remote.js";
+import { mountSyncUpdates } from "./ui/sync-updates.js";
 
 import { renderHeader } from "./render/render-header.js";
 import { getSaraHudModel, updateSaraHudRegion, renderSaraEndBattleButton } from "./render/sara-hud.js";
@@ -1822,12 +1825,45 @@ document.addEventListener("visibilitychange", () => {
 
 initApp();
 
+let accountMenu = null;
+let syncUpdates = null;
+
 startSync({
   subscribeToState: subscribe,
   confirmUserSwitch: confirmAccountSwitch,
+  onSynced: () => syncUpdates?.refresh(),
   onError: (error) => console.warn("Sync error", error),
 })
   .then((running) => {
-    if (running.status === "running") mountAccountMenu({ account: running.account });
+    if (running.status !== "running") return;
+    syncUpdates = mountSyncUpdates({
+      engine: running.engine,
+      isSheetOpen: () => isSheetVisible,
+      checkRemote: async () =>
+        Boolean(
+          await findRemoteUpdate({
+            store: running.store,
+            clientKey: getSessionContext().characterId,
+          }),
+        ),
+      applyRemote: () =>
+        applyRemoteIfAny({
+          store: running.store,
+          context: getSessionContext(),
+          getState,
+          updateSessionState,
+          mergeCharacterState,
+          getCharacterDescriptor,
+        }),
+      subscribeToState: subscribe,
+      nameOf: (key) => getCharacterDescriptor(key)?.defaults?.profile?.name ?? key,
+      onNoticesChanged: () => accountMenu?.refresh?.(),
+      onError: (error) => console.warn("Sync update error", error),
+    });
+    accountMenu = mountAccountMenu({
+      account: running.account,
+      getNotices: () => syncUpdates.notices(),
+    });
+    return syncUpdates.refresh();
   })
   .catch((error) => console.warn("Sync is unavailable", error));
