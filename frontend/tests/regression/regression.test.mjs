@@ -55,6 +55,7 @@ const alerts = [];
 const { createActionHandlers } = await import("../../scripts/action-handlers.js");
 const { getState, subscribe, updateState } = await import("../../scripts/state.js");
 const { savePersistedState } = await import("../../scripts/storage.js");
+const { renderMeleePanel } = await import("../../scripts/render/render-melee.js");
 const actions = createActionHandlers({ resetState: () => {} });
 const cloneCharacter = () => structuredClone(character);
 
