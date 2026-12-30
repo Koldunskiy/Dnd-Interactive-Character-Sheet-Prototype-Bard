@@ -373,8 +373,8 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
         aria-label="${label}: ${available ? "доступно" : "потрачено"}">${label}</span>`).join("")}
   </section>` : "";
 
-  let phaseBody = "";
-  let primaryFooter = "";
+  let phaseBody;
+  let primaryFooter;
   const selectedCategory = uiState.panel;
   const menuGroups = {
     action: "action",

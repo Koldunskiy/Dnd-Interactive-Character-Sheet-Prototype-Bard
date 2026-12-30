@@ -164,7 +164,7 @@ test("unknown DC requires explicit outcome; amendment with unresolved outcome ca
   }).ok, true);
   typeWorkspaceField(dialog, "firstD20", "1");
   typeWorkspaceField(dialog, "dc", "");
-  let session = getWorkspaceSessionForTests();
+  let session;
   fireWorkspaceAction(dialog, "incoming-save-continue");
   assert.equal(getWorkspaceSessionForTests().incomingDraft.stage, "save-input");
   assert.match(dialog.footer.innerHTML, /incoming-save-failure/);

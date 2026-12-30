@@ -153,7 +153,7 @@ function handleHpReset(draft) {
 
 function handleToggleAbilitiesEdit(draft) {
   const ui = ensureUiState(draft);
-  ui.abilitiesEditable = !Boolean(ui.abilitiesEditable);
+  ui.abilitiesEditable = !ui.abilitiesEditable;
 }
 
 function handleInventoryAddItem(draft) {
@@ -519,7 +519,7 @@ function handleSkillToggle(draft, target) {
   }
 
   if (toggle === "proficient") {
-    const nextProficient = !Boolean(skill.proficient);
+    const nextProficient = !skill.proficient;
     skill.proficient = nextProficient;
 
     if (!nextProficient) {
@@ -529,7 +529,7 @@ function handleSkillToggle(draft, target) {
   }
 
   if (toggle === "expertise") {
-    const nextExpertise = !Boolean(skill.expertise);
+    const nextExpertise = !skill.expertise;
     skill.expertise = nextExpertise;
 
     if (nextExpertise) {
@@ -559,9 +559,7 @@ function handleSavingThrowToggle(draft, target) {
     };
   }
 
-  draft.savingThrows[abilityId].proficient = !Boolean(
-    draft.savingThrows[abilityId].proficient
-  );
+  draft.savingThrows[abilityId].proficient = !draft.savingThrows[abilityId].proficient;
 }
 
 function handleHpApplyDamage(draft) {
@@ -634,17 +632,17 @@ function handleBardicSetCurrent(draft, target) {
 
 function handleTurnToggleAction(draft) {
   const turn = ensureTurnState(draft);
-  turn.actionUsed = !Boolean(turn.actionUsed);
+  turn.actionUsed = !turn.actionUsed;
 }
 
 function handleTurnToggleBonusAction(draft) {
   const turn = ensureTurnState(draft);
-  turn.bonusActionUsed = !Boolean(turn.bonusActionUsed);
+  turn.bonusActionUsed = !turn.bonusActionUsed;
 }
 
 function handleTurnToggleReaction(draft) {
   const turn = ensureTurnState(draft);
-  turn.reactionUsed = !Boolean(turn.reactionUsed);
+  turn.reactionUsed = !turn.reactionUsed;
 }
 
 function handleTurnEnd(draft) {
@@ -789,21 +787,19 @@ function handleSpellCast(draft, target) {
   if (turnFlag) {
     ensureTurnState(draft)[turnFlag] = true;
   }
-  if (Boolean(currentSpell.concentration)) {
+  if (currentSpell.concentration) {
     ensureCombatState(draft).concentration = currentSpell.name ?? "";
   }
 }
 
 function handleToggleJackOfAllTrades(draft) {
   const rulesOverrides = ensureRulesOverridesState(draft);
-  rulesOverrides.disableJackOfAllTrades = !Boolean(
-    rulesOverrides.disableJackOfAllTrades
-  );
+  rulesOverrides.disableJackOfAllTrades = !rulesOverrides.disableJackOfAllTrades;
 }
 
 function handleToggleDuelingStyle(draft) {
   const rulesOverrides = ensureRulesOverridesState(draft);
-  rulesOverrides.disableDuelingStyle = !Boolean(rulesOverrides.disableDuelingStyle);
+  rulesOverrides.disableDuelingStyle = !rulesOverrides.disableDuelingStyle;
 }
 
 function handlePrintSheet() {
@@ -1082,7 +1078,7 @@ function handleInventoryToggleEquipped(draft, target) {
 
   const nextEquipped = target.dataset.desired
     ? target.dataset.desired === "equip"
-    : !Boolean(item.equipped);
+    : !item.equipped;
 
   if (item.type === "armor" && nextEquipped) {
     for (const entry of inventory.items) {

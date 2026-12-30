@@ -232,7 +232,7 @@ function getWeaponDerivedList(character, abilityModifiers, proficiencyBonus) {
     const abilityMod = abilityModifiers[attackStat] ?? 0;
 
     const isMeleeWeapon = weapon.category !== "ranged";
-    const isOneHanded = !Boolean(weapon.twoHanded);
+    const isOneHanded = !weapon.twoHanded;
 
     const duelingApplies =
       hasDuelingStyle(character) &&

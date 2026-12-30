@@ -281,7 +281,7 @@ function applyLegacyConsequence(record, draft, resolution) {
   if (!Number.isInteger(damage) || damage < 0) {
     return { ok: false, reason: "В записи спасброска некорректен урон." };
   }
-  let calculatedDamage = 0;
+  let calculatedDamage;
   if (record.consequenceProfile === "failure-full") {
     calculatedDamage = record.dcResult ? 0 : damage;
   } else if (record.consequenceProfile === "save-half") {

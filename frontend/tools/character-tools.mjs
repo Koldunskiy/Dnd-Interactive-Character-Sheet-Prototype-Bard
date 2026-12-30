@@ -134,7 +134,7 @@ export async function checkCharacters({ projectRoot }) {
   const result = await buildManifest({ projectRoot });
   if (!result.ok) return result.problems;
   const problems = [];
-  let committed = null;
+  let committed;
   try {
     committed = (await readFile(resolve(projectRoot, GENERATED_MANIFEST_PATH), "utf8")).replace(/\r\n/g, "\n");
   } catch {

@@ -32,7 +32,7 @@ git branch -d feat/<короткое-имя>
 
 Порог покрытия веток для `app/services` и `app/api` равен 80% (цель по ТЗ E2-09). Он поднят с временных 65% после WAVE-4C1: в `backend/pyproject.toml` включена трассировка greenlet (`[tool.coverage.run] concurrency`), без неё код после `await` на сессии SQLAlchemy не попадал в замер; фактическое покрытие на момент поднятия около 92%. Значение хранится в двух местах, менять синхронно: `$CoverageMin` в `scripts/verify.ps1` и `--cov-fail-under` в `.github/workflows/backend.yml`. Согласованность значений и минимум 80% проверяет `backend/tests/unit/test_coverage_threshold.py`.
 
-Предупреждения ESLint ограничены числом: скрипт `lint` во `frontend/package.json` запускает `eslint . --max-warnings=181`, поэтому новое предупреждение сверх этого числа ломает `npm run lint`, CI и `scripts/verify.ps1`. Число можно только уменьшать: после очистки предупреждений уменьшайте значение в `package.json` до фактического. Для нового кода в `scripts/api` и `scripts/sync` правила `no-undef`, `no-unused-vars` и `preserve-caught-error` включены как ошибки.
+Предупреждения ESLint ограничены числом: скрипт `lint` во `frontend/package.json` запускает `eslint . --max-warnings=151`, поэтому новое предупреждение сверх этого числа ломает `npm run lint`, CI и `scripts/verify.ps1`. Число можно только уменьшать: после очистки предупреждений уменьшайте значение в `package.json` до фактического. Для нового кода в `scripts/api` и `scripts/sync` правила `no-undef`, `no-unused-vars` и `preserve-caught-error` включены как ошибки.
 
 Первичная настройка (один раз):
 

@@ -263,7 +263,7 @@ export function renderTechniqueCard(entry, character, derived, options) {
     isSignature ? `<span class="tx-badge">Подклассовая</span>` : "",
     isBook && !meetsLevel ? `<span class="tx-badge tx-badge--lock">С ${entry.minimumMonkLevel} уровня</span>` : "",
   ].join("");
-  let action = "";
+  let action;
   if (!isBook) {
     action = parts.useControl ||
       (parts.hintText ? `<span class="tx-card__hint">${escapeHtml(parts.hintText)}</span>` : "");

@@ -1134,7 +1134,6 @@ test("completed long rest routes through colon command IDs, cancellation, declin
   });
   fireWorkspaceAction(dialog, "apply-command");
   fireWorkspaceAction(dialog, "edit-rest-replacement");
-  session = getWorkspaceSessionForTests();
   const remove = getState().monk.ordinaryTechniqueIds[0];
   assert.equal(cantrips.length, 2);
   const markup = dialog.body.innerHTML;
