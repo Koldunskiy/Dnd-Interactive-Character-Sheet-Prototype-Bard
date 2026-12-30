@@ -33,6 +33,17 @@ async def _login(client: AsyncClient, username: str, headers: dict[str, str]) ->
     )
 
 
+async def _post_with_refresh_cookie(
+    client: AsyncClient, url: str, token: str, headers: dict[str, str]
+) -> Response:
+    client.cookies.clear()
+    client.cookies.set("__Host-refresh", token)
+    try:
+        return await client.post(url, headers=headers)
+    finally:
+        client.cookies.clear()
+
+
 async def test_register_creates_a_user_without_leaking_the_hash(
     db_client: AsyncClient,
 ) -> None:
@@ -101,14 +112,14 @@ async def test_web_refresh_rotates_the_cookie_and_old_token_revokes_the_family(
 ) -> None:
     await register(db_client, "daniel")
     first = _cookie_value(await _login(db_client, "daniel", WEB))
-    rotated = await db_client.post(REFRESH, headers=WEB, cookies={"__Host-refresh": first})
+    rotated = await _post_with_refresh_cookie(db_client, REFRESH, first, WEB)
     assert rotated.status_code == 200
     second = _cookie_value(rotated)
     assert second != first
     assert "refresh_token" not in rotated.json()
-    reuse = await db_client.post(REFRESH, headers=WEB, cookies={"__Host-refresh": first})
+    reuse = await _post_with_refresh_cookie(db_client, REFRESH, first, WEB)
     assert reuse.status_code == 401
-    after_reuse = await db_client.post(REFRESH, headers=WEB, cookies={"__Host-refresh": second})
+    after_reuse = await _post_with_refresh_cookie(db_client, REFRESH, second, WEB)
     assert after_reuse.status_code == 401
 
 
@@ -117,11 +128,10 @@ async def test_web_refresh_requires_the_client_header_and_a_trusted_origin(
 ) -> None:
     await register(db_client, "daniel")
     token = _cookie_value(await _login(db_client, "daniel", WEB))
-    cookies = {"__Host-refresh": token}
-    no_header = await db_client.post(REFRESH, cookies=cookies)
+    no_header = await _post_with_refresh_cookie(db_client, REFRESH, token, {})
     assert no_header.status_code == 403
-    foreign = await db_client.post(
-        REFRESH, headers={**WEB, "Origin": "https://evil.example"}, cookies=cookies
+    foreign = await _post_with_refresh_cookie(
+        db_client, REFRESH, token, {**WEB, "Origin": "https://evil.example"}
     )
     assert foreign.status_code == 403
     missing_cookie = await db_client.post(REFRESH, headers=WEB)
@@ -161,11 +171,11 @@ async def test_logout_revokes_the_family_and_clears_the_cookie(
 ) -> None:
     await register(db_client, "daniel")
     token = _cookie_value(await _login(db_client, "daniel", WEB))
-    response = await db_client.post(LOGOUT, headers=WEB, cookies={"__Host-refresh": token})
+    response = await _post_with_refresh_cookie(db_client, LOGOUT, token, WEB)
     assert response.status_code == 204
     assert "__host-refresh=" in response.headers["set-cookie"].lower()
     assert "max-age=0" in response.headers["set-cookie"].lower()
-    after = await db_client.post(REFRESH, headers=WEB, cookies={"__Host-refresh": token})
+    after = await _post_with_refresh_cookie(db_client, REFRESH, token, WEB)
     assert after.status_code == 401
     async with db_sessionmaker() as session:
         rows = (await session.scalars(select(RefreshToken))).all()

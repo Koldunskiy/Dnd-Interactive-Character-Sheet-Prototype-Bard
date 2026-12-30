@@ -11,11 +11,13 @@ from app.core.rate_limit import reset_rate_limits
 from app.db.base import Base
 from app.db.session import get_session
 from app.main import create_app
+from tests.api.helpers import TEST_JWT_SECRET
 
 
 @pytest.fixture(autouse=True)
 def _relaxed_auth_limits(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("AURELIA_AUTH_RATE_LIMIT_PER_MINUTE", "1000")
+    monkeypatch.setenv("AURELIA_JWT_SECRET", TEST_JWT_SECRET)
     get_settings.cache_clear()
     reset_rate_limits()
 

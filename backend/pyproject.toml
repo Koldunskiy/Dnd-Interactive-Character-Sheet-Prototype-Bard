@@ -40,6 +40,11 @@ include = ["app*"]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 addopts = "-ra"
+filterwarnings = [
+  "error:The HMAC key is:Warning",
+  "error:Setting per-request cookies:DeprecationWarning",
+  "error:No path_separator found in configuration:DeprecationWarning",
+]
 
 [tool.coverage.run]
 concurrency = ["greenlet", "thread"]
