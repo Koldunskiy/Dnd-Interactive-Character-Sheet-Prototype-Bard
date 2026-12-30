@@ -11,7 +11,7 @@ test("WAVE1-A2: package.json exposes test, lint and format scripts and keeps the
     assert.equal(typeof scripts[name], "string", name);
   }
   assert.equal(scripts.test, 'node --test "tests/**/*.test.mjs"');
-  assert.equal(scripts.lint, "eslint .");
+  assert.match(scripts.lint, /^eslint \. --max-warnings=\d+$/);
   assert.match(scripts.format, /prettier --write/);
   assert.match(scripts["format:check"], /prettier --check/);
 });
