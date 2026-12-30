@@ -1,0 +1,172 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createTokenStore } from "../../scripts/api/token-store.js";
+import { ACCOUNT_USERNAME_META } from "../../scripts/sync/account.js";
+import { SYNC_DELAY_MS, startSync } from "../../scripts/sync/bridge.js";
+import { createMemoryStore } from "../helpers/memory-store.mjs";
+
+globalThis.fetch = async () => {
+  throw new Error("unexpected network access");
+};
+
+const OPEN = { kind: "session-open", persistenceResult: { ok: true } };
+const PASSWORD = "secret-pass-123";
+
+const sheet = () => ({
+  schemaVersion: 1,
+  profile: { id: "sara-velaris", name: "Sara", level: 3 },
+  combat: { hp: { current: 20, max: 20 } },
+  ui: { tab: "sheet" }
+});
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+const reply = (status, body) => new Response(JSON.stringify(body), { status });
+const requests = (calls) =>
+  calls.fetch.map((call) => `${call.method} ${new URL(call.url).pathname.replace("/api/v1", "")}`);
+
+function harness(overrides = {}) {
+  const calls = { fetch: [], errors: [], confirm: [], unsubscribed: 0, listener: null, queue: [] };
+  const timers = [];
+  const store = overrides.store ?? createMemoryStore();
+  const tokenStore = createTokenStore();
+  const respond = (url) => {
+    if (calls.queue.length > 0) return calls.queue.shift();
+    if (url.endsWith("/auth/login") || url.endsWith("/auth/refresh")) {
+      return reply(200, { access_token: "token-1", expires_in: 900 });
+    }
+    if (url.includes("/sync/pull")) {
+      return reply(200, { items: [], next_cursor: 0, has_more: false });
+    }
+    return reply(200, { id: "server-id", version: 1 });
+  };
+  const options = {
+    enabled: true,
+    hostname: "127.0.0.1",
+    subscribeToState(listener) {
+      calls.listener = listener;
+      return () => {
+        calls.unsubscribed += 1;
+      };
+    },
+    openStore: async () => store,
+    tokenStore,
+    fetchImpl: async (url, init) => {
+      calls.fetch.push({
+        url,
+        method: init.method,
+        headers: init.headers,
+        body: init.body === undefined ? null : JSON.parse(init.body)
+      });
+      return respond(url);
+    },
+    setTimer: (fn, ms) => {
+      timers.push({ fn, ms, cleared: false });
+      return timers.length;
+    },
+    clearTimer: (id) => {
+      timers[id - 1].cleared = true;
+    },
+    onError: (error) => calls.errors.push(error),
+    ...overrides
+  };
+  return { options, calls, timers, store, tokenStore };
+}
+
+test("a fresh install exposes a signed-out account and makes no request", async () => {
+  const { options, calls } = harness();
+  const running = await startSync(options);
+  await flush();
+  assert.equal(running.status, "running");
+  assert.equal(running.account.getState().status, "signed-out");
+  assert.deepEqual(calls.fetch, []);
+  assert.deepEqual(calls.errors, []);
+});
+
+test("a remembered user is restored through refresh and a sync is scheduled", async () => {
+  const { options, calls, timers, store, tokenStore } = harness();
+  await store.setMeta(ACCOUNT_USERNAME_META, "daniel");
+  const running = await startSync(options);
+  await flush();
+  assert.deepEqual(requests(calls), ["POST /auth/refresh"]);
+  assert.equal(running.account.getState().status, "signed-in");
+  assert.equal(tokenStore.getAccessToken(), "token-1");
+  assert.equal(timers.length, 1);
+  assert.equal(timers[0].ms, SYNC_DELAY_MS);
+  timers[0].fn();
+  await running.engine.sync();
+  assert.deepEqual(requests(calls), [
+    "POST /auth/refresh",
+    "GET /sync/pull",
+    "GET /sync/pull"
+  ]);
+  assert.deepEqual(calls.errors, []);
+});
+
+test("restoreSession false skips the refresh", async () => {
+  const { options, calls, store } = harness({ restoreSession: false });
+  await store.setMeta(ACCOUNT_USERNAME_META, "daniel");
+  const running = await startSync(options);
+  await flush();
+  assert.deepEqual(calls.fetch, []);
+  assert.equal(running.account.getState().status, "signed-out");
+});
+
+test("signing in schedules a sync that uploads the queued character", async () => {
+  const { options, calls, timers } = harness();
+  const running = await startSync(options);
+  calls.listener(sheet(), OPEN);
+  await running.bridge.idle();
+  assert.equal(timers.length, 0);
+  const result = await running.account.login({ username: "daniel", password: PASSWORD });
+  assert.equal(result.ok, true);
+  assert.equal(timers.length, 1);
+  timers[0].fn();
+  await running.engine.sync();
+  assert.deepEqual(requests(calls), [
+    "POST /auth/login",
+    "GET /sync/pull",
+    "POST /characters",
+    "GET /sync/pull"
+  ]);
+  const create = calls.fetch[2];
+  assert.equal(create.headers.Authorization, "Bearer token-1");
+  assert.equal(create.body.client_key, "sara-velaris");
+  assert.equal(Object.hasOwn(create.body.data, "ui"), false);
+  assert.deepEqual(calls.errors, []);
+});
+
+test("an auth loss from the api client expires the account session", async () => {
+  const { options, calls } = harness();
+  const running = await startSync(options);
+  await running.account.login({ username: "daniel", password: PASSWORD });
+  calls.queue.push(
+    reply(401, { error: { code: "unauthorized", message: "x" } }),
+    reply(401, { error: { code: "unauthorized", message: "x" } })
+  );
+  await assert.rejects(running.api.get("/characters"));
+  assert.equal(running.account.getState().status, "session-expired");
+});
+
+test("the user switch confirmation is passed to the account controller", async () => {
+  const { options, calls, store } = harness({
+    confirmUserSwitch: async (info) => {
+      calls.confirm.push(info);
+      return false;
+    }
+  });
+  await store.setMeta(ACCOUNT_USERNAME_META, "daniel");
+  const running = await startSync({ ...options, restoreSession: false });
+  const result = await running.account.login({ username: "other", password: PASSWORD });
+  assert.deepEqual(result, { ok: false, code: "switch-declined" });
+  assert.deepEqual(calls.confirm, [{ from: "daniel", to: "other", pending: 0 }]);
+  assert.deepEqual(calls.fetch, []);
+});
+
+test("stop also removes the account subscription", async () => {
+  const { options, calls, timers } = harness();
+  const running = await startSync(options);
+  running.stop();
+  assert.equal(calls.unsubscribed, 1);
+  await running.account.login({ username: "daniel", password: PASSWORD });
+  assert.equal(timers.length, 0);
+});

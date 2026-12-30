@@ -2,6 +2,7 @@ import { createApiClient } from "../api/client.js";
 import { resolveApiBaseUrl } from "../api/config.js";
 import { ConfigError } from "../api/errors.js";
 import { createTokenStore } from "../api/token-store.js";
+import { createAccountController } from "./account.js";
 import { buildPatch, toSheetData } from "./diff-patch.js";
 import { createSyncEngine, getOrCreateDeviceId } from "./engine.js";
 import { openLocalStore } from "./local-store.js";
@@ -97,6 +98,8 @@ export async function startSync({
   fetchImpl,
   setTimer = (callback, delay) => globalThis.setTimeout(callback, delay),
   clearTimer = (id) => globalThis.clearTimeout(id),
+  confirmUserSwitch = async () => false,
+  restoreSession = true,
   onError = () => {}
 } = {}) {
   if (!enabled) return { status: "disabled", reason: "flag-off" };
@@ -114,7 +117,14 @@ export async function startSync({
     throw error;
   }
   const store = await openStore();
-  const api = createApiClient({ baseUrl, tokenStore, clientKind: "web", fetchImpl });
+  let account = null;
+  const api = createApiClient({
+    baseUrl,
+    tokenStore,
+    clientKind: "web",
+    fetchImpl,
+    onAuthLost: () => account?.handleAuthLost()
+  });
   const deviceId = await getOrCreateDeviceId(store);
   const engine = createSyncEngine({ api, store, deviceId });
   let timer = null;
@@ -128,9 +138,14 @@ export async function startSync({
   }
 
   const bridge = createSyncBridge({ store, onQueued: requestSync, onError });
+  account = createAccountController({ api, tokenStore, store, confirmUserSwitch });
+  const unsubscribeAccount = account.subscribe((accountState) => {
+    if (accountState.status === "signed-in") requestSync();
+  });
   const unsubscribe = subscribeToState((state, metadata) => {
     bridge.handle(state, metadata);
   });
+  if (restoreSession) account.restore().catch(onError);
   return {
     status: "running",
     api,
@@ -138,8 +153,10 @@ export async function startSync({
     store,
     tokenStore,
     bridge,
+    account,
     stop() {
       unsubscribe?.();
+      unsubscribeAccount();
       if (timer !== null) {
         clearTimer(timer);
         timer = null;
