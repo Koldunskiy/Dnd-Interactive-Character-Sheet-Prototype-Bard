@@ -7,7 +7,7 @@ import { buildPatch, toSheetData } from "./diff-patch.js";
 import { createSyncEngine, getOrCreateDeviceId } from "./engine.js";
 import { openLocalStore } from "./local-store.js";
 
-export const SYNC_ENABLED = false;
+export const SYNC_ENABLED = true;
 export const SYNC_DELAY_MS = 1500;
 const BASELINE_PREFIX = "bridge.baseline.";
 

@@ -35,6 +35,7 @@ import { renderPortraitMedia, initPortraitControls, resetPortraitForCharacter } 
 import { bindHeroPortrait, renderHeroPortrait } from "./hero-portrait.js";
 import { bindHeroActions } from "./hero-actions.js";
 import { startSync } from "./sync/bridge.js";
+import { confirmAccountSwitch, mountAccountMenu } from "./ui/account-ui.js";
 
 import { renderHeader } from "./render/render-header.js";
 import { getSaraHudModel, updateSaraHudRegion, renderSaraEndBattleButton } from "./render/sara-hud.js";
@@ -1823,5 +1824,10 @@ initApp();
 
 startSync({
   subscribeToState: subscribe,
+  confirmUserSwitch: confirmAccountSwitch,
   onError: (error) => console.warn("Sync error", error),
-}).catch((error) => console.warn("Sync is unavailable", error));
+})
+  .then((running) => {
+    if (running.status === "running") mountAccountMenu({ account: running.account });
+  })
+  .catch((error) => console.warn("Sync is unavailable", error));
