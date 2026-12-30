@@ -5,9 +5,13 @@ from httpx import AsyncClient
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.core.clock import utcnow
 from app.models.applied_op import AppliedOp
+from app.models.character import Character
+from app.services.sequences import next_change_seq
+from app.services.sync_rules import OVERLAP
 from tests.api.helpers import PASSWORD, login_headers, sheet
-from tests.api.test_sync import CHARACTERS, change, hp, note, push
+from tests.api.test_sync import CHARACTERS, PULL, change, hp, note, push
 
 REGISTER = "/api/v1/auth/register"
 
@@ -118,3 +122,52 @@ async def test_migrations_create_the_sequence_and_the_json_columns(
         ).scalar_one()
     assert sequence == 1
     assert column == "jsonb"
+
+
+async def test_a_record_committed_late_is_returned_by_the_overlapping_cursor(
+    pg_client: AsyncClient, pg_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    registered = await pg_client.post(REGISTER, json={"username": "daniel", "password": PASSWORD})
+    assert registered.status_code == 201, registered.text
+    owner_id = uuid.UUID(registered.json()["id"])
+    headers = await login_headers(pg_client, "daniel")
+    async with pg_sessionmaker() as session:
+        await session.execute(text("SELECT setval('characters_change_seq', 1000)"))
+        await session.commit()
+
+    late_id = uuid.uuid4()
+    async with pg_sessionmaker() as slow:
+        late_seq = await next_change_seq(slow)
+        slow.add(
+            Character(
+                id=late_id,
+                owner_id=owner_id,
+                name="late",
+                schema_version=1,
+                data=sheet(),
+                version=1,
+                change_seq=late_seq,
+                updated_at=utcnow(),
+            )
+        )
+        await slow.flush()
+
+        created = await pg_client.post(
+            CHARACTERS, json={"name": "early", "data": sheet()}, headers=headers
+        )
+        assert created.status_code == 201, created.text
+        early_seq = created.json()["change_seq"]
+        assert early_seq > late_seq
+
+        first = (await pg_client.get(PULL, headers=headers)).json()
+        assert [item["name"] for item in first["items"]] == ["early"]
+        assert first["next_cursor"] == early_seq - OVERLAP
+        assert late_seq > first["next_cursor"]
+
+        await slow.commit()
+
+    second = (
+        await pg_client.get(PULL, params={"cursor": first["next_cursor"]}, headers=headers)
+    ).json()
+    assert [item["name"] for item in second["items"]] == ["late", "early"]
+    assert str(late_id) in {item["id"] for item in second["items"]}
