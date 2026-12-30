@@ -572,7 +572,6 @@ test("Seeking Strike enforces parent battle/turn windows but allows a matching r
   assert.equal(combatActions.startAttackSequence(context, {
     sequenceId: "seeking-context-sequence", kind: "attack-action",
   }, "seeking-context-start").status, "applied");
-  context = getSessionContext();
   assert.equal(recordAttack("seeking-context-sequence", "seeking-context-miss", {
     firstD20: "2", targetArmorClass: "30",
   }, "seeking-context-miss-op").status, "applied");
