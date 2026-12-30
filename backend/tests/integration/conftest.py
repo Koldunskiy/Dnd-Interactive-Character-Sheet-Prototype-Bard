@@ -14,6 +14,7 @@ from app.core.config import get_settings
 from app.core.rate_limit import reset_rate_limits
 from app.db.session import get_session
 from app.main import create_app
+from tests.api.helpers import TEST_JWT_SECRET
 
 PG_URL = os.environ.get("AURELIA_TEST_PG_URL")
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -38,6 +39,7 @@ def _upgrade(connection: Connection) -> None:
 @pytest.fixture(autouse=True)
 def _relaxed_limits(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("AURELIA_AUTH_RATE_LIMIT_PER_MINUTE", "1000")
+    monkeypatch.setenv("AURELIA_JWT_SECRET", TEST_JWT_SECRET)
     get_settings.cache_clear()
     reset_rate_limits()
 

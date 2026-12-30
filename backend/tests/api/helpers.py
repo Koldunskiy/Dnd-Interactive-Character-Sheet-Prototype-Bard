@@ -3,6 +3,7 @@ from typing import Any
 from httpx import AsyncClient
 
 PASSWORD = "correct-horse-battery"
+TEST_JWT_SECRET = "test-only-jwt-secret-with-at-least-32-bytes"
 
 
 async def register(client: AsyncClient, username: str) -> None:
