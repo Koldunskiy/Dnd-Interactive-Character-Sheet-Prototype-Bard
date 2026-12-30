@@ -1,5 +1,6 @@
 import { openConfirmSheet } from "./confirm-sheet.js";
 import {
+  DECIDE_LABEL,
   REGISTERED_NOTICE,
   SESSION_EXPIRED_NOTICE,
   menuLabel,
@@ -17,7 +18,13 @@ export function confirmAccountSwitch(info) {
   });
 }
 
-export function mountAccountMenu({ account, doc = globalThis.document, getNotices = () => [] }) {
+export function mountAccountMenu({
+  account,
+  doc = globalThis.document,
+  getNotices = () => [],
+  getDecisionCount = () => 0,
+  onDecide = () => {}
+}) {
   const content = doc?.querySelector?.(".service-menu__content");
   if (!account || !content) return { unmount() {} };
 
@@ -114,6 +121,14 @@ export function mountAccountMenu({ account, doc = globalThis.document, getNotice
     panel.appendChild(el("p", { "data-account-user": "" }, `Вы вошли как ${state.username ?? ""}`.trim()));
     for (const text of getNotices()) {
       panel.appendChild(el("p", { role: "status", "data-account-sync-notice": "" }, text));
+    }
+    if (getDecisionCount() > 0) {
+      const decide = el("button", { type: "button", className: "btn btn--primary", "data-account-decisions": "" }, DECIDE_LABEL);
+      decide.addEventListener("click", () => {
+        close();
+        onDecide();
+      });
+      panel.appendChild(decide);
     }
     const actions = el("div", { className: "confirm-sheet__actions" });
     const closeButton = el("button", { type: "button", className: "btn btn--utility", "data-account-close": "" }, "Закрыть");
