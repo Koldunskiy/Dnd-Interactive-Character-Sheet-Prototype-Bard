@@ -46,13 +46,15 @@ export function createSyncEngine({
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   random = Math.random,
   maxAttempts = 6,
-  onEvent = () => {}
+  onEvent = () => {},
+  beforeSync = async () => {}
 }) {
   if (!api) throw new TypeError("api is required");
   if (!store) throw new TypeError("store is required");
   if (typeof deviceId !== "string" || deviceId === "") {
     throw new TypeError("deviceId is required");
   }
+  if (typeof beforeSync !== "function") throw new TypeError("beforeSync must be a function");
   let running = null;
 
   async function withRetry(work) {
@@ -448,6 +450,7 @@ export function createSyncEngine({
       needsPull: false
     };
     try {
+      await beforeSync();
       await pullAll(summary);
       await uploadLocalCharacters(summary);
       if ((await pushPending(summary)) === "auth_lost") summary.status = "auth_lost";
