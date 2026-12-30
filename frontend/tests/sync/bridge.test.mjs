@@ -181,9 +181,10 @@ test("states are snapshotted at call time and applied in order per character", a
   );
 });
 
-test("sync ships disabled and touches nothing", async () => {
+test("sync does nothing when it is explicitly disabled", async () => {
   let touched = 0;
   const result = await startSync({
+    enabled: false,
     hostname: "127.0.0.1",
     subscribeToState() {
       touched += 1;
