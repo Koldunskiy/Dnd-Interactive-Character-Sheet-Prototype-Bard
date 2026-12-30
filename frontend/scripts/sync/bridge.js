@@ -9,6 +9,7 @@ import { createLocalImporter } from "./import-local.js";
 import { openLocalStore } from "./local-store.js";
 import { listLocalSheets } from "./local-sheets.js";
 import { BASELINE_PREFIX } from "./meta.js";
+import { bindWakeEvents } from "./wake.js";
 
 export const SYNC_ENABLED = true;
 export const SYNC_DELAY_MS = 1500;
@@ -110,6 +111,7 @@ export async function startSync({
   confirmUserSwitch = async () => false,
   restoreSession = true,
   listSheets = listLocalSheets,
+  bindWake = bindWakeEvents,
   onSynced = () => {},
   onError = () => {}
 } = {}) {
@@ -181,6 +183,7 @@ export async function startSync({
   const unsubscribe = subscribeToState((state, metadata) => {
     bridge.handle(state, metadata);
   });
+  const unbindWake = bindWake({ onWake: () => requestSync() });
   if (restoreSession) account.restore().catch(onError);
   return {
     status: "running",
@@ -193,6 +196,7 @@ export async function startSync({
     stop() {
       unsubscribe?.();
       unsubscribeAccount();
+      unbindWake?.();
       cancelSync();
       store.close?.();
     }

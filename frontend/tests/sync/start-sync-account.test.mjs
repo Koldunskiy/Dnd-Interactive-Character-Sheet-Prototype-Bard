@@ -300,3 +300,86 @@ test("W3b: a failing listing is reported and the sync still runs and retries the
   assert.equal(listed, 2);
   assert.equal(calls.errors.length, 2);
 });
+
+function wakeBinder() {
+  const state = { onWake: null, unbound: 0 };
+  const bindWake = ({ onWake }) => {
+    state.onWake = onWake;
+    return () => {
+      state.unbound += 1;
+    };
+  };
+  return { state, bindWake };
+}
+
+test("W3c: a wake event after signing in plans one more sync that pulls", async () => {
+  const { state, bindWake } = wakeBinder();
+  const { options, calls, timers } = harness({ bindWake });
+  const running = await startSync(options);
+  await running.account.login({ username: "daniel", password: PASSWORD });
+  assert.equal(typeof state.onWake, "function");
+  assert.equal(timers.length, 1);
+  timers[0].fn();
+  await running.engine.sync();
+  state.onWake("online");
+  assert.equal(timers.length, 2);
+  assert.equal(timers[1].ms, SYNC_DELAY_MS);
+  assert.deepEqual(requests(calls), [
+    "POST /auth/login",
+    "GET /sync/pull",
+    "GET /sync/pull"
+  ]);
+  timers[1].fn();
+  await running.engine.sync();
+  assert.deepEqual(requests(calls), [
+    "POST /auth/login",
+    "GET /sync/pull",
+    "GET /sync/pull",
+    "GET /sync/pull",
+    "GET /sync/pull"
+  ]);
+  assert.deepEqual(calls.errors, []);
+});
+
+test("W3c: wake events while a sync is already planned add no second timer", async () => {
+  const { state, bindWake } = wakeBinder();
+  const { options, timers } = harness({ bindWake });
+  const running = await startSync(options);
+  await running.account.login({ username: "daniel", password: PASSWORD });
+  assert.equal(timers.length, 1);
+  state.onWake("visible");
+  state.onWake("online");
+  assert.equal(timers.length, 1);
+});
+
+test("W3c: a wake event without a token plans nothing", async () => {
+  const { state, bindWake } = wakeBinder();
+  const { options, calls, timers } = harness({ bindWake });
+  await startSync(options);
+  state.onWake("online");
+  state.onWake("visible");
+  assert.equal(timers.length, 0);
+  assert.deepEqual(calls.fetch, []);
+});
+
+test("W3c: a wake event after the session is lost plans nothing", async () => {
+  const { state, bindWake } = wakeBinder();
+  const { options, timers, tokenStore } = harness({ bindWake });
+  const running = await startSync(options);
+  await running.account.login({ username: "daniel", password: PASSWORD });
+  assert.equal(timers.length, 1);
+  tokenStore.clear();
+  running.account.handleAuthLost();
+  assert.equal(timers[0].cleared, true);
+  state.onWake("online");
+  assert.equal(timers.length, 1);
+});
+
+test("W3c: stop removes the wake handlers", async () => {
+  const { state, bindWake } = wakeBinder();
+  const { options } = harness({ bindWake });
+  const running = await startSync(options);
+  assert.equal(state.unbound, 0);
+  running.stop();
+  assert.equal(state.unbound, 1);
+});
