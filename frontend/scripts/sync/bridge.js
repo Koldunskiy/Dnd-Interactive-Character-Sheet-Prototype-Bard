@@ -1,0 +1,150 @@
+import { createApiClient } from "../api/client.js";
+import { resolveApiBaseUrl } from "../api/config.js";
+import { ConfigError } from "../api/errors.js";
+import { createTokenStore } from "../api/token-store.js";
+import { buildPatch, toSheetData } from "./diff-patch.js";
+import { createSyncEngine, getOrCreateDeviceId } from "./engine.js";
+import { openLocalStore } from "./local-store.js";
+
+export const SYNC_ENABLED = false;
+export const SYNC_DELAY_MS = 1500;
+const BASELINE_PREFIX = "bridge.baseline.";
+
+function schemaVersionOf(state) {
+  return Number.isInteger(state.schemaVersion) && state.schemaVersion >= 1
+    ? state.schemaVersion
+    : 1;
+}
+
+export function createSyncBridge({
+  store,
+  randomId = () => globalThis.crypto.randomUUID(),
+  onQueued = () => {},
+  onError = () => {}
+}) {
+  if (!store) throw new TypeError("store is required");
+  const chains = new Map();
+
+  async function findRecord(clientKey) {
+    const records = await store.listCharacters();
+    return records.find((record) => record.clientKey === clientKey) ?? null;
+  }
+
+  async function mirror(state) {
+    const clientKey = state.profile.id;
+    const data = toSheetData(state);
+    const baselineKey = `${BASELINE_PREFIX}${clientKey}`;
+    const record = await findRecord(clientKey);
+    if (!record) {
+      await store.putCharacter({
+        id: randomId(),
+        clientKey,
+        name: state.profile.name || clientKey,
+        schemaVersion: schemaVersionOf(state),
+        data,
+        baseVersion: 0,
+        dirty: true
+      });
+      await store.setMeta(baselineKey, data);
+      onQueued();
+      return;
+    }
+    const baseline = await store.getMeta(baselineKey, null);
+    if (baseline === null) {
+      await store.setMeta(baselineKey, data);
+      return;
+    }
+    const patch = buildPatch(baseline, data);
+    if (patch.length === 0) return;
+    const notUploaded = record.baseVersion === 0;
+    await store.commitLocalChange(notUploaded ? { ...record, data } : record, {
+      characterId: record.id,
+      baseVersion: record.baseVersion,
+      patch
+    });
+    await store.setMeta(baselineKey, data);
+    onQueued();
+  }
+
+  function handle(state, metadata = null) {
+    try {
+      const clientKey = state?.profile?.id;
+      if (typeof clientKey !== "string" || clientKey === "") return Promise.resolve();
+      if (metadata?.persistenceResult?.ok === false) return Promise.resolve();
+      const snapshot = structuredClone(state);
+      const previous = chains.get(clientKey) ?? Promise.resolve();
+      const next = previous.then(() => mirror(snapshot)).catch(onError);
+      chains.set(clientKey, next);
+      return next;
+    } catch (error) {
+      onError(error);
+      return Promise.resolve();
+    }
+  }
+
+  return {
+    handle,
+    idle: () => Promise.all([...chains.values()]).then(() => undefined)
+  };
+}
+
+export async function startSync({
+  enabled = SYNC_ENABLED,
+  hostname = globalThis.location?.hostname,
+  subscribeToState,
+  openStore = () => openLocalStore(),
+  tokenStore = createTokenStore(),
+  fetchImpl,
+  setTimer = (callback, delay) => globalThis.setTimeout(callback, delay),
+  clearTimer = (id) => globalThis.clearTimeout(id),
+  onError = () => {}
+} = {}) {
+  if (!enabled) return { status: "disabled", reason: "flag-off" };
+  if (typeof subscribeToState !== "function") {
+    throw new TypeError("subscribeToState is required");
+  }
+  if (typeof hostname !== "string" || hostname === "") {
+    return { status: "disabled", reason: "no-hostname" };
+  }
+  let baseUrl;
+  try {
+    baseUrl = resolveApiBaseUrl(hostname);
+  } catch (error) {
+    if (error instanceof ConfigError) return { status: "disabled", reason: "no-api-url" };
+    throw error;
+  }
+  const store = await openStore();
+  const api = createApiClient({ baseUrl, tokenStore, clientKind: "web", fetchImpl });
+  const deviceId = await getOrCreateDeviceId(store);
+  const engine = createSyncEngine({ api, store, deviceId });
+  let timer = null;
+
+  function requestSync() {
+    if (!tokenStore.getAccessToken() || timer !== null) return;
+    timer = setTimer(() => {
+      timer = null;
+      engine.sync().catch(onError);
+    }, SYNC_DELAY_MS);
+  }
+
+  const bridge = createSyncBridge({ store, onQueued: requestSync, onError });
+  const unsubscribe = subscribeToState((state, metadata) => {
+    bridge.handle(state, metadata);
+  });
+  return {
+    status: "running",
+    api,
+    engine,
+    store,
+    tokenStore,
+    bridge,
+    stop() {
+      unsubscribe?.();
+      if (timer !== null) {
+        clearTimer(timer);
+        timer = null;
+      }
+      store.close?.();
+    }
+  };
+}
