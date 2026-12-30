@@ -632,3 +632,241 @@ test("W1b: a later pull of the same server copy refreshes the duplicate entry", 
   assert.equal(duplicates.length, 1);
   assert.equal(duplicates[0].serverVersion, 3);
 });
+
+async function seedBase(store, id, version, data = SHEET()) {
+  await store.setMeta(`sync.base.${id}`, { version, data });
+}
+
+const withHp = (value) => {
+  const sheet = SHEET();
+  sheet.combat.hp.current = value;
+  return sheet;
+};
+
+test("W3a: a critical field changed on both devices becomes a conflict and nothing is sent", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await seedBase(store, "c1", 5);
+  await queueOp(store, "c1", hp(18), "op-1");
+  const api = scriptedApi({ pull: [onePage([pulled("c1", 6, { data: withHp(9) })], 6)] });
+  const { engine, events } = makeEngine({ api, store });
+  const summary = await engine.sync();
+  const state = await engine.getState();
+  assert.equal(summary.conflicts, 1);
+  assert.equal(api.calls.push.length, 0);
+  assert.equal(state.conflicts.length, 1);
+  assert.equal(state.conflicts[0].serverVersion, 6);
+  assert.deepEqual(state.conflicts[0].conflicts, [{ path: "/combat/hp/current", server_value: 9 }]);
+  assert.equal(state.conflicts[0].serverData.combat.hp.current, 9);
+  assert.deepEqual(state.remote, []);
+  assert.deepEqual(await store.getMeta("sync.blocked", []), ["c1"]);
+  const record = await store.getCharacter("c1");
+  assert.equal(record.baseVersion, 5);
+  assert.equal((await store.listOps({ characterId: "c1" })).length, 1);
+  const event = events.find((entry) => entry.type === "conflict");
+  assert.equal(event.characterId, "c1");
+  assert.equal(Object.hasOwn(event, "serverData"), false);
+});
+
+test("W3a: without a base snapshot the pull is rebased silently as before", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await queueOp(store, "c1", hp(18), "op-1");
+  const api = scriptedApi({
+    pull: [onePage([pulled("c1", 6, { data: withHp(9) })], 6)],
+    push: [{ results: [applied("op-1", 7)] }]
+  });
+  const { engine } = makeEngine({ api, store });
+  const summary = await engine.sync();
+  assert.equal(summary.conflicts, 0);
+  assert.equal(summary.pushed, 1);
+  assert.equal((await store.getCharacter("c1")).baseVersion, 7);
+});
+
+test("W3a: a non-critical field changed on both devices is still rebased silently", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await seedBase(store, "c1", 5);
+  await queueOp(store, "c1", [{ op: "replace", path: "/combat/initiative", value: 4 }], "op-1");
+  const remote = SHEET();
+  remote.combat.initiative = 7;
+  const api = scriptedApi({
+    pull: [onePage([pulled("c1", 6, { data: remote })], 6)],
+    push: [{ results: [applied("op-1", 7)] }]
+  });
+  const { engine } = makeEngine({ api, store });
+  const summary = await engine.sync();
+  assert.equal(summary.conflicts, 0);
+  assert.equal(summary.pushed, 1);
+});
+
+test("W3a: a critical field with the same value on both devices is not a conflict", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await seedBase(store, "c1", 5);
+  await queueOp(store, "c1", hp(18), "op-1");
+  const api = scriptedApi({
+    pull: [onePage([pulled("c1", 6, { data: withHp(18) })], 6)],
+    push: [{ results: [applied("op-1", 7)] }]
+  });
+  const { engine } = makeEngine({ api, store });
+  const summary = await engine.sync();
+  assert.equal(summary.conflicts, 0);
+  assert.equal(summary.pushed, 1);
+});
+
+test("W3a: a change on only one side of a critical field is not a conflict", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await seedBase(store, "c1", 5);
+  await queueOp(store, "c1", [{ op: "replace", path: "/combat/initiative", value: 4 }], "op-1");
+  const api = scriptedApi({
+    pull: [onePage([pulled("c1", 6, { data: withHp(9) })], 6)],
+    push: [{ results: [applied("op-1", 7)] }]
+  });
+  const { engine } = makeEngine({ api, store });
+  assert.equal((await engine.sync()).conflicts, 0);
+});
+
+test("W3a: a stale character is rebased and never reported as a conflict", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await seedBase(store, "c1", 5);
+  await store.setMeta("sync.stale", ["c1"]);
+  await queueOp(store, "c1", hp(18), "op-1");
+  const api = scriptedApi({
+    pull: [onePage([pulled("c1", 6, { data: withHp(9) })], 6)],
+    push: [{ results: [applied("op-1", 7)] }]
+  });
+  const { engine } = makeEngine({ api, store });
+  assert.equal((await engine.sync()).conflicts, 0);
+});
+
+test("W3a: a newer server version refreshes the conflict entry and keeps the character blocked", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await seedBase(store, "c1", 5);
+  await queueOp(store, "c1", hp(18), "op-1");
+  const api = scriptedApi({
+    pull: [
+      onePage([pulled("c1", 6, { data: withHp(9) })], 6),
+      onePage([pulled("c1", 7, { data: withHp(4) })], 7)
+    ]
+  });
+  const { engine } = makeEngine({ api, store });
+  await engine.sync();
+  await engine.sync();
+  const { conflicts } = await engine.getState();
+  assert.equal(conflicts.length, 1);
+  assert.equal(conflicts[0].serverVersion, 7);
+  assert.deepEqual(conflicts[0].conflicts, [{ path: "/combat/hp/current", server_value: 4 }]);
+});
+
+test("W3a: a conflict that disappears on the server is cleared and the character is unblocked", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await seedBase(store, "c1", 5);
+  await queueOp(store, "c1", hp(18), "op-1");
+  const api = scriptedApi({
+    pull: [
+      onePage([pulled("c1", 6, { data: withHp(9) })], 6),
+      onePage([pulled("c1", 7, { data: SHEET() })], 7)
+    ],
+    push: [{ results: [applied("op-1", 8)] }]
+  });
+  const { engine } = makeEngine({ api, store });
+  await engine.sync();
+  const summary = await engine.sync();
+  const state = await engine.getState();
+  assert.equal(summary.pushed, 1);
+  assert.deepEqual(state.conflicts, []);
+  assert.deepEqual(await store.getMeta("sync.blocked", []), []);
+});
+
+test("W3a: the base snapshot follows uploads, pulls and accepted pushes", async () => {
+  const store = createMemoryStore();
+  await store.putCharacter({ id: "local", clientKey: "local", name: "L", data: SHEET(), baseVersion: 0 });
+  await seedCharacter(store, "c1", 5);
+  await seedBase(store, "c1", 5);
+  await queueOp(store, "c1", hp(18), "op-1");
+  const api = scriptedApi({
+    create: [{ id: "local", version: 1 }],
+    push: [{ results: [applied("op-1", 6)] }],
+    pull: [onePage([pulled("fresh", 3)], 3)]
+  });
+  const { engine } = makeEngine({ api, store });
+  await engine.sync();
+  assert.deepEqual(await store.getMeta("sync.base.local"), { version: 1, data: SHEET() });
+  assert.deepEqual(await store.getMeta("sync.base.fresh"), { version: 3, data: SHEET() });
+  const base = await store.getMeta("sync.base.c1");
+  assert.equal(base.version, 6);
+  assert.equal(base.data.combat.hp.current, 18);
+});
+
+test("W3a: a rebased or replayed push result drops the base snapshot", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await seedBase(store, "c1", 5);
+  await queueOp(store, "c1", hp(18), "op-1");
+  const api = scriptedApi({ push: [{ results: [applied("op-1", 6, { rebased: true })] }] });
+  const { engine } = makeEngine({ api, store });
+  await engine.sync();
+  assert.equal(await store.getMeta("sync.base.c1"), null);
+});
+
+test("W3a: a tombstone drops the base snapshot", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await seedBase(store, "c1", 5);
+  const api = scriptedApi({
+    pull: [onePage([{ id: "c1", client_key: "c1", version: 6, data: null, deleted: true }], 6)]
+  });
+  const { engine } = makeEngine({ api, store });
+  await engine.sync();
+  assert.equal(await store.getMeta("sync.base.c1"), null);
+});
+
+test("W3a: the engine lists decisions and resolves a client conflict through resolve", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await seedBase(store, "c1", 5);
+  await queueOp(store, "c1", hp(18), "op-1");
+  const api = scriptedApi({
+    pull: [onePage([pulled("c1", 6, { data: withHp(9) })], 6)],
+    push: [{ results: [applied("op-1", 7)] }]
+  });
+  const { engine } = makeEngine({ api, store });
+  await engine.sync();
+  const [decision] = await engine.getDecisions();
+  assert.equal(decision.kind, "conflict");
+  assert.equal(decision.characterId, "c1");
+  assert.deepEqual(decision.fields, [{ path: "/combat/hp/current", local: 18, server: 9 }]);
+  assert.deepEqual(await engine.resolve("c1", "mine"), { kind: "conflict", choice: "mine" });
+  const summary = await engine.sync();
+  assert.equal(summary.pushed, 1);
+  assert.equal(api.calls.push[0].body.changes[0].base_version, 6);
+  assert.deepEqual(await engine.getDecisions(), []);
+});
+
+test("W3a: resolve validates the choice and rejects characters without a decision", async () => {
+  const { engine } = makeEngine({ api: scriptedApi() });
+  await assert.rejects(() => engine.resolve("c1", "both"), TypeError);
+  await assert.rejects(() => engine.resolve("c1", "mine"), /no decision/);
+});
+
+test("W3a: a conflict reported by the server is listed and resolved through the old path", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await queueOp(store, "c1", hp(18), "op-1");
+  const api = scriptedApi({
+    push: [{ results: [{ op_id: "op-1", status: "conflict", version: 6, conflicts: [{ path: "/combat/hp/current", server_value: 9 }] }] }]
+  });
+  const { engine } = makeEngine({ api, store });
+  await engine.sync();
+  const [decision] = await engine.getDecisions();
+  assert.equal(decision.kind, "conflict");
+  assert.deepEqual(decision.fields, [{ path: "/combat/hp/current", local: 18, server: 9 }]);
+  assert.deepEqual(await engine.resolve("c1", "theirs"), { kind: "conflict", choice: "theirs" });
+  assert.deepEqual((await engine.getState()).conflicts, []);
+  assert.deepEqual(await store.listOps({ characterId: "c1" }), []);
+});
