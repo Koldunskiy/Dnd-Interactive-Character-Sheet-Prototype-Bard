@@ -49,4 +49,4 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
-      - run: pytest --cov=app/services --cov=app/api --cov-branch --cov-report=term-missing --cov-fail-under=65
+      - run: pytest --cov=app/services --cov=app/api --cov-branch --cov-report=term-missing --cov-fail-under=80

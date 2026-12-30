@@ -27,7 +27,7 @@ $ErrorActionPreference = "Stop"
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 Set-Location $Root
 
-$CoverageMin = 65
+$CoverageMin = 80
 $PgName = "aurelia-verify-pg"
 $PgPort = 55432
 $Results = New-Object System.Collections.ArrayList
