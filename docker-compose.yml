@@ -39,5 +39,17 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
 
+  worker:
+    build: ./backend
+    command: ["celery", "-A", "app.tasks.celery_app:celery_app", "worker", "-B", "-s", "/tmp/celerybeat-schedule", "--concurrency=1", "--loglevel=INFO"]
+    environment:
+      AURELIA_DATABASE_URL: postgresql+asyncpg://aurelia:aurelia@postgres:5432/aurelia
+      AURELIA_REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
 volumes:
   postgres_data:

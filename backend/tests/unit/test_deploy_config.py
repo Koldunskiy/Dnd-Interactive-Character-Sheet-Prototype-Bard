@@ -43,3 +43,18 @@ def test_compose_allows_the_local_frontend_origin(monkeypatch: pytest.MonkeyPatc
     assert match is not None
     monkeypatch.setenv("AURELIA_CORS_ORIGINS", match.group(1))
     assert Settings(_env_file=None).cors_origins == ["http://127.0.0.1:4173"]
+
+
+def test_compose_runs_a_celery_worker_with_beat() -> None:
+    text = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    match = re.search(r"^  worker:\n(.*?)(?=^  \w|^volumes:)", text, flags=re.MULTILINE | re.DOTALL)
+    assert match is not None
+    block = match.group(1)
+    assert "build: ./backend" in block
+    assert "app.tasks.celery_app:celery_app" in block
+    assert '"-B"' in block
+    assert "AURELIA_DATABASE_URL" in block
+    assert "AURELIA_REDIS_URL" in block
+    assert "postgres:" in block
+    assert "redis:" in block
+    assert "ports:" not in block
