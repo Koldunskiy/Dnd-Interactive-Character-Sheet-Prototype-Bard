@@ -232,6 +232,21 @@ export async function openLocalStore({ indexedDB = globalThis.indexedDB, name = 
       });
     },
 
+    async clearSyncData({ keepMeta = [] } = {}) {
+      await transact(db, [STORES.characters, STORES.ops, STORES.meta], "readwrite", async (tx) => {
+        const metaStore = tx.objectStore(STORES.meta);
+        const kept = [];
+        for (const key of keepMeta) {
+          const row = await asPromise(metaStore.get(key));
+          if (row) kept.push(row);
+        }
+        await asPromise(tx.objectStore(STORES.characters).clear());
+        await asPromise(tx.objectStore(STORES.ops).clear());
+        await asPromise(metaStore.clear());
+        for (const row of kept) await asPromise(metaStore.put(row));
+      });
+    },
+
     async getMeta(key, fallback = null) {
       const row = await transact(db, [STORES.meta], "readonly", (tx) =>
         asPromise(tx.objectStore(STORES.meta).get(key))

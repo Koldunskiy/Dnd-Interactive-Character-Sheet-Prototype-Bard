@@ -46,6 +46,13 @@ export function createMemoryStore() {
       const drop = new Set(opIds);
       ops = ops.filter((op) => !drop.has(op.opId));
     },
+    async clearSyncData({ keepMeta = [] } = {}) {
+      const kept = keepMeta.filter((key) => meta.has(key)).map((key) => [key, meta.get(key)]);
+      characters.clear();
+      ops = [];
+      meta.clear();
+      for (const [key, value] of kept) meta.set(key, value);
+    },
     async getMeta(key, fallback = null) {
       return meta.has(key) ? structuredClone(meta.get(key)) : fallback;
     },

@@ -97,3 +97,34 @@ test("WAVE1-C1: characters, queue order and meta survive a reload; duplicate op 
   expect(afterReload.gone).toBeNull();
   expect(afterReload.opsAfterRemove).toBe(0);
 });
+
+test("W2A: clearSyncData empties the store and keeps only the listed meta keys", async ({ page }) => {
+  await page.goto("/index.html");
+  const name = await page.evaluate(() => `aurelia-test-${crypto.randomUUID()}`);
+  const result = await page.evaluate(
+    async ({ module, dbName }) => {
+      const { openLocalStore, deleteLocalStore } = await import(module);
+      const store = await openLocalStore({ name: dbName });
+      const base = { id: "c1", clientKey: "sara-velaris", name: "A", data: { hp: 1 }, baseVersion: 3 };
+      await store.putCharacter(base);
+      await store.commitLocalChange(
+        { ...base, data: { hp: 2 } },
+        { characterId: "c1", baseVersion: 3, patch: [{ op: "replace", path: "/hp", value: 2 }] }
+      );
+      await store.setMeta("sync.deviceId", "device-1");
+      await store.setMeta("sync.cursor", 41);
+      await store.clearSyncData({ keepMeta: ["sync.deviceId"] });
+      const out = {
+        characters: (await store.listCharacters({ includeDeleted: true })).length,
+        ops: (await store.listOps()).length,
+        device: await store.getMeta("sync.deviceId"),
+        cursor: await store.getMeta("sync.cursor", "fallback")
+      };
+      store.close();
+      await deleteLocalStore({ name: dbName });
+      return out;
+    },
+    { module: MODULE, dbName: name }
+  );
+  expect(result).toEqual({ characters: 0, ops: 0, device: "device-1", cursor: "fallback" });
+});
