@@ -192,7 +192,7 @@ export function rehydrateFromState(state) {
     return;
   }
   if (session.currentStep === "seeking-input") {
-    let amendment = null;
+    let amendment;
     try {
       const history = readSeekingHistory(targetAttack, {
         actionId: sequence.id,

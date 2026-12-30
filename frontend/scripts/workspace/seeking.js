@@ -308,7 +308,7 @@ export function submitSeekingStrike() {
     if (session === taskSession) {
       const currentAttack = getWorkspaceAttackSequence(getState(), task.actionId)
         ?.resolvedAttacks?.find((entry) => entry.id === task.attackId);
-      let verification = "not-applied";
+      let verification;
       try {
         verification = currentAttack && readSeekingHistory(currentAttack, {
           actionId: task.actionId, attackId: task.attackId,

@@ -310,8 +310,8 @@ export function renderIncomingWorkspace(session, state) {
   const deflectKiShort = draft.source !== "projectile" && Number(state.combat?.ki?.current) < 1;
   const deflectReasonText = deflectReactionUsed
     ? "Реакция уже использована в этом ходу." : "Недостаточно ци.";
-  let body = "";
-  let footer = "";
+  let body;
+  let footer;
   if (draft.stage !== "verification" &&
       !incomingContextIsCurrent(draft, state, session.owner) && !draft.appliedReceipt) {
     draft.stage = "expired";

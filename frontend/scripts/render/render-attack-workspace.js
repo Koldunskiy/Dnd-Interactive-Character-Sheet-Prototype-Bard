@@ -562,8 +562,8 @@ export function renderAttackWorkspace(session, state) {
       <span>HP <b data-workspace-hp>${state.combat?.hp?.current ?? "—"}/${derived.maxHitPoints}</b></span>
       <span>Ци <b data-workspace-ki>${state.combat?.ki?.current ?? "—"}</b></span>
     </div>`;
-  let body = "";
-  let footer = "";
+  let body;
+  let footer;
   if (session.currentStep === "attack-input") {
     body = renderAttackForm(session, state);
     const disabled = session.submitting || session.appliedUnsaved || session.readOnly;
