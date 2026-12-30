@@ -5,7 +5,9 @@ import { createTokenStore } from "../api/token-store.js";
 import { createAccountController } from "./account.js";
 import { buildPatch, toSheetData } from "./diff-patch.js";
 import { createSyncEngine, getOrCreateDeviceId } from "./engine.js";
+import { createLocalImporter } from "./import-local.js";
 import { openLocalStore } from "./local-store.js";
+import { listLocalSheets } from "./local-sheets.js";
 import { BASELINE_PREFIX } from "./meta.js";
 
 export const SYNC_ENABLED = true;
@@ -107,6 +109,7 @@ export async function startSync({
   clearTimer = (id) => globalThis.clearTimeout(id),
   confirmUserSwitch = async () => false,
   restoreSession = true,
+  listSheets = listLocalSheets,
   onSynced = () => {},
   onError = () => {}
 } = {}) {
@@ -134,7 +137,20 @@ export async function startSync({
     onAuthLost: () => account?.handleAuthLost()
   });
   const deviceId = await getOrCreateDeviceId(store);
-  const engine = createSyncEngine({ api, store, deviceId });
+  let importer = null;
+  let importDone = false;
+
+  async function runLocalImport() {
+    if (importDone || importer === null) return;
+    try {
+      await importer.run();
+      importDone = true;
+    } catch (error) {
+      onError(error);
+    }
+  }
+
+  const engine = createSyncEngine({ api, store, deviceId, beforeSync: runLocalImport });
   let timer = null;
 
   function cancelSync() {
@@ -156,6 +172,7 @@ export async function startSync({
   }
 
   const bridge = createSyncBridge({ store, onQueued: requestSync, onError });
+  importer = createLocalImporter({ store, bridge, listSheets });
   account = createAccountController({ api, tokenStore, store, confirmUserSwitch });
   const unsubscribeAccount = account.subscribe((accountState) => {
     if (accountState.status === "signed-in") requestSync();

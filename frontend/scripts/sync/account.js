@@ -2,6 +2,7 @@ import { ApiError, NetworkError, TimeoutError } from "../api/errors.js";
 
 export const ACCOUNT_USERNAME_META = "account.username";
 export const DEVICE_ID_META = "sync.deviceId";
+export const IMPORT_SKIP_META = "sync.importSkip";
 export const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,32}$/;
 export const PASSWORD_MIN_LENGTH = 10;
 export const PASSWORD_MAX_LENGTH = 128;
@@ -119,7 +120,10 @@ export function createAccountController({
         }
       }
       await api.login({ username, password: credentials.password });
-      if (switching) await store.clearSyncData({ keepMeta: [DEVICE_ID_META] });
+      if (switching) {
+        await store.clearSyncData({ keepMeta: [DEVICE_ID_META] });
+        await store.setMeta(IMPORT_SKIP_META, true);
+      }
       await store.setMeta(ACCOUNT_USERNAME_META, username);
       setState({ status: "signed-in", username, busy: false, error: null });
       return { ok: true, switched: switching };
