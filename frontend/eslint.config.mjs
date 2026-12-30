@@ -34,6 +34,12 @@ export default [
     }
   },
   {
+    files: ["tests/**/*.mjs"],
+    languageOptions: {
+      globals: { window: "writable", document: "writable" }
+    }
+  },
+  {
     files: ["e2e/**/*.mjs"],
     languageOptions: {
       ecmaVersion: "latest",
