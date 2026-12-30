@@ -69,6 +69,60 @@ jobs:
             frontend/playwright-report
           retention-days: 7
 
+  e2e-real:
+    name: frontend / e2e-real
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the API image
+        run: docker compose build api
+      - name: Start PostgreSQL and Redis
+        run: docker compose up -d --wait postgres redis
+      - name: Apply migrations
+        run: docker compose run --rm api alembic upgrade head
+      - name: Start the API
+        run: docker compose up -d api
+      - name: Wait for the API
+        run: |
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8000/health/ready > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker compose logs api
+          echo "The API did not become ready in 120 s"
+          exit 1
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Install Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Run the real-API scenario
+        working-directory: frontend
+        run: npm run test:e2e:real
+        env:
+          CI: "1"
+      - name: Print the API logs
+        if: failure()
+        run: docker compose logs api
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-real-results
+          path: |
+            frontend/test-results
+            frontend/playwright-report
+          retention-days: 7
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
+
   e2e-full:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[e2e]'))
     runs-on: ubuntu-latest

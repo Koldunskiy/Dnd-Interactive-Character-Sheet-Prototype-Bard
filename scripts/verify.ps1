@@ -195,7 +195,8 @@ if ($Mode -eq "Full") {
       "e2e/environment.spec.mjs", "e2e/assets.spec.mjs", "e2e/local-store.spec.mjs",
       "e2e/header-title.spec.mjs", "e2e/render-scope.spec.mjs",
       "e2e/header.spec.mjs", "e2e/header-edvin-1100.spec.mjs", "e2e/header-labels.spec.mjs",
-      "e2e/header-mobile.spec.mjs", "e2e/panel-equivalence.spec.mjs"
+      "e2e/header-mobile.spec.mjs", "e2e/panel-equivalence.spec.mjs",
+      "e2e/account.spec.mjs", "e2e/remote-apply.spec.mjs", "e2e/decisions.spec.mjs"
     )
     $e2eArgs = @("--fully-parallel", "--workers=$workers")
     if (-not $E2eAll) { $e2eArgs = $specs + $e2eArgs }
