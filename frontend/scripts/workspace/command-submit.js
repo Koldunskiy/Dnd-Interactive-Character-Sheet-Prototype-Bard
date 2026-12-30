@@ -237,9 +237,7 @@ export function submitCommand() {
       operationId: operation,
     });
   } else if (BASIC_ACTION_BY_ID.has(id)) {
-    result = true
-      ? recordBasicSaraAction(session.owner, id, operation)
-      : { status: "rejected", reason: "Подтвердите ручное применение действия." };
+    result = recordBasicSaraAction(session.owner, id, operation);
   } else if (id === "step-of-the-wind" || id === "patient-defense") {
     result = executeMonkTechnique(session.owner,
       id === "step-of-the-wind" ? "ll-monk:step-of-the-wind" : "ll-monk:patient-defense", {

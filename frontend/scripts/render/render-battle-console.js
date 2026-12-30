@@ -327,7 +327,9 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
     if (Array.isArray(identity) && identity.length === 2) {
       endBattleOwner = { characterId: identity[0], sessionGeneration: identity[1] };
     }
-  } catch {}
+  } catch {
+    // ownerKey is not valid JSON: the owner stays null.
+  }
   const activeWorkspace = getActiveWorkspaceSession() ??
     null;
   const view = getPlayerHubViewModel(state);
@@ -349,7 +351,9 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
         sessionGeneration: parsedOwner[1],
       };
     }
-  } catch {}
+  } catch {
+    // ownerKey is not valid JSON: the owner stays null.
+  }
   const savedRecordsPanel = uiState.panel === "saved-records"
     ? renderSavedRecords(savedRecords, savedRecordsOwner,
       new Set(view.continuations.map((entry) => entry.sequenceId))) : "";

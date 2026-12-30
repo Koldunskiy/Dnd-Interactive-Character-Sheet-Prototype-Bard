@@ -54,10 +54,6 @@ function markFieldConflict(current, next) {
   } else if (nextValue !== oldValue && currentValue !== nextValue) {
     field.dataset.saraConflict = "true";
     field.setAttribute("aria-invalid", "true");
-  } else if (currentValue === nextValue && field.dataset.saraConflict === "true") {
-    delete field.dataset.saraConflict;
-    field.removeAttribute("aria-invalid");
-    field.closest("label")?.querySelector(".sara-field-conflict")?.remove();
   }
 }
 

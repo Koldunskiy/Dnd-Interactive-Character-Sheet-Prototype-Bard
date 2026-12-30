@@ -1462,10 +1462,6 @@ function handleActionCore(action, button = null) {
     continueWithoutTechnique();
   } else if (action === "submit-roll-followup") {
     submitRollFollowup();
-  } else if (action === "roll-amend-mantle") {
-    applyRollAmendment("ll-monk:mantle-of-courtesy");
-  } else if (action === "roll-amend-spirit") {
-    applyRollAmendment("ll-monk:indomitable-spirit");
   } else if (action === "done") {
     confirmClose();
   } else if (action === "close-attack-remainder") {

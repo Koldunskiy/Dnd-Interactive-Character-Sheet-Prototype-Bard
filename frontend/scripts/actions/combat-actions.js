@@ -1990,7 +1990,7 @@ export function commitCompletedSeekingStrike(context, request, operationId) {
         ? readSeekingHistory(attack, { actionId: input.actionId, attackId: input.attackId })
         : [];
     } catch (error) {
-      throw new Error(`История Seeking Strike противоречива. ${error.message}`);
+      throw new Error(`История Seeking Strike противоречива. ${error.message}`, { cause: error });
     }
     const fresh = completedSeekingPreviewFromParent(draft, input, sequence, attack, history);
     if (!fresh.ok || fresh.stage !== "complete") {
