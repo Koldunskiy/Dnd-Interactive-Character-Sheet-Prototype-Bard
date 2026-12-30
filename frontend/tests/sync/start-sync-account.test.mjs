@@ -205,3 +205,98 @@ test("an expired session cancels a pending sync and signing in again schedules a
   assert.equal(timers[1].cleared, false);
   assert.deepEqual(requests(calls), ["POST /auth/login", "POST /auth/login"]);
 });
+
+const savedSheets = () => ({
+  sheets: ["aurelia", "edvin-kholt"].map((id) => ({
+    id,
+    state: { ...sheet(), profile: { id, name: id, level: 3 } }
+  })),
+  skipped: []
+});
+
+const createRequests = (calls) =>
+  calls.fetch
+    .filter((call) => call.method === "POST" && call.url.endsWith("/characters"))
+    .map((call) => call.body.client_key)
+    .sort();
+
+test("W3b: saved sheets that were never opened are uploaded after signing in", async () => {
+  let listed = 0;
+  const { options, calls, timers } = harness({
+    listSheets: async () => {
+      listed += 1;
+      return savedSheets();
+    }
+  });
+  const running = await startSync(options);
+  await running.account.login({ username: "daniel", password: PASSWORD });
+  timers[0].fn();
+  await running.engine.sync();
+  assert.deepEqual(requests(calls), [
+    "POST /auth/login",
+    "GET /sync/pull",
+    "POST /characters",
+    "POST /characters",
+    "GET /sync/pull"
+  ]);
+  assert.deepEqual(createRequests(calls), ["aurelia", "edvin-kholt"]);
+  assert.equal(listed, 1);
+  assert.deepEqual(calls.errors, []);
+});
+
+test("W3b: the saved sheets are listed once per launch", async () => {
+  let listed = 0;
+  const { options, timers } = harness({
+    listSheets: async () => {
+      listed += 1;
+      return savedSheets();
+    }
+  });
+  const running = await startSync(options);
+  await running.account.login({ username: "daniel", password: PASSWORD });
+  timers[0].fn();
+  await running.engine.sync();
+  await running.engine.sync();
+  assert.equal(listed, 1);
+});
+
+test("W3b: signing in as another user does not import the sheets of this device", async () => {
+  let listed = 0;
+  const { options, calls, timers, store } = harness({
+    confirmUserSwitch: async () => true,
+    restoreSession: false,
+    listSheets: async () => {
+      listed += 1;
+      return savedSheets();
+    }
+  });
+  await store.setMeta(ACCOUNT_USERNAME_META, "daniel");
+  const running = await startSync(options);
+  const result = await running.account.login({ username: "other", password: PASSWORD });
+  assert.equal(result.switched, true);
+  timers[0].fn();
+  await running.engine.sync();
+  assert.equal(listed, 0);
+  assert.deepEqual(createRequests(calls), []);
+  assert.deepEqual(calls.errors, []);
+});
+
+test("W3b: a failing listing is reported and the sync still runs and retries the import", async () => {
+  let listed = 0;
+  const { options, calls, timers } = harness({
+    listSheets: async () => {
+      listed += 1;
+      throw new Error("listing failed");
+    }
+  });
+  const running = await startSync(options);
+  await running.account.login({ username: "daniel", password: PASSWORD });
+  timers[0].fn();
+  await running.engine.sync();
+  assert.deepEqual(requests(calls), ["POST /auth/login", "GET /sync/pull", "GET /sync/pull"]);
+  assert.equal(calls.errors.length, 1);
+  assert.equal(calls.errors[0].message, "listing failed");
+  await running.engine.sync();
+  assert.equal(listed, 2);
+  assert.equal(calls.errors.length, 2);
+});
