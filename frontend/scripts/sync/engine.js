@@ -1,5 +1,9 @@
 import { ApiError, NetworkError, TimeoutError } from "../api/errors.js";
+import { createDecisions, dropBase, findConflicts, readBase, writeBase } from "./decisions.js";
 import { applyPatch, PatchError } from "./json-patch.js";
+import { META } from "./meta.js";
+
+export { META };
 
 export const BATCH_LIMIT = 100;
 export const PULL_LIMIT = 200;
@@ -7,19 +11,6 @@ export const BACKOFF_BASE_MS = 1000;
 export const BACKOFF_MAX_MS = 60000;
 export const BACKOFF_JITTER = 0.2;
 export const REJECTED_HISTORY = 50;
-
-export const META = Object.freeze({
-  cursor: "sync.cursor",
-  pushBatch: "sync.pushBatch",
-  blocked: "sync.blocked",
-  stale: "sync.stale",
-  conflicts: "sync.conflicts",
-  rejected: "sync.rejected",
-  deviceId: "sync.deviceId",
-  remote: "sync.remote",
-  duplicates: "sync.duplicates",
-  diverged: "sync.diverged"
-});
 
 export function backoffDelay(attempt, random = Math.random) {
   const base = Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS * 2 ** attempt);
@@ -120,10 +111,65 @@ export function createSyncEngine({
     await recordRejected({ opId: op.opId, characterId: op.characterId, error });
   }
 
+  async function recordClientConflict(existing, item, pending, found) {
+    const conflicts = (await store.getMeta(META.conflicts, [])).filter(
+      (entry) => entry.characterId !== item.id
+    );
+    const conflict = {
+      opId: pending[0].opId,
+      characterId: item.id,
+      serverVersion: item.version,
+      conflicts: found,
+      serverData: item.data,
+      serverName: item.name ?? existing.name,
+      serverSchemaVersion: item.schema_version ?? existing.schemaVersion
+    };
+    conflicts.push(conflict);
+    await store.setMeta(META.conflicts, conflicts);
+    await addToSet(META.blocked, item.id);
+    onEvent({
+      type: "conflict",
+      opId: conflict.opId,
+      characterId: item.id,
+      serverVersion: item.version,
+      conflicts: found
+    });
+  }
+
+  async function clearClientConflict(characterId) {
+    const conflicts = await store.getMeta(META.conflicts, []);
+    const entry = conflicts.find(
+      (candidate) => candidate.characterId === characterId && candidate.serverData !== undefined
+    );
+    if (!entry) return;
+    await store.setMeta(
+      META.conflicts,
+      conflicts.filter((candidate) => candidate !== entry)
+    );
+    const blocked = await readSet(META.blocked);
+    if (blocked.delete(characterId)) await writeSet(META.blocked, blocked);
+  }
+
+  async function advanceBase(change, op, result) {
+    const base = await readBase(store, change.character_id, change.base_version);
+    if (!base) return;
+    if (!op || result.rebased || result.replayed) {
+      await dropBase(store, change.character_id);
+      return;
+    }
+    try {
+      await writeBase(store, change.character_id, result.version, applyPatch(base.data, op.patch));
+    } catch (error) {
+      if (!(error instanceof PatchError)) throw error;
+      await dropBase(store, change.character_id);
+    }
+  }
+
   async function handleResult(change, result, summary) {
     const ops = await store.listOps({ characterId: change.character_id });
     const op = ops.find((candidate) => candidate.opId === change.op_id);
     if (result.status === "applied") {
+      await advanceBase(change, op, result);
       if (op) await store.removeOps([op.opId]);
       const record = await store.getCharacter(change.character_id);
       if (record) {
@@ -230,6 +276,7 @@ export function createSyncEngine({
         const ops = await store.listOps({ characterId: record.id });
         await store.removeOps(ops.map((op) => op.opId));
         await store.putCharacter({ ...record, baseVersion: created.version, dirty: false });
+        await writeBase(store, record.id, created.version, record.data);
         summary.uploaded += 1;
       } catch (error) {
         if (error instanceof ApiError && (error.status === 409 || error.status === 422)) {
@@ -293,6 +340,7 @@ export function createSyncEngine({
     const stale = await readSet(META.stale);
     if (item.deleted) {
       if (existing) await store.removeCharacter(item.id);
+      await dropBase(store, item.id);
       stale.delete(item.id);
       await writeSet(META.stale, stale);
       summary.pulled += 1;
@@ -311,6 +359,16 @@ export function createSyncEngine({
       return;
     }
     const pending = existing ? await store.listOps({ characterId: item.id }) : [];
+    if (existing && pending.length > 0 && !stale.has(item.id)) {
+      const base = await readBase(store, item.id, existing.baseVersion);
+      const found = base ? findConflicts(base.data, item.data, pending) : [];
+      if (found.length > 0) {
+        await recordClientConflict(existing, item, pending, found);
+        summary.conflicts += 1;
+        summary.pulled += 1;
+        return;
+      }
+    }
     let data = item.data;
     let remaining = 0;
     let rebaseFailed = false;
@@ -338,6 +396,8 @@ export function createSyncEngine({
     });
     stale.delete(item.id);
     await writeSet(META.stale, stale);
+    await writeBase(store, item.id, item.version, item.data);
+    await clearClientConflict(item.id);
     if (rebaseFailed) {
       await replaceEntry(META.diverged, item.id, {
         characterId: item.id,
@@ -401,6 +461,33 @@ export function createSyncEngine({
     return summary;
   }
 
+  async function resolveLegacyConflict(characterId, choice) {
+    if (choice !== "mine" && choice !== "theirs") {
+      throw new TypeError("choice must be mine or theirs");
+    }
+    const conflicts = await store.getMeta(META.conflicts, []);
+    if (!conflicts.some((entry) => entry.characterId === characterId)) {
+      throw new Error(`no conflict for character ${characterId}`);
+    }
+    if (choice === "theirs") {
+      const ops = await store.listOps({ characterId });
+      await store.removeOps(ops.map((op) => op.opId));
+      await store.setMeta(META.pushBatch, null);
+    }
+    const stale = await readSet(META.stale);
+    stale.add(characterId);
+    await writeSet(META.stale, stale);
+    const blocked = await readSet(META.blocked);
+    blocked.delete(characterId);
+    await writeSet(META.blocked, blocked);
+    await store.setMeta(
+      META.conflicts,
+      conflicts.filter((entry) => entry.characterId !== characterId)
+    );
+  }
+
+  const decisions = createDecisions({ store, rejectOp });
+
   return {
     sync() {
       if (!running) {
@@ -411,29 +498,30 @@ export function createSyncEngine({
       return running;
     },
 
-    async resolveConflict(characterId, choice) {
+    resolveConflict(characterId, choice) {
+      return resolveLegacyConflict(characterId, choice);
+    },
+
+    async resolve(characterId, choice) {
       if (choice !== "mine" && choice !== "theirs") {
         throw new TypeError("choice must be mine or theirs");
       }
       const conflicts = await store.getMeta(META.conflicts, []);
-      if (!conflicts.some((entry) => entry.characterId === characterId)) {
-        throw new Error(`no conflict for character ${characterId}`);
+      if (
+        conflicts.some(
+          (entry) => entry.characterId === characterId && entry.serverData === undefined
+        )
+      ) {
+        await resolveLegacyConflict(characterId, choice);
+        return { kind: "conflict", choice };
       }
-      if (choice === "theirs") {
-        const ops = await store.listOps({ characterId });
-        await store.removeOps(ops.map((op) => op.opId));
-        await store.setMeta(META.pushBatch, null);
-      }
-      const stale = await readSet(META.stale);
-      stale.add(characterId);
-      await writeSet(META.stale, stale);
-      const blocked = await readSet(META.blocked);
-      blocked.delete(characterId);
-      await writeSet(META.blocked, blocked);
-      await store.setMeta(
-        META.conflicts,
-        conflicts.filter((entry) => entry.characterId !== characterId)
-      );
+      const outcome = await decisions.resolve(characterId, choice);
+      if (!outcome) throw new Error(`no decision for character ${characterId}`);
+      return outcome;
+    },
+
+    getDecisions() {
+      return decisions.list();
     },
 
     async getState() {

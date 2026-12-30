@@ -13,6 +13,19 @@ export class FakeNode {
     this.type = "";
   }
 
+  removeAttribute(name) {
+    this.attributes.delete(name);
+  }
+
+  replaceChildren() {
+    for (const child of this.children) child.parentNode = null;
+    this.children = [];
+  }
+
+  focus() {
+    this.doc.focused = this;
+  }
+
   setAttribute(name, value) {
     this.attributes.set(name, String(value));
   }

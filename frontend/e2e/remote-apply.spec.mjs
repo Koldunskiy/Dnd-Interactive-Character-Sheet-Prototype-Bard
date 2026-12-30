@@ -201,7 +201,7 @@ test("W1B: a character that already exists on the server is not overwritten and 
   await login(third.page, "daniel");
   await third.page.locator("details.service-menu > summary").click();
   await third.page.locator("[data-account-open]").click();
-  await expect(third.page.locator("[data-account-sync-notice]")).toContainText("уже есть на сервере", {
+  await expect(third.page.locator("[data-account-sync-notice]")).toContainText("Нужно решение по персонажу", {
     timeout: 10000
   });
   expect(await getValue(third.page, "combat.hp.current")).toBe(50);

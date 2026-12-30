@@ -38,6 +38,7 @@ import { startSync } from "./sync/bridge.js";
 import { confirmAccountSwitch, mountAccountMenu } from "./ui/account-ui.js";
 import { applyRemoteIfAny } from "./sync/remote-apply.js";
 import { findRemoteUpdate } from "./sync/remote.js";
+import { mountDecisions } from "./ui/decision-ui.js";
 import { mountSyncUpdates } from "./ui/sync-updates.js";
 
 import { renderHeader } from "./render/render-header.js";
@@ -1827,6 +1828,7 @@ initApp();
 
 let accountMenu = null;
 let syncUpdates = null;
+let decisionUi = null;
 
 startSync({
   subscribeToState: subscribe,
@@ -1836,6 +1838,22 @@ startSync({
 })
   .then((running) => {
     if (running.status !== "running") return;
+  const nameOf = (key) => getCharacterDescriptor(key)?.defaults?.profile?.name ?? key;
+  decisionUi = mountDecisions({
+    getDecisions: () => running.engine.getDecisions(),
+    resolve: (characterId, choice) => running.engine.resolve(characterId, choice),
+    nameOf,
+    onResolved: async () => {
+      await syncUpdates.update();
+      running.engine
+        .sync()
+        .then(() => running.engine.sync())
+        .then(() => syncUpdates.refresh())
+        .catch((error) => console.warn("Sync error", error));
+    },
+    onClosed: () => syncUpdates?.refresh().catch((error) => console.warn("Sync update error", error)),
+    onError: (error) => console.warn("Decision error", error),
+  });
     syncUpdates = mountSyncUpdates({
       engine: running.engine,
       isSheetOpen: () => isSheetVisible,
@@ -1856,13 +1874,19 @@ startSync({
           getCharacterDescriptor,
         }),
       subscribeToState: subscribe,
-      nameOf: (key) => getCharacterDescriptor(key)?.defaults?.profile?.name ?? key,
+      nameOf,
       onNoticesChanged: () => accountMenu?.refresh?.(),
+      onOpenDecisions: () => decisionUi.open(),
+      onSettled: () => {
+        running.engine.sync().catch((error) => console.warn("Sync error", error));
+      },
       onError: (error) => console.warn("Sync update error", error),
     });
     accountMenu = mountAccountMenu({
       account: running.account,
       getNotices: () => syncUpdates.notices(),
+      getDecisionCount: () => syncUpdates.decisionCount(),
+      onDecide: () => decisionUi.open(),
     });
     return syncUpdates.refresh();
   })

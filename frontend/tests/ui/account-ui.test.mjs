@@ -344,3 +344,32 @@ test("W1b: refresh without an open dialog does nothing and the form shows no syn
   await doc.querySelector("[data-account-open]").fire("click");
   assert.equal(doc.querySelector("[data-account-sync-notice]"), null);
 });
+
+test("W3a: a pending decision adds a button that closes the dialog and opens the decisions", async () => {
+  const doc = createDocument();
+  const account = createAccount({ status: "signed-in", username: "daniel" });
+  let opened = 0;
+  mountAccountMenu({
+    account,
+    doc,
+    getDecisionCount: () => 2,
+    getNotices: () => ["Нужно решение по персонажу «Аурелия»."],
+    onDecide: () => {
+      opened += 1;
+    }
+  });
+  await doc.querySelector("[data-account-open]").fire("click");
+  const decide = doc.querySelector("[data-account-decisions]");
+  assert.equal(decide.textContent, "Решить");
+  await decide.fire("click");
+  assert.equal(opened, 1);
+  assert.equal(doc.querySelector("[data-account-dialog]"), null);
+});
+
+test("W3a: without decisions the account dialog has no decide button", async () => {
+  const doc = createDocument();
+  const account = createAccount({ status: "signed-in", username: "daniel" });
+  mountAccountMenu({ account, doc });
+  await doc.querySelector("[data-account-open]").fire("click");
+  assert.equal(doc.querySelector("[data-account-decisions]"), null);
+});
