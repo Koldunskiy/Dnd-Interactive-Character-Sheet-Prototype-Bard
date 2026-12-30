@@ -1,6 +1,8 @@
 import re
 from pathlib import Path
 
+import pytest
+
 from app.core.config import Settings
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -33,3 +35,11 @@ def test_compose_passes_prefixed_settings_to_the_api() -> None:
     assert keys <= _setting_names()
     assert not re.search(r"^\s+(DATABASE_URL|REDIS_URL):", text, flags=re.MULTILINE)
     assert "env_file" not in text
+
+
+def test_compose_allows_the_local_frontend_origin(monkeypatch: pytest.MonkeyPatch) -> None:
+    text = (REPO_ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+    match = re.search(r"^\s+AURELIA_CORS_ORIGINS:\s*'(.+)'\s*$", text, flags=re.MULTILINE)
+    assert match is not None
+    monkeypatch.setenv("AURELIA_CORS_ORIGINS", match.group(1))
+    assert Settings(_env_file=None).cors_origins == ["http://127.0.0.1:4173"]
