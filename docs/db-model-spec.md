@@ -15,7 +15,7 @@
 | `campaigns` | `id uuid pk`, `owner_id fk`, `title`, `created_at` | Волна 2 (E2-07) |
 | `campaign_members` | `campaign_id fk`, `user_id fk`, `role` (`dm`, `player`) | Уникально `(campaign_id, user_id)`. Индекс `(user_id)`. Волна 2 |
 | `campaign_characters` | `campaign_id fk`, `character_id fk` | Изм.: новая таблица, нужна для доступа мастера к листам. Волна 2 |
-| `job_failures` | `id`, `task_name`, `payload jsonb`, `error text`, `attempts int`, `created_at` | Dead-letter (E3-08) |
+| `job_failures` | `id`, `task_name`, `payload jsonb`, `error text`, `attempts int`, `created_at` | Dead-letter (E3-08). Миграция 0003 |
 
 ## Правила
 
