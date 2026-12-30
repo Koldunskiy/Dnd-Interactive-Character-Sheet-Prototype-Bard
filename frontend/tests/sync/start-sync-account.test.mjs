@@ -170,3 +170,38 @@ test("stop also removes the account subscription", async () => {
   await running.account.login({ username: "daniel", password: PASSWORD });
   assert.equal(timers.length, 0);
 });
+
+test("signing out cancels a pending sync", async () => {
+  const { options, timers } = harness();
+  const running = await startSync(options);
+  await running.account.login({ username: "daniel", password: PASSWORD });
+  assert.equal(timers.length, 1);
+  assert.equal(timers[0].cleared, false);
+  await running.account.logout();
+  assert.equal(timers[0].cleared, true);
+});
+
+test("a sync timer that fires without a token makes no request", async () => {
+  const { options, calls, timers, tokenStore } = harness();
+  const running = await startSync(options);
+  await running.account.login({ username: "daniel", password: PASSWORD });
+  assert.equal(timers.length, 1);
+  tokenStore.clear();
+  timers[0].fn();
+  await flush();
+  assert.deepEqual(requests(calls), ["POST /auth/login"]);
+  assert.deepEqual(calls.errors, []);
+});
+
+test("an expired session cancels a pending sync and signing in again schedules a new one", async () => {
+  const { options, calls, timers } = harness();
+  const running = await startSync(options);
+  await running.account.login({ username: "daniel", password: PASSWORD });
+  assert.equal(timers.length, 1);
+  running.account.handleAuthLost();
+  assert.equal(timers[0].cleared, true);
+  await running.account.login({ username: "daniel", password: PASSWORD });
+  assert.equal(timers.length, 2);
+  assert.equal(timers[1].cleared, false);
+  assert.deepEqual(requests(calls), ["POST /auth/login", "POST /auth/login"]);
+});
