@@ -31,6 +31,10 @@ export function createSyncBridge({
     return records.find((record) => record.clientKey === clientKey) ?? null;
   }
 
+  async function adoptRemote(state) {
+    await store.setMeta(`${BASELINE_PREFIX}${state.profile.id}`, toSheetData(state));
+  }
+
   async function mirror(state) {
     const clientKey = state.profile.id;
     const data = toSheetData(state);
@@ -71,10 +75,13 @@ export function createSyncBridge({
     try {
       const clientKey = state?.profile?.id;
       if (typeof clientKey !== "string" || clientKey === "") return Promise.resolve();
-      if (metadata?.persistenceResult?.ok === false) return Promise.resolve();
+      const remote = metadata?.kind === "remote-apply";
+      if (!remote && metadata?.persistenceResult?.ok === false) return Promise.resolve();
       const snapshot = structuredClone(state);
       const previous = chains.get(clientKey) ?? Promise.resolve();
-      const next = previous.then(() => mirror(snapshot)).catch(onError);
+      const next = previous
+        .then(() => (remote ? adoptRemote(snapshot) : mirror(snapshot)))
+        .catch(onError);
       chains.set(clientKey, next);
       return next;
     } catch (error) {
@@ -100,6 +107,7 @@ export async function startSync({
   clearTimer = (id) => globalThis.clearTimeout(id),
   confirmUserSwitch = async () => false,
   restoreSession = true,
+  onSynced = () => {},
   onError = () => {}
 } = {}) {
   if (!enabled) return { status: "disabled", reason: "flag-off" };
@@ -140,7 +148,10 @@ export async function startSync({
     timer = setTimer(() => {
       timer = null;
       if (!tokenStore.getAccessToken()) return;
-      engine.sync().catch(onError);
+      engine
+        .sync()
+        .then((summary) => onSynced(summary))
+        .catch(onError);
     }, SYNC_DELAY_MS);
   }
 
