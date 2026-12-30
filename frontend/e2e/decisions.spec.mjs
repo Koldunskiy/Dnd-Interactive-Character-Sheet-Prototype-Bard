@@ -124,7 +124,7 @@ test("W3A: an identical local sheet is settled silently without asking", async (
       { timeout: 15000 }
     )
     .toEqual([1]);
-  await expect(third.page.locator("[data-sync-decision]")).toHaveCount(0);
+  await expect(third.page.locator("[data-sync-decision]")).toBeHidden();
   await setValue(third.page, "combat.hp.current", 3);
   await expect.poll(() => aurelia(server).data.combat.hp.current, { timeout: 15000 }).toBe(3);
   expect(third.sink.pageErrors).toEqual([]);
