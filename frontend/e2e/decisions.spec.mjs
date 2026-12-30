@@ -26,7 +26,7 @@ async function conflictOnSecondDevice(browser, server) {
   return { first, second };
 }
 
-test("W3A: a critical field changed on both devices asks the user, mine keeps the local value", async ({ browser }) => {
+test("G10 (mock API): a critical field changed on both devices asks the user, mine keeps the local value", async ({ browser }) => {
   const server = createServer();
   const { first, second } = await conflictOnSecondDevice(browser, server);
   await expect(second.page.locator("[data-sync-decision] span")).toContainText("Нужно решение по персонажу");
