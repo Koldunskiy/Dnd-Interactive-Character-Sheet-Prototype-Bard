@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import {
   REGISTERED_NOTICE,
   SESSION_EXPIRED_NOTICE,
+  UPDATE_AVAILABLE_TEXT,
   menuLabel,
   messageForCode,
-  switchMessage
+  switchMessage,
+  syncNotices
 } from "../../scripts/ui/account-view.js";
 
 test("W2b: every controller error code has its own Russian message", () => {
@@ -61,4 +63,20 @@ test("W2b: the user switch message names both accounts and the pending changes",
 test("W2b: notices are non-empty Russian texts", () => {
   assert.match(SESSION_EXPIRED_NOTICE, /Сессия истекла/);
   assert.match(REGISTERED_NOTICE, /Аккаунт создан/);
+});
+
+test("W1b: sync notices name the characters and cover duplicates and diverged copies", () => {
+  const notices = syncNotices(
+    {
+      duplicates: [{ characterId: "l1", clientKey: "aurelia" }],
+      diverged: [{ characterId: "s2", clientKey: null }]
+    },
+    (key) => `Имя ${key}`
+  );
+  assert.equal(notices.length, 2);
+  assert.match(notices[0], /«Имя aurelia» уже есть на сервере/);
+  assert.match(notices[1], /«Имя s2»/);
+  assert.deepEqual(syncNotices({}, (key) => key), []);
+  assert.deepEqual(syncNotices(null), []);
+  assert.match(UPDATE_AVAILABLE_TEXT, /другого устройства/);
 });

@@ -8,6 +8,13 @@ export function createMemoryStore() {
   return {
     async putCharacter(record) {
       const normalized = normalizeCharacterRecord(record);
+      const taken = [...characters.values()].some(
+        (other) =>
+          other.id !== normalized.id &&
+          normalized.clientKey !== null &&
+          other.clientKey === normalized.clientKey
+      );
+      if (taken) throw new Error("ConstraintError: byClientKey must be unique");
       characters.set(normalized.id, normalized);
       return structuredClone(normalized);
     },

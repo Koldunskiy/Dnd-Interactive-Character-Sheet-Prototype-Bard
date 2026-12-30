@@ -312,3 +312,36 @@ test("stop unsubscribes and cancels a pending sync", async () => {
   assert.equal(calls.unsubscribe, 1);
   assert.equal(timers[0].cleared, true);
 });
+
+const REMOTE = { kind: "remote-apply", persistenceResult: OK };
+
+test("W1b: a remote-apply state moves the baseline and queues nothing", async () => {
+  const store = createMemoryStore();
+  let queued = 0;
+  const bridge = createSyncBridge({
+    store,
+    onQueued: () => {
+      queued += 1;
+    }
+  });
+  await bridge.handle(sheet(), OPEN);
+  queued = 0;
+  await bridge.handle(withHp(7), REMOTE);
+  assert.deepEqual(await store.listOps(), []);
+  assert.equal(queued, 0);
+  await bridge.handle(withHp(7), CHANGE);
+  assert.deepEqual(await store.listOps(), []);
+  await bridge.handle(withHp(5), CHANGE);
+  const ops = await store.listOps();
+  assert.equal(ops.length, 1);
+  assert.deepEqual(ops[0].patch, hpPatch(5));
+});
+
+test("W1b: a remote-apply state is adopted even when it could not be saved", async () => {
+  const store = createMemoryStore();
+  const bridge = createSyncBridge({ store });
+  await bridge.handle(sheet(), OPEN);
+  await bridge.handle(withHp(7), { kind: "remote-apply", persistenceResult: { ok: false } });
+  await bridge.handle(withHp(7), CHANGE);
+  assert.deepEqual(await store.listOps(), []);
+});

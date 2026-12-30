@@ -497,3 +497,138 @@ test("a creation that fails on the network is retried and then reported as offli
   assert.equal(api.calls.create.length, 4);
   assert.deepEqual(sleeps, [1000, 2000, 4000]);
 });
+
+const pulled = (id, version, extra = {}) => ({
+  id,
+  client_key: extra.client_key ?? id,
+  name: id,
+  version,
+  change_seq: version,
+  schema_version: 1,
+  data: SHEET(),
+  deleted: false,
+  ...extra
+});
+
+const onePage = (items, next = 10) => ({ items, next_cursor: next, has_more: false });
+
+test("W1b: a character pulled from the server is marked as a remote update", async () => {
+  const api = scriptedApi({ pull: [onePage([pulled("s1", 3)])] });
+  const { engine, store } = makeEngine({ api });
+  await engine.sync();
+  const record = await store.getCharacter("s1");
+  assert.equal(record.baseVersion, 3);
+  assert.deepEqual((await engine.getState()).remote, ["s1"]);
+});
+
+test("W1b: the echo of our own push is not a remote update", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await queueOp(store, "c1", hp(18), "op-1");
+  const api = scriptedApi({
+    push: [{ results: [applied("op-1", 6)] }],
+    pull: [emptyPull(0), onePage([pulled("c1", 6)], 6)]
+  });
+  const { engine } = makeEngine({ api, store });
+  await engine.sync();
+  assert.deepEqual((await engine.getState()).remote, []);
+});
+
+test("W1b: a remote change on top of pending local edits is rebased and marked", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await queueOp(store, "c1", hp(18), "op-1");
+  const remote = { ...SHEET(), combat: { hp: { current: 20, max: 20 }, initiative: 5 } };
+  const api = scriptedApi({
+    pull: [onePage([pulled("c1", 7, { data: remote })], 7)],
+    push: [{ results: [applied("op-1", 8)] }]
+  });
+  const { engine } = makeEngine({ api, store });
+  await engine.sync();
+  const state = await engine.getState();
+  assert.deepEqual(state.remote, ["c1"]);
+  assert.deepEqual(state.diverged, []);
+  assert.equal(api.calls.push[0].body.changes[0].base_version, 7);
+});
+
+test("W1b: a failed rebase marks the character as diverged and not as a remote update", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await queueOp(store, "c1", hp(18), "op-1");
+  const api = scriptedApi({
+    pull: [onePage([pulled("c1", 7, { data: { profile: { id: "hero" } } })], 7)]
+  });
+  const { engine } = makeEngine({ api, store });
+  const summary = await engine.sync();
+  const state = await engine.getState();
+  assert.equal(summary.rejected, 1);
+  assert.deepEqual(state.remote, []);
+  assert.deepEqual(state.diverged, [{ characterId: "c1", clientKey: "c1" }]);
+});
+
+test("W1b: a clean pull clears an earlier diverged mark", async () => {
+  const store = createMemoryStore();
+  await seedCharacter(store, "c1", 5);
+  await store.setMeta("sync.diverged", [{ characterId: "c1", clientKey: "c1" }]);
+  const api = scriptedApi({ pull: [onePage([pulled("c1", 7)], 7)] });
+  const { engine } = makeEngine({ api, store });
+  await engine.sync();
+  const state = await engine.getState();
+  assert.deepEqual(state.diverged, []);
+  assert.deepEqual(state.remote, ["c1"]);
+});
+
+test("W1b: a server copy of a character that exists only locally becomes a blocked duplicate", async () => {
+  const store = createMemoryStore();
+  await store.putCharacter({
+    id: "local-1",
+    clientKey: "hero",
+    name: "Hero",
+    data: SHEET(),
+    baseVersion: 0,
+    dirty: true
+  });
+  const serverData = { ...SHEET(), notes: ["server"] };
+  const api = scriptedApi({
+    pull: [onePage([pulled("srv-1", 2, { client_key: "hero", data: serverData })], 2)]
+  });
+  const { engine } = makeEngine({ api, store });
+  const summary = await engine.sync();
+  const state = await engine.getState();
+  assert.equal(summary.status, "ok");
+  assert.equal((await store.listCharacters()).length, 1);
+  assert.equal(api.calls.create.length, 0);
+  assert.deepEqual(state.remote, []);
+  assert.equal(state.duplicates.length, 1);
+  assert.deepEqual(
+    { ...state.duplicates[0], serverData: undefined },
+    {
+      characterId: "local-1",
+      serverId: "srv-1",
+      clientKey: "hero",
+      serverVersion: 2,
+      serverName: "srv-1",
+      serverSchemaVersion: 1,
+      serverData: undefined
+    }
+  );
+  assert.deepEqual(state.duplicates[0].serverData, serverData);
+  assert.deepEqual(await store.getMeta("sync.blocked", []), ["local-1"]);
+});
+
+test("W1b: a later pull of the same server copy refreshes the duplicate entry", async () => {
+  const store = createMemoryStore();
+  await store.putCharacter({ id: "local-1", clientKey: "hero", name: "Hero", data: SHEET(), baseVersion: 0 });
+  const api = scriptedApi({
+    pull: [
+      onePage([pulled("srv-1", 2, { client_key: "hero" })], 2),
+      onePage([pulled("srv-1", 3, { client_key: "hero" })], 3)
+    ]
+  });
+  const { engine } = makeEngine({ api, store });
+  await engine.sync();
+  await engine.sync();
+  const { duplicates } = await engine.getState();
+  assert.equal(duplicates.length, 1);
+  assert.equal(duplicates[0].serverVersion, 3);
+});

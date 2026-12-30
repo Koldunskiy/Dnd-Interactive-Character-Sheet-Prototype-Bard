@@ -8,14 +8,17 @@ export const BACKOFF_MAX_MS = 60000;
 export const BACKOFF_JITTER = 0.2;
 export const REJECTED_HISTORY = 50;
 
-const META = Object.freeze({
+export const META = Object.freeze({
   cursor: "sync.cursor",
   pushBatch: "sync.pushBatch",
   blocked: "sync.blocked",
   stale: "sync.stale",
   conflicts: "sync.conflicts",
   rejected: "sync.rejected",
-  deviceId: "sync.deviceId"
+  deviceId: "sync.deviceId",
+  remote: "sync.remote",
+  duplicates: "sync.duplicates",
+  diverged: "sync.diverged"
 });
 
 export function backoffDelay(attempt, random = Math.random) {
@@ -78,6 +81,31 @@ export function createSyncEngine({
 
   async function writeSet(key, set) {
     await store.setMeta(key, [...set]);
+  }
+
+  async function addToSet(key, value) {
+    const set = await readSet(key);
+    set.add(value);
+    await writeSet(key, set);
+  }
+
+  async function replaceEntry(key, characterId, entry) {
+    const list = (await store.getMeta(key, [])).filter((item) => item.characterId !== characterId);
+    if (entry) list.push(entry);
+    await store.setMeta(key, list);
+  }
+
+  async function markDuplicate(localRecord, item) {
+    await replaceEntry(META.duplicates, localRecord.id, {
+      characterId: localRecord.id,
+      serverId: item.id,
+      clientKey: item.client_key,
+      serverVersion: item.version,
+      serverName: item.name ?? "",
+      serverSchemaVersion: item.schema_version ?? 1,
+      serverData: item.data
+    });
+    await addToSet(META.blocked, localRecord.id);
   }
 
   async function recordRejected(entry) {
@@ -271,15 +299,28 @@ export function createSyncEngine({
       return;
     }
     if (existing && existing.baseVersion >= item.version && !stale.has(item.id)) return;
+    const twin =
+      !existing && typeof item.client_key === "string"
+        ? (await store.listCharacters()).find(
+            (record) => record.clientKey === item.client_key && record.id !== item.id
+          )
+        : undefined;
+    if (twin) {
+      await markDuplicate(twin, item);
+      summary.pulled += 1;
+      return;
+    }
     const pending = existing ? await store.listOps({ characterId: item.id }) : [];
     let data = item.data;
     let remaining = 0;
+    let rebaseFailed = false;
     for (const op of pending) {
       try {
         data = applyPatch(data, op.patch);
         remaining += 1;
       } catch (error) {
         if (!(error instanceof PatchError)) throw error;
+        rebaseFailed = true;
         summary.rejected += 1;
         await rejectOp(op, { code: "rebase_failed", message: error.message });
       }
@@ -297,6 +338,15 @@ export function createSyncEngine({
     });
     stale.delete(item.id);
     await writeSet(META.stale, stale);
+    if (rebaseFailed) {
+      await replaceEntry(META.diverged, item.id, {
+        characterId: item.id,
+        clientKey: item.client_key ?? null
+      });
+    } else {
+      await replaceEntry(META.diverged, item.id, null);
+      await addToSet(META.remote, item.id);
+    }
     summary.pulled += 1;
   }
 
@@ -391,7 +441,10 @@ export function createSyncEngine({
         pending: (await store.listOps()).length,
         conflicts: await store.getMeta(META.conflicts, []),
         rejected: await store.getMeta(META.rejected, []),
-        cursor: await store.getMeta(META.cursor, 0)
+        cursor: await store.getMeta(META.cursor, 0),
+        remote: await store.getMeta(META.remote, []),
+        duplicates: await store.getMeta(META.duplicates, []),
+        diverged: await store.getMeta(META.diverged, [])
       };
     }
   };
