@@ -129,10 +129,17 @@ export async function startSync({
   const engine = createSyncEngine({ api, store, deviceId });
   let timer = null;
 
+  function cancelSync() {
+    if (timer === null) return;
+    clearTimer(timer);
+    timer = null;
+  }
+
   function requestSync() {
     if (!tokenStore.getAccessToken() || timer !== null) return;
     timer = setTimer(() => {
       timer = null;
+      if (!tokenStore.getAccessToken()) return;
       engine.sync().catch(onError);
     }, SYNC_DELAY_MS);
   }
@@ -141,6 +148,7 @@ export async function startSync({
   account = createAccountController({ api, tokenStore, store, confirmUserSwitch });
   const unsubscribeAccount = account.subscribe((accountState) => {
     if (accountState.status === "signed-in") requestSync();
+    else cancelSync();
   });
   const unsubscribe = subscribeToState((state, metadata) => {
     bridge.handle(state, metadata);
@@ -157,10 +165,7 @@ export async function startSync({
     stop() {
       unsubscribe?.();
       unsubscribeAccount();
-      if (timer !== null) {
-        clearTimer(timer);
-        timer = null;
-      }
+      cancelSync();
       store.close?.();
     }
   };
