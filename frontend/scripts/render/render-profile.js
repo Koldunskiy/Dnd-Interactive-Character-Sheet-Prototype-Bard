@@ -1040,7 +1040,7 @@ function renderFeatureRulesToggle(feature, character) {
     return renderFeatureToggle({
       label: "Учитывать в расчётах",
       action: "toggle-jack-of-all-trades",
-      enabled: !Boolean(rulesOverrides.disableJackOfAllTrades),
+      enabled: !rulesOverrides.disableJackOfAllTrades,
       title: "Мастер на все руки",
     });
   }
@@ -1049,7 +1049,7 @@ function renderFeatureRulesToggle(feature, character) {
     return renderFeatureToggle({
       label: "Учитывать в расчётах",
       action: "toggle-dueling-style",
-      enabled: !Boolean(rulesOverrides.disableDuelingStyle),
+      enabled: !rulesOverrides.disableDuelingStyle,
       title: "Боевой стиль: Дуэлянт",
     });
   }
