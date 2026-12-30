@@ -30,6 +30,7 @@ services:
     environment:
       AURELIA_DATABASE_URL: postgresql+asyncpg://aurelia:aurelia@postgres:5432/aurelia
       AURELIA_REDIS_URL: redis://redis:6379/0
+      AURELIA_CORS_ORIGINS: '["http://127.0.0.1:4173"]'
     depends_on:
       postgres:
         condition: service_healthy
