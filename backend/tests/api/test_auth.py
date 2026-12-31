@@ -9,7 +9,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import get_settings
 from app.core.rate_limit import reset_rate_limits
+from app.core.security import hash_refresh_token
 from app.models.refresh_token import RefreshToken
+from app.models.user import User
+from app.services.auth import issue_tokens
 from tests.api.helpers import PASSWORD, register
 
 REGISTER = "/api/v1/auth/register"
@@ -208,3 +211,36 @@ async def test_login_is_rate_limited(
     assert statuses[3] == 429
     assert int(response.headers["Retry-After"]) >= 1
     assert response.json()["error"]["code"] == "rate_limited"
+
+
+async def test_rotation_links_the_replaced_token_to_its_replacement(
+    db_client: AsyncClient, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await register(db_client, "daniel")
+    token = (await _login(db_client, "daniel", MOBILE)).json()["refresh_token"]
+    rotated = await db_client.post(REFRESH, headers=MOBILE, json={"refresh_token": token})
+    assert rotated.status_code == 200
+    async with db_sessionmaker() as session:
+        rows = (await session.scalars(select(RefreshToken))).all()
+    assert len(rows) == 2
+    old = next(row for row in rows if row.revoked_at is not None)
+    new = next(row for row in rows if row.revoked_at is None)
+    assert old.token_hash == hash_refresh_token(token)
+    assert old.family_id == new.family_id
+    assert old.replaced_by == new.id
+    assert new.replaced_by is None
+
+
+async def test_issue_tokens_starts_a_new_family_with_a_hashed_refresh_token(
+    db_client: AsyncClient, db_sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await register(db_client, "daniel")
+    async with db_sessionmaker() as session:
+        user = (await session.scalars(select(User))).one()
+        access_token, expires_in, refresh_token = await issue_tokens(session, user, get_settings())
+        rows = (await session.scalars(select(RefreshToken))).all()
+    assert access_token
+    assert expires_in == 900
+    assert [row.token_hash for row in rows] == [hash_refresh_token(refresh_token)]
+    assert rows[0].user_id == user.id
+    assert rows[0].revoked_at is None
