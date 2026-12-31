@@ -69,3 +69,32 @@ jobs:
           alembic upgrade head
           alembic check
       - run: pytest --cov=app/services --cov=app/api --cov-branch --cov-report=term-missing --cov-fail-under=80
+
+  image:
+    name: backend / image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the API image
+        run: docker build --tag aurelia-api:ci backend
+      - name: The image runs as an unprivileged user
+        run: test "$(docker run --rm aurelia-api:ci id -u)" != "0"
+      - name: The image reports healthy and answers /health
+        run: |
+          set -euo pipefail
+          docker run -d --name aurelia-api-ci --publish 127.0.0.1:8000:8000 aurelia-api:ci
+          status="unknown"
+          for _ in $(seq 1 40); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' aurelia-api-ci || echo unknown)"
+            if [ "$status" = "healthy" ]; then break; fi
+            sleep 2
+          done
+          if [ "$status" != "healthy" ]; then docker logs aurelia-api-ci; exit 1; fi
+          curl -fsS http://127.0.0.1:8000/health
+      - name: Print the image size
+        if: always()
+        run: docker image ls aurelia-api:ci
+      - name: Remove the container
+        if: always()
+        run: docker rm -f aurelia-api-ci
