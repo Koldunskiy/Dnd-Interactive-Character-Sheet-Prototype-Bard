@@ -1,0 +1,121 @@
+name: aurelia-prod
+
+x-backend: &backend
+  build: ./backend
+  image: aurelia-api:prod
+  restart: unless-stopped
+
+x-backend-env: &backend-env
+  AURELIA_ENVIRONMENT: prod
+  AURELIA_DATABASE_URL: postgresql+asyncpg://aurelia:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/aurelia
+  AURELIA_REDIS_URL: redis://redis:6379/0
+  AURELIA_JWT_SECRET: ${AURELIA_JWT_SECRET:?set AURELIA_JWT_SECRET}
+  AURELIA_CORS_ORIGINS: ${AURELIA_CORS_ORIGINS:?set AURELIA_CORS_ORIGINS}
+  AURELIA_LOG_LEVEL: ${AURELIA_LOG_LEVEL:-INFO}
+
+services:
+  proxy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    ports:
+      - "${AURELIA_PROXY_PORT:-80}:80"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      public:
+      edge:
+        ipv4_address: 172.30.250.10
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      FORWARDED_ALLOW_IPS: 172.30.250.10
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-2}
+    networks:
+      - edge
+      - backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  migrate:
+    <<: *backend
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    environment: *backend-env
+    healthcheck:
+      disable: true
+    networks:
+      - backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.tasks.celery_app:celery_app", "worker", "-B", "-s", "/tmp/celerybeat-schedule", "--concurrency=1", "--loglevel=INFO"]
+    environment: *backend-env
+    healthcheck:
+      disable: true
+    networks:
+      - backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aurelia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: aurelia
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aurelia -d aurelia"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - backend
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - backend
+
+networks:
+  public:
+  edge:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.30.250.0/24
+  backend:
+    internal: true
+
+volumes:
+  postgres_data:
+  redis_data:
+  caddy_data:
+  caddy_config:
