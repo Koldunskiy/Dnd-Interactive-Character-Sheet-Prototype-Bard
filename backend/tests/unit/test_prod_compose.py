@@ -11,6 +11,7 @@ CADDYFILE = REPO_ROOT / "deploy" / "Caddyfile"
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "backend.yml"
 REQUIRED = ("POSTGRES_PASSWORD", "AURELIA_JWT_SECRET", "AURELIA_CORS_ORIGINS")
 PROXY_ADDRESS = "172.30.250.10"
+ADR_004 = REPO_ROOT / "docs" / "adr" / "ADR-004-background-jobs.md"
 
 
 def _read(path: Path) -> str:
@@ -47,7 +48,7 @@ def test_the_configuration_has_no_development_credentials() -> None:
 
 def test_only_the_proxy_publishes_ports() -> None:
     services = _services(_read(COMPOSE))
-    assert {"proxy", "api", "migrate", "worker", "postgres", "redis"} == set(services)
+    assert {"proxy", "api", "migrate", "worker", "beat", "postgres", "redis"} == set(services)
     published = {name for name, block in services.items() if "    ports:" in block}
     assert published == {"proxy"}
 
@@ -117,10 +118,11 @@ def test_the_state_lives_in_named_volumes() -> None:
         assert f"  {name}:" in volumes
 
 
-def test_the_worker_has_one_beat_and_no_image_healthcheck() -> None:
+def test_the_worker_has_no_embedded_beat_and_no_image_healthcheck() -> None:
     services = _services(_read(COMPOSE))
     worker = services["worker"]
-    assert '"-B"' in worker
+    assert '"-B"' not in worker
+    assert '"-s"' not in worker
     assert "--concurrency=1" in worker
     assert "healthcheck:\n      disable: true" in worker
     assert "healthcheck:\n      disable: true" in services["migrate"]
@@ -141,3 +143,40 @@ def test_the_workflow_checks_the_production_compose() -> None:
     assert "jq -e" in job
     assert "docker compose up -d --build" in job
     assert "/health/ready" in job
+
+
+def test_exactly_one_service_runs_beat() -> None:
+    services = _services(_read(COMPOSE))
+    assert {name for name, block in services.items() if '"beat"' in block} == {"beat"}
+    assert not {name for name, block in services.items() if '"-B"' in block}
+
+
+def test_the_beat_service_is_a_single_internal_instance() -> None:
+    beat = _services(_read(COMPOSE))["beat"]
+    command = (
+        'command: ["celery", "-A", "app.tasks.celery_app:celery_app", "beat", '
+        '"-s", "/tmp/celerybeat-schedule", "--loglevel=INFO"]'
+    )
+    assert command in beat
+    assert "deploy:\n      replicas: 1" in beat
+    assert "healthcheck:\n      disable: true" in beat
+    assert "ports:" not in beat
+    assert "public" not in beat
+    assert "migrate:\n        condition: service_completed_successfully" in beat
+
+
+def test_the_adr_records_the_separate_scheduler() -> None:
+    text = _read(ADR_004)
+    assert "## Уточнение (B-09)" in text
+    section = text[text.index("## Уточнение (B-09)") :]
+    assert "docker-compose.prod.yml" in section
+    assert "ровно один" in section
+    assert "Несколько реплик воркера запускать нельзя" not in text
+
+
+def test_the_workflow_checks_that_one_service_runs_beat() -> None:
+    text = _read(WORKFLOW)
+    job = text[text.index("name: backend / compose") :]
+    assert 'any(.[]; . == "beat")' in job
+    assert 'any(.[]; . == "-B")' in job
+    assert "ps --status running --services" in job

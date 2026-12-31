@@ -33,11 +33,11 @@ docker run --rm -p 127.0.0.1:8000:8000 aurelia-api
 
 ## Production-конфигурация
 
-`docker-compose.prod.yml` поднимает обратный прокси (Caddy), API, одноразовый сервис миграций, воркер Celery, PostgreSQL и Redis. Наружу опубликован только порт прокси; сети `edge` и `backend` внутренние. Секреты задаются в окружении или в файле `.env` рядом с Compose-файлом (образец - `.env.example` в корне): `POSTGRES_PASSWORD` (только буквы и цифры), `AURELIA_JWT_SECRET`, `AURELIA_CORS_ORIGINS`. Если значение пустое, `docker compose` не соберёт конфигурацию.
+`docker-compose.prod.yml` поднимает обратный прокси (Caddy), API, одноразовый сервис миграций, воркер Celery, отдельный планировщик beat, PostgreSQL и Redis. Наружу опубликован только порт прокси; сети `edge` и `backend` внутренние. Секреты задаются в окружении или в файле `.env` рядом с Compose-файлом (образец - `.env.example` в корне): `POSTGRES_PASSWORD` (только буквы и цифры), `AURELIA_JWT_SECRET`, `AURELIA_CORS_ORIGINS`. Если значение пустое, `docker compose` не соберёт конфигурацию.
 
 ```powershell
 Copy-Item .env.example .env
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-Пароль PostgreSQL применяется при первой инициализации тома. Подсеть `172.30.250.0/24` и адрес прокси `172.30.250.10` фиксированы: на них указывает `FORWARDED_ALLOW_IPS` (ADR-006). Прокси отдаёт HTTP без TLS (HTTPS - задача O-03); beat встроен в воркер до выделения отдельного сервиса (B-09).
+Пароль PostgreSQL применяется при первой инициализации тома. Подсеть `172.30.250.0/24` и адрес прокси `172.30.250.10` фиксированы: на них указывает `FORWARDED_ALLOW_IPS` (ADR-006). Прокси отдаёт HTTP без TLS (HTTPS - задача O-03). Расписание выполняет отдельный сервис `beat`: он должен работать в одном экземпляре, иначе периодические задачи запускались бы дважды.

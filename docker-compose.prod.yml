@@ -61,10 +61,26 @@ services:
 
   worker:
     <<: *backend
-    command: ["celery", "-A", "app.tasks.celery_app:celery_app", "worker", "-B", "-s", "/tmp/celerybeat-schedule", "--concurrency=1", "--loglevel=INFO"]
+    command: ["celery", "-A", "app.tasks.celery_app:celery_app", "worker", "--concurrency=1", "--loglevel=INFO"]
     environment: *backend-env
     healthcheck:
       disable: true
+    networks:
+      - backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  beat:
+    <<: *backend
+    command: ["celery", "-A", "app.tasks.celery_app:celery_app", "beat", "-s", "/tmp/celerybeat-schedule", "--loglevel=INFO"]
+    environment: *backend-env
+    healthcheck:
+      disable: true
+    deploy:
+      replicas: 1
     networks:
       - backend
     depends_on:
