@@ -39,6 +39,7 @@ def _upgrade(connection: Connection) -> None:
 @pytest.fixture(autouse=True)
 def _relaxed_limits(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("AURELIA_AUTH_RATE_LIMIT_PER_MINUTE", "1000")
+    monkeypatch.setenv("AURELIA_AUTH_RATE_LIMIT_PER_IP_PER_MINUTE", "1000")
     monkeypatch.setenv("AURELIA_JWT_SECRET", TEST_JWT_SECRET)
     get_settings.cache_clear()
     reset_rate_limits()

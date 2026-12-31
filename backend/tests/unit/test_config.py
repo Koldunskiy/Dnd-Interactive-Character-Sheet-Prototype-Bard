@@ -22,12 +22,14 @@ def test_environment_overrides_use_the_aurelia_prefix(monkeypatch: pytest.Monkey
 
 def test_prod_rejects_the_dev_secret(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("AURELIA_ENVIRONMENT", "prod")
+    monkeypatch.setenv("AURELIA_RATE_LIMIT_BACKEND", "redis")
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
 
 
 def test_prod_accepts_an_explicit_secret(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("AURELIA_ENVIRONMENT", "prod")
+    monkeypatch.setenv("AURELIA_RATE_LIMIT_BACKEND", "redis")
     monkeypatch.setenv("AURELIA_JWT_SECRET", "x" * 40)
     assert Settings(_env_file=None).environment == "prod"
 

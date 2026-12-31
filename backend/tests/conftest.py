@@ -8,7 +8,8 @@ from app.main import create_app
 
 
 @pytest.fixture(autouse=True)
-def _clear_settings_cache() -> None:
+def _clear_settings_cache(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("AURELIA_RATE_LIMIT_BACKEND", "memory")
     get_settings.cache_clear()
 
 
