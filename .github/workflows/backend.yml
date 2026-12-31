@@ -139,6 +139,9 @@ jobs:
           jq -e '.services.api.environment.AURELIA_ENVIRONMENT == "prod"' prod.json
           jq -e '.services.api.environment.FORWARDED_ALLOW_IPS == .services.proxy.networks.edge.ipv4_address' prod.json
           jq -e '.networks.edge.internal == true and .networks.backend.internal == true' prod.json
+          jq -e '[.services | to_entries[] | select((.value.command // []) | any(.[]; . == "beat")) | .key] == ["beat"]' prod.json
+          jq -e '[.services | to_entries[] | select((.value.command // []) | any(.[]; . == "-B")) | .key] == []' prod.json
+          jq -e '.services.beat.deploy.replicas == 1' prod.json
       - name: The stack starts and answers through the proxy
         run: |
           set -euo pipefail
@@ -158,6 +161,11 @@ jobs:
             exit 1
           fi
           curl -fsS http://127.0.0.1:8080/health/ready
+          sleep 10
+          running="$(docker compose ps --status running --services)"
+          echo "$running"
+          test "$(grep -cx beat <<< "$running")" = "1"
+          grep -qx worker <<< "$running"
           if curl -fsS --max-time 2 http://127.0.0.1:8000/health > /dev/null 2>&1; then
             echo "The API port is reachable from outside the proxy"
             exit 1
