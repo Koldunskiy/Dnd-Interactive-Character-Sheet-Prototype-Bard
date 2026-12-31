@@ -59,4 +59,13 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy
+      - name: Migrations apply, reverse and match the models on PostgreSQL
+        env:
+          AURELIA_DATABASE_URL: ${{ env.AURELIA_TEST_PG_URL }}
+        run: |
+          set -euo pipefail
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+          alembic check
       - run: pytest --cov=app/services --cov=app/api --cov-branch --cov-report=term-missing --cov-fail-under=80
