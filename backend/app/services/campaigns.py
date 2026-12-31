@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import utcnow
 from app.core.errors import AppError
+from app.core.usernames import normalize_username
 from app.models.campaign import Campaign, CampaignCharacter, CampaignMember
 from app.models.character import Character
 from app.models.user import User
@@ -80,7 +81,7 @@ async def add_member(
             "forbidden",
             "Только мастер может добавлять участников",
         )
-    target = await session.scalar(select(User).where(User.username == username.lower()))
+    target = await session.scalar(select(User).where(User.username == normalize_username(username)))
     if target is None:
         raise AppError(404, "not_found", "Пользователь не найден")
     if await session.get(CampaignMember, (campaign_id, target.id)) is not None:
