@@ -18,8 +18,9 @@ async def purge_snapshots(
 ) -> int:
     window_start = (now or utcnow()) - timedelta(days=window_days)
     rows = await session.execute(
-        select(CharacterSnapshot.id, CharacterSnapshot.character_id, CharacterSnapshot.created_at)
-        .order_by(CharacterSnapshot.character_id, CharacterSnapshot.version.desc())
+        select(
+            CharacterSnapshot.id, CharacterSnapshot.character_id, CharacterSnapshot.created_at
+        ).order_by(CharacterSnapshot.character_id, CharacterSnapshot.version.desc())
     )
     doomed: list[int] = []
     current: uuid.UUID | None = None
