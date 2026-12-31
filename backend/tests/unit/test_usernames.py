@@ -14,6 +14,8 @@ CASES = [
     ("  daniel  ", "daniel"),
     ("\u3000daniel\u3000", "daniel"),
     ("\u0130", "i\u0307"),
+    ("\u01f0", "\u01f0"),
+    ("j\u030c", "\u01f0"),
 ]
 
 
