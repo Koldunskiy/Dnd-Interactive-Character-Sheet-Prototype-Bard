@@ -13,7 +13,7 @@ from app.models.user import User
 
 
 def _campaign_not_found() -> AppError:
-    return AppError(404, "not_found", "Кампания не найдена")
+    return AppError(404, "not_found", "Campaign not found")
 
 
 async def create_campaign(session: AsyncSession, owner: User, title: str) -> Campaign:
@@ -79,16 +79,16 @@ async def add_member(
         raise AppError(
             403,
             "forbidden",
-            "Только мастер может добавлять участников",
+            "Only the DM can add members",
         )
     target = await session.scalar(select(User).where(User.username == normalize_username(username)))
     if target is None:
-        raise AppError(404, "not_found", "Пользователь не найден")
+        raise AppError(404, "not_found", "User not found")
     if await session.get(CampaignMember, (campaign_id, target.id)) is not None:
         raise AppError(
             409,
             "already_member",
-            "Пользователь уже участник кампании",
+            "User is already a member of the campaign",
         )
     member = CampaignMember(
         campaign_id=campaign_id,
@@ -103,7 +103,7 @@ async def add_member(
         raise AppError(
             409,
             "already_member",
-            "Пользователь уже участник кампании",
+            "User is already a member of the campaign",
         ) from error
     return member, target.username
 
@@ -123,7 +123,7 @@ async def attach_character(
         )
     )
     if character is None:
-        raise AppError(404, "not_found", "Персонаж не найден")
+        raise AppError(404, "not_found", "Character not found")
     if (
         await session.get(
             CampaignCharacter,

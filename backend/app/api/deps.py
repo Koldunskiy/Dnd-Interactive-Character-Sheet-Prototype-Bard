@@ -20,11 +20,11 @@ async def get_current_user(
     session: DbSession,
 ) -> User:
     if credentials is None:
-        raise AppError(401, "unauthorized", "Требуется авторизация")
+        raise AppError(401, "unauthorized", "Authentication required")
     user_id = decode_access_token(credentials.credentials, get_settings())
     user = await session.get(User, user_id)
     if user is None:
-        raise AppError(401, "unauthorized", "Недействительный токен")
+        raise AppError(401, "unauthorized", "Invalid token")
     return user
 
 

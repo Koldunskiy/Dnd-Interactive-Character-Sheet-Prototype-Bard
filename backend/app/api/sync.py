@@ -14,11 +14,11 @@ router = APIRouter(prefix="/sync", tags=["sync"])
 
 def _validated_key(raw: str | None) -> str:
     if raw is None or raw.strip() == "":
-        raise AppError(400, "validation_error", "Заголовок Idempotency-Key обязателен")
+        raise AppError(400, "validation_error", "Idempotency-Key header is required")
     try:
         return str(uuid.UUID(raw.strip()))
     except ValueError as error:
-        raise AppError(400, "validation_error", "Idempotency-Key должен быть UUID") from error
+        raise AppError(400, "validation_error", "Idempotency-Key must be a UUID") from error
 
 
 @router.post("/push", response_model=SyncPushResponse, response_model_exclude_unset=True)
