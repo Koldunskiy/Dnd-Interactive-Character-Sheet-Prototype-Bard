@@ -14,7 +14,7 @@
 {"error": {"code": "version_conflict", "message": "Версия устарела", "request_id": "abc123", "details": {}}}
 ```
 
-Коды: `validation_error` (422), `unauthorized` (401), `invalid_credentials` (401), `forbidden` (403), `not_found` (404), `method_not_allowed` (405), `username_taken` (409), `rate_limited` (429), `internal_error` (500).
+Коды: `validation_error` (422), `unauthorized` (401), `invalid_credentials` (401), `forbidden` (403), `not_found` (404), `method_not_allowed` (405), `username_taken` (409), `rate_limited` (429), `service_unavailable` (503), `internal_error` (500).
 
 Сообщения `error.message` формирует сервер на английском языке; они предназначены разработчику. Клиенты показывают пользователю текст по `error.code`. Примеры сообщений в этом документе иллюстрируют формат.
 
@@ -30,6 +30,8 @@
 Режим выбирается заголовком `X-Client: web|mobile` (по умолчанию web). В режиме web refresh-токен приходит только в cookie, в теле его нет.
 
 Логин (`username`): регистрация принимает только латиницу, цифры и `_` (3-32). При регистрации, входе и в ключе лимита запросов на вход логин приводится к единой форме: Unicode NFKC, затем `casefold`, затем снова NFKC; при входе пробелы по краям отбрасываются, пробелы внутри логина не допускаются. Поэтому регистр и Unicode-варианты написания (полноширинные буквы, знак Кельвина, `ß` и `ss`) указывают на одну учётную запись, а `username` в ответах - нормализованная форма.
+
+Лимиты запросов: `POST /auth/login` и `POST /auth/register` ограничены скользящим окном 60 секунд по двум счётчикам, раздельным для каждого эндпойнта: по паре (IP, нормализованный логин) - 10 запросов (`AURELIA_AUTH_RATE_LIMIT_PER_MINUTE`) и по IP - 30 запросов (`AURELIA_AUTH_RATE_LIMIT_PER_IP_PER_MINUTE`). При превышении ответ 429 `rate_limited` с заголовком `Retry-After` (секунды); отклонённые запросы счётчик не увеличивают. Если хранилище лимитов (Redis) недоступно, `login` и `register` отвечают 503 `service_unavailable` с `Retry-After: 5`, запрос не обрабатывается. `refresh` и `logout` лимитов не имеют. IP клиента берётся из адреса соединения, заголовок `X-Forwarded-For` приложение не читает; доверие к прокси настраивается при развёртывании (см. ADR-006).
 
 ## Персонажи (W1)
 
