@@ -20,7 +20,7 @@ class BodySizeLimitMiddleware:
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
                 if received > limit:
-                    raise HTTPException(status_code=413, detail="Тело запроса больше допустимого")
+                    raise HTTPException(status_code=413, detail="Request body is too large")
             return message
 
         await self.app(scope, limited_receive, send)

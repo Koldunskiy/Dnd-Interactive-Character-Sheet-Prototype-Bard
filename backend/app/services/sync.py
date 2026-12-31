@@ -49,7 +49,7 @@ def _in_progress() -> AppError:
     return AppError(
         409,
         "in_progress",
-        "Запрос с этим ключом ещё обрабатывается",
+        "A request with this key is still being processed",
         headers={"Retry-After": "1"},
     )
 
@@ -80,7 +80,7 @@ async def _claim_key(
             raise AppError(
                 422,
                 "idempotency_key_reuse",
-                "Ключ идемпотентности уже использован с другим телом запроса",
+                "Idempotency key was already used with a different request body",
             )
         if row.status == "done" and row.response is not None:
             return row.response
@@ -141,7 +141,7 @@ async def _try_apply(
 ) -> dict[str, Any] | None:
     row = await _load_character(session, user_id, change.character_id)
     if row is None:
-        return _rejected(change, "not_found", "Персонаж не найден")
+        return _rejected(change, "not_found", "Character not found")
     applied = await session.scalar(
         select(AppliedOp)
         .where(AppliedOp.op_id == change.op_id, AppliedOp.character_id == row.id)
@@ -157,9 +157,11 @@ async def _try_apply(
             "replayed": True,
         }
     if row.deleted_at is not None:
-        return _rejected(change, "character_deleted", "Персонаж удалён")
+        return _rejected(change, "character_deleted", "Character was deleted")
     if change.base_version > row.version:
-        return _rejected(change, "invalid_base_version", "base_version больше версии на сервере")
+        return _rejected(
+            change, "invalid_base_version", "base_version is greater than the server version"
+        )
     patch = [operation.model_dump(exclude_unset=True) for operation in change.patch]
     try:
         for entry in patch:
@@ -176,7 +178,11 @@ async def _try_apply(
             )
         )
         if snapshot is None:
-            return _rejected(change, "base_version_unknown", "Снимок базовой версии недоступен")
+            return _rejected(
+                change,
+                "base_version_unknown",
+                "Base version snapshot is unavailable",
+            )
         conflicts = critical_conflicts(
             [entry["path"] for entry in patch], diff_paths(snapshot.data, row.data)
         )
@@ -242,7 +248,7 @@ async def _apply_change(
     return _rejected(
         change,
         "concurrent_update",
-        "Персонаж изменяется одновременно, повторите позже",
+        "Character is being modified concurrently, retry later",
         retryable=True,
     )
 

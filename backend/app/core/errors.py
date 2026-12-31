@@ -82,7 +82,7 @@ async def handle_validation_error(request: Request, exc: Exception) -> JSONRespo
         request,
         422,
         "validation_error",
-        "Запрос не прошёл проверку",
+        "Request validation failed",
         {"errors": errors},
     )
 
@@ -91,7 +91,7 @@ async def handle_http_exception(request: Request, exc: Exception) -> JSONRespons
     if not isinstance(exc, StarletteHTTPException):
         raise exc
     code = _HTTP_CODES.get(exc.status_code, "http_error")
-    message = str(exc.detail) if exc.detail else "Ошибка запроса"
+    message = str(exc.detail) if exc.detail else "Request error"
     return error_response(
         request,
         exc.status_code,
@@ -103,7 +103,7 @@ async def handle_http_exception(request: Request, exc: Exception) -> JSONRespons
 
 async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     logger.exception("unhandled error", exc_info=exc)
-    return error_response(request, 500, "internal_error", "Внутренняя ошибка сервера")
+    return error_response(request, 500, "internal_error", "Internal server error")
 
 
 def install_error_handlers(application: FastAPI) -> None:

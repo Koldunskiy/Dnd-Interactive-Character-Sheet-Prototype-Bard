@@ -23,7 +23,7 @@ def _unsupported(version: int) -> AppError:
     return AppError(
         422,
         "unsupported_schema_version",
-        "Версия формата листа не поддерживается",
+        "Sheet schema version is not supported",
         {"schema_version": version, "supported": CURRENT_SCHEMA_VERSION},
     )
 
@@ -47,7 +47,7 @@ def _rowcount(result: Any) -> int:
 
 
 def _not_found() -> AppError:
-    return AppError(404, "not_found", "Персонаж не найден")
+    return AppError(404, "not_found", "Character not found")
 
 
 async def _get_owned(session: AsyncSession, owner: User, character_id: uuid.UUID) -> Character:
@@ -92,7 +92,7 @@ async def create_character(
         if by_id is not None:
             if by_id.owner_id == owner.id and by_id.deleted_at is None:
                 return by_id, False
-            raise AppError(409, "id_taken", "Идентификатор уже занят")
+            raise AppError(409, "id_taken", "Character id is already taken")
     data, schema_version = migrate_sheet(payload.data, payload.schema_version)
     now = utcnow()
     character = Character(
@@ -116,7 +116,7 @@ async def create_character(
             existing = await _find_by_client_key(session, owner, payload.client_key)
             if existing is not None:
                 return _reuse(existing)
-        raise AppError(409, "conflict", "Персонаж уже существует") from error
+        raise AppError(409, "conflict", "Character already exists") from error
     return character, True
 
 
@@ -130,7 +130,7 @@ async def _find_by_client_key(
 
 def _reuse(existing: Character) -> tuple[Character, bool]:
     if existing.deleted_at is not None:
-        raise AppError(409, "character_deleted", "Персонаж с этим ключом был удалён")
+        raise AppError(409, "character_deleted", "A character with this key was deleted")
     return existing, False
 
 
@@ -189,7 +189,7 @@ async def update_character(
 
 async def _version_conflict(session: AsyncSession, character_id: uuid.UUID) -> AppError:
     current = await session.scalar(select(Character.version).where(Character.id == character_id))
-    return AppError(409, "version_conflict", "Версия устарела", {"version": current})
+    return AppError(409, "version_conflict", "Version is outdated", {"version": current})
 
 
 async def delete_character(session: AsyncSession, owner: User, character_id: uuid.UUID) -> None:
