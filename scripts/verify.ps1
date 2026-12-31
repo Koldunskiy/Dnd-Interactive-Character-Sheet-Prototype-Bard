@@ -5,7 +5,7 @@
 .DESCRIPTION
   Fast (default): backend ruff, ruff format, mypy, pytest without PostgreSQL;
                   frontend eslint, prettier check, node unit tests.
-  Full:           Fast plus PostgreSQL integration tests with a coverage gate,
+  Full:           Fast plus PostgreSQL and Redis integration tests with a coverage gate,
                   Playwright e2e in the CI container, gitleaks and actionlint (needs Docker).
   Changed paths come from "git diff <Base>...HEAD", the working tree and untracked files.
   The script stops at the first failed step and exits with code 1.
@@ -30,6 +30,8 @@ Set-Location $Root
 $CoverageMin = 80
 $PgName = "aurelia-verify-pg"
 $PgPort = 55432
+$RedisName = "aurelia-verify-redis"
+$RedisPort = 56379
 $Results = New-Object System.Collections.ArrayList
 $Started = Get-Date
 
@@ -107,6 +109,24 @@ function Stop-TestPostgres {
   Invoke-Quiet { & docker rm -f $PgName }
 }
 
+function Start-TestRedis {
+  Invoke-Quiet { & docker rm -f $RedisName }
+  Exec "docker" @(
+    "run", "-d", "--rm", "--name", $RedisName,
+    "-p", "127.0.0.1:${RedisPort}:6379", "redis:7-alpine"
+  )
+  for ($i = 0; $i -lt 30; $i++) {
+    Start-Sleep -Seconds 1
+    $pong = (cmd /c "docker exec $RedisName redis-cli ping 2>&1" | Out-String)
+    if ($pong -match "PONG") { return }
+  }
+  throw "Redis container did not become ready in 30 s"
+}
+
+function Stop-TestRedis {
+  Invoke-Quiet { & docker rm -f $RedisName }
+}
+
 # Which paths changed
 Invoke-Quiet { & git rev-parse --verify --quiet $Base }
 $baseOk = ($LASTEXITCODE -eq 0)
@@ -152,10 +172,12 @@ if ($touchBackend) {
   Invoke-Step "backend: ruff format --check" { Use-Directory "backend" { Exec $py @("-m", "ruff", "format", "--check", ".") } }
   Invoke-Step "backend: mypy" { Use-Directory "backend" { Exec $py @("-m", "mypy") } }
   if ($Mode -eq "Full") {
-    Invoke-Step "backend: pytest + PostgreSQL + branch coverage >= $CoverageMin%" {
+    Invoke-Step "backend: pytest + PostgreSQL + Redis + branch coverage >= $CoverageMin%" {
       Start-TestPostgres
       try {
+        Start-TestRedis
         $env:AURELIA_TEST_PG_URL = "postgresql+asyncpg://aurelia:aurelia@127.0.0.1:${PgPort}/aurelia_test"
+        $env:AURELIA_TEST_REDIS_URL = "redis://127.0.0.1:${RedisPort}/15"
         Use-Directory "backend" {
           Exec $py @(
             "-m", "pytest", "-q",
@@ -165,6 +187,8 @@ if ($touchBackend) {
         }
       } finally {
         Remove-Item Env:AURELIA_TEST_PG_URL -ErrorAction SilentlyContinue
+        Remove-Item Env:AURELIA_TEST_REDIS_URL -ErrorAction SilentlyContinue
+        Stop-TestRedis
         Stop-TestPostgres
       }
     }
