@@ -286,6 +286,11 @@ async def test_a_programming_error_goes_straight_to_job_failures_without_retries
     assert len(_lines(state)) == 1
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32",
+    reason="the Celery solo worker on Windows never runs the kombu restore_visible sweep; "
+    "the redelivery scenario is verified in the Linux CI",
+)
 async def test_a_task_is_redelivered_after_the_worker_is_killed(
     redis_url: str, make_worker: Callable[..., Worker], tmp_path: Path
 ) -> None:
