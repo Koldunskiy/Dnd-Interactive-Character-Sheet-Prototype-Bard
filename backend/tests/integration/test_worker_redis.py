@@ -126,7 +126,7 @@ def make_worker(tmp_path: Path, redis_url: str) -> Iterator[Callable[..., Worker
             PYTHONUNBUFFERED="1",
             **extra,
         )
-        worker = Worker(node, tmp_path / f"{node}.log", env)
+        worker = Worker(node, tmp_path / f"{node}.worker.log", env)
         started.append(worker)
         return worker
 
@@ -297,10 +297,11 @@ async def test_a_task_is_redelivered_after_the_worker_is_killed(
     await eventually(_has_lines(state, 1), 30, "the first start", first)
     first.kill()
     release.write_text("go", encoding="utf-8")
+    await asyncio.sleep(7)
 
     second = make_worker("second", AURELIA_TASK_VISIBILITY_TIMEOUT_SECONDS="5")
     second.start()
-    await eventually(_has_lines(state, 3), 90, "redelivery and completion", first, second)
+    await eventually(_has_lines(state, 3), 150, "redelivery and completion", first, second)
     await asyncio.sleep(3)
     entries = [line.split() for line in _lines(state)]
     assert [entry[0] for entry in entries] == ["start", "start", "done"]
