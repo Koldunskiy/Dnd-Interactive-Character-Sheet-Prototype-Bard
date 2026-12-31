@@ -21,6 +21,7 @@ from app.models.job_failure import JobFailure
 from app.tasks.celery_app import PURGE_INTERVAL_SECONDS, PURGE_TASK_NAME, celery_app
 from app.tasks.dead_letter import record_failure
 from app.tasks.maintenance import MAX_RETRIES, purge_expired_task
+from app.tasks.retry import TRANSIENT_ERRORS
 
 
 @pytest.fixture
@@ -87,7 +88,7 @@ def test_purge_task_is_registered_with_the_retry_policy() -> None:
     assert purge_expired_task.name == PURGE_TASK_NAME
     assert purge_expired_task.acks_late is True
     assert purge_expired_task.reject_on_worker_lost is True
-    assert tuple(purge_expired_task.autoretry_for) == (Exception,)
+    assert tuple(purge_expired_task.autoretry_for) == TRANSIENT_ERRORS
     assert purge_expired_task.retry_backoff is True
     assert purge_expired_task.retry_backoff_max == 300
     assert purge_expired_task.retry_jitter is True
