@@ -1,12 +1,14 @@
 import logging
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
+from redis import exceptions as redis_exceptions
 from sqlalchemy import create_engine, func, select
+from sqlalchemy import exc as sa_exc
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
@@ -21,6 +23,7 @@ from app.models.job_failure import JobFailure
 from app.tasks import maintenance
 from app.tasks.celery_app import PURGE_TASK_NAME
 from app.tasks.maintenance import MAX_RETRIES, purge_expired_task
+from app.tasks.retry import TRANSIENT_ERRORS
 
 EMPTY = {"applied_ops": 0, "idempotency_keys": 0}
 
@@ -37,13 +40,17 @@ def failure_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Engi
     get_settings.cache_clear()
 
 
-def _fail_times(monkeypatch: pytest.MonkeyPatch, failures: int) -> list[int]:
+def _fail_times(
+    monkeypatch: pytest.MonkeyPatch,
+    failures: int,
+    error: Callable[[], Exception] = lambda: ConnectionError("boom"),
+) -> list[int]:
     calls: list[int] = []
 
     def flaky(work: Any) -> dict[str, int]:
         calls.append(1)
         if len(calls) <= failures:
-            raise RuntimeError("boom")
+            raise error()
         return dict(EMPTY)
 
     monkeypatch.setattr(maintenance, "run_in_session", flaky)
@@ -88,7 +95,7 @@ def test_the_purge_task_that_keeps_failing_is_dead_lettered_once(
     row = rows[0]
     assert row.task_name == PURGE_TASK_NAME
     assert row.attempts == MAX_RETRIES + 1
-    assert row.error == "RuntimeError: boom"
+    assert row.error == "ConnectionError: boom"
     assert row.payload["args"] == []
     assert row.payload["kwargs"] == {}
     assert isinstance(row.payload["task_id"], str)
@@ -125,3 +132,49 @@ def test_a_failure_between_the_two_deletes_leaves_both_tables_untouched(
         row = session.scalars(select(JobFailure)).one()
     assert row.attempts == MAX_RETRIES + 1
     assert row.error.startswith("OperationalError:")
+
+
+def test_a_programming_error_is_dead_lettered_without_retries(
+    failure_db: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = _fail_times(monkeypatch, 100, lambda: RuntimeError("boom"))
+    result = purge_expired_task.apply()
+    assert result.failed()
+    assert len(calls) == 1
+    rows = _failures(failure_db)
+    assert len(rows) == 1
+    assert rows[0].attempts == 1
+    assert rows[0].error == "RuntimeError: boom"
+
+
+TRANSIENT_FACTORIES = [
+    pytest.param(lambda: ConnectionError("boom"), id="connection"),
+    pytest.param(lambda: TimeoutError("boom"), id="timeout"),
+    pytest.param(lambda: redis_exceptions.ConnectionError("boom"), id="redis-connection"),
+    pytest.param(lambda: redis_exceptions.TimeoutError("boom"), id="redis-timeout"),
+    pytest.param(lambda: sa_exc.OperationalError("SELECT 1", {}, Exception("boom")), id="database"),
+]
+
+
+@pytest.mark.parametrize("error", TRANSIENT_FACTORIES)
+def test_every_transient_error_is_retried_until_the_limit(
+    failure_db: Engine, monkeypatch: pytest.MonkeyPatch, error: Callable[[], Exception]
+) -> None:
+    calls = _fail_times(monkeypatch, 100, error)
+    result = purge_expired_task.apply()
+    assert result.failed()
+    assert len(calls) == MAX_RETRIES + 1
+    rows = _failures(failure_db)
+    assert len(rows) == 1
+    assert rows[0].attempts == MAX_RETRIES + 1
+
+
+def test_the_transient_list_matches_the_policy() -> None:
+    assert issubclass(ConnectionError, TRANSIENT_ERRORS)
+    assert issubclass(TimeoutError, TRANSIENT_ERRORS)
+    assert issubclass(sa_exc.OperationalError, TRANSIENT_ERRORS)
+    assert issubclass(redis_exceptions.ConnectionError, TRANSIENT_ERRORS)
+    assert issubclass(redis_exceptions.TimeoutError, TRANSIENT_ERRORS)
+    for permanent in (RuntimeError, ValueError, KeyError, AttributeError, TypeError):
+        assert not issubclass(permanent, TRANSIENT_ERRORS)
+    assert purge_expired_task.max_retries == get_settings().task_max_retries

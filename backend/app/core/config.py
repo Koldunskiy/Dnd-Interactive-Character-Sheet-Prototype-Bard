@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     access_token_ttl_seconds: int = Field(default=900, ge=60)
     refresh_token_ttl_days: int = Field(default=30, ge=1)
     auth_rate_limit_per_minute: int = Field(default=10, ge=1)
+    task_max_retries: int = Field(default=3, ge=0)
     cors_origins: list[str] = Field(default_factory=list)
     log_level: str = "INFO"
 
