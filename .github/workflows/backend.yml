@@ -83,6 +83,8 @@ jobs:
         run: docker build --tag aurelia-api:ci backend
       - name: The image runs as an unprivileged user
         run: test "$(docker run --rm aurelia-api:ci id -u)" != "0"
+      - name: The image loads the Celery application with the Redis transport
+        run: docker run --rm aurelia-api:ci python -c "import kombu.transport.redis, app.tasks.celery_app"
       - name: The image reports healthy and answers /health
         run: |
           set -euo pipefail
