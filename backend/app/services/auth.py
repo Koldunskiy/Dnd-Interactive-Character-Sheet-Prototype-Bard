@@ -1,7 +1,9 @@
 import uuid
 from datetime import timedelta
+from typing import Any, cast
 
 from sqlalchemy import select, update
+from sqlalchemy.engine import CursorResult
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,6 +20,10 @@ from app.core.security import (
 )
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
+
+
+def _rowcount(result: Any) -> int:
+    return cast(CursorResult[Any], result).rowcount
 
 
 async def register_user(
@@ -128,16 +134,24 @@ async def rotate_refresh_token(
     if user is None:
         raise unauthorized
 
-    record.revoked_at = utcnow()
     new_refresh_token = generate_refresh_token()
-    new_hash = hash_refresh_token(new_refresh_token)
-    record.replaced_by = uuid.uuid4()
     replacement = RefreshToken(
+        id=uuid.uuid4(),
         user_id=user.id,
         family_id=record.family_id,
-        token_hash=new_hash,
+        token_hash=hash_refresh_token(new_refresh_token),
         expires_at=utcnow() + timedelta(days=settings.refresh_token_ttl_days),
     )
+    claimed = await session.execute(
+        update(RefreshToken)
+        .where(RefreshToken.id == record.id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=utcnow(), replaced_by=replacement.id)
+        .execution_options(synchronize_session=False)
+    )
+    if _rowcount(claimed) != 1:
+        await _revoke_family(session, record.family_id)
+        await session.commit()
+        raise unauthorized
     session.add(replacement)
     await session.commit()
     access_token, expires_in = create_access_token(user.id, settings)
