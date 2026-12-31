@@ -42,6 +42,8 @@ services:
   worker:
     build: ./backend
     command: ["celery", "-A", "app.tasks.celery_app:celery_app", "worker", "-B", "-s", "/tmp/celerybeat-schedule", "--concurrency=1", "--loglevel=INFO"]
+    healthcheck:
+      disable: true
     environment:
       AURELIA_DATABASE_URL: postgresql+asyncpg://aurelia:aurelia@postgres:5432/aurelia
       AURELIA_REDIS_URL: redis://redis:6379/0
