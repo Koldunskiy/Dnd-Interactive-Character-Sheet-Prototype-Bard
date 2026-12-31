@@ -3,6 +3,7 @@ from celery import Celery
 from app.core.config import get_settings
 
 PURGE_TASK_NAME = "app.tasks.maintenance.purge_expired"
+PURGE_SNAPSHOTS_TASK_NAME = "app.tasks.maintenance.purge_snapshots"
 PURGE_INTERVAL_SECONDS = 3600
 
 celery_app = Celery(
@@ -25,6 +26,10 @@ celery_app.conf.update(
         "purge-expired-sync-records": {
             "task": PURGE_TASK_NAME,
             "schedule": float(PURGE_INTERVAL_SECONDS),
-        }
+        },
+        "purge-old-snapshots": {
+            "task": PURGE_SNAPSHOTS_TASK_NAME,
+            "schedule": float(PURGE_INTERVAL_SECONDS),
+        },
     },
 )
