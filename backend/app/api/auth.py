@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
 from app.core.errors import AppError
-from app.core.rate_limit import check_rate_limit
+from app.core.rate_limit import RateWindow, enforce_rate_limits
 from app.core.usernames import normalize_username
 from app.db.session import get_session
 from app.schemas.auth import (
@@ -32,6 +32,23 @@ def _client(value: str | None) -> str:
     if client not in {"web", "mobile"}:
         raise AppError(422, "validation_error", "Invalid X-Client header")
     return client
+
+
+async def _enforce_auth_limits(
+    request: Request, endpoint: str, login: str, settings: Settings
+) -> None:
+    ip = request.client.host if request.client else "unknown"
+    await enforce_rate_limits(
+        [
+            RateWindow(f"{endpoint}:ip", ip, settings.auth_rate_limit_per_ip_per_minute),
+            RateWindow(
+                f"{endpoint}:pair",
+                f"{ip}|{normalize_username(login)}",
+                settings.auth_rate_limit_per_minute,
+            ),
+        ],
+        settings,
+    )
 
 
 def _set_refresh_cookie(response: Response, token: str) -> None:
@@ -63,9 +80,12 @@ def _clear_refresh_cookie(response: Response) -> None:
 
 @router.post("/register", status_code=201, response_model=RegisterResponse)
 async def register(
+    request: Request,
     payload: RegisterRequest,
     session: AsyncSession = _session_dep,
+    settings: Settings = _settings_dep,
 ) -> RegisterResponse:
+    await _enforce_auth_limits(request, "register", payload.username, settings)
     user = await register_user(session, payload.username, payload.password)
     return RegisterResponse(id=user.id, username=user.username)
 
@@ -80,16 +100,7 @@ async def login(
     settings: Settings = _settings_dep,
 ) -> TokenResponse:
     client = _client(x_client)
-    forwarded = request.headers.get("X-Forwarded-For", "")
-    ip = (
-        forwarded.split(",")[0].strip()
-        if forwarded
-        else (request.client.host if request.client else "unknown")
-    )
-    check_rate_limit(
-        f"{ip}:{normalize_username(payload.username)}",
-        settings.auth_rate_limit_per_minute,
-    )
+    await _enforce_auth_limits(request, "login", payload.username, settings)
     user, access_token, expires_in, refresh_token, _ = await authenticate_user(
         session,
         payload.username,
