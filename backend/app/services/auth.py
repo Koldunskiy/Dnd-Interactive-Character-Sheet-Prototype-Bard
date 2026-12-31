@@ -18,6 +18,7 @@ from app.core.security import (
     hash_refresh_token,
     verify_password,
 )
+from app.core.usernames import normalize_username
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 
@@ -31,7 +32,7 @@ async def register_user(
     username: str,
     password: str,
 ) -> User:
-    normalized = username.lower()
+    normalized = normalize_username(username)
     user = User(username=normalized, password_hash=hash_password(password))
     session.add(user)
     try:
@@ -78,7 +79,7 @@ async def authenticate_user(
     password: str,
     settings: Settings,
 ) -> tuple[User, str, int, str | None, str]:
-    normalized = username.lower()
+    normalized = normalize_username(username)
     user = await session.scalar(select(User).where(User.username == normalized))
     if user is None:
         verify_password(DUMMY_PASSWORD_HASH, password)

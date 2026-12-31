@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings, get_settings
 from app.core.errors import AppError
 from app.core.rate_limit import check_rate_limit
+from app.core.usernames import normalize_username
 from app.db.session import get_session
 from app.schemas.auth import (
     LoginRequest,
@@ -86,7 +87,7 @@ async def login(
         else (request.client.host if request.client else "unknown")
     )
     check_rate_limit(
-        f"{ip}:{payload.username.lower()}",
+        f"{ip}:{normalize_username(payload.username)}",
         settings.auth_rate_limit_per_minute,
     )
     user, access_token, expires_in, refresh_token, _ = await authenticate_user(
