@@ -22,6 +22,7 @@ celery_app.conf.update(
     timezone="UTC",
     enable_utc=True,
     broker_connection_retry_on_startup=True,
+    broker_transport_options={"visibility_timeout": get_settings().task_visibility_timeout_seconds},
     beat_schedule={
         "purge-expired-sync-records": {
             "task": PURGE_TASK_NAME,

@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     task_max_retries: int = Field(default=3, ge=0)
     snapshot_keep_versions: int = Field(default=20, ge=1)
     snapshot_daily_window_days: int = Field(default=7, ge=0)
+    task_visibility_timeout_seconds: int = Field(default=3600, ge=1)
     cors_origins: list[str] = Field(default_factory=list)
     log_level: str = "INFO"
 

@@ -146,3 +146,8 @@ def test_recording_a_failure_never_raises(
         record_failure(sender=sender, task_id="abc", exception=RuntimeError("boom"))
     assert "dead-letter record failed" in caplog.text
     get_settings.cache_clear()
+
+
+def test_the_broker_visibility_timeout_comes_from_the_settings() -> None:
+    options = celery_app.conf.broker_transport_options
+    assert options["visibility_timeout"] == get_settings().task_visibility_timeout_seconds == 3600
