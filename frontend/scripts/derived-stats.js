@@ -445,15 +445,19 @@ function getTurnTracker(character) {
   };
 }
 
+const FONT_OF_INSPIRATION_LEVEL = 5;
+
 function getBardicInspirationState(character, bardProgression, abilityModifiers) {
   const max = Math.max(1, Number(abilityModifiers.charisma ?? 0));
   const current = clamp(Number(character.combat?.bardicInspiration?.current ?? max), 0, max);
+  const restoresOnShortRest = getLevel(character) >= FONT_OF_INSPIRATION_LEVEL;
 
   return {
     dice: bardProgression.bardicDie,
     max,
     current,
-    refresh: character.combat?.bardicInspiration?.refresh ?? "Долгий отдых",
+    refresh: restoresOnShortRest ? "Короткий или долгий отдых" : "Долгий отдых",
+    restoresOnShortRest,
     rangeFeet: Number(character.combat?.bardicInspiration?.rangeFeet ?? 60),
     rangeMeters: Number(character.combat?.bardicInspiration?.rangeMeters ?? 18),
     duration: character.combat?.bardicInspiration?.duration ?? "10 минут",
