@@ -32,7 +32,7 @@ def test_the_image_prepares_the_multiprocess_metrics_directory() -> None:
 
 def test_the_api_keeps_metrics_files_on_tmpfs_in_both_compose_files() -> None:
     for path in (DEV_COMPOSE, PROD_COMPOSE):
-        assert "tmpfs:\n      - /tmp/prometheus" in _api_block(path), path.name
+        assert "tmpfs:\n      - /tmp/prometheus:mode=1777\n" in _api_block(path), path.name
 
 
 def test_the_proxy_does_not_publish_the_metrics_endpoint() -> None:
