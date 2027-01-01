@@ -1,4 +1,7 @@
+import sys
 from pathlib import Path
+
+import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_ROOT = BACKEND_DIR.parent
@@ -77,3 +80,41 @@ def test_the_performance_document_states_the_goal_and_the_measurement_status() -
     assert "200 мс" in text
     for heading in ("## Как запустить", "## Результаты", "## Узкие места"):
         assert heading in text
+
+
+def test_route_latency_accepts_a_bom_and_windows_line_endings() -> None:
+    from tests.perf.summarize_metrics import route_latency
+
+    windows = "\ufeff" + _exposition().replace("\n", "\r\n")
+
+    assert route_latency(windows) == route_latency(_exposition())
+
+
+def test_main_reads_a_metrics_file_written_by_windows_powershell(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from tests.perf.summarize_metrics import main
+
+    path = tmp_path / "metrics.txt"
+    path.write_bytes(b"\xef\xbb\xbf" + _exposition().replace("\n", "\r\n").encode("utf-8"))
+    monkeypatch.setattr(sys, "argv", ["summarize_metrics.py", str(path)])
+
+    main()
+
+    assert "/api/v1/sync/push" in capsys.readouterr().out
+
+
+def test_the_runner_passes_the_sheet_size_to_k6() -> None:
+    runner = (PERF_DIR / "run.ps1").read_text(encoding="utf-8")
+
+    assert "[int]$SheetKb = 20" in runner
+    assert '-e "SHEET_KB=$SheetKb"' in runner
+
+
+def test_the_performance_document_holds_the_measured_results() -> None:
+    text = (REPO_ROOT / "docs" / "performance.md").read_text(encoding="utf-8")
+
+    assert "Замер не выполнен" not in text
+    assert "## Стенд" in text
+    assert "Ryzen 7 8745H" in text
+    assert "19,7" in text
