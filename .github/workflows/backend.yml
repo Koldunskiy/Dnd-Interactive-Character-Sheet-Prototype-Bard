@@ -166,6 +166,11 @@ jobs:
           echo "$running"
           test "$(grep -cx beat <<< "$running")" = "1"
           grep -qx worker <<< "$running"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/metrics)" = "404"
+          docker compose exec -T api python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/metrics').read().decode())" > metrics.txt
+          grep -q '^aurelia_http_requests_total{' metrics.txt
+          grep -q '^aurelia_http_request_duration_seconds_count{' metrics.txt
+          grep -q '^aurelia_sync_conflicts_total ' metrics.txt
           if curl -fsS --max-time 2 http://127.0.0.1:8000/health > /dev/null 2>&1; then
             echo "The API port is reachable from outside the proxy"
             exit 1

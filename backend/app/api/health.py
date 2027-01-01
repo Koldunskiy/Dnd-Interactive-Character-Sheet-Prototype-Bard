@@ -6,6 +6,7 @@ from redis.asyncio import Redis
 from sqlalchemy import text
 
 from app.core.config import get_settings
+from app.core.metrics import CONTENT_TYPE_LATEST, render_metrics
 from app.db.session import get_engine
 
 router = APIRouter(tags=["ops"])
@@ -47,3 +48,8 @@ async def ready(response: Response) -> dict[str, str]:
     if not (database_ok and redis_ok):
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     return body
+
+
+@router.get("/metrics", include_in_schema=False)
+async def metrics() -> Response:
+    return Response(content=render_metrics(), media_type=CONTENT_TYPE_LATEST)

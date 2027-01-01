@@ -22,11 +22,13 @@ ENV PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH" \
     UVICORN_HOST=0.0.0.0 \
     UVICORN_PORT=8000 \
-    UVICORN_WORKERS=2
+    UVICORN_WORKERS=2 \
+    PROMETHEUS_MULTIPROC_DIR=/tmp/prometheus
 
 WORKDIR /app
 
-RUN addgroup --system app && adduser --system --ingroup app app
+RUN addgroup --system app && adduser --system --ingroup app app \
+    && mkdir -p /tmp/prometheus && chown app:app /tmp/prometheus
 
 COPY --from=builder /opt/venv /opt/venv
 COPY pyproject.toml ./pyproject.toml

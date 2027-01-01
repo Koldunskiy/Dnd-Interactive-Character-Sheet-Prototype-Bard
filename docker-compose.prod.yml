@@ -40,6 +40,8 @@ services:
     networks:
       - edge
       - backend
+    tmpfs:
+      - /tmp/prometheus
     depends_on:
       migrate:
         condition: service_completed_successfully

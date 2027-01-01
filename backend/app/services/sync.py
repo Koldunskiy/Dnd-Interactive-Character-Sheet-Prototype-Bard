@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.clock import as_utc, utcnow
 from app.core.errors import AppError
+from app.core.metrics import SYNC_CONFLICTS_TOTAL
 from app.models.applied_op import AppliedOp
 from app.models.character import Character
 from app.models.idempotency import IdempotencyKey
@@ -263,6 +264,9 @@ async def push(
     results = [await _apply_change(session, user_id, change) for change in payload.changes]
     response: dict[str, Any] = {"results": results}
     await _finish_key(session, user_id, key, response)
+    conflicts = sum(1 for item in results if item["status"] == "conflict")
+    if conflicts:
+        SYNC_CONFLICTS_TOTAL.inc(conflicts)
     return PushOutcome(response, False)
 
 
