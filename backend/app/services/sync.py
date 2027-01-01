@@ -27,6 +27,7 @@ from app.services.sync_rules import OVERLAP, critical_conflicts, diff_paths, val
 IDEMPOTENCY_STALE_SECONDS = 60
 MAX_APPLY_ATTEMPTS = 5
 RETENTION = timedelta(hours=24)
+PULL_MAX_BYTES = 1_048_576
 
 
 @dataclass(frozen=True)
@@ -270,6 +271,20 @@ async def push(
     return PushOutcome(response, False)
 
 
+def _pull_item(row: Character) -> PullItem:
+    deleted = row.deleted_at is not None
+    return PullItem(
+        id=row.id,
+        client_key=row.client_key,
+        name=row.name,
+        version=row.version,
+        change_seq=row.change_seq,
+        schema_version=row.schema_version,
+        data=None if deleted else row.data,
+        deleted=deleted,
+    )
+
+
 async def pull(session: AsyncSession, user: User, cursor: int, limit: int) -> PullResponse:
     user_id = user.id
     rows = list(
@@ -277,24 +292,24 @@ async def pull(session: AsyncSession, user: User, cursor: int, limit: int) -> Pu
             select(Character)
             .where(Character.owner_id == user_id, Character.change_seq > cursor)
             .order_by(Character.change_seq)
-            .limit(limit)
+            .limit(limit + 1)
         )
     )
-    items = [
-        PullItem(
-            id=row.id,
-            client_key=row.client_key,
-            name=row.name,
-            version=row.version,
-            change_seq=row.change_seq,
-            schema_version=row.schema_version,
-            data=None if row.deleted_at is not None else row.data,
-            deleted=row.deleted_at is not None,
-        )
-        for row in rows
-    ]
-    next_cursor = max(cursor, rows[-1].change_seq - OVERLAP) if rows else cursor
-    return PullResponse(items=items, next_cursor=next_cursor, has_more=len(rows) == limit)
+    items: list[PullItem] = []
+    used = 0
+    for row in rows[:limit]:
+        item = _pull_item(row)
+        cost = len(item.model_dump_json().encode("utf-8")) + 1
+        if items and used + cost > PULL_MAX_BYTES:
+            break
+        items.append(item)
+        used += cost
+    if not items:
+        return PullResponse(items=[], next_cursor=cursor, has_more=False)
+    has_more = len(items) < len(rows)
+    last = items[-1].change_seq
+    next_cursor = last if has_more else max(cursor, last - OVERLAP)
+    return PullResponse(items=items, next_cursor=next_cursor, has_more=has_more)
 
 
 async def purge_expired(session: AsyncSession, now: datetime | None = None) -> dict[str, int]:

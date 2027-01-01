@@ -364,7 +364,7 @@ async def test_pull_returns_only_own_characters_in_sequence_order(db_client: Asy
     assert (await db_client.get(PULL, params={"limit": 10}, headers=headers)).status_code == 422
 
 
-async def test_pull_cursor_keeps_an_overlap_of_fifty_and_pages_forward(
+async def test_pull_pages_forward_with_an_exact_cursor_and_keeps_the_overlap_on_the_last_page(
     db_client: AsyncClient, db_sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:
     headers, user_id = await new_user(db_client, "daniel")
@@ -386,14 +386,17 @@ async def test_pull_cursor_keeps_an_overlap_of_fifty_and_pages_forward(
     first = (await db_client.get(PULL, params={"limit": 100}, headers=headers)).json()
     assert len(first["items"]) == 100
     assert first["has_more"] is True
-    assert first["next_cursor"] == 50
+    assert first["next_cursor"] == 100
     second = (
-        await db_client.get(PULL, params={"cursor": 50, "limit": 100}, headers=headers)
+        await db_client.get(PULL, params={"cursor": 100, "limit": 100}, headers=headers)
     ).json()
-    assert [item["change_seq"] for item in second["items"]][0] == 51
-    assert len(second["items"]) == 51
+    assert [item["change_seq"] for item in second["items"]] == [101]
     assert second["has_more"] is False
-    assert second["next_cursor"] == 51
+    assert second["next_cursor"] == 100
+    whole = (await db_client.get(PULL, params={"limit": 500}, headers=headers)).json()
+    assert len(whole["items"]) == 101
+    assert whole["has_more"] is False
+    assert whole["next_cursor"] == 51
 
 
 async def test_expired_operation_records_and_keys_are_purged(
