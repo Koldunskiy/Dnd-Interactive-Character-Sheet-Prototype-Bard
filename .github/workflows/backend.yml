@@ -171,6 +171,10 @@ jobs:
           grep -q '^aurelia_http_requests_total{' metrics.txt
           grep -q '^aurelia_http_request_duration_seconds_count{' metrics.txt
           grep -q '^aurelia_sync_conflicts_total ' metrics.txt
+          grep -q '^aurelia_queue_depth{queue="celery"} ' metrics.txt
+          grep -q '^aurelia_dead_letter_jobs ' metrics.txt
+          grep -q '^aurelia_metrics_source_up{source="redis"} 1.0$' metrics.txt
+          grep -q '^aurelia_metrics_source_up{source="database"} 1.0$' metrics.txt
           if curl -fsS --max-time 2 http://127.0.0.1:8000/health > /dev/null 2>&1; then
             echo "The API port is reachable from outside the proxy"
             exit 1

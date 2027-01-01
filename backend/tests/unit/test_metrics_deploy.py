@@ -51,3 +51,6 @@ def test_the_workflow_checks_the_metrics_endpoint() -> None:
     assert "docker compose exec -T api python" in job
     assert "aurelia_http_requests_total" in job
     assert "aurelia_sync_conflicts_total" in job
+    assert "aurelia_queue_depth" in job
+    assert "aurelia_dead_letter_jobs" in job
+    assert "aurelia_metrics_source_up" in job

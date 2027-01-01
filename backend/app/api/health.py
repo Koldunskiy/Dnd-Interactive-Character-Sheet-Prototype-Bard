@@ -1,13 +1,15 @@
 from collections.abc import Awaitable
-from typing import Any, cast
+from typing import Annotated, Any, cast
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Depends, Response, status
 from redis.asyncio import Redis
 from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.metrics import CONTENT_TYPE_LATEST, render_metrics
-from app.db.session import get_engine
+from app.db.session import get_engine, get_session
+from app.services.operational_metrics import collect_snapshot
 
 router = APIRouter(tags=["ops"])
 
@@ -51,5 +53,6 @@ async def ready(response: Response) -> dict[str, str]:
 
 
 @router.get("/metrics", include_in_schema=False)
-async def metrics() -> Response:
-    return Response(content=render_metrics(), media_type=CONTENT_TYPE_LATEST)
+async def metrics(session: Annotated[AsyncSession, Depends(get_session)]) -> Response:
+    snapshot = await collect_snapshot(session)
+    return Response(content=render_metrics(snapshot), media_type=CONTENT_TYPE_LATEST)

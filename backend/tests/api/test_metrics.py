@@ -2,7 +2,7 @@ import uuid
 
 from httpx import AsyncClient
 from prometheus_client.parser import text_string_to_metric_families
-from pytest import MonkeyPatch
+from pytest import MonkeyPatch, fixture
 
 from app.api import health as health_module
 from tests.api.test_sync import change, create_character, hp, new_user, push
@@ -14,6 +14,16 @@ DURATION_COUNT = "aurelia_http_request_duration_seconds_count"
 CONFLICTS = "aurelia_sync_conflicts_total"
 
 Samples = dict[tuple[str, tuple[tuple[str, str], ...]], float]
+
+
+@fixture(autouse=True)
+def _no_live_sources(monkeypatch: MonkeyPatch) -> None:
+    async def empty(session: object) -> object:
+        from app.core.metrics import OperationalSnapshot
+
+        return OperationalSnapshot()
+
+    monkeypatch.setattr(health_module, "collect_snapshot", empty, raising=False)
 
 
 def _samples(text: str) -> Samples:
