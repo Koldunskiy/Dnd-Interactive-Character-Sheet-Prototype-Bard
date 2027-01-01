@@ -10,6 +10,7 @@ Key = tuple[str, str]
 
 
 def route_latency(text: str) -> dict[Key, dict[str, float]]:
+    text = text.lstrip("\ufeff").replace("\r\n", "\n")
     buckets: dict[Key, list[tuple[float, float]]] = defaultdict(list)
     counts: dict[Key, float] = {}
     sums: dict[Key, float] = {}
@@ -55,7 +56,7 @@ def format_table(latency: dict[Key, dict[str, float]]) -> str:
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit("usage: python summarize_metrics.py <metrics.txt>")
-    text = Path(sys.argv[1]).read_text(encoding="utf-8")
+    text = Path(sys.argv[1]).read_text(encoding="utf-8-sig")
     print(format_table(route_latency(text)))
 
 
