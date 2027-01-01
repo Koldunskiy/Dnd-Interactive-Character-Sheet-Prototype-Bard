@@ -837,7 +837,7 @@ function adjustFixedMaxHp(draft, levelDelta) {
   if (!field) return;
   const hitDie = Number(combat.hitDie ?? 8);
   const conMod = Number(getDerivedStats(draft).abilityModifiers?.constitution ?? 0);
-  const perLevel = Math.floor(hitDie / 2) + 1 + conMod;
+  const perLevel = Math.max(1, Math.floor(hitDie / 2) + 1 + conMod);
   hp[field] = Math.max(1, Number(hp[field]) + levelDelta * perLevel);
 }
 

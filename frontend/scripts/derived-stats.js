@@ -190,8 +190,10 @@ function getMaxHitPoints(character, abilityModifiers) {
   const hitDie = Number(character.combat?.hitDie ?? 8);
   const conMod = abilityModifiers.constitution ?? 0;
   const averagePerLevelAfterFirst = Math.floor(hitDie / 2) + 1;
+  const firstLevelHitPoints = Math.max(1, hitDie + conMod);
+  const gainPerLevelAfterFirst = Math.max(1, averagePerLevelAfterFirst + conMod);
 
-  return hitDie + conMod + (level - 1) * (averagePerLevelAfterFirst + conMod);
+  return firstLevelHitPoints + (level - 1) * gainPerLevelAfterFirst;
 }
 
 function getCurrentHitPoints(character, maxHitPoints) {
