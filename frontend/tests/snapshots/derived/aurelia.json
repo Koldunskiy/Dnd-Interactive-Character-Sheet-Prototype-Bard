@@ -151,7 +151,7 @@
   },
   "bardProgression": {
     "cantripsKnown": 4,
-    "preparedSpells": 15,
+    "spellsKnown": 15,
     "bardicDie": "1d10",
     "slots": {
       "1": 4,
@@ -163,6 +163,7 @@
     }
   },
   "cantripsKnown": 4,
+  "spellsKnown": 15,
   "combatCards": {
     "weapons": [
       {
