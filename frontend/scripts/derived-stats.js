@@ -228,6 +228,7 @@ function getBardProgression(character) {
 
 function getWeaponDerivedList(character, abilityModifiers, proficiencyBonus) {
   const weapons = getEquippedWeapons(character);
+  const meleeWeaponCount = weapons.filter((item) => item.weapon?.category !== "ranged").length;
 
   return weapons.map((item) => {
     const weapon = item.weapon ?? {};
@@ -240,7 +241,8 @@ function getWeaponDerivedList(character, abilityModifiers, proficiencyBonus) {
     const duelingApplies =
       hasDuelingStyle(character) &&
       isMeleeWeapon &&
-      isOneHanded;
+      isOneHanded &&
+      meleeWeaponCount === 1;
 
     const styleDamageBonus = duelingApplies
       ? Number(character.combat?.fightingStyle?.damageBonus ?? 0)
