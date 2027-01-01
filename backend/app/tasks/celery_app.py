@@ -1,6 +1,11 @@
+import time
+from typing import Any
+
 from celery import Celery
+from celery.signals import before_task_publish
 
 from app.core.config import get_settings
+from app.core.metrics import PUBLISHED_AT_HEADER
 
 PURGE_TASK_NAME = "app.tasks.maintenance.purge_expired"
 PURGE_SNAPSHOTS_TASK_NAME = "app.tasks.maintenance.purge_snapshots"
@@ -34,3 +39,11 @@ celery_app.conf.update(
         },
     },
 )
+
+
+def stamp_publish_time(headers: dict[str, Any] | None = None, **_: Any) -> None:
+    if headers is not None:
+        headers[PUBLISHED_AT_HEADER] = time.time()
+
+
+before_task_publish.connect(stamp_publish_time, weak=False, dispatch_uid="aurelia-publish-time")
