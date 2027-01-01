@@ -19,6 +19,7 @@ dependencies = [
   "celery[redis]>=5.4",
   "argon2-cffi>=23.1",
   "pyjwt>=2.8",
+  "prometheus-client>=0.20",
 ]
 
 [project.optional-dependencies]
@@ -63,5 +64,5 @@ files = ["app"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["celery.*", "argon2.*"]
+module = ["celery.*", "argon2.*", "prometheus_client.*"]
 ignore_missing_imports = true
