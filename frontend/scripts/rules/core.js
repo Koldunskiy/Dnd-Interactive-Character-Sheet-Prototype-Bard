@@ -185,7 +185,7 @@ export const BARD_PROGRESSION = {
 };
 
 export function clampCharacterLevel(level) {
-  const numericLevel = Number(level);
+  const numericLevel = Math.floor(Number(level));
 
   if (Number.isNaN(numericLevel)) {
     return 1;

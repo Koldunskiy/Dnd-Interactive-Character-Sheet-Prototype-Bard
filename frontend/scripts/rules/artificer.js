@@ -1,4 +1,4 @@
-import { ABILITY_KEYS, SKILL_ID_META, TURN_TRACKER_META } from "./core.js";
+import { ABILITY_KEYS, SKILL_ID_META, TURN_TRACKER_META, clampCharacterLevel } from "./core.js";
 
 export { ARTIFICER_RULESET_ID } from "./ruleset-catalog.js";
 export const ARTIFICER_SPELL_SLOTS = Object.freeze({ 1: 4, 2: 3, 3: 3, 4: 1 });
@@ -161,7 +161,7 @@ function getSlots(character) {
 }
 
 export function getArtificerDerived(character) {
-  const level = Number(character.profile?.level ?? 1);
+  const level = clampCharacterLevel(character.profile?.level);
   const scores = character.abilities ?? {};
   const abilityModifiers = ABILITY_KEYS.reduce((result, key) => {
     result[key] = abilityModifier(scores[key]);
