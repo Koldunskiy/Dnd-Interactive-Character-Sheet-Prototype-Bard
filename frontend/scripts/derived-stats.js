@@ -4,6 +4,7 @@ import {
   PROFICIENCY_BY_LEVEL,
   BARD_PROGRESSION,
   TURN_TRACKER_META,
+  clampCharacterLevel,
 } from "./rules/core.js";
 import {
   getAlternateMonkDerived
@@ -33,7 +34,7 @@ function clamp(value, min, max) {
 }
 
 function getLevel(character) {
-  return Math.max(1, Number(character.profile?.level ?? 1));
+  return clampCharacterLevel(character.profile?.level);
 }
 
 function getProficiencyBonus(level, override = null) {

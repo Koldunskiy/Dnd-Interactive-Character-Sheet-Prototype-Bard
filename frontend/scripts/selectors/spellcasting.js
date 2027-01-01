@@ -1,4 +1,4 @@
-import { getBardCantripLimit, getBardPreparedSpellLimit } from "../rules/core.js";
+import { getBardCantripLimit, getBardSpellsKnownLimit } from "../rules/core.js";
 import {
   SPELL_LIBRARY,
   SPELL_LIBRARY_BY_ID as SPELL_LIBRARY_INDEX,
@@ -146,8 +146,8 @@ export function buildCharacterSpellCollections(character) {
     limits: {
       cantrips: getBardCantripLimit(level),
       classCantrips: getBardCantripLimit(level),
-      knownSpells: getBardPreparedSpellLimit(level),
-      preparedSpells: getBardPreparedSpellLimit(level),
+      knownSpells: getBardSpellsKnownLimit(level),
+      preparedSpells: getBardSpellsKnownLimit(level),
     },
     missingIds: [...new Set(missingIds)],
   };

@@ -64,128 +64,128 @@ export const PROFICIENCY_BY_LEVEL = [
 export const BARD_PROGRESSION = {
   1: {
     cantripsKnown: 2,
-    preparedSpells: 4,
+    spellsKnown: 4,
     bardicDie: "1d6",
     slots: { 1: 2 },
   },
   2: {
     cantripsKnown: 2,
-    preparedSpells: 5,
+    spellsKnown: 5,
     bardicDie: "1d6",
     slots: { 1: 3 },
   },
   3: {
     cantripsKnown: 2,
-    preparedSpells: 6,
+    spellsKnown: 6,
     bardicDie: "1d6",
     slots: { 1: 4, 2: 2 },
   },
   4: {
     cantripsKnown: 3,
-    preparedSpells: 7,
+    spellsKnown: 7,
     bardicDie: "1d6",
     slots: { 1: 4, 2: 3 },
   },
   5: {
     cantripsKnown: 3,
-    preparedSpells: 8,
+    spellsKnown: 8,
     bardicDie: "1d8",
     slots: { 1: 4, 2: 3, 3: 2 },
   },
   6: {
     cantripsKnown: 3,
-    preparedSpells: 9,
+    spellsKnown: 9,
     bardicDie: "1d8",
     slots: { 1: 4, 2: 3, 3: 3 },
   },
   7: {
     cantripsKnown: 3,
-    preparedSpells: 10,
+    spellsKnown: 10,
     bardicDie: "1d8",
     slots: { 1: 4, 2: 3, 3: 3, 4: 1 },
   },
   8: {
     cantripsKnown: 3,
-    preparedSpells: 11,
+    spellsKnown: 11,
     bardicDie: "1d8",
     slots: { 1: 4, 2: 3, 3: 3, 4: 2 },
   },
   9: {
     cantripsKnown: 3,
-    preparedSpells: 12,
+    spellsKnown: 12,
     bardicDie: "1d8",
     slots: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 1 },
   },
   10: {
     cantripsKnown: 4,
-    preparedSpells: 14,
+    spellsKnown: 14,
     bardicDie: "1d10",
     slots: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2 },
   },
   11: {
     cantripsKnown: 4,
-    preparedSpells: 15,
+    spellsKnown: 15,
     bardicDie: "1d10",
     slots: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1 },
   },
   12: {
     cantripsKnown: 4,
-    preparedSpells: 15,
+    spellsKnown: 15,
     bardicDie: "1d10",
     slots: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1 },
   },
   13: {
     cantripsKnown: 4,
-    preparedSpells: 16,
+    spellsKnown: 16,
     bardicDie: "1d10",
     slots: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1 },
   },
   14: {
     cantripsKnown: 4,
-    preparedSpells: 18,
+    spellsKnown: 18,
     bardicDie: "1d10",
     slots: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1 },
   },
   15: {
     cantripsKnown: 4,
-    preparedSpells: 19,
+    spellsKnown: 19,
     bardicDie: "1d12",
     slots: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1, 8: 1 },
   },
   16: {
     cantripsKnown: 4,
-    preparedSpells: 19,
+    spellsKnown: 19,
     bardicDie: "1d12",
     slots: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1, 8: 1 },
   },
   17: {
     cantripsKnown: 4,
-    preparedSpells: 20,
+    spellsKnown: 20,
     bardicDie: "1d12",
     slots: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1, 8: 1, 9: 1 },
   },
   18: {
     cantripsKnown: 4,
-    preparedSpells: 22,
+    spellsKnown: 22,
     bardicDie: "1d12",
     slots: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 3, 6: 1, 7: 1, 8: 1, 9: 1 },
   },
   19: {
     cantripsKnown: 4,
-    preparedSpells: 22,
+    spellsKnown: 22,
     bardicDie: "1d12",
     slots: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 3, 6: 2, 7: 1, 8: 1, 9: 1 },
   },
   20: {
     cantripsKnown: 4,
-    preparedSpells: 22,
+    spellsKnown: 22,
     bardicDie: "1d12",
     slots: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 3, 6: 2, 7: 2, 8: 1, 9: 1 },
   },
 };
 
 export function clampCharacterLevel(level) {
-  const numericLevel = Number(level);
+  const numericLevel = Math.floor(Number(level));
 
   if (Number.isNaN(numericLevel)) {
     return 1;
@@ -202,8 +202,8 @@ export function getBardCantripLimit(level) {
   return getBardProgression(level).cantripsKnown ?? 0;
 }
 
-export function getBardPreparedSpellLimit(level) {
-  return getBardProgression(level).preparedSpells ?? 0;
+export function getBardSpellsKnownLimit(level) {
+  return getBardProgression(level).spellsKnown ?? 0;
 }
 
 export function getBardSpellSlots(level) {

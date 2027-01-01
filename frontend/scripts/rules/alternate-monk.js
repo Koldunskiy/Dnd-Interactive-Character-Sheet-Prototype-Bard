@@ -1,4 +1,5 @@
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
+import { clampCharacterLevel } from "./core.js";
 
 export { ALTERNATE_MONK_RULESET_ID } from "./ruleset-catalog.js";
 
@@ -28,7 +29,7 @@ const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 const modifier = (score) => Math.floor((Number(score ?? 10) - 10) / 2);
 
 export function getAlternateMonkDerived(character) {
-  const level = Math.max(1, Math.min(20, Number(character.profile?.level ?? 1)));
+  const level = clampCharacterLevel(character.profile?.level);
   const proficiencyBonus = 2 + Math.floor((level - 1) / 4);
   const baseAbilities = { ...character.abilities };
   const items = Array.isArray(character.inventory?.items) ? character.inventory.items : [];
