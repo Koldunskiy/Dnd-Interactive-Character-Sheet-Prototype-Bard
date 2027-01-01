@@ -380,16 +380,9 @@ function handleShortRest(draft) {
   effects.length = 0;
   effects.push(...retained);
 
-  const level = Number(draft.profile?.level ?? 1);
-  const hasFontOfInspiration = level >= 5 &&
-    (Array.isArray(draft.classFeatures) ? draft.classFeatures : []).some((feature) =>
-      Number(feature?.level ?? 0) <= level &&
-      (feature?.id === "font-of-inspiration" ||
-        ["Font of Inspiration", "Источник вдохновения"].includes(feature?.name)),
-    );
-  if (hasFontOfInspiration && combat.bardicInspiration) {
-    const derived = getDerivedStats(draft);
-    combat.bardicInspiration.current = Number(derived.bardicInspiration?.max ?? 0);
+  const inspiration = getDerivedStats(draft).bardicInspiration;
+  if (inspiration?.restoresOnShortRest && combat.bardicInspiration) {
+    combat.bardicInspiration.current = Number(inspiration.max ?? 0);
   }
 }
 
@@ -837,7 +830,7 @@ function adjustFixedMaxHp(draft, levelDelta) {
   if (!field) return;
   const hitDie = Number(combat.hitDie ?? 8);
   const conMod = Number(getDerivedStats(draft).abilityModifiers?.constitution ?? 0);
-  const perLevel = Math.floor(hitDie / 2) + 1 + conMod;
+  const perLevel = Math.max(1, Math.floor(hitDie / 2) + 1 + conMod);
   hp[field] = Math.max(1, Number(hp[field]) + levelDelta * perLevel);
 }
 

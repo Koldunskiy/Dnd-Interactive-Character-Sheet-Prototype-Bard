@@ -144,6 +144,7 @@
     "max": 5,
     "current": 5,
     "refresh": "Короткий или долгий отдых",
+    "restoresOnShortRest": true,
     "rangeFeet": 60,
     "rangeMeters": 18,
     "duration": "10 минут",

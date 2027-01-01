@@ -190,8 +190,10 @@ function getMaxHitPoints(character, abilityModifiers) {
   const hitDie = Number(character.combat?.hitDie ?? 8);
   const conMod = abilityModifiers.constitution ?? 0;
   const averagePerLevelAfterFirst = Math.floor(hitDie / 2) + 1;
+  const firstLevelHitPoints = Math.max(1, hitDie + conMod);
+  const gainPerLevelAfterFirst = Math.max(1, averagePerLevelAfterFirst + conMod);
 
-  return hitDie + conMod + (level - 1) * (averagePerLevelAfterFirst + conMod);
+  return firstLevelHitPoints + (level - 1) * gainPerLevelAfterFirst;
 }
 
 function getCurrentHitPoints(character, maxHitPoints) {
@@ -226,6 +228,7 @@ function getBardProgression(character) {
 
 function getWeaponDerivedList(character, abilityModifiers, proficiencyBonus) {
   const weapons = getEquippedWeapons(character);
+  const meleeWeaponCount = weapons.filter((item) => item.weapon?.category !== "ranged").length;
 
   return weapons.map((item) => {
     const weapon = item.weapon ?? {};
@@ -238,7 +241,8 @@ function getWeaponDerivedList(character, abilityModifiers, proficiencyBonus) {
     const duelingApplies =
       hasDuelingStyle(character) &&
       isMeleeWeapon &&
-      isOneHanded;
+      isOneHanded &&
+      meleeWeaponCount === 1;
 
     const styleDamageBonus = duelingApplies
       ? Number(character.combat?.fightingStyle?.damageBonus ?? 0)
@@ -441,15 +445,19 @@ function getTurnTracker(character) {
   };
 }
 
+const FONT_OF_INSPIRATION_LEVEL = 5;
+
 function getBardicInspirationState(character, bardProgression, abilityModifiers) {
   const max = Math.max(1, Number(abilityModifiers.charisma ?? 0));
   const current = clamp(Number(character.combat?.bardicInspiration?.current ?? max), 0, max);
+  const restoresOnShortRest = getLevel(character) >= FONT_OF_INSPIRATION_LEVEL;
 
   return {
     dice: bardProgression.bardicDie,
     max,
     current,
-    refresh: character.combat?.bardicInspiration?.refresh ?? "Долгий отдых",
+    refresh: restoresOnShortRest ? "Короткий или долгий отдых" : "Долгий отдых",
+    restoresOnShortRest,
     rangeFeet: Number(character.combat?.bardicInspiration?.rangeFeet ?? 60),
     rangeMeters: Number(character.combat?.bardicInspiration?.rangeMeters ?? 18),
     duration: character.combat?.bardicInspiration?.duration ?? "10 минут",
