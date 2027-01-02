@@ -125,7 +125,7 @@ function renderTurnTracker(derived) {
 }
 
 function renderHpCard(state, derived) {
-  const maxHp = Math.max(0, Number(derived?.maxHitPoints ?? derived?.maxHp ?? 0));
+  const maxHp = Math.max(0, Number(derived?.maxHitPoints ?? 0));
   const currentHp = clamp(Number(state?.combat?.hp?.current || 0), 0, maxHp || 0);
   const tempHp = Math.max(0, Number(state?.combat?.hp?.temp || 0));
   const hpAdjustAmount = Math.max(0, Number(state?.ui?.hpAdjustAmount || 0));

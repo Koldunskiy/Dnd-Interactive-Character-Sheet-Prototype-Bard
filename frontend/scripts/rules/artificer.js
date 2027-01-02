@@ -279,8 +279,5 @@ export function getArtificerDerived(character) {
         ready: !turn[item.key],
       })),
     },
-    maxHp: maxHitPoints,
-    maxHpLegacy: maxHitPoints,
-    currentHp: currentHitPoints,
   };
 }

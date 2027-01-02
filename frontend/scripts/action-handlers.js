@@ -74,7 +74,7 @@ function toRuntimeSlug(value) {
 }
 
 function getMaxHp(derived) {
-  return Number(derived.maxHitPoints ?? derived.maxHp ?? 0);
+  return Number(derived.maxHitPoints ?? 0);
 }
 
 function resolveLibrarySpellById(spellId) {

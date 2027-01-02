@@ -508,9 +508,6 @@ function getBaseDerived(character) {
     ...derivedBase,
     combatCards: getCombatCards(character, derivedBase),
     turnTracker: getTurnTracker(character),
-    maxHp: maxHitPoints,
-    maxHpLegacy: maxHitPoints,
-    currentHp: currentHitPoints,
   };
 }
 

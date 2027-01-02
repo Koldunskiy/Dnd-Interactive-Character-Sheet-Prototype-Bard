@@ -188,10 +188,7 @@ export function getAlternateMonkDerived(character) {
     skills,
     armorClass,
     maxHitPoints: hitPoints,
-    maxHp: hitPoints,
-    maxHpLegacy: hitPoints,
     currentHitPoints: currentHp,
-    currentHp,
     tempHitPoints: Math.max(0, Number(character.combat?.hp?.temp ?? 0)),
     initiative: dexterityModifier + Number(character.combat?.initiativeBonusExtra ?? 0),
     formattedInitiative: dexterityModifier + Number(character.combat?.initiativeBonusExtra ?? 0) >= 0

@@ -386,9 +386,6 @@
       }
     ]
   },
-  "maxHp": 133,
-  "maxHpLegacy": 133,
-  "currentHp": 133,
   "speedFeet": 30,
   "attacksPerAttackAction": 2,
   "attackProfiles": {
