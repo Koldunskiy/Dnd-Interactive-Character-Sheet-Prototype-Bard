@@ -28,41 +28,23 @@
   },
   "skills": {
     "athletics": -1,
-    "Атлетика": -1,
     "acrobatics": 2,
-    "Акробатика": 2,
     "sleightOfHand": 7,
-    "Ловкость рук": 7,
     "stealth": 2,
-    "Скрытность": 2,
     "arcana": 10,
-    "Магия": 10,
     "history": 5,
-    "История": 5,
     "investigation": 5,
-    "Расследование": 5,
     "nature": 5,
-    "Природа": 5,
     "religion": 5,
-    "Религия": 5,
     "animalHandling": 0,
-    "Уход за животными": 0,
     "insight": 5,
-    "Проницательность": 5,
     "medicine": 0,
-    "Медицина": 0,
     "perception": 5,
-    "Восприятие": 5,
     "survival": 0,
-    "Выживание": 0,
     "deception": -1,
-    "Обман": -1,
     "intimidation": -1,
-    "Запугивание": -1,
     "performance": -1,
-    "Выступление": -1,
-    "persuasion": 4,
-    "Убеждение": 4
+    "persuasion": 4
   },
   "skillDisadvantages": {
     "stealth": "Помеха из-за тяжёлого доспеха."
@@ -404,9 +386,6 @@
       }
     ]
   },
-  "maxHp": 133,
-  "maxHpLegacy": 133,
-  "currentHp": 133,
   "speedFeet": 30,
   "attacksPerAttackAction": 2,
   "attackProfiles": {

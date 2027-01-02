@@ -31,8 +31,8 @@ export function renderQuickStats(state, derived) {
     return;
   }
 
-  const currentHp = derived.currentHitPoints ?? derived.currentHp ?? "—";
-  const maxHp = derived.maxHitPoints ?? derived.maxHp ?? "—";
+  const currentHp = derived.currentHitPoints ?? "—";
+  const maxHp = derived.maxHitPoints ?? "—";
 
   const items = [
     {

@@ -1,3 +1,4 @@
+import { SKILL_LABELS_RU as SKILL_LABELS } from "../presentation/ru.js";
 import {
   getFeatureReference,
   getRaceTraitReference,
@@ -38,27 +39,6 @@ const SAVE_PROFICIENCY_LABELS = {
   intelligence: "Интеллекта",
   wisdom: "Мудрости",
   charisma: "Харизмы",
-};
-
-const SKILL_LABELS = {
-  athletics: "Атлетика",
-  acrobatics: "Акробатика",
-  sleightOfHand: "Ловкость рук",
-  stealth: "Скрытность",
-  arcana: "Магия",
-  history: "История",
-  investigation: "Расследование",
-  nature: "Природа",
-  religion: "Религия",
-  animalHandling: "Уход за животными",
-  insight: "Проницательность",
-  medicine: "Медицина",
-  perception: "Восприятие",
-  survival: "Выживание",
-  deception: "Обман",
-  intimidation: "Запугивание",
-  performance: "Выступление",
-  persuasion: "Убеждение",
 };
 
 let profileDisclosureMediaQuery = null;
@@ -528,7 +508,7 @@ function renderSkillCard(skillId, character, derived, editingOverride = null, hi
   const canRoll = hasCapability(character.profile?.id, "battleConsole");
   const skill = (character.skills ?? []).find((entry) => entry.id === skillId) ?? {};
   const skillValues = getDerivedSkillMap(derived);
-  const value = skillValues[skillId] ?? skillValues[SKILL_LABELS[skillId]] ?? 0;
+  const value = skillValues[skillId] ?? 0;
   const editable = Boolean(character.ui?.abilitiesEditable);
   const editing = editingOverride === null
     ? getProfilePresentationEditing(character)

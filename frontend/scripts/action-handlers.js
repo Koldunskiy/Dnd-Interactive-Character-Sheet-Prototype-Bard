@@ -1,6 +1,6 @@
 import { getDerivedStats } from "./derived-stats.js";
 import { getCharacterDescriptor, getClassModule } from "./characters.js";
-import { concentrationLabelRu } from "./presentation/ru.js";
+import { concentrationLabelRu, SKILL_LABELS_RU } from "./presentation/ru.js";
 import { requestConfirmation as requestConfirmSheet } from "./ui/confirm-sheet.js";
 import {
   clamp,
@@ -74,7 +74,7 @@ function toRuntimeSlug(value) {
 }
 
 function getMaxHp(derived) {
-  return Number(derived.maxHitPoints ?? derived.maxHp ?? 0);
+  return Number(derived.maxHitPoints ?? 0);
 }
 
 function resolveLibrarySpellById(spellId) {
@@ -502,7 +502,7 @@ function handleSkillToggle(draft, target) {
 
     skill = {
       id: skillId,
-      name: meta.label,
+      name: SKILL_LABELS_RU[skillId],
       ability: meta.ability,
       proficient: false,
       expertise: false,

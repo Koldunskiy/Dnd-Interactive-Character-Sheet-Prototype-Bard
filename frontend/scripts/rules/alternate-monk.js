@@ -1,30 +1,9 @@
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
-import { clampCharacterLevel } from "./core.js";
+import { clampCharacterLevel, SKILL_ID_META, TURN_TRACKER_META } from "./core.js";
 
 export { ALTERNATE_MONK_RULESET_ID } from "./ruleset-catalog.js";
 
 const ABILITIES = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"];
-const SKILLS = {
-  athletics: ["Атлетика", "strength"],
-  acrobatics: ["Акробатика", "dexterity"],
-  sleightOfHand: ["Ловкость рук", "dexterity"],
-  stealth: ["Скрытность", "dexterity"],
-  arcana: ["Магия", "intelligence"],
-  history: ["История", "intelligence"],
-  investigation: ["Расследование", "intelligence"],
-  nature: ["Природа", "intelligence"],
-  religion: ["Религия", "intelligence"],
-  animalHandling: ["Уход за животными", "wisdom"],
-  insight: ["Проницательность", "wisdom"],
-  medicine: ["Медицина", "wisdom"],
-  perception: ["Восприятие", "wisdom"],
-  survival: ["Выживание", "wisdom"],
-  deception: ["Обман", "charisma"],
-  intimidation: ["Запугивание", "charisma"],
-  performance: ["Выступление", "charisma"],
-  persuasion: ["Убеждение", "charisma"]
-};
-
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 const modifier = (score) => Math.floor((Number(score ?? 10) - 10) / 2);
 
@@ -81,14 +60,13 @@ export function getAlternateMonkDerived(character) {
   const mantleSelected = effectiveSelections.has("ll-monk:mantle-of-courtesy");
   const baseSkills = new Map((character.skills ?? []).map((skill) => [skill.id, skill]));
   const skills = {};
-  for (const [id, [label, ability]] of Object.entries(SKILLS)) {
+  for (const [id, { ability }] of Object.entries(SKILL_ID_META)) {
     const saved = baseSkills.get(id) ?? {};
     const proficient = Boolean(saved.proficient) || (id === "persuasion" && mantleSelected);
     const skillAbility = id === "persuasion" && mantleSelected ? "wisdom" : ability;
     const skillValue = modifier(abilities[skillAbility]) +
       (saved.expertise ? 2 * proficiencyBonus : proficient ? proficiencyBonus : 0);
     skills[id] = skillValue;
-    skills[label] = skillValue;
   }
   const spellAttackBonus = proficiencyBonus + wisdomModifier;
   const currentHp = clamp(Number(character.combat?.hp?.current ?? hitPoints), 0, hitPoints);
@@ -210,10 +188,7 @@ export function getAlternateMonkDerived(character) {
     skills,
     armorClass,
     maxHitPoints: hitPoints,
-    maxHp: hitPoints,
-    maxHpLegacy: hitPoints,
     currentHitPoints: currentHp,
-    currentHp,
     tempHitPoints: Math.max(0, Number(character.combat?.hp?.temp ?? 0)),
     initiative: dexterityModifier + Number(character.combat?.initiativeBonusExtra ?? 0),
     formattedInitiative: dexterityModifier + Number(character.combat?.initiativeBonusExtra ?? 0) >= 0
@@ -249,7 +224,7 @@ export function getAlternateMonkDerived(character) {
       returnedProjectile: returnedProjectileProfile
     },
     unarmedAttackBonus,
-    unarmedDamage: `1d${martialDieSides} ${unarmedDamageModifier >= 0 ? "+" : ""}${unarmedDamageModifier} дробящего`,
+    unarmedDamage: `1d${martialDieSides} ${unarmedDamageModifier >= 0 ? "+" : ""}${unarmedDamageModifier}`,
     spellStats: {
       ability: "wisdom",
       spellcastingModifier: wisdomModifier,
@@ -286,14 +261,10 @@ export function getAlternateMonkDerived(character) {
     },
     turnTracker: {
       turnNumber: Math.max(1, Number(character.ui?.turn?.turnNumber ?? 1)),
-      items: [
-        ["actionUsed", "Действие", "Использовано", "Готово"],
-        ["bonusActionUsed", "Бонусное действие", "Использовано", "Готово"],
-        ["reactionUsed", "Реакция", "Использована", "Готова"]
-      ].map(([key, label, usedLabel, readyLabel]) => ({
-        key, label, used: Boolean(character.ui?.turn?.[key]),
+      items: TURN_TRACKER_META.map(({ key }) => ({
+        key,
+        used: Boolean(character.ui?.turn?.[key]),
         ready: !character.ui?.turn?.[key],
-        stateLabel: character.ui?.turn?.[key] ? usedLabel : readyLabel
       }))
     },
     monk: {

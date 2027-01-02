@@ -1,4 +1,5 @@
-import { ABILITY_LABELS_RU, ABILITY_KEYS, SKILL_ID_META } from "../../rules/core.js";
+import { ABILITY_KEYS, SKILL_ID_META } from "../../rules/core.js";
+import { ABILITY_LABELS_RU, SKILL_LABELS_RU } from "../../presentation/ru.js";
 import { getDerivedStats } from "../../derived-stats.js";
 import {
   getEffectiveTechniqueIds,
@@ -41,7 +42,7 @@ export function getSaraRollBreakdown(character, kind, id) {
       ok: true,
       ability,
       skillId: id,
-      label: SKILL_ID_META[id].label,
+      label: SKILL_LABELS_RU[id],
       totalModifier: total,
       sources: [
         { id: "ability-modifier", label: ABILITY_LABELS_RU[ability], value: abilityModifier },

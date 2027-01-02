@@ -16,42 +16,29 @@ export const ABILITY_SHORT_MAP = {
   cha: "charisma",
 };
 
-export const ABILITY_LABELS_RU = {
-  strength: "Сила",
-  dexterity: "Ловкость",
-  constitution: "Телосложение",
-  intelligence: "Интеллект",
-  wisdom: "Мудрость",
-  charisma: "Харизма",
-};
-
 export const SKILL_ID_META = {
-  athletics: { label: "Атлетика", ability: "strength" },
-  acrobatics: { label: "Акробатика", ability: "dexterity" },
-  sleightOfHand: { label: "Ловкость рук", ability: "dexterity" },
-  stealth: { label: "Скрытность", ability: "dexterity" },
+  athletics: { ability: "strength" },
+  acrobatics: { ability: "dexterity" },
+  sleightOfHand: { ability: "dexterity" },
+  stealth: { ability: "dexterity" },
 
-  arcana: { label: "Магия", ability: "intelligence" },
-  history: { label: "История", ability: "intelligence" },
-  investigation: { label: "Расследование", ability: "intelligence" },
-  nature: { label: "Природа", ability: "intelligence" },
-  religion: { label: "Религия", ability: "intelligence" },
+  arcana: { ability: "intelligence" },
+  history: { ability: "intelligence" },
+  investigation: { ability: "intelligence" },
+  nature: { ability: "intelligence" },
+  religion: { ability: "intelligence" },
 
-  animalHandling: { label: "Уход за животными", ability: "wisdom" },
-  insight: { label: "Проницательность", ability: "wisdom" },
-  medicine: { label: "Медицина", ability: "wisdom" },
-  perception: { label: "Восприятие", ability: "wisdom" },
-  survival: { label: "Выживание", ability: "wisdom" },
+  animalHandling: { ability: "wisdom" },
+  insight: { ability: "wisdom" },
+  medicine: { ability: "wisdom" },
+  perception: { ability: "wisdom" },
+  survival: { ability: "wisdom" },
 
-  deception: { label: "Обман", ability: "charisma" },
-  intimidation: { label: "Запугивание", ability: "charisma" },
-  performance: { label: "Выступление", ability: "charisma" },
-  persuasion: { label: "Убеждение", ability: "charisma" },
+  deception: { ability: "charisma" },
+  intimidation: { ability: "charisma" },
+  performance: { ability: "charisma" },
+  persuasion: { ability: "charisma" },
 };
-
-export const SKILL_ABILITY_MAP = Object.fromEntries(
-  Object.values(SKILL_ID_META).map((entry) => [entry.label, entry.ability]),
-);
 
 export const PROFICIENCY_BY_LEVEL = [
   { min: 1, max: 4, value: 2 },
@@ -215,7 +202,7 @@ export function getBardicInspirationDie(level) {
 }
 
 export const TURN_TRACKER_META = [
-  { key: "actionUsed", label: "Действие", readyLabel: "Готово", usedLabel: "Потрачено" },
-  { key: "bonusActionUsed", label: "Бонусное действие", readyLabel: "Готово", usedLabel: "Потрачено" },
-  { key: "reactionUsed", label: "Реакция", readyLabel: "Готово", usedLabel: "Потрачено" },
+  { key: "actionUsed" },
+  { key: "bonusActionUsed" },
+  { key: "reactionUsed" },
 ];
