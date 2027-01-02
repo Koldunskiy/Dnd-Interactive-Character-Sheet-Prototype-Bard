@@ -100,7 +100,7 @@ import {
   updateNoteEntry,
   validateNoteEntries,
 } from "./lore-notes.js";
-import { getSpellPersonalHint } from "./rules/reference.js";
+import { getSpellPersonalHint } from "./presentation/ru.js";
 import {
   adjustArtificerResource,
 } from "./rules/artificer.js";

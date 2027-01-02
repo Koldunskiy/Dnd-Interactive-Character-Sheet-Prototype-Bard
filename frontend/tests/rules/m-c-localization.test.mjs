@@ -1,7 +1,7 @@
 import test, { beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Linter } from "eslint";
 import { character as aurelia } from "../../data/character.js";
@@ -9,7 +9,6 @@ import { edvin } from "../../data/edvin.js";
 import { sara } from "../../data/sara.js";
 import * as core from "../../scripts/rules/core.js";
 import * as ru from "../../scripts/presentation/ru.js";
-import * as reference from "../../scripts/rules/reference.js";
 import { GENERIC_RULESET_ID, BARD_RULESET_ID } from "../../scripts/rules/ruleset-catalog.js";
 import { getDerivedStats, formatSpellSave } from "../../scripts/derived-stats.js";
 import { getAttacksPerAction } from "../../scripts/rules/combat-core.js";
@@ -78,7 +77,10 @@ test("M-06 scanner allows comments but rejects literals, templates and unicode e
 test("M-06 rules contain no Cyrillic outside comments", () => {
   const root = fileURLToPath(new URL("../../scripts/rules/", import.meta.url));
   const files = javascriptFiles(root);
-  assert.ok(files.length >= 8);
+  assert.deepEqual(files.map((path) => basename(path)).sort(), [
+    "alternate-monk.js", "artificer.js", "combat-core.js", "core.js",
+    "item-rules.js", "point-buy.js", "ruleset-catalog.js",
+  ]);
   for (const path of files) assert.deepEqual(checkSource(readFileSync(path, "utf8")), [], path);
 });
 
@@ -217,14 +219,18 @@ test("M-06 Extra Attack legacy name fallback survives without a feature id", () 
   assert.equal(getAttacksPerAction(character), 1);
 });
 
-test("M-06 reference import compatibility preserves public functions", () => {
-  for (const key of ["SARA_PROFILE_FEATS", "getSaraProfileRaceReference", "getSaraProfileBackgroundReference",
+test("M-06 presentation reference exports preserve public behavior", () => {
+  assert.ok(Array.isArray(ru.SARA_PROFILE_FEATS));
+  assert.equal(Object.isFrozen(ru.SARA_PROFILE_FEATS), true);
+  assert.equal(ru.SARA_PROFILE_FEATS.length, 16);
+  for (const key of ["getSaraProfileRaceReference", "getSaraProfileBackgroundReference",
     "getSongOfRestDie", "getSpellPersonalHint", "getBladeFlourishReference", "getFeatureReference",
     "getItemRuleReference", "getRaceTraitReference"]) {
-    assert.ok(Object.hasOwn(reference, key));
-    assert.equal(reference[key], ru[key], key);
+    assert.equal(typeof ru[key], "function", key);
   }
-  assert.equal(reference.getSongOfRestDie(2), "1к6");
+  for (const [level, die] of [[1, null], [2, "1к6"], [9, "1к8"], [13, "1к10"], [17, "1к12"]]) {
+    assert.equal(ru.getSongOfRestDie(level), die);
+  }
   assert.equal(formatSpellSave({ saveAbility: "wisdom" }, 17), "Мудрость 17");
   assert.equal(formatSpellSave({ saveAbility: "wisdom" }, null), "Мудрость");
   assert.equal(formatSpellSave({ save: "Custom", saveAbility: "wisdom" }, 17), "Custom");

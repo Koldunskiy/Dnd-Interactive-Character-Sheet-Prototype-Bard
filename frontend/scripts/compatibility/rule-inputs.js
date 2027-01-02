@@ -1,10 +1,13 @@
-import { LEGACY_RULE_VALUES_RU } from "../presentation/ru.js";
+// Exact persisted input values, not user-interface labels; never rewrite data.
+const LEGACY_RULE_VALUES = Object.freeze({
+  activeInfusionStatus: "Активна",
+  extraAttackFeatureName: "Дополнительная атака",
+});
 
-// Match persisted legacy values exactly; never rewrite character data.
 export function isActiveInfusionStatus(status) {
-  return status === LEGACY_RULE_VALUES_RU.activeInfusionStatus;
+  return status === LEGACY_RULE_VALUES.activeInfusionStatus;
 }
 
 export function isLegacyExtraAttackFeature(feature) {
-  return feature?.name === LEGACY_RULE_VALUES_RU.extraAttackFeatureName;
+  return feature?.name === LEGACY_RULE_VALUES.extraAttackFeatureName;
 }

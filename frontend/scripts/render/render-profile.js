@@ -5,7 +5,7 @@ import {
   getSaraProfileBackgroundReference,
   getSaraProfileRaceReference,
   SARA_PROFILE_FEATS,
-} from "../rules/reference.js";
+} from "../presentation/ru.js";
 import { icon } from "./icons.js";
 import { setPanelMarkup } from "./sara-dom.js";
 import { SKILL_GROUPS } from "./shared/sara-skills.js";

@@ -530,8 +530,3 @@ export function localizeDerivedStatsRu(derived, { monk = false, artificer = fals
   }
   return result;
 }
-
-export const LEGACY_RULE_VALUES_RU = Object.freeze({
-  activeInfusionStatus: "Активна",
-  extraAttackFeatureName: "Дополнительная атака",
-});

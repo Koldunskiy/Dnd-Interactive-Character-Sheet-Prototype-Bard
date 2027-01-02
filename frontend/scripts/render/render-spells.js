@@ -18,7 +18,7 @@ import {
   formatHealing,
 } from "../derived-stats.js";
 import { renderSpellSlotPips } from "./shared/resource-pips.js";
-import { getSpellPersonalHint } from "../rules/reference.js";
+import { getSpellPersonalHint } from "../presentation/ru.js";
 import { spellTitle } from "../presentation/ru.js";
 
 // Sprite coordinates are shared between the spellbook and prepared spells.

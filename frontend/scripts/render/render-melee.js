@@ -1,7 +1,7 @@
 import {
   escapeHtml,
 } from "./shared/spell-card.js";
-import { getBladeFlourishReference } from "../rules/reference.js";
+import { getBladeFlourishReference } from "../presentation/ru.js";
 import { updateBattleConsole } from "./render-battle-console.js";
 import { getClassModule, hasCapability } from "../characters.js";
 import { getClassResources } from "../classes/registry.js";

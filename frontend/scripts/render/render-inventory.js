@@ -1,4 +1,4 @@
-import { getItemRuleReference } from "../rules/reference.js";
+import { getItemRuleReference } from "../presentation/ru.js";
 import { setPanelMarkup } from "./sara-dom.js";
 import { icon } from "./icons.js";
 import { getClassModule, usesSheetShell } from "../characters.js";
