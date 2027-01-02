@@ -7,7 +7,7 @@ import {
   resetProfileEditing,
   toggleProfileEditing,
 } from "../../scripts/render/render-profile.js";
-import { SARA_PROFILE_FEATS } from "../../scripts/rules/reference.js";
+import { SARA_PROFILE_FEATS } from "../../scripts/presentation/ru.js";
 
 function withSaraDom(fn) {
   const previousDocument = globalThis.document;

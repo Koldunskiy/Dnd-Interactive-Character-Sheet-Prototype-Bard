@@ -34,7 +34,7 @@ import {
   getItemRuleReference,
   getSongOfRestDie,
   getSpellPersonalHint,
-} from "../../scripts/rules/reference.js";
+} from "../../scripts/presentation/ru.js";
 
 const persisted = new Map();
 let failStorageWrite = false;
