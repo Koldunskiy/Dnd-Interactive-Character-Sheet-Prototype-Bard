@@ -19,7 +19,8 @@ import {
 } from "../battle/command-registry.js";
 import { getDerivedStats } from "../derived-stats.js";
 import { buildRestHitDieCommandId, buildRestReplacementCommandId } from "../workspace/rest-command.js";
-import { ABILITY_KEYS, ABILITY_LABELS_RU, SKILL_ID_META } from "../rules/core.js";
+import { ABILITY_KEYS, SKILL_ID_META } from "../rules/core.js";
+import { ABILITY_LABELS_RU, SKILL_LABELS_RU } from "../presentation/ru.js";
 import { getSaraRollBreakdown } from "../rolls/providers/sara-roll-breakdown.js";
 import { getSaraAttackCount } from "../actions/combat-actions.js";
 import { getSaraSkillDisplayOrder } from "./shared/sara-skills.js";
@@ -472,7 +473,7 @@ function buildBattleConsole(state, uiState = { panel: "home", initiativeDraft: {
       battleQuickDisclosureStates.get(state.profile?.id)?.get("sara-quick-skills-expanded") === true;
     const skillTiles = rollTiles(
       "ability-check",
-      orderedSkillIds.map((id) => [id, SKILL_ID_META[id]?.label]),
+      orderedSkillIds.map((id) => [id, SKILL_LABELS_RU[id]]),
       skillExpanded ? new Set() : collapsedSkillIds,
     );
     const abilityTiles = rollTiles("ability-check", ABILITY_KEYS.map((id) => [id, ABILITY_LABELS_RU[id]]));

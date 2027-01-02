@@ -4,8 +4,7 @@ import { MONK_TECHNIQUE_BY_ID } from "../../data/monk-techniques.js";
 import { getSaraAttackCount } from "../actions/combat-actions.js";
 import { getActiveBattle, getActionBudget } from "./model.js";
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
-import { ABILITY_LABELS_RU } from "../rules/core.js";
-import { concentrationLabelRu } from "../presentation/ru.js";
+import { concentrationLabelRu, ABILITY_LABELS_RU } from "../presentation/ru.js";
 import { getClassModule } from "../characters.js";
 import { BASIC_ACTIONS } from "./basic-actions.js";
 

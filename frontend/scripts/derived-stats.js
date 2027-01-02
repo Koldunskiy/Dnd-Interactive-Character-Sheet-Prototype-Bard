@@ -1,9 +1,9 @@
+import { ABILITY_LABELS_RU, TURN_TRACKER_LABELS_RU, localizeDerivedStatsRu } from "./presentation/ru.js";
 import {
   ABILITY_KEYS,
   SKILL_ID_META,
   PROFICIENCY_BY_LEVEL,
   BARD_PROGRESSION,
-  TURN_TRACKER_META,
   clampCharacterLevel,
 } from "./rules/core.js";
 import {
@@ -120,7 +120,6 @@ function getSkills(character, abilityModifiers, proficiencyBonus, hasJoat) {
   return Object.entries(SKILL_ID_META).reduce((acc, [skillId, meta]) => {
     const sourceSkill = byId.get(skillId) ?? {
       id: skillId,
-      name: meta.label,
       ability: meta.ability,
       proficient: false,
       expertise: false,
@@ -130,7 +129,6 @@ function getSkills(character, abilityModifiers, proficiencyBonus, hasJoat) {
     const value = getSkillValue(sourceSkill, abilityModifiers, proficiencyBonus, hasJoat);
 
     acc[skillId] = value;
-    acc[meta.label] = value;
     return acc;
   }, {});
 }
@@ -304,14 +302,7 @@ export function formatSpellSave(spell, spellSaveDc) {
     return null;
   }
 
-  const map = {
-    strength: "Сила",
-    dexterity: "Ловкость",
-    constitution: "Телосложение",
-    intelligence: "Интеллект",
-    wisdom: "Мудрость",
-    charisma: "Харизма",
-  };
+  const map = ABILITY_LABELS_RU;
 
   if (spellSaveDc == null) {
     return map[spell.saveAbility] ?? spell.saveAbility;
@@ -419,10 +410,6 @@ function getPassivePerception(skills, abilityChecks) {
     return 10 + skills.perception;
   }
 
-  if (typeof skills["Восприятие"] === "number") {
-    return 10 + skills["Восприятие"];
-  }
-
   return 10 + (abilityChecks.wisdom ?? 0);
 }
 
@@ -431,7 +418,7 @@ function getTurnTracker(character) {
 
   return {
     turnNumber: Math.max(1, Number(turn.turnNumber ?? 1)),
-    items: TURN_TRACKER_META.map((item) => {
+    items: TURN_TRACKER_LABELS_RU.map((item) => {
       const used = Boolean(turn[item.key]);
 
       return {
@@ -556,5 +543,9 @@ function getDerivedStatsCore(character) {
 }
 
 export function getDerivedStats(character) {
-  return withCombatCore(character, getDerivedStatsCore(character));
+  const derived = withCombatCore(character, getDerivedStatsCore(character));
+  return localizeDerivedStatsRu(derived, {
+    monk: character.profile?.rulesetId === ALTERNATE_MONK_RULESET_ID,
+    artificer: character.profile?.rulesetId === ARTIFICER_RULESET_ID,
+  });
 }

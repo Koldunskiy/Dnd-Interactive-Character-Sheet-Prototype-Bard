@@ -1,3 +1,4 @@
+import { isActiveInfusionStatus } from "../compatibility/rule-inputs.js";
 import { ABILITY_KEYS, SKILL_ID_META, TURN_TRACKER_META, clampCharacterLevel } from "./core.js";
 
 export { ARTIFICER_RULESET_ID } from "./ruleset-catalog.js";
@@ -62,8 +63,8 @@ function getArmorSources(character, abilityModifiers) {
   const selectedSources = armorItem
     ? sources
     : [
-      { name: "Без доспеха", value: 10, model: "base" },
-      { name: "Ловкость", value: dexterity, model: "dexterity" },
+      { value: 10, model: "base" },
+      { value: dexterity, model: "dexterity" },
       ...sources,
     ];
   const shieldEquipped = items.some((item) => item?.id === "shield" && item.equipped);
@@ -71,11 +72,11 @@ function getArmorSources(character, abilityModifiers) {
   const shieldInfusionActive = activeInfusions.some((infusion) =>
     infusion?.id === "shield-enhanced-defense" &&
     infusion.itemId === "shield" &&
-    infusion.status === "Активна");
+    isActiveInfusionStatus(infusion.status));
 
   return selectedSources.filter((source) =>
     source.field?.startsWith("inventory.items[]") ? source.itemId === armorItem?.id : true)
-    .map((source) => {
+    .map((source, index) => {
       let value = Number(source.value ?? 0);
       if (source.field === "inventory.items[].armor.baseAc") {
         value = Number(armor.baseAc ?? value);
@@ -87,7 +88,7 @@ function getArmorSources(character, abilityModifiers) {
         const infusionActive = activeInfusions.some((infusion) =>
           infusion?.id === source.infusionId &&
           infusion.itemId === armorItem?.id &&
-          infusion.status === "Активна");
+          isActiveInfusionStatus(infusion.status));
         value = infusionActive ? Number(armor.magicalBonusAc ?? value) : 0;
       } else if (source.id === "shield-bonus") {
         value = shieldEquipped ? Number(character.combat?.shieldBonus ?? 0) : 0;
@@ -97,7 +98,11 @@ function getArmorSources(character, abilityModifiers) {
         value = Number(ring?.acBonus ?? 0);
       }
       return {
-        name: source.name ?? "Источник КД",
+        name: source.name ?? null,
+        ...(source.name == null ? {
+          nameKey: !armorItem && index === 0 ? "unarmored"
+            : !armorItem && index === 1 ? "dexterity" : "acSource",
+        } : {}),
         value,
         model: source.model ?? "extra",
         field: source.field ?? "",
@@ -116,7 +121,6 @@ function getSkillValues(character, abilityModifiers, proficiencyBonus) {
       : Number(skill.proficient) ? proficiencyBonus : 0;
     const total = modifier + proficiency;
     result[id] = total;
-    result[meta.label] = total;
     return result;
   }, {});
 }
@@ -203,7 +207,7 @@ export function getArtificerDerived(character) {
       title: feature.name,
       cost: "",
       notes: feature.text,
-      tags: ["Бронник"],
+      tags: [],
     }));
   const unsupportedLevel = level !== 13;
   const turn = character.ui?.turn ?? {};
@@ -271,10 +275,8 @@ export function getArtificerDerived(character) {
       turnNumber: Math.max(1, Number(turn.turnNumber ?? 1)),
       items: TURN_TRACKER_META.map((item) => ({
         key: item.key,
-        label: item.label,
         used: Boolean(turn[item.key]),
         ready: !turn[item.key],
-        stateLabel: turn[item.key] ? item.usedLabel : item.readyLabel,
       })),
     },
     maxHp: maxHitPoints,

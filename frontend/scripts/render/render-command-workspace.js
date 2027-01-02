@@ -1,5 +1,6 @@
 import { getDerivedStats } from "../derived-stats.js";
-import { ABILITY_KEYS, ABILITY_LABELS_RU, SKILL_ID_META } from "../rules/core.js";
+import { ABILITY_KEYS, SKILL_ID_META } from "../rules/core.js";
+import { ABILITY_LABELS_RU, SKILL_LABELS_RU } from "../presentation/ru.js";
 import { getEffectiveSelectedTechniqueIds } from "../selectors/techniques.js";
 import { calculateRollConsequencePreview } from "../rolls/consequences.js";
 import { calculateCharacterRoll } from "../rolls/character-roll.js";
@@ -175,7 +176,7 @@ function renderCommandForm(session, state) {
           : draft.id && SKILL_ID_META[draft.id] ? "skill" : "check";
       const tabKind = pickTab === "save" ? "saving-throw" : "ability-check";
       const tabItems = pickTab === "skill"
-        ? Object.entries(SKILL_ID_META).map(([itemId, meta]) => [itemId, meta.label])
+        ? Object.keys(SKILL_ID_META).map((itemId) => [itemId, SKILL_LABELS_RU[itemId]])
         : ABILITY_KEYS.map((ability) => [ability, ABILITY_LABELS_RU[ability]]);
       return `${renderChoice({
         name: "rollTab",
